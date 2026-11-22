@@ -11,7 +11,6 @@ import {
 import { sessionQueryOptions } from "@/libs/auth";
 
 import { OrganizationContext } from "./OrganizationContext";
-import { OrganizationPending } from "./OrganizationPending";
 
 interface OrganizationProviderProps {
   children: ReactNode;
@@ -54,7 +53,7 @@ export const OrganizationProvider = ({ children }: OrganizationProviderProps) =>
   }, [organization, activeOrganizationId]);
 
   if (!organization) {
-    return <OrganizationPending />;
+    return null;
   }
 
   return (

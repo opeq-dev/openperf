@@ -7,7 +7,7 @@ import {
   ensureOrganization,
   preloadOrganizationQueries,
 } from "@/libs/organization";
-import { OrganizationPending, OrganizationProvider } from "@/providers/organization-provider";
+import { OrganizationProvider } from "@/providers/organization-provider";
 
 const OrganizationLayout = () => (
   <OrganizationProvider>
@@ -31,7 +31,6 @@ export const Route = createFileRoute("/$organizationSlug")({
         queryClient.query(activeMemberQueryOptions(organizationId)),
       ],
     }),
-  pendingComponent: OrganizationPending,
   errorComponent: RouteErrorPage,
   component: OrganizationLayout,
 });
