@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 1
-      - uses: anthropics/claude-code-action@5a856893345e332afa621934082d8c660c26d689
+      - uses: anthropics/claude-code-action@f431adaf77e0fecf918431e75a2b5b45b85af002
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           allowed_bots: "dependabot[bot]"
