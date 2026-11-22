@@ -30,7 +30,7 @@ A feature owns everything about its subject: the row it writes and reads back, i
 
 - Apps import a server module through its subpath, such as `@openperf/server/ingest`. Modules import each other only through the other module's barrel, never its internals.
 - Platform modules (`cache`, `clickhouse`, `email`, `health`, `http`, `logging`, `postgres`, `secrets`, `storage`) import no feature, not even in tests.
-- A feature imports platform modules and only the features listed for it in `local/server-module-imports` (`config/oxlint/local-plugin.ts`). Only tests import `testing`.
+- A feature imports platform modules and only the features listed for it in `local/server-module-imports` (`config/oxlint/plugin/server-module-imports.ts`). Only tests import `testing`.
 
 | Feature        | Imports                              |
 | -------------- | ------------------------------------ |

@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 
-import type { createLintConfig } from "@opeq-dev/devkit-oxc";
+import type { UserConfig } from "vite-plus";
 
 const readDirectories = (path: string) =>
   readdirSync(new URL(path, import.meta.url), { withFileTypes: true })
@@ -13,6 +13,24 @@ const serverModules = [
 ];
 
 export const overrides = [
+  {
+    files: ["**/*.test.ts"],
+    plugins: ["vitest"],
+    rules: {
+      "eslint/max-lines": "off",
+      "eslint/max-lines-per-function": "off",
+      "typescript/await-thenable": "off",
+      "vitest/consistent-test-it": ["error", { fn: "it" }],
+      "vitest/no-identical-title": "error",
+      "vitest/valid-title": ["error", { mustMatch: { it: "^should " } }],
+    },
+  },
+  {
+    files: ["config/oxlint/plugin/**"],
+    rules: {
+      "import/extensions": ["error", "always", { ignorePackages: true, checkTypeImports: true }],
+    },
+  },
   {
     files: ["apps/web/src/libs/api/index.ts"],
     rules: {
@@ -222,4 +240,4 @@ export const overrides = [
       "eslint/max-lines-per-function": "off",
     },
   },
-] satisfies Parameters<typeof createLintConfig>[0]["overrides"];
+] satisfies NonNullable<UserConfig["lint"]>["overrides"];
