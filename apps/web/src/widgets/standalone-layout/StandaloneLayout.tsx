@@ -6,14 +6,22 @@ import { ThemeToggle } from "@/widgets/theme-toggle";
 interface StandaloneLayoutProps {
   above?: ReactNode;
   children?: ReactNode;
+  corner?: ReactNode;
   header?: ReactNode;
   steps?: { count: number; current: number };
 }
 
-export const StandaloneLayout = ({ above, children, header, steps }: StandaloneLayoutProps) => (
+export const StandaloneLayout = ({
+  above,
+  children,
+  corner,
+  header,
+  steps,
+}: StandaloneLayoutProps) => (
   <Standalone.Root>
     <Backdrop.Root />
     <Standalone.Corner>
+      {corner}
       <ThemeToggle />
     </Standalone.Corner>
     {above}

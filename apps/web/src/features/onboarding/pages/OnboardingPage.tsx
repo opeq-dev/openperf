@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { CreateOrganizationForm } from "@/features/organizations/components";
 import { UserInvitationList } from "@/features/organizations/widgets";
+import { SignOutButton } from "@/widgets/sign-out-button";
 import { StandaloneLayout } from "@/widgets/standalone-layout";
 
 export const OnboardingPage = () => {
@@ -14,7 +15,7 @@ export const OnboardingPage = () => {
   const [askUserName] = useState(() => !session?.user.name.trim());
 
   return (
-    <StandaloneLayout steps={{ count: 2, current: 1 }}>
+    <StandaloneLayout corner={<SignOutButton />} steps={{ count: 2, current: 1 }}>
       <Standalone.Heading
         description={t`Your projects and team live in an organization.`}
         title={t`Create your organization`}

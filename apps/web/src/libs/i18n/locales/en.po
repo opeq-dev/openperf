@@ -3966,6 +3966,7 @@ msgstr "Sign in with Face ID, Touch ID or a security key instead of an email cod
 #: src/features/settings/widgets/security/SessionListItem.tsx
 #: src/features/settings/widgets/security/SessionsSection.tsx
 #: src/widgets/app-shell/AppShellUser.tsx
+#: src/widgets/sign-out-button/SignOutButton.tsx
 msgid "Sign out"
 msgstr "Sign out"
 
@@ -3980,6 +3981,11 @@ msgstr "Sign out other sessions"
 #: src/features/settings/hooks/useEmailChange.ts
 msgid "Sign-in codes and alerts now go to the new address."
 msgstr "Sign-in codes and alerts now go to the new address."
+
+#. placeholder {0}: session?.user.email ?? ""
+#: src/widgets/sign-out-button/SignOutButton.tsx
+msgid "Signed in as {0}"
+msgstr "Signed in as {0}"
 
 #: src/features/settings/hooks/useSessionRevokeOthers.ts
 msgid "Signed out of other sessions"
