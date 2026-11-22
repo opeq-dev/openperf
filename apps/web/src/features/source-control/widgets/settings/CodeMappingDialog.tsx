@@ -82,7 +82,7 @@ const CodeMappingForm = ({ integrationId, mapping, onDone }: CodeMappingFormProp
   });
 
   const repositoryId = chosenRepositoryId ?? repositories.data?.[0]?.id ?? "";
-  const pending = create.isPending || update.isPending;
+  const pending = create.isPending || create.isSuccess || update.isPending || update.isSuccess;
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();

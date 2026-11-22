@@ -27,10 +27,10 @@ export const SignInEmailForm = () => {
     setPending(true);
     setError("");
     const result = await authClient.emailOtp.sendVerificationOtp({ email, type: "sign-in" });
-    setPending(false);
 
     if (result.error) {
       setError(getAuthErrorMessage(result.error, i18n));
+      setPending(false);
       return;
     }
 
