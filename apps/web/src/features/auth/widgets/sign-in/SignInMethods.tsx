@@ -1,8 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Badge, Button, Separator } from "@openperf/deft";
+import { GitHubDark, GitHubLight, Google } from "@ridemountainpig/svgl-react";
+import { IconKey, IconMail } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { BrandLogo } from "@/components/brand-logo";
 import { readCookie } from "@/functions/isomorphic";
 import { getAuthMethodsOptions } from "@/libs/api";
 import { authClient, getAuthErrorMessage } from "@/libs/auth";
@@ -46,21 +49,13 @@ export const SignInMethods = () => {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <Button.Root
-          className="h-10 w-full"
-          loading={passkey.pending}
-          onClick={() => {
-            setSocialError("");
-            void passkey.signIn();
-          }}
-          variant="field"
-        >
-          <Trans>Continue with passkey</Trans>
-          {lastMethod === "passkey" && lastUsed}
-        </Button.Root>
         {[
-          { id: "github" as const, label: t`Continue with GitHub` },
-          { id: "google" as const, label: t`Continue with Google` },
+          {
+            id: "github" as const,
+            label: t`Continue with GitHub`,
+            logo: { dark: GitHubDark, light: GitHubLight },
+          },
+          { id: "google" as const, label: t`Continue with Google`, logo: Google },
         ]
           .filter((provider) => methods.data?.socialProviders.includes(provider.id))
           .map((provider) => (
@@ -74,10 +69,24 @@ export const SignInMethods = () => {
               }}
               variant="field"
             >
+              <BrandLogo className="size-4" logo={provider.logo} />
               {provider.label}
               {lastMethod === provider.id && lastUsed}
             </Button.Root>
           ))}
+        <Button.Root
+          className="h-10 w-full"
+          loading={passkey.pending}
+          onClick={() => {
+            setSocialError("");
+            void passkey.signIn();
+          }}
+          variant="field"
+        >
+          <IconKey />
+          <Trans>Continue with passkey</Trans>
+          {lastMethod === "passkey" && lastUsed}
+        </Button.Root>
       </div>
       {(passkey.error || socialError) && (
         <p className="text-body-md font-medium text-danger" role="alert">
@@ -92,6 +101,7 @@ export const SignInMethods = () => {
         onClick={() => void navigateSignIn("email")}
         variant="ghost"
       >
+        <IconMail />
         <Trans>Continue with email</Trans>
         {lastMethod === "email-otp" && lastUsed}
       </Button.Root>

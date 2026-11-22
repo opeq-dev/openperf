@@ -1,8 +1,10 @@
-import { SignInEmailForm, SignInHeading } from "../widgets";
+import { AuthPanel, SignInEmailForm, SignInHeading } from "../widgets";
 
 export const SignInEmailPage = () => (
   <>
     <SignInHeading />
-    <SignInEmailForm />
+    <AuthPanel>
+      <SignInEmailForm />
+    </AuthPanel>
   </>
 );

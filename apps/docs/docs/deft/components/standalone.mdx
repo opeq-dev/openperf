@@ -7,9 +7,9 @@ description: A centered card for pages outside the application shell, such as si
 
 - Use it when the user is not inside the application yet or has left it: sign-in, invitations, onboarding, OAuth consent and route errors.
 - Inside the application, show an empty or failed state with [Empty](/deft/components/empty) instead.
-- `Root` centers a narrow column and creates a stacking context for a [Backdrop](/deft/components/backdrop). `Panel` holds the card, `Header` and `Body` lay it out.
+- `Root` centers a narrow column on an inset page, clips horizontal overflow for a full-width hero such as `Logo.Particles`, and creates a stacking context for a [Backdrop](/deft/components/backdrop). `Panel` holds the card on a floating surface, `Header` and `Body` lay it out.
 - `Logo` is the OpenPerf tile for the header. `Corner` pins page-level controls, such as the theme toggle, to the top right.
-- `Heading` renders the page `h1` with an optional description.
+- `Heading` renders the page `h1` with an optional description. Pass `align="center"` when it sits outside the panel, as on sign-in.
 
 ## Error
 
@@ -28,6 +28,11 @@ Put a [Step progress](/deft/components/step-progress) between `Header` and `Body
 <TypeTable
   type={{
     title: { type: "ReactNode", description: "On Heading. Required, rendered as the `h1`." },
+    align: {
+      type: '"start" | "center"',
+      default: '"start"',
+      description: "On Heading. Centers the title and description.",
+    },
     description: { type: "ReactNode", description: "On Heading." },
     code: { type: "string", description: "On Heading. An HTTP status, such as 404." },
   }}

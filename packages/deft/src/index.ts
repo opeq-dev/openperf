@@ -67,6 +67,7 @@ export {
   type ListFieldProps,
   type ListItemProps,
   Logo,
+  type LogoParticlesProps,
   type LogoProps,
   Menu,
   type MenuCheckboxItemProps,

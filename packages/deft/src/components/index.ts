@@ -44,7 +44,7 @@ export { Input, type InputProps } from "./input";
 export { Kbd, type KbdProps } from "./kbd";
 export { KeyValue, type KeyValueItemProps, type KeyValueRootProps } from "./key-value";
 export { List, type ListFieldProps, type ListItemProps } from "./list";
-export { Logo, type LogoProps } from "./logo";
+export { Logo, type LogoParticlesProps, type LogoProps } from "./logo";
 export {
   Menu,
   type MenuCheckboxItemProps,
