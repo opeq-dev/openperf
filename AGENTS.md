@@ -1,7 +1,5 @@
 # Agents
 
-<!-- devkit-agents:start — managed by @opeq-dev/devkit-agents, edit outside this block -->
-
 ## Commits and PR Titles
 
 Use conventional commit-style messages and PR titles: `type(scope): summary`.
@@ -48,11 +46,9 @@ Valid types are `feat`, `fix`, `docs`, `chore`, `refactor`, and `test`. Scopes a
 - Write tests with Vitest, importing from `vite-plus/test`. They run under the Bun runtime, so Bun APIs stay available.
 - Don't test zod schemas: DTOs, response schemas, search-param schemas, and schema factories.
 
-<!-- devkit-agents:end -->
-
 ## OpenPerf
 
-Package manager: `bun`. These rules take precedence over the shared ones above.
+Package manager: `bun`. These rules take precedence over the general ones above.
 
 ### Responses
 
