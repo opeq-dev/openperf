@@ -124,7 +124,7 @@ const CreateIssueForm = ({ error, integrations, onDone }: CreateIssueFormProps) 
     <DialogForm
       description={<Trans>The issue links back to this error and shows up in its details.</Trans>}
       onSubmit={submit}
-      pending={create.isPending}
+      pending={create.isPending || create.isSuccess}
       submitDisabled={!teamId}
       submitLabel={<Trans>Create issue</Trans>}
       title={<Trans>Create issue</Trans>}

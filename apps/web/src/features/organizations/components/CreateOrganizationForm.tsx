@@ -17,7 +17,7 @@ const SLUG_ERROR_CODES = new Set([
 
 interface CreateOrganizationFormProps {
   askUserName?: boolean;
-  onCreated?: (organization: Organization) => void;
+  onCreated: (organization: Organization) => void;
 }
 
 export const CreateOrganizationForm = ({ askUserName, onCreated }: CreateOrganizationFormProps) => {
@@ -41,12 +41,7 @@ export const CreateOrganizationForm = ({ askUserName, onCreated }: CreateOrganiz
     createOrganization.mutate(
       { name: name.trim(), slug: value, userName: askUserName ? userName.trim() : undefined },
       {
-        onSuccess: (organization) => {
-          setName("");
-          setSlug("");
-          setSlugTouched(false);
-          onCreated?.(organization);
-        },
+        onSuccess: onCreated,
         onError: (error) => {
           if (isErrorResponse(error) && SLUG_ERROR_CODES.has(error.code)) {
             setSlugError(getAuthErrorMessage(error, i18n));
@@ -112,7 +107,7 @@ export const CreateOrganizationForm = ({ askUserName, onCreated }: CreateOrganiz
       </Field.Root>
       <Button.Root
         className="w-full"
-        loading={createOrganization.isPending}
+        loading={createOrganization.isPending || createOrganization.isSuccess}
         type="submit"
         variant="primary"
       >

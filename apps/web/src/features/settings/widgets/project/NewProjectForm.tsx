@@ -77,7 +77,11 @@ export const NewProjectForm = ({ onCreated }: NewProjectFormProps) => {
         >
           <Trans>Cancel</Trans>
         </Button.Root>
-        <Button.Root loading={createProject.isPending} type="submit" variant="primary">
+        <Button.Root
+          loading={createProject.isPending || createProject.isSuccess}
+          type="submit"
+          variant="primary"
+        >
           <Trans>Create project</Trans>
         </Button.Root>
       </div>

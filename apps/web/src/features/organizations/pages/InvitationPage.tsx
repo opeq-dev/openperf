@@ -20,6 +20,8 @@ const InvitationDetails = () => {
   const invitation = useSuspenseQuery(invitationQueryOptions(invitationId));
   const accept = useInvitationAccept();
   const reject = useInvitationReject();
+  const accepting = accept.isPending || accept.isSuccess;
+  const rejecting = reject.isPending || reject.isSuccess;
   const { i18n, t } = useLingui();
   const { session } = useRouteContext({ from: "__root__" });
   const [askUserName] = useState(() => !session?.user.name.trim());
@@ -71,8 +73,8 @@ const InvitationDetails = () => {
         )}
         <div className="flex flex-wrap justify-end gap-2">
           <Button.Root
-            disabled={accept.isPending}
-            loading={reject.isPending}
+            disabled={accepting}
+            loading={rejecting}
             onClick={() =>
               reject.mutate(invitationId, { onSuccess: () => void navigate({ to: "/" }) })
             }
@@ -81,12 +83,7 @@ const InvitationDetails = () => {
           >
             <Trans>Decline</Trans>
           </Button.Root>
-          <Button.Root
-            disabled={reject.isPending}
-            loading={accept.isPending}
-            type="submit"
-            variant="primary"
-          >
+          <Button.Root disabled={rejecting} loading={accepting} type="submit" variant="primary">
             <Trans>Accept invitation</Trans>
           </Button.Root>
         </div>

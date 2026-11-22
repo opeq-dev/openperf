@@ -33,7 +33,7 @@ const InviteMemberForm = ({ isOwner, onDone }: InviteMemberFormProps) => {
         </Trans>
       }
       onSubmit={submit}
-      pending={invite.isPending}
+      pending={invite.isPending || invite.isSuccess}
       submitLabel={<Trans>Send invitation</Trans>}
       title={<Trans>Invite member</Trans>}
     >

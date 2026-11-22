@@ -43,7 +43,7 @@ export const AlertRuleCreator = () => {
         </Button.Root>
         <Button.Root
           disabled={!form.values.projectId || !form.values.name.trim()}
-          loading={create.isPending}
+          loading={create.isPending || create.isSuccess}
           type="submit"
           variant="primary"
         >

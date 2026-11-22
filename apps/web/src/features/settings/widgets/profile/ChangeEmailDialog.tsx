@@ -214,7 +214,7 @@ const ChangeEmailForm = ({ email, onDone }: ChangeEmailFormProps) => {
         onEdit={resetErrors}
         onResend={sendApproval}
         onVerify={(otp) => change.mutate({ newEmail, otp }, { onSuccess: onDone })}
-        pending={change.isPending}
+        pending={change.isPending || change.isSuccess}
         submitLabel={<Trans>Change email</Trans>}
         title={<Trans>Confirm new email</Trans>}
       />
