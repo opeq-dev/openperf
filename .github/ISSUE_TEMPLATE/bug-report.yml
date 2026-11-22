@@ -1,0 +1,57 @@
+name: Bug report
+description: Something works differently from what the docs say.
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start …
+        2. Send …
+        3. Open …
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - SDK
+        - Ingestion
+        - Errors
+        - Traces and performance
+        - Logs
+        - Alerts
+        - Dashboard
+        - MCP
+        - Self-hosting
+        - Docs
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The image tag or commit, and the `@openperf/sdk` version if the SDK is involved.
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime
+      description: Node.js, Bun or browser, with its version.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Service logs or the browser console. Remove DSNs, tokens and personal data.
+      render: text
