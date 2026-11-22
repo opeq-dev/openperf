@@ -43,11 +43,6 @@
   }
 }
 
-@view-transition {
-  navigation: auto;
-  types: document-swap;
-}
-
 ::view-transition {
   pointer-events: none;
 }
@@ -55,18 +50,6 @@
 :root {
   --view-transition-duration: 200ms;
   --view-transition-ease: cubic-bezier(0.2, 0, 0, 1);
-}
-
-html:active-view-transition-type(document-swap) {
-  & * {
-    view-transition-name: none;
-  }
-  &::view-transition-old(root) {
-    animation: 120ms cubic-bezier(0.4, 0, 1, 1) both document-swap-out;
-  }
-  &::view-transition-new(root) {
-    animation: 220ms cubic-bezier(0.2, 0, 0, 1) 60ms both document-swap-in;
-  }
 }
 
 html:active-view-transition-type(page, settings-enter, settings-leave) {
@@ -131,12 +114,6 @@ html:active-view-transition-type(settings-leave) {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
-}
-
 html[data-reduce-motion],
 html[data-reduce-motion] * {
   view-transition-name: none !important;
@@ -154,20 +131,6 @@ html[data-reduce-motion] * {
   40%,
   80% {
     transform: translateX(6px);
-  }
-}
-
-@keyframes document-swap-out {
-  to {
-    opacity: 0;
-    transform: scale(0.99);
-  }
-}
-
-@keyframes document-swap-in {
-  from {
-    opacity: 0;
-    transform: scale(1.01);
   }
 }
 
