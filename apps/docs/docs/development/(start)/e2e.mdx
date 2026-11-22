@@ -4,7 +4,7 @@ description: Run sample apps with the packed SDK against the whole stack in Dock
 ---
 
 ```sh
-GITHUB_TOKEN=$(gh auth token) bun run test:e2e
+bun run test:e2e
 ```
 
 The run:
@@ -18,7 +18,6 @@ The run:
 
 | Variable           | Effect                                                                |
 | ------------------ | --------------------------------------------------------------------- |
-| `GITHUB_TOKEN`     | Build secret for the `@opeq-dev` packages. Required.                  |
 | `E2E_NODE_VERSION` | Node.js image for the sample apps. Defaults to `22`, the SDK minimum. |
 | `E2E_BUN_VERSION`  | Bun image for `bun-server`.                                           |
 

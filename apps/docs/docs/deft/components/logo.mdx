@@ -6,10 +6,20 @@ description: The OpenPerf mark, drawn in the accent colour.
 <Component path="logo/basic" />
 
 - The sidebar header uses the default size and colour.
-- Sign-in and other pages outside the shell use `Standalone.Logo` from [Standalone](/deft/components/standalone), which draws the mark on a raised tile.
+- Pages outside the shell use `Standalone.Logo` from [Standalone](/deft/components/standalone), which draws the mark on a raised tile. Sign-in shows `Particles` above the panel instead.
 - Elsewhere, size it with a class; `fill-current` with a text colour draws it in that colour.
 - The mark carries an "OpenPerf" `<title>`, so it needs no `aria-label`.
 
+## Particles
+
+<Component path="logo/particles" />
+
+`Particles` draws the mark as a dot grid, with dots blowing off its sides. The mark is server-rendered SVG, so it shows before hydration; the drifting dots fade in on a canvas once the page is interactive. Use it once per page, as a hero above a [Standalone](/deft/components/standalone) panel. Size it with a class: the mark takes most of its height and the dots spread across its width, so give it the full page width.
+
+- It draws in the text colour, `text-accent` by default.
+- The dots drift. When the user prefers reduced motion or an ancestor has `data-reduce-motion`, it draws one still frame.
+- It is decorative and hidden from assistive technology.
+
 ## API
 
-Other props go to the native `svg`.
+Parts: `Root`, `Particles`. `Root` passes other props to the native `svg`, `Particles` to a wrapping `div`.

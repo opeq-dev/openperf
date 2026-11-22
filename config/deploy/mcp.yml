@@ -19,8 +19,6 @@ builder:
   arch: amd64
   context: .
   dockerfile: apps/mcp/Dockerfile
-  secrets:
-    - GITHUB_TOKEN
 
 env:
   clear:

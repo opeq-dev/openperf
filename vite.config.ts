@@ -1,6 +1,5 @@
 import { fileURLToPath } from "node:url";
 
-import { createFmtConfig, createLintConfig } from "@opeq-dev/devkit-oxc";
 import { defineConfig } from "vite-plus";
 
 import { overrides, rules } from "./config/oxlint";
@@ -27,14 +26,18 @@ export default defineConfig({
     coverage: buildCoverage(integration),
   },
   fmt: {
-    ...createFmtConfig({
-      stylesheet,
-      ignorePatterns: [
-        ...generatedFiles,
-        "packages/deft/src/styles/palettes.gen.css",
-        "packages/server/src/platform/postgres/migrations/**",
-      ],
-    }),
+    semi: true,
+    singleQuote: false,
+    trailingComma: "all",
+    printWidth: 100,
+    ignorePatterns: [
+      ...generatedFiles,
+      "packages/deft/src/styles/palettes.gen.css",
+      "packages/server/src/platform/postgres/migrations/**",
+    ],
+    sortImports: true,
+    sortPackageJson: { sortScripts: true },
+    sortTailwindcss: { stylesheet },
     overrides: [
       {
         files: ["packages/deft/**", "apps/docs/**"],
@@ -42,14 +45,16 @@ export default defineConfig({
       },
     ],
   },
-  lint: createLintConfig({
+  lint: {
+    plugins: ["eslint", "typescript", "react", "unicorn", "import", "jsdoc", "oxc", "node"],
     jsPlugins: [
-      fileURLToPath(new URL("./config/oxlint/local-plugin.ts", import.meta.url)),
+      fileURLToPath(new URL("./config/oxlint/plugin/index.ts", import.meta.url)),
       "oxlint-tailwindcss",
       { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
       { name: "lingui", specifier: "eslint-plugin-lingui" },
       { name: "perfectionist", specifier: "eslint-plugin-perfectionist" },
     ],
+    categories: { correctness: "error", suspicious: "error", perf: "error" },
     rules,
     settings: {
       tailwindcss: {
@@ -60,7 +65,8 @@ export default defineConfig({
         ],
       },
     },
-    ignorePatterns: generatedFiles,
+    ignorePatterns: ["**/dist/**", "**/generated/**", ...generatedFiles],
     overrides,
-  }),
+    options: { typeAware: true, typeCheck: true },
+  },
 });

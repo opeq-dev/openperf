@@ -10,7 +10,6 @@
   ],
   "type": "module",
   "scripts": {
-    "agents:sync": "devkit-agents sync",
     "bench": "bun --bun vitest bench --experimental.viteModuleRunner=false --experimental.nodeLoader=false --reporter=verbose",
     "build": "bun run --filter '@openperf/*' build",
     "check": "vp check",
@@ -35,8 +34,6 @@
     "wt:teardown": "bun --no-env-file scripts/worktree/worktree.ts teardown"
   },
   "devDependencies": {
-    "@opeq-dev/devkit-agents": "0.1.0",
-    "@opeq-dev/devkit-oxc": "0.1.1",
     "@types/bun": "catalog:",
     "@vitest/coverage-istanbul": "5.0.5",
     "eslint-plugin-lingui": "0.16.0",

@@ -22,8 +22,6 @@ builder:
   arch: amd64
   context: .
   dockerfile: apps/worker-jobs/Dockerfile
-  secrets:
-    - GITHUB_TOKEN
 
 env:
   clear:

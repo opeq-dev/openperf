@@ -10,7 +10,7 @@ export const StandaloneRoot = ({
   <div
     {...props}
     className={cn(
-      "relative isolate flex min-h-svh flex-col items-center bg-default px-3 pt-14 pb-30",
+      "relative isolate flex min-h-svh flex-col items-center overflow-x-clip bg-inset px-3 pt-14 pb-30",
       "md:px-5",
       "md:pt-18",
       "md:pb-35",

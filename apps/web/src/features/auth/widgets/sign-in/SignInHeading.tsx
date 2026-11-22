@@ -12,6 +12,7 @@ export const SignInHeading = () => {
 
   return (
     <Standalone.Heading
+      align="center"
       description={
         clientId
           ? t`${client.name} wants to connect to your OpenPerf account.`

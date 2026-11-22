@@ -4,6 +4,7 @@ import { useHydrated, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { useSignInEmail } from "../../hooks";
+import { AuthPanel } from "../auth-panel";
 import { SignInCodeForm } from "./SignInCodeForm";
 
 export const SignInCodeStep = () => {
@@ -31,6 +32,7 @@ export const SignInCodeStep = () => {
   return (
     <>
       <Standalone.Heading
+        align="center"
         description={
           hydrated ? (
             <Trans>
@@ -43,7 +45,9 @@ export const SignInCodeStep = () => {
         }
         title={t`Check your email`}
       />
-      <SignInCodeForm email={email} initialCode={hydrated ? code : ""} />
+      <AuthPanel>
+        <SignInCodeForm email={email} initialCode={hydrated ? code : ""} />
+      </AuthPanel>
     </>
   );
 };

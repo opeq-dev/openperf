@@ -60,10 +60,6 @@ services:
     depends_on:
       api-ingest: { condition: service_healthy }
 
-secrets:
-  GITHUB_TOKEN:
-    environment: GITHUB_TOKEN
-
 volumes:
   postgres18-data:
   clickhouse-data:

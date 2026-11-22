@@ -1,24 +1,19 @@
+import { Backdrop, Logo, Standalone } from "@openperf/deft";
 import type { ReactNode } from "react";
 
-import { AUTHORIZATION_STEP_COUNT } from "@/features/authorizations/constants";
-import { AuthorizationBridge } from "@/features/authorizations/widgets";
-import { StandaloneLayout } from "@/widgets/standalone-layout";
-
-import { useOAuthClientId } from "../../hooks";
+import { ThemeToggle } from "@/widgets/theme-toggle";
 
 interface AuthLayoutProps {
   children: ReactNode;
 }
 
-export const AuthLayout = ({ children }: AuthLayoutProps) => {
-  const clientId = useOAuthClientId();
-
-  return (
-    <StandaloneLayout
-      header={clientId ? <AuthorizationBridge clientId={clientId} /> : undefined}
-      steps={clientId ? { count: AUTHORIZATION_STEP_COUNT, current: 1 } : undefined}
-    >
-      {children}
-    </StandaloneLayout>
-  );
-};
+export const AuthLayout = ({ children }: AuthLayoutProps) => (
+  <Standalone.Root>
+    <Backdrop.Root />
+    <Standalone.Corner>
+      <ThemeToggle />
+    </Standalone.Corner>
+    <Logo.Particles className="h-44 w-screen shrink-0 self-center" />
+    {children}
+  </Standalone.Root>
+);

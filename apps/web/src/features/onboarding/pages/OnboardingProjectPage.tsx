@@ -9,6 +9,7 @@ import {
   DemoProjectDialog,
   type DemoProjectPayload,
 } from "@/features/projects/widgets";
+import { SignOutButton } from "@/widgets/sign-out-button";
 import { StandaloneLayout } from "@/widgets/standalone-layout";
 
 const route = getRouteApi("/onboarding/project");
@@ -20,7 +21,7 @@ export const OnboardingProjectPage = () => {
   const [demoDialog] = useState(() => Dialog.createHandle<DemoProjectPayload>());
 
   return (
-    <StandaloneLayout steps={{ count: 2, current: 2 }}>
+    <StandaloneLayout corner={<SignOutButton />} steps={{ count: 2, current: 2 }}>
       <Standalone.Heading
         description={t`A project gives you a DSN to point your app at. You can add more later.`}
         title={t`Create your first project`}

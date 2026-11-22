@@ -1,8 +1,10 @@
-import { SignInHeading, SignInMethods } from "../widgets";
+import { AuthPanel, SignInHeading, SignInMethods } from "../widgets";
 
 export const SignInPage = () => (
   <>
     <SignInHeading />
-    <SignInMethods />
+    <AuthPanel>
+      <SignInMethods />
+    </AuthPanel>
   </>
 );
