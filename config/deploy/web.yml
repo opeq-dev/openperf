@@ -20,8 +20,6 @@ builder:
   arch: amd64
   context: .
   dockerfile: apps/web/Dockerfile
-  secrets:
-    - GITHUB_TOKEN
 
 env:
   clear:

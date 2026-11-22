@@ -55,7 +55,7 @@ services:
         condition: service_healthy
 
   api:
-    build: { context: ../.., dockerfile: apps/api/Dockerfile, secrets: [GITHUB_TOKEN] }
+    build: { context: ../.., dockerfile: apps/api/Dockerfile }
     image: openperf-e2e/api
     command: ["sh", "-c", "bun dist/db/migrate.js && exec bun dist/main.js"]
     environment:
@@ -81,7 +81,7 @@ services:
       rustfs-bucket: { condition: service_completed_successfully }
 
   api-ingest:
-    build: { context: ../.., dockerfile: apps/api-ingest/Dockerfile, secrets: [GITHUB_TOKEN] }
+    build: { context: ../.., dockerfile: apps/api-ingest/Dockerfile }
     image: openperf-e2e/api-ingest
     command: ["sh", "-c", "bun dist/db/migrate.js && exec bun dist/main.js"]
     environment:
@@ -101,7 +101,7 @@ services:
       api: { condition: service_healthy }
 
   worker-errors:
-    build: { context: ../.., dockerfile: apps/worker-errors/Dockerfile, secrets: [GITHUB_TOKEN] }
+    build: { context: ../.., dockerfile: apps/worker-errors/Dockerfile }
     image: openperf-e2e/worker-errors
     environment:
       <<: *server-environment
@@ -120,7 +120,7 @@ services:
       api-ingest: { condition: service_healthy }
 
   worker-jobs:
-    build: { context: ../.., dockerfile: apps/worker-jobs/Dockerfile, secrets: [GITHUB_TOKEN] }
+    build: { context: ../.., dockerfile: apps/worker-jobs/Dockerfile }
     image: openperf-e2e/worker-jobs
     environment:
       <<: *server-environment
@@ -203,10 +203,6 @@ services:
       OPENPERF_PROJECT: ${E2E_PROJECT_ID:-}
       OPENPERF_RELEASE: ${E2E_RELEASE:-}
     command: ["sh", "-c", "npx openperf releases create && npx openperf sourcemaps upload dist"]
-
-secrets:
-  GITHUB_TOKEN:
-    environment: GITHUB_TOKEN
 
 volumes:
   postgres18-data:

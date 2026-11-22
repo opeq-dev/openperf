@@ -7,7 +7,7 @@ COPY --parents \
   apps/*/package.json \
   packages/*/package.json \
   ./
-RUN --mount=type=secret,id=GITHUB_TOKEN,env=GITHUB_TOKEN bun install --frozen-lockfile
+RUN bun install --frozen-lockfile
 
 COPY tsconfig.base.json ./
 COPY config config

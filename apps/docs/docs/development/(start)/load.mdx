@@ -4,7 +4,7 @@ description: Send OTLP traces, logs and errors to api-ingest with k6 and check t
 ---
 
 ```sh
-GITHUB_TOKEN=$(gh auth token) bun run test:load steady --rate 50 --duration 30
+bun run test:load steady --rate 50 --duration 30
 ```
 
 Needs [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) on the `PATH`. The run:
@@ -38,7 +38,7 @@ A step has a problem when a request fails, the service sheds one with `429` or `
 ## Errors
 
 ```sh
-GITHUB_TOKEN=$(gh auth token) bun run test:load steady --rate 50 --errors 20
+bun run test:load steady --rate 50 --errors 20
 ```
 
 - An error request is a logs request whose records have the severity `ERROR` and `exception.type`, `exception.message` and an `exception.stacktrace` of 21 V8 frames.
@@ -49,7 +49,7 @@ GITHUB_TOKEN=$(gh auth token) bun run test:load steady --rate 50 --errors 20
 ## Browser-like requests
 
 ```sh
-GITHUB_TOKEN=$(gh auth token) bun run test:load steady --rate 200 --errors 10 --batch 1
+bun run test:load steady --rate 200 --errors 10 --batch 1
 ```
 
 A browser SDK sends one to three rows per request. With `--batch 1` the cost of a request outweighs the cost of a row: authentication, the limiters, deduplication and the Redis round trips.
@@ -57,7 +57,7 @@ A browser SDK sends one to three rows per request. With `--batch 1` the cost of 
 ## API reads
 
 ```sh
-GITHUB_TOKEN=$(gh auth token) bun run test:load api --rate 20 --duration 30
+bun run test:load api --rate 20 --duration 30
 ```
 
 The run starts the same stack, then:

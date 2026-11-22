@@ -60,7 +60,6 @@ jobs:
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/openperf-${{ matrix.app }}:${{ matrix.tag || github.event.workflow_run.head_sha }}
           labels: service=${{ matrix.service }}
-          secrets: GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 

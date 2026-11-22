@@ -40,7 +40,6 @@ jobs:
     timeout-minutes: 30
     env:
       E2E_NODE_VERSION: ${{ inputs.node-version || '22' }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: useblacksmith/setup-docker-builder@9657a6e02ca6445e6d6ce5ffaf370f4828dea50d
