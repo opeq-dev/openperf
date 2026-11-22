@@ -18,7 +18,7 @@
     "@lingui/react": "catalog:",
     "@openperf/deft": "workspace:*",
     "@tabler/icons-react": "catalog:",
-    "blume": "2.2.4",
+    "blume": "2.2.7",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
