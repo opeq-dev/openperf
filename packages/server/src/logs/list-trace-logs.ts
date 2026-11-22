@@ -1,9 +1,4 @@
-import {
-  type QueryWindow,
-  readTextList,
-  readTraceRows,
-  type TelemetryContext,
-} from "../platform/clickhouse";
+import { type QueryWindow, readTraceRows, type TelemetryContext } from "../platform/clickhouse";
 import { LOG_COLUMNS } from "./constants";
 import { toLogEvent } from "./to-log-event";
 
@@ -20,15 +15,11 @@ export const listTraceLogs = async (params: ListTraceLogsParams) => {
     ...params,
     clickhouse: params.context.clickhouse,
     table: "logs",
-    columns: `${LOG_COLUMNS}, groupUniqArray(project_id) OVER () AS trace_project_ids`,
+    columns: LOG_COLUMNS,
     start: "timestamp",
     end: "timestamp",
     order: "timestamp ASC, id ASC",
   });
 
-  return {
-    logs: rows.map((row) => toLogEvent(row)),
-    ...stats,
-    projectIds: readTextList(rows[0]?.trace_project_ids),
-  };
+  return { logs: rows.map((row) => toLogEvent(row)), ...stats };
 };

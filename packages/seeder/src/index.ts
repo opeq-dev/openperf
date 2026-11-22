@@ -1,1 +1,1 @@
-export { seedDemoProject } from "./seed-demo-project";
+export { seedDemo } from "./seed-demo";

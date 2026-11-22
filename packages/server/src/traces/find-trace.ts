@@ -6,6 +6,7 @@ import {
   buildProjectFilter,
   readCount,
   readText,
+  readTextList,
   type TelemetryContext,
   TelemetryError,
 } from "../platform/clickhouse";
@@ -36,7 +37,8 @@ export const findTrace = async ({
   const [bounds] =
     projectIds.length > 0
       ? await context.clickhouse.read(
-          `SELECT count() AS days, min(first_seen) AS first_seen, max(last_seen) AS last_seen
+          `SELECT count() AS days, min(first_seen) AS first_seen, max(last_seen) AS last_seen,
+             groupUniqArray(project_id) AS project_ids
            FROM trace_index
            WHERE ${scope.sql} AND trace_id = {traceId:String}`,
           { ...scope.parameters, traceId },
@@ -78,6 +80,7 @@ export const findTrace = async ({
 
   return {
     traceId,
+    projectIds: readTextList(bounds.project_ids),
     startTime: new Date(startTime).toISOString(),
     endTime: new Date(endTime).toISOString(),
     durationMs: endTime - startTime,
@@ -86,7 +89,6 @@ export const findTrace = async ({
     spans: spans.spans,
     logs: logs.logs,
     logCount: logs.total,
-    logProjectIds: logs.projectIds,
     errors: errors.errors.map((error) =>
       Object.assign(error, {
         groupId: groupIds.get(getGroupKey(error.projectId, error.fingerprint)) ?? null,

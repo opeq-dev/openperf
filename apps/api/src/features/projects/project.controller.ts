@@ -33,8 +33,8 @@ export class ProjectController {
   @Access("write")
   @AllowApiToken(false)
   @Post("demo")
-  @ApiResult(projectSummaryResponse, 201)
-  async createDemo(@Actor() actor: UserActor): Promise<ProjectSummary> {
+  @ApiResult(z.array(projectSummaryResponse), 201)
+  async createDemo(@Actor() actor: UserActor): Promise<ProjectSummary[]> {
     return this.projects.createDemo(actor);
   }
 

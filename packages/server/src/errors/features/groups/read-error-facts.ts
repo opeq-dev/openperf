@@ -33,7 +33,7 @@ const findSampleSignature = async ({ context, projectId, fingerprint }: ReadErro
        toUnixTimestamp64Micro(max(timestamp)) AS sample_us,
        count() AS hits
      FROM (
-       SELECT id, timestamp, environment, service_name, transaction,
+       SELECT id, timestamp, environment, transaction,
          resource_attributes[{releaseKey:String}] AS release,
          attributes[{browserKey:String}] AS browser,
          attributes[{osKey:String}] AS os,
@@ -44,7 +44,7 @@ const findSampleSignature = async ({ context, projectId, fingerprint }: ReadErro
        ORDER BY timestamp DESC
        LIMIT {limit:UInt32}
      )
-     GROUP BY environment, service_name, transaction, release, browser, os, device
+     GROUP BY environment, transaction, release, browser, os, device
      ORDER BY hits DESC, sample_us DESC
      LIMIT 1`,
     parameters: {
@@ -79,7 +79,6 @@ export const readErrorFacts = async ({
     context.clickhouse.read(
       `SELECT
        sum(cnt) AS total,
-       groupUniqArray(service_name) AS services,
        groupUniqArray(environment) AS environments,
        uniqCombinedMerge(12)(users_state) AS users,
        max(last_seen) AS latest_at
@@ -93,7 +92,7 @@ export const readErrorFacts = async ({
   const summary = summaryRows[0];
 
   if (!summary || readCount(summary.total) === 0) {
-    return { count: 0, services: [], environments: [], users: 0, lastSeenAt: null, sample: null };
+    return { count: 0, environments: [], users: 0, lastSeenAt: null, sample: null };
   }
 
   const sampleRows = await context.clickhouse.read(
@@ -120,7 +119,6 @@ export const readErrorFacts = async ({
 
   return {
     count: readCount(summary.total),
-    services: readTextList(summary.services),
     environments: readTextList(summary.environments).toSorted(),
     users: readCount(summary.users),
     lastSeenAt: readIsoTime(summary.latest_at),

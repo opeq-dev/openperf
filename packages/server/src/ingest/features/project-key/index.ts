@@ -1,3 +1,4 @@
+export { createDsn } from "./create-dsn";
 export { createProjectKeyResolver } from "./create-project-key-resolver";
 export { getIngestKey } from "./get-ingest-key";
 export { invalidateProjectKey } from "./invalidate-project-key";

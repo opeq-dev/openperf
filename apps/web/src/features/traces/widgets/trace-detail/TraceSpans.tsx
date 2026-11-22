@@ -4,7 +4,7 @@ import { Block } from "@openperf/deft";
 import type { TraceDetail } from "@/libs/api";
 import { useOrganization } from "@/providers/organization-provider";
 
-import { TraceServices } from "./TraceServices";
+import { TraceProjects } from "./TraceProjects";
 import { TraceTree } from "./TraceTree";
 
 interface TraceSpansProps {
@@ -19,7 +19,7 @@ export const TraceSpans = ({ onSelect, selectedSpanId, trace }: TraceSpansProps)
 
   return (
     <Block.Root aria-label={t`Spans`}>
-      <TraceServices trace={trace} />
+      <TraceProjects projects={projects} trace={trace} />
       <TraceTree
         onSelect={onSelect}
         projects={projects}

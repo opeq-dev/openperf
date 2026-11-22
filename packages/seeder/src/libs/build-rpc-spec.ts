@@ -1,3 +1,4 @@
+import type { DemoService } from "@openperf/server/ingest";
 import {
   ATTR_RPC_METHOD,
   ATTR_RPC_SYSTEM_NAME,
@@ -8,11 +9,11 @@ import { createDbChildren } from "./create-db-children";
 import { createSpanDraft } from "./create-span-draft";
 import { generateRandomHex } from "./generate-random-hex";
 import type { RpcTemplate } from "./server-routes";
-import type { ChildSpec, SpanCommon } from "./types";
+import type { ChildSpec, SeedResource, SpanCommon } from "./types";
 
 interface BuildRpcSpecParams {
   common: SpanCommon;
-  resourceFor: (service: string) => Record<string, string>;
+  resourceFor: (service: DemoService) => SeedResource;
   rpc: RpcTemplate;
 }
 

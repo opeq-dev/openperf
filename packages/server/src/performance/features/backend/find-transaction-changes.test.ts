@@ -8,7 +8,6 @@ const summary = (fields: Partial<TransactionListItem>): TransactionListItem => (
   transaction: "GET /users",
   op: "http.server",
   platform: "server",
-  serviceName: "api",
   count: 1000,
   perMinute: 10,
   p50: 50,

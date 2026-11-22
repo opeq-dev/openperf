@@ -2,9 +2,9 @@ import type { I18n } from "@lingui/core";
 import { Trans } from "@lingui/react/macro";
 import { type DataTableColumnDef, Dot } from "@openperf/deft";
 
-import { ProjectAvatar } from "@/components/project-avatar";
 import { severityLabels, severityTones } from "@/components/severity";
 import type { LogEvent, ProjectSummary } from "@/libs/api";
+import { createProjectColumn } from "@/libs/columns";
 import { formatClockTime } from "@/libs/format";
 import type { useDateTimeOptions } from "@/providers/preferences-provider";
 
@@ -45,21 +45,7 @@ export const createLogColumns = ({
     ),
     meta: { kind: "title", weight: "regular" },
   },
-  {
-    id: "project",
-    header: () => <Trans>Project</Trans>,
-    cell: ({ row }) => {
-      const summary = project(row.original.projectId);
-
-      return (
-        <>
-          {summary && <ProjectAvatar project={summary} />}
-          <span className="truncate">{summary?.name ?? row.original.serviceName}</span>
-        </>
-      );
-    },
-    meta: { priority: "low", tone: "icon", width: 140 },
-  },
+  createProjectColumn(project),
   {
     id: "timestamp",
     header: () => <Trans>Time</Trans>,

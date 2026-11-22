@@ -1,4 +1,0 @@
-servers:
-  worker:
-    hosts:
-      - 203.0.113.20

@@ -7,7 +7,6 @@ export const transactionSummarySchema = z
     transaction: z.string(),
     op: z.string(),
     platform: platformSchema,
-    serviceName: z.string(),
     count: z.number().int(),
     perMinute: z.number(),
     failureRate: z.number(),

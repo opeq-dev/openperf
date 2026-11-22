@@ -16,7 +16,6 @@ const rows = Array.from({ length: ERRORS }, (_, error) =>
       id: error.toString(16).padStart(26, "0"),
       projectId: `project-${error % PROJECTS}`,
       fingerprint: (error % FINGERPRINTS).toString(16).padStart(64, "0"),
-      serviceName: "checkout",
       platform: "server",
       message: `Cannot read properties of undefined (reading 'total') for order ${error}`,
       culprit: `handler0 (/app/src/orders/step-${error % FINGERPRINTS}.ts)`,

@@ -78,7 +78,6 @@ export const normalizeLogs = (document: IExportLogsServiceRequest, options?: Nor
           severityNumber,
           body,
           environment: resource.environment,
-          serviceName: resource.serviceName,
           platform: resource.platform,
           traceId,
           spanId,

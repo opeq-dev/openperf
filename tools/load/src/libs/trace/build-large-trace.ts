@@ -52,7 +52,6 @@ export const buildLargeTrace = ({ endMs, runId, spanCount }: BuildLargeTracePara
       {
         resource: {
           attributes: [
-            { key: "service.name", value: toText("load") },
             { key: "deployment.environment.name", value: toText("load") },
             { key: RUN_ATTRIBUTE, value: toText(runId) },
           ],

@@ -33,7 +33,6 @@ describe("buildResourceContext", () => {
     expect(buildResourceContext(undefined)).toEqual({
       values: {},
       environment: "default",
-      serviceName: "unknown",
       platform: "server",
     });
   });

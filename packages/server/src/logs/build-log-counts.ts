@@ -28,7 +28,6 @@ export const buildLogCounts = ({
       buildProjectFilter(projectIds),
       buildHourBetween(),
       buildInFilter({ column: "environment", values: filter.environment }),
-      buildInFilter({ column: "service_name", values: filter.service }),
     ]);
 
     return {

@@ -23,7 +23,6 @@ x-server-healthcheck: &server-healthcheck
   retries: 60
 
 x-app-environment: &app-environment
-  OPENPERF_DSN: ${E2E_SERVER_DSN:-}
   OPENPERF_ENVIRONMENT: e2e
   OPENPERF_RELEASE: ${E2E_RELEASE:-}
 
@@ -146,7 +145,7 @@ services:
     image: openperf-e2e/node-app
     environment:
       <<: *app-environment
-      OTEL_SERVICE_NAME: e2e-node
+      OPENPERF_DSN: ${E2E_NODE_DSN:-}
       BUN_APP_URL: http://bun-app:3000
     ports: ["127.0.0.1:14201:3000"]
     healthcheck:
@@ -168,7 +167,7 @@ services:
     image: openperf-e2e/bun-app
     environment:
       <<: *app-environment
-      OTEL_SERVICE_NAME: e2e-bun
+      OPENPERF_DSN: ${E2E_BUN_DSN:-}
     ports: ["127.0.0.1:14202:3000"]
     healthcheck:
       <<: *server-healthcheck
@@ -200,7 +199,7 @@ services:
     environment:
       OPENPERF_URL: http://api:4000
       OPENPERF_AUTH_TOKEN: ${E2E_API_TOKEN:-}
-      OPENPERF_PROJECT: ${E2E_PROJECT_ID:-}
+      OPENPERF_PROJECT: ${E2E_BROWSER_PROJECT_ID:-}
       OPENPERF_RELEASE: ${E2E_RELEASE:-}
     command: ["sh", "-c", "npx openperf releases create && npx openperf sourcemaps upload dist"]
 

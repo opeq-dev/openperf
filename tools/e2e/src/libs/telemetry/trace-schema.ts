@@ -7,7 +7,7 @@ export const traceSchema = z.object({
     z.object({
       name: z.string(),
       kind: z.string(),
-      serviceName: z.string(),
+      projectId: z.string(),
       environment: z.string(),
       httpRoute: z.string().nullable(),
       httpStatusCode: z.number().nullable(),
@@ -15,7 +15,7 @@ export const traceSchema = z.object({
       resourceAttributes: z.record(z.string(), z.string()),
     }),
   ),
-  logs: z.array(z.object({ body: z.string(), serviceName: z.string() })),
+  logs: z.array(z.object({ body: z.string(), projectId: z.string() })),
   errors: z.array(errorEventSchema.extend({ groupId: z.string().nullable() })),
 });
 

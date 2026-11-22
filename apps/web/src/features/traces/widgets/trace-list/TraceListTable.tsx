@@ -29,7 +29,7 @@ export const TraceListTable = ({ pending, projects, rows }: TraceListTableProps)
         title: <Trans>No traces match these filters</Trans>,
         description: <Trans>Widen the time range or clear some search conditions.</Trans>,
       }}
-      getRowId={(trace) => `${trace.projectId}:${trace.traceId}`}
+      getRowId={(trace) => trace.traceId}
       link={(trace) => ({ render: buildTraceLink({ traceId: trace.traceId }) })}
       loadingRows={12}
       pending={pending}

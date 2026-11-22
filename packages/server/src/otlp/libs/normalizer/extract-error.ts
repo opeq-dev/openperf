@@ -93,7 +93,6 @@ export const extractError = ({
     }),
     timestamp,
     environment: context.environment,
-    serviceName: context.serviceName,
     platform: context.platform,
     level,
     handled: typeof handled === "boolean" ? handled : null,

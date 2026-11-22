@@ -129,7 +129,7 @@ export const createServerTransaction = (
       traceId,
       rootSpanId,
       transaction: `${params.route.method} ${params.route.route}`,
-      serviceName: params.route.service,
+      service: params.route.service,
       environment: params.environment,
       platform: "server",
       user: params.user,

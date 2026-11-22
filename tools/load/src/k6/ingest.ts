@@ -61,7 +61,6 @@ const toText = (value: string) => ({ stringValue: value });
 
 const resource = {
   attributes: [
-    { key: "service.name", value: toText("load") },
     { key: "deployment.environment.name", value: toText("load") },
     { key: __ENV.LOAD_RUN_ATTRIBUTE, value: toText(__ENV.LOAD_RUN_ID ?? "") },
   ],

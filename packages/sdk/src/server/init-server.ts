@@ -1,6 +1,5 @@
 import {
   ATTR_DEPLOYMENT_ENVIRONMENT_NAME,
-  ATTR_SERVICE_NAME,
   ATTR_SERVICE_VERSION,
 } from "@openperf/shared/attributes";
 import { logs, trace } from "@opentelemetry/api";
@@ -114,7 +113,6 @@ export const initServer = ({
           return {
             attributes: compactAttributes({
               [ATTR_DEPLOYMENT_ENVIRONMENT_NAME]: resolved.environment,
-              [ATTR_SERVICE_NAME]: resolved.serviceName,
               [ATTR_SERVICE_VERSION]: resolved.release,
             }),
           };

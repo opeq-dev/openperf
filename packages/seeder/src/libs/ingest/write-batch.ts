@@ -21,7 +21,6 @@ interface WriteBatchParams {
   batch: NormalizedBatch;
   connection: ClickhouseConnection;
   database: Database;
-  projectId: string;
   resolver: null | SourceMapResolver;
   shape?: TableShape | undefined;
 }
@@ -31,9 +30,7 @@ export const writeBatch = async (params: WriteBatchParams): Promise<WrittenBatch
   const groups = new Map<string, WrittenBatch["groups"][number]>();
 
   const prepared = await processErrorIntake({
-    rows: params.batch.errors.map((error) =>
-      Object.assign({}, error, { projectId: params.projectId }),
-    ),
+    rows: params.batch.errors,
     resolver: params.resolver,
     signal: AbortSignal.timeout(SYMBOLICATION_TIMEOUT_MS * 6),
     timeoutMs: SYMBOLICATION_TIMEOUT_MS,
@@ -56,11 +53,11 @@ export const writeBatch = async (params: WriteBatchParams): Promise<WrittenBatch
   await Promise.all([
     insert(
       "spans",
-      params.batch.spans.map((span) => serializeSpan({ ...span, projectId: params.projectId })),
+      params.batch.spans.map((span) => serializeSpan(span)),
     ),
     insert(
       "logs",
-      params.batch.logs.map((log) => serializeLog({ ...log, projectId: params.projectId })),
+      params.batch.logs.map((log) => serializeLog(log)),
     ),
     ...prepared.map((item) => insert(item.table, item.rows)),
   ]);

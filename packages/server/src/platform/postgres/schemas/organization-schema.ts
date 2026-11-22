@@ -1,5 +1,4 @@
 import { type InboundFilter, inboundFilters } from "@openperf/shared";
-import { sql } from "drizzle-orm";
 import {
   boolean,
   index,
@@ -47,9 +46,6 @@ export const project = pgTable(
   (table) => [
     uniqueIndex("project_organization_slug_unique").on(table.organizationId, table.slug),
     uniqueIndex("project_dsn_unique").on(table.dsn),
-    uniqueIndex("project_organization_demo_unique")
-      .on(table.organizationId)
-      .where(sql`${table.demo} IS NOT NULL`),
   ],
 );
 

@@ -164,7 +164,7 @@ export const createPageView = (
       traceId,
       rootSpanId: pageloadSpanId,
       transaction: params.route.transaction,
-      serviceName: "web",
+      service: "web",
       environment: params.environment,
       platform: "browser",
       user: params.user,

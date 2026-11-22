@@ -319,10 +319,6 @@ msgid "90 days before"
 msgstr "90 days before"
 
 #: src/libs/api/apiErrorMessages.ts
-msgid "A demo project can only be created in an organization without projects"
-msgstr "A demo project can only be created in an organization without projects"
-
-#: src/libs/api/apiErrorMessages.ts
 msgid "A failure rate threshold is a percentage from 0 to 100"
 msgstr "A failure rate threshold is a percentage from 0 to 100"
 
@@ -1189,8 +1185,8 @@ msgid "Could not create the account. Try again."
 msgstr "Could not create the account. Try again."
 
 #: src/features/projects/hooks/useDemoProjectCreate.ts
-msgid "Could not create the demo project"
-msgstr "Could not create the demo project"
+msgid "Could not create the demo projects"
+msgstr "Could not create the demo projects"
 
 #: src/features/errors/hooks/useErrorIssueManager.ts
 msgid "Could not create the issue"
@@ -1413,8 +1409,8 @@ msgid "Couldn't load the invitation"
 msgstr "Couldn't load the invitation"
 
 #: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
-msgid "Couldn't prepare the demo project"
-msgstr "Couldn't prepare the demo project"
+msgid "Couldn't prepare the demo projects"
+msgstr "Couldn't prepare the demo projects"
 
 #: src/features/auth/libs/getSocialSignInErrorMessage.ts
 msgid "Couldn't sign in. Try again or choose another way."
@@ -1423,10 +1419,6 @@ msgstr "Couldn't sign in. Try again or choose another way."
 #: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
 msgid "Create"
 msgstr "Create"
-
-#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
-msgid "Create a demo project"
-msgstr "Create a demo project"
 
 #: src/features/alerts/widgets/rule-form/AlertRuleCreator.tsx
 #: src/features/performance/widgets/transaction-detail/TransactionActions.tsx
@@ -1444,6 +1436,10 @@ msgstr "Create an organization"
 #: src/features/projects/widgets/demo-project/DemoProjectButton.tsx
 msgid "Create demo"
 msgstr "Create demo"
+
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+msgid "Create demo projects"
+msgstr "Create demo projects"
 
 #: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
 #: src/features/errors/components/error-menu/ErrorMenu.tsx
@@ -1604,6 +1600,10 @@ msgstr "Deletes all its data. This can't be undone."
 #: src/features/settings/widgets/project/ProjectsSection.tsx
 msgid "Demo"
 msgstr "Demo"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Demo projects can only be created in an organization without projects"
+msgstr "Demo projects can only be created in an organization without projects"
 
 #: src/features/authorizations/pages/AuthorizationConsentPage.tsx
 msgid "Deny"
@@ -2328,10 +2328,6 @@ msgstr "It can no longer be used to sign in."
 #: src/features/alerts/hooks/useAlertRuleUpdate.ts
 msgid "It checks its condition again."
 msgstr "It checks its condition again."
-
-#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
-msgid "It has no DSN and no alert rules. Delete it any time in its settings."
-msgstr "It has no DSN and no alert rules. Delete it any time in its settings."
 
 #: src/features/errors/pages/ErrorPageFallback.tsx
 msgid "It has no occurrences."
@@ -3383,12 +3379,10 @@ msgstr "Profile saved"
 #: src/features/alerts/widgets/rule-form/AlertRuleGeneralFields.tsx
 #: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
 #: src/features/errors/widgets/error-sidebar/ErrorSidebarProject.tsx
-#: src/features/logs/widgets/log-list/createLogColumns.tsx
 #: src/features/releases/widgets/release-detail/createProjectHealthColumns.tsx
 #: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
 #: src/features/settings/widgets/project/NewProjectForm.tsx
 #: src/features/source-control/widgets/settings/CodeMappingDialog.tsx
-#: src/features/traces/widgets/trace-detail/TraceSidebar.tsx
 #: src/libs/columns/createProjectColumn.tsx
 #: src/libs/page-query/constants.ts
 msgid "Project"
@@ -3424,6 +3418,7 @@ msgstr "Project saved"
 #: src/features/settings/pages/SettingsNewProjectPage.tsx
 #: src/features/settings/pages/SettingsProjectPage.tsx
 #: src/features/settings/pages/SettingsProjectsPage.tsx
+#: src/features/traces/widgets/trace-detail/TraceSidebar.tsx
 #: src/widgets/settings-shell/SettingsShell.tsx
 msgid "Projects"
 msgstr "Projects"
@@ -3708,8 +3703,8 @@ msgid "Run both commands in a terminal."
 msgstr "Run both commands in a terminal."
 
 #: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
-msgid "Sample data could not be generated. Delete the demo project under Settings → Projects and try again later."
-msgstr "Sample data could not be generated. Delete the demo project under Settings → Projects and try again later."
+msgid "Sample data could not be generated. Delete the demo projects under Settings → Projects and try again later."
+msgstr "Sample data could not be generated. Delete the demo projects under Settings → Projects and try again later."
 
 #: src/features/performance/widgets/dependency-detail/DependencySamples.tsx
 msgid "Samples"
@@ -4365,6 +4360,10 @@ msgstr "Theme"
 msgid "Theme, language and date format in this browser."
 msgstr "Theme, language and date format in this browser."
 
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+msgid "They have no DSN and no alert rules. Delete them any time in their settings."
+msgstr "They have no DSN and no alert rules. Delete them any time in their settings."
+
 #. placeholder {0}: organization.name
 #: src/features/settings/widgets/members/MembersSection.tsx
 msgid "They lose access to {0} right away."
@@ -4547,8 +4546,8 @@ msgid "Three days of sample errors, traces and logs. No app needed."
 msgstr "Three days of sample errors, traces and logs. No app needed."
 
 #: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
-msgid "Three days of telemetry from a demo shop, to look around before you connect your app."
-msgstr "Three days of telemetry from a demo shop, to look around before you connect your app."
+msgid "Three days of telemetry from a demo shop, one project per service, to look around before you connect your app."
+msgstr "Three days of telemetry from a demo shop, one project per service, to look around before you connect your app."
 
 #: src/features/alerts/widgets/rule-form/AlertRuleThresholdFields.tsx
 msgid "Threshold"

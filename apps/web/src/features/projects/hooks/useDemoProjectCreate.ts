@@ -12,7 +12,7 @@ export const useDemoProjectCreate = () => {
       return data;
     },
     meta: {
-      errorTitle: t`Could not create the demo project`,
+      errorTitle: t`Could not create the demo projects`,
       refetches: matchOperation("projectFindAll"),
     },
   });

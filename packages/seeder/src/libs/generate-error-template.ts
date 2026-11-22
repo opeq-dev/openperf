@@ -235,7 +235,7 @@ export const generateErrorTemplate = (index: number): ErrorTemplate => {
 
   const service = browser
     ? "web"
-    : faker.helpers.arrayElement(["api", "orders", "payments", "worker"]);
+    : faker.helpers.arrayElement(["api", "orders", "payments", "worker"] as const);
 
   const type = faker.helpers.arrayElement(browser ? browserTypes : serverTypes);
   const message = fillMessage(faker.helpers.arrayElement(messageTemplates));

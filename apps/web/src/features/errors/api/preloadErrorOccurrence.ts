@@ -25,7 +25,6 @@ export const preloadErrorOccurrence = async (params: PreloadErrorOccurrenceParam
       .query(
         traceFindOneOptions({
           path: { traceId: navigation.occurrence.traceId },
-          query: { projectIds: [navigation.occurrence.projectId] },
         }),
       )
       .catch(() => undefined);

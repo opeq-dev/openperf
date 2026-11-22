@@ -34,7 +34,7 @@ export class EnvironmentService {
       projectIds.length === 0
         ? []
         : this.cache.read({
-            ...buildRollupValues({ column: "environment", projectIds }),
+            ...buildRollupValues(projectIds),
             projectIds,
             window: this.cache.resolveWindow({ from, to }),
           }),

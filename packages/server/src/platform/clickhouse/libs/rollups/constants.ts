@@ -14,7 +14,7 @@ export const transactionsHourly: Rollup = {
   time: "start_time",
   filter: "is_transaction AND transaction != ''",
   columns: {
-    ...dimensions("project_id", "platform", "transaction", "op", "environment", "service_name"),
+    ...dimensions("project_id", "platform", "transaction", "op", "environment"),
     total: "count()",
     failures: "countIf(status = 'error')",
     duration_sum: "sum(duration_ns)",
@@ -156,7 +156,7 @@ export const errorGroupStatsHourly: Rollup = {
   source: "error_events",
   time: "timestamp",
   columns: {
-    ...dimensions("project_id", "fingerprint", "environment", "service_name", "version"),
+    ...dimensions("project_id", "fingerprint", "environment", "version"),
     cnt: "count()",
     users_state: "uniqCombinedStateIf(12)(user_id, user_id != '')",
     first_seen: "min(timestamp)",

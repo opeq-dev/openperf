@@ -3,7 +3,7 @@ import type { AuditActor } from "@openperf/server/audit";
 import type { ClickhouseConnection } from "@openperf/server/clickhouse";
 import { updateErrorGroupStatus } from "@openperf/server/errors";
 import { type Database, errorGroup } from "@openperf/server/postgres";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, inArray } from "drizzle-orm";
 
 import type { TriageAction } from "./types";
 
@@ -14,7 +14,7 @@ interface ApplyTriageActionParams {
   database: Database;
   fingerprints: ReadonlyMap<string, string>;
   organizationId: string;
-  projectId: string;
+  projectIds: readonly string[];
 }
 
 export const applyTriageAction = async (params: ApplyTriageActionParams) => {
@@ -29,7 +29,7 @@ export const applyTriageAction = async (params: ApplyTriageActionParams) => {
     .from(errorGroup)
     .where(
       and(
-        eq(errorGroup.projectId, params.projectId),
+        inArray(errorGroup.projectId, params.projectIds),
         inArray(errorGroup.fingerprint, fingerprints),
       ),
     );
@@ -48,7 +48,7 @@ export const applyTriageAction = async (params: ApplyTriageActionParams) => {
     clickhouse: params.connection,
     database: params.database,
     ids: groups.map((group) => group.id),
-    projectIds: [params.projectId],
+    projectIds: [...params.projectIds],
     status: params.action.status,
     now: new Date(params.action.atMs),
   });

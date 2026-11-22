@@ -1,14 +1,15 @@
 import type { HTMLAttributes } from "react";
+import type { VariantProps } from "tailwind-variants";
 
 import { cn } from "../../libs/tailwind";
+import { waterfallSummaryStyles } from "./waterfallSummaryStyles";
 
 export interface WaterfallSummaryProps extends HTMLAttributes<HTMLDivElement> {
   errorAt?: number;
   segments: WaterfallSummarySegment[];
 }
 
-export interface WaterfallSummarySegment {
-  className?: string;
+export interface WaterfallSummarySegment extends VariantProps<typeof waterfallSummaryStyles> {
   duration: number;
   id: string;
 }
@@ -29,12 +30,7 @@ export const WaterfallSummary = ({
     >
       {segments.map((segment) => (
         <div
-          className={cn(
-            "h-full",
-            "first:rounded-l-full",
-            "last:rounded-r-full",
-            segment.className ?? "bg-chart-trend",
-          )}
+          className={waterfallSummaryStyles({ tone: segment.tone })}
           key={segment.id}
           style={{ flexGrow: segment.duration }}
         />

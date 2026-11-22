@@ -2,10 +2,10 @@ import type { NormalizedError, NormalizedLog, NormalizedSpan } from "@openperf/s
 import type { errorGroup } from "@openperf/server/postgres";
 
 export interface NormalizedBatch {
-  errors: NormalizedError[];
-  logs: NormalizedLog[];
+  errors: Routed<NormalizedError>[];
+  logs: Routed<NormalizedLog>[];
   rejected: number;
-  spans: NormalizedSpan[];
+  spans: Routed<NormalizedSpan>[];
 }
 
 export interface WrittenBatch {
@@ -15,3 +15,5 @@ export interface WrittenBatch {
   logs: number;
   spans: number;
 }
+
+type Routed<Item> = { projectId: string } & Item;

@@ -207,31 +207,33 @@ const writeLocalEnv = (worktreeId: string, redis: number) => {
   });
 };
 
-const seedProject = async (projectId: string, days: number) => {
-  const result = await $`bun run seed --project ${projectId} --days ${days}`
+const seedOrganization = async (organizationId: string, days: number) => {
+  const result = await $`bun run seed --organization ${organizationId} --days ${days}`
     .cwd(join(top, "packages/seeder"))
     .quiet()
     .nothrow();
   const output = `${result.stdout.toString()}${result.stderr.toString()}`.trim().split("\n");
   console.log(
     result.exitCode === 0
-      ? `  ${output.find((line) => line.startsWith("Seeded")) ?? projectId}`
-      : `  Could not seed ${projectId}: ${output.at(-1)}`,
+      ? `  ${output.find((line) => line.startsWith("Seeded")) ?? organizationId}`
+      : `  Could not seed ${organizationId}: ${output.at(-1)}`,
   );
 };
 
-const seedProjects = async (database: string, options: SeedOptions) => {
-  const projects = new SQL(withPath(env.DATABASE_URL ?? "", `/${database}`));
-  const rows = await projects<{ id: string }[]>`SELECT id FROM project ORDER BY created_at`;
-  await projects.close();
-  console.log(`Seeding ${rows.length} project(s) with demo telemetry...`);
+const seedOrganizations = async (database: string, options: SeedOptions) => {
+  const organizations = new SQL(withPath(env.DATABASE_URL ?? "", `/${database}`));
+  const rows = await organizations<
+    { id: string }[]
+  >`SELECT id FROM organization ORDER BY created_at`;
+  await organizations.close();
+  console.log(`Seeding ${rows.length} organization(s) with demo telemetry...`);
   const batches = Array.from({ length: Math.ceil(rows.length / options.concurrency) }, (_, index) =>
     rows.slice(index * options.concurrency, (index + 1) * options.concurrency),
   );
   await batches.reduce(
     async (previous, batch) =>
       previous.then(async () => {
-        await Promise.all(batch.map(async (row) => seedProject(row.id, options.days)));
+        await Promise.all(batch.map(async (row) => seedOrganization(row.id, options.days)));
       }),
     Promise.resolve(),
   );
@@ -252,7 +254,7 @@ const setup = async (worktreeId: string, seed: null | SeedOptions) => {
     `SELECT count() > 0 FROM system.parts WHERE active AND rows > 0 AND database = '${database}' AND table != 'schema_migrations'`,
   );
   if (seed && seeded !== "1") {
-    await seedProjects(database, seed);
+    await seedOrganizations(database, seed);
   }
   console.log(`
 Worktree ${worktreeId} is ready.

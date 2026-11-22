@@ -8,7 +8,6 @@ export const buildTestErrorEvent = (overrides: Partial<ErrorEvent> = {}): ErrorE
   fingerprint: "minified",
   timestamp: "2026-09-01T10:00:00.000Z",
   environment: "production",
-  serviceName: "web",
   platform: "browser",
   level: "error",
   handled: false,

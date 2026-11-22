@@ -3,6 +3,7 @@ import type { Database } from "@openperf/server/postgres";
 
 import { buildTelemetrySample } from "../libs/build-telemetry-sample";
 import { normalizeBatch, writeBatch } from "../libs/ingest";
+import { mapSeedProjects } from "../libs/testing";
 
 interface SeedTestTelemetryParams {
   clickhouse: ClickhouseConnection;
@@ -23,9 +24,12 @@ export const seedTestTelemetry = async ({
   const written = await writeBatch({
     connection: clickhouse,
     database,
-    projectId,
     resolver: null,
-    batch: normalizeBatch({ draft: sample.draft, projectId, nowMs: Date.now() }),
+    batch: normalizeBatch({
+      draft: sample.draft,
+      projects: mapSeedProjects(projectId),
+      nowMs: Date.now(),
+    }),
   });
   const [group] = written.groups;
 

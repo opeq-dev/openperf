@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker/locale/en";
+import type { DemoService } from "@openperf/server/ingest";
 import {
   ATTR_DB_OPERATION_NAME,
   ATTR_DB_SYSTEM_NAME,
@@ -17,7 +18,7 @@ import { createSpanDraft } from "./create-span-draft";
 import { generateRandomHex } from "./generate-random-hex";
 import { pickChildOutcome } from "./pick-child-outcome";
 import type { ServerRouteTemplate } from "./server-routes";
-import type { ChildSpec, SpanCommon, SpanDraft } from "./types";
+import type { ChildSpec, SeedResource, SpanCommon, SpanDraft } from "./types";
 
 const cacheKeyOf = (name: string) =>
   (name.split(" ")[1] ?? name).replace(":id", `:${faker.number.int({ min: 1, max: 999 })}`);
@@ -100,7 +101,7 @@ interface CreateChildSpansParams {
   common: SpanCommon;
   durationMs: number;
   incident: boolean;
-  resourceFor: (service: string) => Record<string, string>;
+  resourceFor: (service: DemoService) => SeedResource;
   rootSpanId: string;
   route: ServerRouteTemplate;
   startMs: number;

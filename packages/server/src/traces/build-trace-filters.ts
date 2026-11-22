@@ -46,7 +46,7 @@ export const buildTraceFilters = ({ projectIds, filter }: BuildTraceFiltersParam
       buildProjectFilter(projectIds),
       spans
         ? {
-            sql: `(project_id, trace_id) IN (SELECT project_id, trace_id FROM spans WHERE ${spans.sql})`,
+            sql: `trace_id IN (SELECT trace_id FROM spans WHERE ${spans.sql})`,
             parameters: spans.parameters,
           }
         : null,
@@ -65,10 +65,10 @@ export const buildTraceFilters = ({ projectIds, filter }: BuildTraceFiltersParam
             parameters: { platform: filter.platform },
           }
         : null,
-      filter.service?.length
+      filter.projectIds?.length
         ? {
-            sql: "hasAny(services, {service:Array(String)})",
-            parameters: { service: filter.service },
+            sql: "hasAny(project_ids, {selectedProjectIds:Array(String)})",
+            parameters: { selectedProjectIds: filter.projectIds },
           }
         : null,
       filter.errorsOnly ? { sql: "error_count > 0", parameters: {} } : null,
@@ -91,7 +91,7 @@ export const buildTraceFilters = ({ projectIds, filter }: BuildTraceFiltersParam
       ...(filter.errorsOnly ? ["sum(error_count) AS error_count"] : []),
       ...(filter.environment?.length ? ["groupUniqArrayArray(environments) AS environments"] : []),
       ...(filter.platform?.length ? ["groupUniqArrayArray(platforms) AS platforms"] : []),
-      ...(filter.service?.length ? ["groupUniqArrayArray(services) AS services"] : []),
+      ...(filter.projectIds?.length ? ["groupUniqArray(project_id) AS project_ids"] : []),
       ...(search ? ["groupUniqArrayArray(names) AS names"] : []),
     ],
   };

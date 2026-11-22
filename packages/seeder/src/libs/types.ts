@@ -1,3 +1,4 @@
+import type { DemoService } from "@openperf/server/ingest";
 import type { RequestContext, SpanKind } from "@openperf/server/otlp";
 import type { Platform, Severity } from "@openperf/shared";
 
@@ -41,7 +42,7 @@ export interface ErrorOccurrence {
   message: string;
   requestId: string;
   sample: null | TrafficSample;
-  serviceName: string;
+  service: DemoService;
   stack: null | string;
   user: null | ScenarioUser;
 }
@@ -50,7 +51,7 @@ export interface LogDraft {
   attributes: Attributes;
   body: string;
   observedMs: number;
-  resource: Record<string, string>;
+  resource: SeedResource;
   scope: string;
   severity: Severity;
   spanId: null | string;
@@ -117,8 +118,15 @@ export type SeedProgress =
       to: Date;
       type: "batch";
     }
-  | { projectId: string; type: "reset" }
+  | { projects: number; type: "reset" }
   | { rows: number; type: "estimate" };
+
+export type SeedProjects = Record<DemoService, string>;
+
+export interface SeedResource {
+  attributes: Record<string, string>;
+  service: DemoService;
+}
 
 export interface SeedSummary {
   days: number;
@@ -126,9 +134,9 @@ export interface SeedSummary {
   groups: number;
   ignored: number;
   logs: number;
+  organizationName: string;
   platform: SeedPlatform;
-  projectId: string;
-  projectName: string;
+  projects: number;
   regressed: boolean;
   releases: number;
   resolved: number;
@@ -137,7 +145,7 @@ export interface SeedSummary {
 }
 
 export interface SpanCommon {
-  resource: Record<string, string>;
+  resource: SeedResource;
   traceId: string;
   user: null | ScenarioUser;
 }
@@ -149,7 +157,7 @@ export interface SpanDraft {
   kind: SpanKind;
   name: string;
   parentSpanId: null | string;
-  resource: Record<string, string>;
+  resource: SeedResource;
   spanId: string;
   startMs: number;
   status: "error" | "ok" | "unset";
@@ -173,7 +181,7 @@ export interface TrafficSample {
   platform: Platform;
   requestId: string;
   rootSpanId: string;
-  serviceName: string;
+  service: DemoService;
   status: number;
   timestamp: string;
   traceId: string;

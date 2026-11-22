@@ -9,8 +9,8 @@ import {
   estimateRowCount,
   findLiveVersions,
   resetProjectTelemetry,
-  resolveProject,
   resolveRates,
+  resolveSeedProjects,
   resolveWindow,
   type SeedPlatform,
   type SeedProgress,
@@ -24,23 +24,27 @@ import { checkTriage, findTriageAuthor, planTriage, stageRegression } from "./li
 
 const ROW_ESTIMATE_CEILING = 2_000_000;
 
-interface SeedProjectParams {
+interface SeedOrganizationParams {
   author?: AuditActor | undefined;
   connection: ClickhouseConnection;
   database: Database;
   days: number;
   only: ReadonlySet<SeedSignal>;
   onProgress?: ((progress: SeedProgress) => void) | undefined;
+  organization: string;
   platform: SeedPlatform;
-  project: string;
   reset: boolean;
   seed: string;
   storage: null | Pick<S3Client, "delete" | "file" | "write">;
   volume: number;
 }
 
-export const seedProject = async (params: SeedProjectParams): Promise<SeedSummary> => {
-  const target = await resolveProject({ database: params.database, reference: params.project });
+export const seedOrganization = async (params: SeedOrganizationParams): Promise<SeedSummary> => {
+  const { organization, projects } = await resolveSeedProjects({
+    database: params.database,
+    reference: params.organization,
+  });
+  const projectIds = Object.values(projects);
   faker.seed(Bun.hash.crc32(params.seed));
   const window = resolveWindow({ days: params.days });
 
@@ -48,13 +52,13 @@ export const seedProject = async (params: SeedProjectParams): Promise<SeedSummar
     volume: params.volume,
     platform: params.platform,
     window,
-    organizationId: target.organizationId,
+    organizationId: organization.id,
     seed: params.seed,
-    slug: target.slug,
+    slug: organization.slug,
     taken: await findLiveVersions({
       database: params.database,
-      projectId: target.id,
-      organizationId: target.organizationId,
+      projectIds,
+      organizationId: organization.id,
     }),
   });
 
@@ -67,8 +71,8 @@ export const seedProject = async (params: SeedProjectParams): Promise<SeedSummar
   }
 
   if (params.reset) {
-    params.onProgress?.({ type: "reset", projectId: target.id });
-    await resetProjectTelemetry({ ...params, projectId: target.id });
+    params.onProgress?.({ type: "reset", projects: projectIds.length });
+    await resetProjectTelemetry({ ...params, projectIds });
   }
 
   const shape = new TableShape(params.connection);
@@ -77,18 +81,18 @@ export const seedProject = async (params: SeedProjectParams): Promise<SeedSummar
       ? await uploadSourceMaps({
           ...params,
           storage: params.storage,
-          projectId: target.id,
+          projectId: projects.web,
           scenario,
         })
       : 0;
 
-  const author = params.author ?? (await findTriageAuthor(params.database, target.organizationId));
+  const author = params.author ?? (await findTriageAuthor(params.database, organization.id));
 
   const { fingerprints, ...totals } = await seedTimeline({
     ...params,
     author,
-    organizationId: target.organizationId,
-    projectId: target.id,
+    organizationId: organization.id,
+    projects,
     rates,
     resolver:
       params.storage && sourceMaps > 0
@@ -106,35 +110,38 @@ export const seedProject = async (params: SeedProjectParams): Promise<SeedSummar
         ...params,
         author,
         fingerprints,
-        organizationId: target.organizationId,
-        projectId: target.id,
+        organizationId: organization.id,
+        projects,
         scenario,
         shape,
         window,
       })
     : { fingerprint: null, regressed: false };
 
+  if (wants("errors") || wants("traces")) {
+    for (const projectId of projectIds) {
+      await seedReleases({
+        database: params.database,
+        organizationId: organization.id,
+        projectId,
+        releases: scenario.releases,
+      });
+    }
+  }
+
   const summary: SeedSummary = {
     ...totals,
-    projectId: target.id,
-    projectName: target.name,
+    organizationName: organization.name,
+    projects: projectIds.length,
     days: params.days,
     platform: params.platform,
     regressed: regression.regressed,
     sourceMaps,
-    releases:
-      wants("errors") || wants("traces")
-        ? await seedReleases({
-            database: params.database,
-            organizationId: target.organizationId,
-            projectId: target.id,
-            releases: scenario.releases,
-          })
-        : 0,
+    releases: wants("errors") || wants("traces") ? scenario.releases.length : 0,
   };
 
   if (wants("errors")) {
-    await checkTriage({ ...params, projectId: target.id, skip: regression.fingerprint });
+    await checkTriage({ ...params, projectIds, skip: regression.fingerprint });
   }
 
   return summary;

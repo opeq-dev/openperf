@@ -7,7 +7,6 @@ init({
   dsn: params.get("dsn") ?? "",
   environment: "e2e",
   release: params.get("release") ?? "",
-  serviceName: "e2e-browser",
   tracePropagationTargets: [backendUrl],
 });
 

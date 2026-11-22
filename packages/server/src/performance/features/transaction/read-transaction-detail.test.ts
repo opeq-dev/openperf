@@ -11,7 +11,6 @@ const summary: Row = {
   transaction: "GET /cart",
   op: "http.server",
   platform: "server",
-  service_name: "api",
   total: "120",
   p50: 10,
   p75: 20,

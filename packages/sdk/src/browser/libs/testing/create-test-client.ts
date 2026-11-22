@@ -16,7 +16,6 @@ export const createTestClient = (
       endpoint: "https://ingest.test/ingest",
       environment: "test",
       release: "1.2.0",
-      serviceName: "storefront",
       token: "opf_test",
       tracesSampleRate,
     },

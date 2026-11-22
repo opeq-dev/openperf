@@ -10,14 +10,16 @@ import { InjectDrizzle } from "@nestjs/drizzle";
 import { Cache } from "@openperf/server/cache";
 import type { RateLimiter } from "@openperf/server/http";
 import {
+  createDsn,
   type DemoProjectSeedJob,
+  demoServices,
   ingestQueues,
   invalidateProjectKey,
   type ProjectCleanupJob,
 } from "@openperf/server/ingest";
 import { type Database, project } from "@openperf/server/postgres";
 import type { InboundFilter } from "@openperf/shared";
-import { and, asc, eq, isNotNull } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { unique } from "radashi";
 import { ulid } from "ulid";
 
@@ -26,7 +28,7 @@ import { buildApiError, requireCreated, requireFound } from "../../common/http";
 import { JobQueueService } from "../../common/jobs";
 import { DemoProjectLimiter } from "./constants";
 import type { ProjectColor, ProjectFramework, ProjectType } from "./dto";
-import { createDsn, createSlug, pickProjectColor } from "./libs";
+import { createSlug, pickProjectColor } from "./libs";
 
 interface CreateDemoParams {
   organizationId: string;
@@ -137,6 +139,12 @@ export class ProjectService {
   }
 
   async createDemo({ organizationId, userId }: CreateDemoParams) {
+    const conflict = new ConflictException(
+      buildApiError(
+        "ORGANIZATION_HAS_PROJECTS",
+        "Demo projects can only be created in an organization without projects",
+      ),
+    );
     const created = await this.database.transaction(async (transaction) => {
       const [existing] = await transaction
         .select({ id: project.id })
@@ -145,7 +153,7 @@ export class ProjectService {
         .limit(1);
 
       if (existing) {
-        return null;
+        throw conflict;
       }
 
       if ((await this.demoLimiter.consume(userId)) !== null) {
@@ -155,50 +163,46 @@ export class ProjectService {
         );
       }
 
-      const [row] = await transaction
+      const rows = await transaction
         .insert(project)
-        .values({
-          id: ulid(),
-          organizationId,
-          name: "Demo",
-          slug: createSlug("demo"),
-          type: "node",
-          color: pickProjectColor([]),
-          dsn: createDsn(),
-          demo: "seeding",
-        })
-        .onConflictDoNothing({
-          target: project.organizationId,
-          where: isNotNull(project.demo),
-        })
+        .values(
+          demoServices.map((service) => ({
+            id: ulid(),
+            organizationId,
+            name: service.name,
+            slug: service.key,
+            type: service.type,
+            color: service.color,
+            dsn: createDsn(),
+            demo: "seeding" as const,
+          })),
+        )
+        .onConflictDoNothing({ target: [project.organizationId, project.slug] })
         .returning();
 
-      if (row) {
-        await this.jobs.send({
-          name: ingestQueues.demoProjectSeed,
-          data: { projectId: row.id } satisfies DemoProjectSeedJob,
-          transaction,
-        });
+      if (rows.length < demoServices.length) {
+        throw conflict;
       }
 
-      return row ?? null;
+      await this.jobs.send({
+        name: ingestQueues.demoProjectSeed,
+        data: { organizationId } satisfies DemoProjectSeedJob,
+        transaction,
+      });
+
+      return rows;
     });
 
-    if (!created) {
-      throw new ConflictException(
-        buildApiError(
-          "ORGANIZATION_HAS_PROJECTS",
-          "A demo project can only be created in an organization without projects",
-        ),
-      );
-    }
-
-    await this.auditLog.record({
-      action: "project.created",
-      projectId: created.id,
-      target: { type: "project", id: created.id, label: created.name },
-      details: { type: created.type, framework: created.framework, color: created.color },
-    });
+    await Promise.all(
+      created.map((row) =>
+        this.auditLog.record({
+          action: "project.created",
+          projectId: row.id,
+          target: { type: "project", id: row.id, label: row.name },
+          details: { type: row.type, framework: row.framework, color: row.color },
+        }),
+      ),
+    );
 
     return created;
   }

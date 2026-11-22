@@ -26,7 +26,6 @@ export const Route = createFileRoute("/$organizationSlug/_app/traces/$traceId")(
     await context.queryClient.query({
       ...traceFindOneOptions({
         path: { traceId: params.traceId },
-        query: { projectIds: deps.projectIds },
       }),
       staleTime: "static",
     });

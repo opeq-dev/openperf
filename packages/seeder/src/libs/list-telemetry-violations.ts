@@ -1,4 +1,3 @@
-import type { NormalizedSpan } from "@openperf/server/otlp";
 import {
   ATTR_EXCEPTION_TYPE,
   ATTR_SERVICE_VERSION,
@@ -15,11 +14,13 @@ const SPAN_ID = /^[\da-f]{16}$/u;
 const toSpanKey = (traceId: null | string, spanId: null | string) =>
   `${traceId ?? ""}:${spanId ?? ""}`;
 
-const isOutside = (timestamp: string, span: NormalizedSpan) =>
+type BatchSpan = NormalizedBatch["spans"][number];
+
+const isOutside = (timestamp: string, span: BatchSpan) =>
   timestamp < span.startTime || timestamp > span.endTime;
 
 const rules: {
-  check: (batch: NormalizedBatch, spans: ReadonlyMap<string, NormalizedSpan>) => string[];
+  check: (batch: NormalizedBatch, spans: ReadonlyMap<string, BatchSpan>) => string[];
   rule: string;
 }[] = [
   {
@@ -117,7 +118,7 @@ const rules: {
         const differs =
           span &&
           (item.environment !== span.environment ||
-            item.serviceName !== span.serviceName ||
+            item.projectId !== span.projectId ||
             item.resourceAttributes[ATTR_SERVICE_VERSION] !==
               span.resourceAttributes[ATTR_SERVICE_VERSION] ||
             ("userId" in item && item.userId !== undefined && item.userId !== span.userId));

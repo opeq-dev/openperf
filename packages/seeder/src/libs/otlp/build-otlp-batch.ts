@@ -41,22 +41,22 @@ export const buildOtlpBatch = (
   params: BuildOtlpBatchParams,
 ): { logs: IExportLogsServiceRequest; traces: IExportTraceServiceRequest } => ({
   traces: {
-    resourceSpans: Object.values(group(params.spans, (span) => toResourceKey(span.resource))).map(
-      (spans = []) => ({
-        resource: toResource(spans[0]?.resource ?? {}),
-        scopeSpans: [{ scope: { name: SDK_SCOPE }, spans: spans.map((span) => toOtlpSpan(span)) }],
-      }),
-    ),
+    resourceSpans: Object.values(
+      group(params.spans, (span) => toResourceKey(span.resource.attributes)),
+    ).map((spans = []) => ({
+      resource: toResource(spans[0]?.resource.attributes ?? {}),
+      scopeSpans: [{ scope: { name: SDK_SCOPE }, spans: spans.map((span) => toOtlpSpan(span)) }],
+    })),
   },
   logs: {
-    resourceLogs: Object.values(group(params.logs, (log) => toResourceKey(log.resource))).map(
-      (logs = []) => ({
-        resource: toResource(logs[0]?.resource ?? {}),
-        scopeLogs: Object.values(group(logs, (log) => log.scope)).map((scoped = []) => ({
-          scope: { name: scoped[0]?.scope ?? SDK_SCOPE },
-          logRecords: scoped.map((log) => toOtlpLogRecord(log)),
-        })),
-      }),
-    ),
+    resourceLogs: Object.values(
+      group(params.logs, (log) => toResourceKey(log.resource.attributes)),
+    ).map((logs = []) => ({
+      resource: toResource(logs[0]?.resource.attributes ?? {}),
+      scopeLogs: Object.values(group(logs, (log) => log.scope)).map((scoped = []) => ({
+        scope: { name: scoped[0]?.scope ?? SDK_SCOPE },
+        logRecords: scoped.map((log) => toOtlpLogRecord(log)),
+      })),
+    })),
   },
 });

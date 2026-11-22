@@ -30,15 +30,7 @@ const resources = [
   "refunds",
 ];
 
-const resourceServices = [
-  "api",
-  "catalog",
-  "billing",
-  "accounts",
-  "notifications",
-  "inventory",
-  "gateway",
-];
+const resourceServices = ["api", "orders", "payments", "inventory"] as const;
 
 const externalCalls = [
   { host: "api.sendgrid.com", method: "POST", route: "/v3/mail/send", medianMs: 180 },

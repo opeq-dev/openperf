@@ -125,7 +125,7 @@ describe("projects api", () => {
     expect(jobs).toHaveLength(1);
   });
 
-  it("should create a demo project in an organization without projects", async () => {
+  it("should create a demo project per service in an organization without projects", async () => {
     const owner = await createTestTenant(app);
     const empty = bindTestRequest({
       app,
@@ -136,10 +136,13 @@ describe("projects api", () => {
     });
     const created = await empty({ method: "POST", url: "/api/v1/projects/demo" });
     expect(created.statusCode).toBe(201);
-    expect(created.json()).toMatchObject({ name: "Demo", demo: "seeding" });
+    const projects = created.json<{ demo: string; organizationId: string; slug: string }[]>();
+    expect(projects.map((project) => [project.slug, project.demo])).toEqual(
+      ["web", "api", "orders", "payments", "inventory", "worker"].map((slug) => [slug, "seeding"]),
+    );
 
-    const jobs = await client<{ data: { projectId: string } }[]>`
-      SELECT data FROM pgboss.job WHERE name = 'demo-project-seed' AND data->>'projectId' = ${created.json<{ id: string }>().id}
+    const jobs = await client<{ data: { organizationId: string } }[]>`
+      SELECT data FROM pgboss.job WHERE name = 'demo-project-seed' AND data->>'organizationId' = ${projects[0]?.organizationId ?? ""}
     `;
     expect(jobs).toHaveLength(1);
 

@@ -22,9 +22,7 @@ export const TracePage = () => {
   const search = route.useSearch();
   const navigate = route.useNavigate();
 
-  const { data: trace } = useSuspenseQuery(
-    traceFindOneOptions({ path: { traceId }, query: { projectIds: search.projectIds } }),
-  );
+  const { data: trace } = useSuspenseQuery(traceFindOneOptions({ path: { traceId } }));
 
   const root = trace.spans.find((span) => span.isRoot) ?? trace.spans[0];
   const selected = trace.spans.find((span) => span.spanId === search.span);

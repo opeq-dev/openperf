@@ -61,8 +61,6 @@ export interface InitOptions {
    * Bun.
    */
   release?: string;
-  /** Falls back to `OTEL_SERVICE_NAME` on Node.js and Bun. */
-  serviceName?: string;
   /**
    * Share of traces to send, from `0` to `1`. Errors are always sent.
    *
@@ -76,7 +74,6 @@ export type Primitive = boolean | number | string;
 export interface ResolvedOptions extends Dsn {
   environment: string | undefined;
   release: string | undefined;
-  serviceName: string | undefined;
   tracesSampleRate: number;
 }
 

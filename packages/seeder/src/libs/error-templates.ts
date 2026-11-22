@@ -1,3 +1,4 @@
+import type { DemoService } from "@openperf/server/ingest";
 import type { ErrorLevel, Platform } from "@openperf/shared";
 
 export type ErrorProfile = "burst" | "ended" | "rare" | "steady";
@@ -12,7 +13,7 @@ export interface ErrorTemplate {
   platform: Platform;
   profile: ErrorProfile;
   scaleWithVolume?: boolean | undefined;
-  service: string;
+  service: DemoService;
   stack: string;
   tie?: { transaction: string } | undefined;
   type: string;

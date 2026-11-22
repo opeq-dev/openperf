@@ -6,7 +6,6 @@ export const buildTestErrorRow = (overrides: Row = {}): Row => ({
   fingerprint: "f1",
   timestamp: "2026-10-05T22:00:00.000000Z",
   environment: "production",
-  service_name: "web",
   platform: "browser",
   level: "error",
   handled: "unhandled",

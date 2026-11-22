@@ -40,7 +40,6 @@ const spans = Array.from({ length: ROWS }, (_, index): Span => {
     endTime: startTime.replace(".000000Z", ".120000Z"),
     durationNs: 120_000_000,
     environment: "production",
-    serviceName: "checkout",
     platform: "server",
     httpMethod: isQuery ? null : "GET",
     httpRoute: isQuery ? null : "/orders/:id",

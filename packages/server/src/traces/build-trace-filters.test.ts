@@ -53,7 +53,7 @@ describe("buildTraceFilters", () => {
       projectIds: ["p1"],
       filter: { ...window, statusCode: [500] },
     });
-    expect(rows.sql).toContain("IN (SELECT project_id, trace_id FROM spans WHERE");
+    expect(rows.sql).toContain("IN (SELECT trace_id FROM spans WHERE");
     expect(rows.parameters).toMatchObject({ statusCodes: [500] });
   });
 

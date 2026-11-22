@@ -25,14 +25,14 @@ interface TraceSidebarProps {
   root: Span | undefined;
   trace: Pick<
     TraceDetail,
-    "durationMs" | "endTime" | "errorCount" | "logCount" | "spanCount" | "startTime"
+    "durationMs" | "endTime" | "errorCount" | "logCount" | "projectIds" | "spanCount" | "startTime"
   >;
 }
 
 export const TraceSidebar = ({ root, trace }: TraceSidebarProps) => {
   const { t, i18n } = useLingui();
   const dateTime = useDateTimeOptions();
-  const project = useOrganization().projects.find((item) => item.id === root?.projectId);
+  const { projects } = useOrganization();
   const release =
     root?.resourceAttributes[ATTR_SERVICE_VERSION] ?? root?.attributes[ATTR_SERVICE_VERSION];
   const startedAt = formatMediumDateTime({
@@ -55,21 +55,28 @@ export const TraceSidebar = ({ root, trace }: TraceSidebarProps) => {
       )}
 
       {root && (
-        <Property.Section heading={t`Project`}>
-          {project && (
-            <Property.Link
-              icon={<ProjectAvatar project={project} />}
-              render={
-                <Link
-                  from="/$organizationSlug"
-                  search={{ projectIds: [project.id] }}
-                  to="/$organizationSlug/traces"
-                />
-              }
-            >
-              {project.name}
-            </Property.Link>
-          )}
+        <Property.Section heading={t`Projects`}>
+          {projects
+            .filter((project) => trace.projectIds.includes(project.id))
+            .toSorted(
+              (left, right) =>
+                Number(right.id === root.projectId) - Number(left.id === root.projectId),
+            )
+            .map((project) => (
+              <Property.Link
+                icon={<ProjectAvatar project={project} />}
+                key={project.id}
+                render={
+                  <Link
+                    from="/$organizationSlug"
+                    search={{ projectIds: [project.id] }}
+                    to="/$organizationSlug/traces"
+                  />
+                }
+              >
+                {project.name}
+              </Property.Link>
+            ))}
           <Property.Root icon={<PlatformIcon platform={root.platform} />}>
             {platformLabels[root.platform]}
           </Property.Root>

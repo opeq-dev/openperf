@@ -16,7 +16,7 @@ describe("node express app", () => {
     );
 
     expect(trace.spans.find((span) => span.kind === "server")).toMatchObject({
-      serviceName: "e2e-node",
+      projectId: inject("e2e").projects.node.id,
       environment: "e2e",
       httpRoute: "/users/:id",
       httpStatusCode: 200,
@@ -34,7 +34,7 @@ describe("node express app", () => {
     );
 
     expect(errors).toMatchObject([
-      { message: `node captured ${id}`, handled: true, serviceName: "e2e-node" },
+      { message: `node captured ${id}`, handled: true, projectId: inject("e2e").projects.node.id },
     ]);
     expect(errors[0]?.stack).toContain("app.ts");
   });
@@ -46,7 +46,9 @@ describe("node express app", () => {
 
     const { errors } = await waitForTrace(traceId, (trace) => trace.errors.length > 0);
 
-    expect(errors).toMatchObject([{ message: `node thrown ${id}`, serviceName: "e2e-node" }]);
+    expect(errors).toMatchObject([
+      { message: `node thrown ${id}`, projectId: inject("e2e").projects.node.id },
+    ]);
   });
 
   it("should attach application logs to the trace", async () => {
@@ -56,7 +58,9 @@ describe("node express app", () => {
 
     const { logs } = await waitForTrace(traceId, (trace) => trace.logs.length > 0);
 
-    expect(logs).toMatchObject([{ body: `node log ${id}`, serviceName: "e2e-node" }]);
+    expect(logs).toMatchObject([
+      { body: `node log ${id}`, projectId: inject("e2e").projects.node.id },
+    ]);
   });
 
   it("should join spans from both services into one trace when node calls bun", async () => {
@@ -64,14 +68,16 @@ describe("node express app", () => {
     await requestApp({ baseUrl: NODE_APP_URL, path: "/chain", traceparent });
     await fetch(`${BUN_APP_URL}/flush`, { method: "POST" });
 
-    const expected = ["e2e-node:server", "e2e-node:client", "e2e-bun:server"];
+    const expected = [
+      `${inject("e2e").projects.node.id}:server`,
+      `${inject("e2e").projects.node.id}:client`,
+      `${inject("e2e").projects.bun.id}:server`,
+    ];
     const { spans } = await waitForTrace(traceId, (trace) =>
-      expected.every((key) =>
-        trace.spans.some((span) => `${span.serviceName}:${span.kind}` === key),
-      ),
+      expected.every((key) => trace.spans.some((span) => `${span.projectId}:${span.kind}` === key)),
     );
 
-    expect(spans.map((span) => `${span.serviceName}:${span.kind}`)).toEqual(
+    expect(spans.map((span) => `${span.projectId}:${span.kind}`)).toEqual(
       expect.arrayContaining(expected),
     );
   });
@@ -98,7 +104,7 @@ describe("node express app", () => {
     expect(await waitForError(`node crashed ${id}`)).toMatchObject({
       level: "fatal",
       handled: false,
-      serviceName: "e2e-node",
+      projectId: inject("e2e").projects.node.id,
     });
   });
 });

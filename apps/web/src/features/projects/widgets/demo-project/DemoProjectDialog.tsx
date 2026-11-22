@@ -49,16 +49,14 @@ const DemoProjectBody = ({ handle, payload }: DemoProjectBodyProps) => {
   const { i18n } = useLingui();
   const navigate = useNavigate();
   const create = useDemoProjectCreate();
-  const projectId = create.data?.id;
   const projects = useQuery({
     ...projectFindAllOptions(),
-    enabled: projectId !== undefined,
+    enabled: create.isSuccess,
     refetchInterval: (query) =>
-      query.state.data?.some((project) => project.id === projectId && project.demo === "seeding")
-        ? 2000
-        : false,
+      query.state.data?.some((project) => project.demo === "seeding") ? 2000 : false,
   });
-  const demo = projects.data?.find((project) => project.id === projectId)?.demo;
+  const states = projects.data?.flatMap((project) => project.demo ?? []) ?? [];
+  const demo = (["failed", "seeding", "ready"] as const).find((state) => states.includes(state));
 
   useEffect(() => {
     if (demo === "ready") {
@@ -75,11 +73,11 @@ const DemoProjectBody = ({ handle, payload }: DemoProjectBodyProps) => {
       <>
         <Dialog.Header>
           <Dialog.Title>
-            <Trans>Couldn't prepare the demo project</Trans>
+            <Trans>Couldn't prepare the demo projects</Trans>
           </Dialog.Title>
           <Dialog.Description>
             <Trans>
-              Sample data could not be generated. Delete the demo project under Settings → Projects
+              Sample data could not be generated. Delete the demo projects under Settings → Projects
               and try again later.
             </Trans>
           </Dialog.Description>
@@ -93,7 +91,7 @@ const DemoProjectBody = ({ handle, payload }: DemoProjectBodyProps) => {
     );
   }
 
-  const working = create.isPending || projectId !== undefined;
+  const working = create.isPending || create.isSuccess;
 
   return (
     <>
@@ -103,7 +101,7 @@ const DemoProjectBody = ({ handle, payload }: DemoProjectBodyProps) => {
         </Avatar.Root>
         <div className="flex flex-col gap-1">
           <Dialog.Title>
-            <Trans>Create a demo project</Trans>
+            <Trans>Create demo projects</Trans>
           </Dialog.Title>
           <Dialog.Description>
             {working ? (
@@ -113,8 +111,8 @@ const DemoProjectBody = ({ handle, payload }: DemoProjectBodyProps) => {
               </Trans>
             ) : (
               <Trans>
-                Three days of telemetry from a demo shop, to look around before you connect your
-                app.
+                Three days of telemetry from a demo shop, one project per service, to look around
+                before you connect your app.
               </Trans>
             )}
           </Dialog.Description>
@@ -135,7 +133,9 @@ const DemoProjectBody = ({ handle, payload }: DemoProjectBodyProps) => {
           ))}
         </List.Root>
         <p className="text-body-sm text-muted">
-          <Trans>It has no DSN and no alert rules. Delete it any time in its settings.</Trans>
+          <Trans>
+            They have no DSN and no alert rules. Delete them any time in their settings.
+          </Trans>
         </p>
       </Dialog.Body>
       <Dialog.Footer>

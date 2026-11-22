@@ -20,7 +20,6 @@ const logs = Array.from({ length: ROWS }, (_, index): LogEvent => {
     severityNumber: index % 20 === 0 ? 17 : 9,
     body: `order ${index} accepted for customer ${index % 400} in 120 ms`,
     environment: "production",
-    serviceName: "checkout",
     platform: "server",
     traceId: isTraced ? index.toString(16).padStart(32, "0") : null,
     spanId: isTraced ? index.toString(16).padStart(16, "0") : null,

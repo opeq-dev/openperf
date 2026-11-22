@@ -23,7 +23,6 @@ export const resolveOptions = ({ env, options }: ResolveOptionsParams): null | R
     ...parseDsn(dsn),
     environment: options.environment ?? env.OPENPERF_ENVIRONMENT,
     release: options.release ?? env.OPENPERF_RELEASE,
-    serviceName: options.serviceName,
     tracesSampleRate,
   };
 };

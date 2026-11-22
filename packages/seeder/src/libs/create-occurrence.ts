@@ -56,7 +56,7 @@ export const createOccurrence = ({
   message: variedMessage(definition),
   stack: definition.stack,
   environment: sample?.environment ?? faker.helpers.weightedArrayElement(ENVIRONMENT_WEIGHTS),
-  serviceName: sample?.serviceName ?? definition.service,
+  service: sample?.service ?? definition.service,
   requestId: sample?.requestId ?? generateOpaqueId(),
   user: sample?.user ?? null,
   context:

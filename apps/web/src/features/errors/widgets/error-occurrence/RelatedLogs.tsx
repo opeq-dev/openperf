@@ -9,7 +9,7 @@ import { type ErrorOccurrence, traceFindOneOptions } from "@/libs/api";
 import { useOrganization } from "@/providers/organization-provider";
 
 interface RelatedLogsProps {
-  occurrence: Pick<ErrorOccurrence, "projectId" | "traceId">;
+  occurrence: Pick<ErrorOccurrence, "traceId">;
 }
 
 export const RelatedLogs = ({ occurrence }: RelatedLogsProps) => {
@@ -18,7 +18,6 @@ export const RelatedLogs = ({ occurrence }: RelatedLogsProps) => {
   const { data: trace } = useQuery({
     ...traceFindOneOptions({
       path: { traceId: occurrence.traceId ?? "" },
-      query: { projectIds: [occurrence.projectId] },
     }),
     enabled: Boolean(occurrence.traceId),
     placeholderData: keepPreviousData,

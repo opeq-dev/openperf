@@ -36,7 +36,6 @@ describe("buildErrorGroupsQuery", () => {
   it("should bind every placeholder it references", () => {
     const query = build({
       environment: ["production"],
-      service: ["checkout"],
       release: [{ projectId: "web", version: "2.3.1" }],
       level: ["error"],
       platform: ["browser"],

@@ -1,12 +1,12 @@
 import type { Span } from "@/libs/api";
 
-interface ServiceSegment {
+interface ProjectSegment extends Pick<Span, "platform" | "projectId"> {
   duration: number;
   id: string;
-  service: string;
+  source: string;
 }
 
-export const getServiceSegments = (spans: readonly Span[]): ServiceSegment[] => {
+export const getProjectSegments = (spans: readonly Span[]): ProjectSegment[] => {
   const root = spans.find((span) => span.isRoot) ?? spans[0];
 
   if (!root) {
@@ -15,18 +15,19 @@ export const getServiceSegments = (spans: readonly Span[]): ServiceSegment[] => 
 
   const rootStart = Date.parse(root.startTime);
   const rootEnd = Date.parse(root.endTime);
-  const services = new Map(spans.map((span) => [span.spanId, span.serviceName]));
+  const sources = new Map(spans.map((span) => [span.spanId, `${span.projectId}:${span.platform}`]));
+  const rootSource = sources.get(root.spanId);
   const boundaries = spans
     .filter(
       (span) =>
-        span.serviceName !== root.serviceName &&
-        services.get(span.parentSpanId ?? "") === root.serviceName,
+        sources.get(span.spanId) !== rootSource &&
+        sources.get(span.parentSpanId ?? "") === rootSource,
     )
     .toSorted((left, right) => Date.parse(left.startTime) - Date.parse(right.startTime));
 
   const calls = boundaries
     .map((span, index) => ({
-      service: span.serviceName,
+      span,
       start: Math.max(
         Date.parse(span.startTime),
         Date.parse(boundaries[index - 1]?.endTime ?? root.startTime),
@@ -36,7 +37,7 @@ export const getServiceSegments = (spans: readonly Span[]): ServiceSegment[] => 
     .filter((call) => call.end > call.start);
 
   const gaps = [rootStart, ...calls.map((call) => call.end)].map((start, index) => ({
-    service: root.serviceName,
+    span: root,
     start,
     end: calls[index]?.start ?? rootEnd,
   }));
@@ -45,8 +46,10 @@ export const getServiceSegments = (spans: readonly Span[]): ServiceSegment[] => 
     .filter((interval) => interval.end > interval.start)
     .toSorted((left, right) => left.start - right.start)
     .map((interval) => ({
-      id: `${interval.service}:${interval.start}`,
-      service: interval.service,
+      id: `${sources.get(interval.span.spanId)}:${interval.start}`,
+      source: `${sources.get(interval.span.spanId)}`,
+      projectId: interval.span.projectId,
+      platform: interval.span.platform,
       duration: interval.end - interval.start,
     }));
 };

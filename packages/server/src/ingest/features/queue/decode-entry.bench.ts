@@ -19,7 +19,6 @@ const entries = Array.from({ length: ENTRIES }, (_, entry) => {
         transaction: "GET /orders/:id",
         name: "GET /orders/:id",
         duration_ns: 120_000_000,
-        service_name: "checkout",
         http_route: "/orders/:id",
         http_status_code: 200,
         url_path: `/orders/${entry}`,

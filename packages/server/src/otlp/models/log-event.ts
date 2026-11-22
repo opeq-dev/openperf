@@ -10,7 +10,6 @@ export const logEvent = z.object({
   severityNumber: z.number().int(),
   body: z.string(),
   environment: z.string(),
-  serviceName: z.string(),
   platform: z.enum(platforms),
   traceId: z.string().nullable(),
   spanId: z.string().nullable(),

@@ -17,7 +17,6 @@ export const LogRowPanel = ({ log }: LogRowPanelProps) => {
   const TRACE_LOGS_WINDOW_MS = 15 * 60 * 1000;
   const fields = Object.entries({
     timestamp: log.timestamp,
-    "service.name": log.serviceName,
     environment: log.environment,
     trace_id: log.traceId ?? "",
     span_id: log.spanId ?? "",

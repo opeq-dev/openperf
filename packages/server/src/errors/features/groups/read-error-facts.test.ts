@@ -7,7 +7,6 @@ import { readErrorFacts } from "./read-error-facts";
 
 const summary: Row = {
   total: "12",
-  services: ["web"],
   environments: ["staging", "production"],
   users: "3",
   latest_at: "2026-10-05T23:00:00.000000Z",
@@ -38,7 +37,6 @@ describe("readErrorFacts", () => {
     const { context, reads } = setup({ summary: [{ total: "0" }], signature: [] });
     expect(await readErrorFacts({ context, projectId: "web", fingerprint: "f1" })).toEqual({
       count: 0,
-      services: [],
       environments: [],
       users: 0,
       lastSeenAt: null,
@@ -55,7 +53,6 @@ describe("readErrorFacts", () => {
     const facts = await readErrorFacts({ context, projectId: "web", fingerprint: "f1" });
     expect(facts).toMatchObject({
       count: 12,
-      services: ["web"],
       environments: ["production", "staging"],
       users: 3,
       lastSeenAt: "2026-10-05T23:00:00.000000Z",

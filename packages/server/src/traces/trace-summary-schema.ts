@@ -6,11 +6,11 @@ import { platformSchema } from "../otlp";
 export const traceSummarySchema = z
   .object({
     projectId: z.string(),
+    projectIds: z.array(z.string()),
     traceId: z.string(),
     transaction: z.string(),
     rootName: z.string(),
     rootOp: z.string(),
-    rootService: z.string(),
     environment: z.string(),
     platform: platformSchema,
     startTime: z.iso.datetime(),
@@ -18,7 +18,6 @@ export const traceSummarySchema = z
     status: z.enum(spanStatuses),
     spanCount: z.number().int(),
     errorCount: z.number().int(),
-    services: z.array(z.string()),
   })
   .meta({ id: "TraceSummary" });
 

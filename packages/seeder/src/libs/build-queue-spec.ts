@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker/locale/en";
+import type { DemoService } from "@openperf/server/ingest";
 import {
   ATTR_MESSAGING_DESTINATION_NAME,
   ATTR_MESSAGING_SYSTEM,
@@ -9,12 +10,12 @@ import { createSpanDraft } from "./create-span-draft";
 import { generateRandomHex } from "./generate-random-hex";
 import { sampleLognormalMs } from "./sample-lognormal-ms";
 import type { QueueTemplate } from "./server-routes";
-import type { ChildSpec, SpanCommon } from "./types";
+import type { ChildSpec, SeedResource, SpanCommon } from "./types";
 
 interface BuildQueueSpecParams {
   common: SpanCommon;
   queue: QueueTemplate;
-  resourceFor: (service: string) => Record<string, string>;
+  resourceFor: (service: DemoService) => SeedResource;
 }
 
 export const buildQueueSpec = ({ common, queue, resourceFor }: BuildQueueSpecParams): ChildSpec => {

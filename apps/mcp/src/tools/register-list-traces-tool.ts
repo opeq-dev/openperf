@@ -45,12 +45,18 @@ export const registerListTracesTool = (server: McpServer, deps: ToolDeps) =>
         platform: input.platform,
         errorsOnly: input.errorsOnly,
       }),
-      handler: async (input: z.infer<typeof inputSchema>) =>
-        listTraces({
+      handler: async (input: z.infer<typeof inputSchema>) => {
+        const [projectIds] = await Promise.all([
+          resolveToolProjectIds({ deps }),
+          resolveToolProjectIds({ deps, projectIds: input.projectIds }),
+        ]);
+
+        return listTraces({
           context: deps.telemetry,
-          projectIds: await resolveToolProjectIds({ deps, projectIds: input.projectIds }),
+          projectIds,
           filter: {
             ...toQueryWindow(input),
+            projectIds: input.projectIds,
             name: input.name,
             environment: input.environment,
             platform: input.platform,
@@ -59,6 +65,7 @@ export const registerListTracesTool = (server: McpServer, deps: ToolDeps) =>
           },
           limit: input.limit,
           cursor: input.cursor,
-        }),
+        });
+      },
     }),
   );

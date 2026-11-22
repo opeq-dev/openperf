@@ -11,7 +11,6 @@ export const buildLogFilters = (filter: LogFilter): Predicate =>
     buildTimeBetween("timestamp"),
     buildInFilter({ column: "environment", values: filter.environment }),
     buildInFilter({ column: "severity", values: filter.severity }),
-    buildInFilter({ column: "service_name", values: filter.service }),
     filter.message
       ? {
           sql: /^[\p{L}\p{N}]+$/u.test(filter.message)
