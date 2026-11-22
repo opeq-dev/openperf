@@ -21,7 +21,6 @@ describe("initServer when OTEL_RESOURCE_ATTRIBUTES describes the deployment too"
         dsn: receiver.dsn,
         environment: "production",
         release: "1.2.0",
-        serviceName: "checkout",
       },
     });
   });
@@ -37,7 +36,7 @@ describe("initServer when OTEL_RESOURCE_ATTRIBUTES describes the deployment too"
     const { spans } = await receiver.readExport();
     const span = spans.find((item) => item.name === "charge");
 
-    expect(span).toMatchObject({ environment: "production", serviceName: "checkout" });
+    expect(span).toMatchObject({ environment: "production" });
     expect(span?.resourceAttributes).toMatchObject({
       "service.version": "1.2.0",
       team: "payments",

@@ -12,10 +12,11 @@ export default async (project: TestProject) => {
     await runCompose(["up", "--build", "--detach", "--wait"]);
     const context = await provision();
     await writeComposeEnv({
-      E2E_SERVER_DSN: toDsn(SERVER_INGEST_ORIGIN, context.ingestKey),
+      E2E_NODE_DSN: toDsn(SERVER_INGEST_ORIGIN, context.projects.node.dsn),
+      E2E_BUN_DSN: toDsn(SERVER_INGEST_ORIGIN, context.projects.bun.dsn),
       E2E_RELEASE: context.release,
       E2E_API_TOKEN: context.apiToken,
-      E2E_PROJECT_ID: context.projectId,
+      E2E_BROWSER_PROJECT_ID: context.projects.browser.id,
     });
     await runCompose([
       "--profile",

@@ -27,5 +27,4 @@ export const toErrorGroup = (row: Row): ErrorGroup =>
     count: readCount(row.total),
     users: readCount(row.users),
     environments: readTextList(row.environments).toSorted(),
-    services: readTextList(row.services).toSorted(),
   });

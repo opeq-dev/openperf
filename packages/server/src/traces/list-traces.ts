@@ -33,7 +33,6 @@ interface ReadTraceKeysParams {
 }
 
 interface TraceCursor {
-  cursorProject: string;
   cursorTrace: string;
   cursorUs: string;
 }
@@ -78,7 +77,7 @@ const readTraceKeys = async ({
       },
       after
         ? {
-            sql: "(first_start, trace_id, project_id) < (fromUnixTimestamp64Micro({cursorUs:Int64}), {cursorTrace:String}, {cursorProject:String})",
+            sql: "(first_start, trace_id) < (fromUnixTimestamp64Micro({cursorUs:Int64}), {cursorTrace:String})",
             parameters: { ...after },
           }
         : null,
@@ -86,13 +85,13 @@ const readTraceKeys = async ({
 
     keys.push(
       ...(await read(
-        `SELECT project_id, trace_id, ${filters.columns.join(", ")},
+        `SELECT trace_id, ${filters.columns.join(", ")},
            toUnixTimestamp64Micro(first_start) AS cursor_us
          FROM traces_daily
          WHERE ${where.sql}
-         GROUP BY project_id, trace_id
+         GROUP BY trace_id
          HAVING ${having.sql}
-         ORDER BY first_start DESC, trace_id DESC, project_id DESC
+         ORDER BY first_start DESC, trace_id DESC
          LIMIT {limit:UInt64}`,
         { ...where.parameters, ...having.parameters, limit: limit + 1 - keys.length },
       )),
@@ -105,8 +104,7 @@ const readTraceKeys = async ({
 
 const readTraceCursor = (cursor: string): TraceCursor => {
   const { us, id } = decodeCursor(cursor);
-  const [cursorProject = "", cursorTrace = ""] = id.split(":");
-  return { cursorUs: us.toString(), cursorProject, cursorTrace };
+  return { cursorUs: us.toString(), cursorTrace: id };
 };
 
 export const listTraces = async ({
@@ -145,39 +143,38 @@ export const listTraces = async ({
 
   const rows = await read(
     `WITH grouped AS (
-       SELECT project_id, trace_id,
-         min(first_start) AS first_start,
+       SELECT trace_id,
+         min(traces_daily.first_start) AS first_start,
          max(last_end) AS last_end,
          sum(span_count) AS span_count,
          sum(error_count) AS error_count,
          argMinMerge(first) AS first_fields,
          if(max(has_root) = 1, max(root), first_fields) AS root_fields,
-         groupUniqArrayArray(services) AS services
+         if(max(has_root) = 1, argMax(project_id, has_root), argMin(project_id, traces_daily.first_start)) AS root_project_id,
+         groupUniqArray(project_id) AS project_ids
        FROM traces_daily
        WHERE ${scope.sql}
          AND day BETWEEN toDate(parseDateTime64BestEffort({oldest:String}, 6, 'UTC'))
                      AND toDate(parseDateTime64BestEffort({to:String}, 6, 'UTC'))
-         AND (project_id, trace_id) IN arrayZip({pageProjects:Array(String)}, {pageTraces:Array(String)})
-       GROUP BY project_id, trace_id
+         AND trace_id IN {pageTraces:Array(String)}
+       GROUP BY trace_id
      )
-     SELECT project_id, trace_id,
+     SELECT root_project_id, project_ids, trace_id,
        tupleElement(root_fields, 'transaction') AS root_transaction,
        tupleElement(root_fields, 'name') AS root_name,
        if(root_transaction = '', root_name, root_transaction) AS transaction,
        tupleElement(root_fields, 'op') AS root_op,
-       tupleElement(root_fields, 'service_name') AS root_service,
        tupleElement(first_fields, 'environment') AS environment,
        tupleElement(first_fields, 'platform') AS platform,
        if(error_count > 0, 'error', tupleElement(root_fields, 'status')) AS status,
        first_start AS start_time,
        toUnixTimestamp64Micro(last_end) - toUnixTimestamp64Micro(first_start) AS duration_us,
-       span_count, error_count, services
+       span_count, error_count
      FROM grouped
-     ORDER BY first_start DESC, trace_id DESC, project_id DESC`,
+     ORDER BY first_start DESC, trace_id DESC`,
     {
       ...scope.parameters,
       oldest: readIsoTime(oldest.first_start),
-      pageProjects: page.map((row) => readText(row.project_id)),
       pageTraces: page.map((row) => readText(row.trace_id)),
     },
   );
@@ -186,10 +183,7 @@ export const listTraces = async ({
     data: rows.map((row) => toTraceSummary(row)),
     nextCursor:
       keys.length > limit
-        ? encodeCursor({
-            us: BigInt(readText(oldest.cursor_us)),
-            id: `${readText(oldest.project_id)}:${readText(oldest.trace_id)}`,
-          })
+        ? encodeCursor({ us: BigInt(readText(oldest.cursor_us)), id: readText(oldest.trace_id) })
         : null,
   };
 };

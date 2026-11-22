@@ -1,3 +1,4 @@
+import type { DemoService } from "@openperf/server/ingest";
 import type { Platform } from "@openperf/shared";
 
 import { generateOpaqueId } from "./generate-opaque-id";
@@ -10,7 +11,7 @@ interface CreateSampleParams {
   ok: boolean;
   platform: Platform;
   rootSpanId: string;
-  serviceName: string;
+  service: DemoService;
   status: number;
   timestampMs: number;
   traceId: string;

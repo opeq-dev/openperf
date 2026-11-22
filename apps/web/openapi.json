@@ -1868,17 +1868,6 @@
             }
           },
           {
-            "name": "service",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
             "name": "release",
             "required": false,
             "in": "query",
@@ -2927,17 +2916,6 @@
           },
           {
             "name": "environment",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "service",
             "required": false,
             "in": "query",
             "schema": {
@@ -6636,7 +6614,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProjectSummary"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectSummary"
+                  }
                 }
               }
             }
@@ -8224,17 +8205,6 @@
             "schema": {
               "type": "string",
               "pattern": "^[0-9a-f]{1,32}$"
-            }
-          },
-          {
-            "name": "projectIds",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
             }
           }
         ],
@@ -25660,9 +25630,6 @@
           "platform": {
             "$ref": "#/components/schemas/Platform"
           },
-          "serviceName": {
-            "type": "string"
-          },
           "count": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -25706,7 +25673,6 @@
           "transaction",
           "op",
           "platform",
-          "serviceName",
           "count",
           "perMinute",
           "failureRate",
@@ -26487,12 +26453,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "services": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
           }
         },
         "required": [
@@ -26511,8 +26471,7 @@
           "lastSeenAt",
           "count",
           "users",
-          "environments",
-          "services"
+          "environments"
         ],
         "additionalProperties": false
       },
@@ -26580,12 +26539,6 @@
               "type": "string"
             }
           },
-          "services": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
           "sample": {
             "nullable": true,
             "allOf": [
@@ -26620,7 +26573,6 @@
           "count",
           "users",
           "environments",
-          "services",
           "sample",
           "issue"
         ],
@@ -26766,9 +26718,6 @@
           "environment": {
             "type": "string"
           },
-          "serviceName": {
-            "type": "string"
-          },
           "platform": {
             "type": "string",
             "enum": ["server", "browser", "mobile", "unknown"]
@@ -26866,7 +26815,6 @@
           "fingerprint",
           "timestamp",
           "environment",
-          "serviceName",
           "platform",
           "level",
           "handled",
@@ -26937,9 +26885,6 @@
           "environment": {
             "type": "string"
           },
-          "serviceName": {
-            "type": "string"
-          },
           "platform": {
             "type": "string",
             "enum": ["server", "browser", "mobile", "unknown"]
@@ -27005,7 +26950,6 @@
           "fingerprint",
           "timestamp",
           "environment",
-          "serviceName",
           "platform",
           "level",
           "handled",
@@ -27417,9 +27361,6 @@
           "environment": {
             "type": "string"
           },
-          "serviceName": {
-            "type": "string"
-          },
           "platform": {
             "type": "string",
             "enum": ["server", "browser", "mobile", "unknown"]
@@ -27458,7 +27399,6 @@
           "severityNumber",
           "body",
           "environment",
-          "serviceName",
           "platform",
           "traceId",
           "spanId",
@@ -28695,9 +28635,6 @@
           "environment": {
             "type": "string"
           },
-          "serviceName": {
-            "type": "string"
-          },
           "platform": {
             "type": "string",
             "enum": ["server", "browser", "mobile", "unknown"]
@@ -28791,7 +28728,6 @@
           "endTime",
           "durationNs",
           "environment",
-          "serviceName",
           "platform",
           "httpMethod",
           "httpRoute",
@@ -28859,6 +28795,12 @@
           "traceId": {
             "type": "string"
           },
+          "projectIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "startTime": {
             "type": "string",
             "format": "date-time"
@@ -28897,12 +28839,6 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
-          "logProjectIds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
           "errors": {
             "type": "array",
             "items": {
@@ -28912,6 +28848,7 @@
         },
         "required": [
           "traceId",
+          "projectIds",
           "startTime",
           "endTime",
           "durationMs",
@@ -28920,7 +28857,6 @@
           "spans",
           "logs",
           "logCount",
-          "logProjectIds",
           "errors"
         ],
         "additionalProperties": false
@@ -28942,9 +28878,6 @@
             "format": "date-time"
           },
           "environment": {
-            "type": "string"
-          },
-          "serviceName": {
             "type": "string"
           },
           "platform": {
@@ -29016,7 +28949,6 @@
           "fingerprint",
           "timestamp",
           "environment",
-          "serviceName",
           "platform",
           "level",
           "handled",
@@ -29080,6 +29012,12 @@
           "projectId": {
             "type": "string"
           },
+          "projectIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "traceId": {
             "type": "string"
           },
@@ -29090,9 +29028,6 @@
             "type": "string"
           },
           "rootOp": {
-            "type": "string"
-          },
-          "rootService": {
             "type": "string"
           },
           "environment": {
@@ -29121,29 +29056,22 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
-          },
-          "services": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
           }
         },
         "required": [
           "projectId",
+          "projectIds",
           "traceId",
           "transaction",
           "rootName",
           "rootOp",
-          "rootService",
           "environment",
           "platform",
           "startTime",
           "durationMs",
           "status",
           "spanCount",
-          "errorCount",
-          "services"
+          "errorCount"
         ],
         "additionalProperties": false
       },
@@ -29267,9 +29195,6 @@
           "platform": {
             "$ref": "#/components/schemas/Platform"
           },
-          "serviceName": {
-            "type": "string"
-          },
           "count": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -29310,7 +29235,6 @@
           "transaction",
           "op",
           "platform",
-          "serviceName",
           "count",
           "perMinute",
           "failureRate",
@@ -29339,9 +29263,6 @@
           },
           "platform": {
             "$ref": "#/components/schemas/Platform"
-          },
-          "serviceName": {
-            "type": "string"
           },
           "count": {
             "type": "integer",
@@ -29380,7 +29301,6 @@
           "transaction",
           "op",
           "platform",
-          "serviceName",
           "count",
           "perMinute",
           "failureRate",
@@ -29404,9 +29324,6 @@
           },
           "platform": {
             "$ref": "#/components/schemas/Platform"
-          },
-          "serviceName": {
-            "type": "string"
           },
           "count": {
             "type": "integer",
@@ -29451,7 +29368,6 @@
           "transaction",
           "op",
           "platform",
-          "serviceName",
           "count",
           "perMinute",
           "failureRate",

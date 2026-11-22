@@ -1,4 +1,4 @@
-import { seedDemoProject } from "@openperf/seeder";
+import { seedDemo } from "@openperf/seeder";
 import type { ClickhouseConnection, ReadCache } from "@openperf/server/clickhouse";
 import {
   cleanupProject,
@@ -31,12 +31,12 @@ export const registerProjectWorkers = async (params: RegisterProjectWorkersParam
   await params.boss.work(
     ingestQueues.demoProjectSeed,
     handleJobs<DemoProjectSeedJob>((job) => {
-      return seedDemoProject({
+      return seedDemo({
         cache: params.cache,
         connection: params.clickhouse,
         database: params.database,
         storage: params.storage,
-        projectId: job.data.projectId,
+        organizationId: job.data.organizationId,
         retryCount: job.retryCount,
       });
     }),

@@ -11,7 +11,6 @@ export interface ErrorGroupFacts {
   environments: string[];
   lastSeenAt: null | string;
   sample: ErrorOccurrenceSummary | null;
-  services: string[];
   users: number;
 }
 
@@ -25,7 +24,6 @@ export interface ErrorGroupsFilter extends QueryWindow {
   order?: "asc" | "desc" | undefined;
   platform?: readonly Platform[] | undefined;
   release?: readonly ReleaseRef[] | undefined;
-  service?: readonly string[] | undefined;
   since?: ReadonlyMap<string, string> | undefined;
   sort: ErrorGroupSort;
   status?: readonly ErrorGroupStatus[] | undefined;

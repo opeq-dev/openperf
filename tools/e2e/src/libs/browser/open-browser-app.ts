@@ -10,10 +10,10 @@ interface OpenBrowserAppParams {
 }
 
 export const openBrowserApp = async ({ context, id }: OpenBrowserAppParams) => {
-  const { ingestKey, release } = inject("e2e");
+  const { projects, release } = inject("e2e");
   const page = await context.newPage();
   const query = new URLSearchParams({
-    dsn: toDsn(INGEST_URL, ingestKey),
+    dsn: toDsn(INGEST_URL, projects.browser.dsn),
     release,
     backend: NODE_APP_URL,
     id,

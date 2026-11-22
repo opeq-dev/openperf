@@ -1,10 +1,10 @@
 import { type Database, deploy, release, releaseProject } from "@openperf/server/postgres";
-import { and, desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq, notInArray } from "drizzle-orm";
 
 interface FindLiveVersionsParams {
   database: Database;
   organizationId: string;
-  projectId: string;
+  projectIds: readonly string[];
 }
 
 export const findLiveVersions = async (params: FindLiveVersionsParams) => {
@@ -16,7 +16,7 @@ export const findLiveVersions = async (params: FindLiveVersionsParams) => {
     .where(
       and(
         eq(release.organizationId, params.organizationId),
-        ne(releaseProject.projectId, params.projectId),
+        notInArray(releaseProject.projectId, [...params.projectIds]),
         eq(deploy.environment, "production"),
       ),
     )

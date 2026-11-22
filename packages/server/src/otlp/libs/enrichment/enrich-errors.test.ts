@@ -22,7 +22,6 @@ const errorWith = (attributes: Record<string, string>): NormalizedError => ({
   fingerprint: "f".repeat(64),
   timestamp: "2026-01-01T00:00:00.000000Z",
   environment: "production",
-  serviceName: "shop-web",
   platform: "browser",
   level: "error",
   handled: false,

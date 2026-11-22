@@ -9,7 +9,7 @@ const sampleOf = (index: number): TrafficSample => ({
   traceId: `trace-${index}`,
   rootSpanId: `span-${index}`,
   transaction: "GET /api/products",
-  serviceName: "api",
+  service: "api",
   environment: "production",
   platform: "server",
   user: { id: `user-${index}`, name: "Demo User", email: "demo@shop.dev" },

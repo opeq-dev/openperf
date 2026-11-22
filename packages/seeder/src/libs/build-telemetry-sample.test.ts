@@ -4,6 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { buildTelemetrySample } from "./build-telemetry-sample";
 import { normalizeBatch } from "./ingest";
 import { listTelemetryViolations } from "./list-telemetry-violations";
+import { mapSeedProjects } from "./testing";
 
 const at = new Date("2026-10-01T12:00:00.000Z");
 
@@ -13,7 +14,7 @@ const normalizeSample = (params: Parameters<typeof buildTelemetrySample>[0]) => 
     traceId: sample.traceId,
     batch: normalizeBatch({
       draft: sample.draft,
-      projectId: params.projectId,
+      projects: mapSeedProjects(params.projectId),
       nowMs: at.getTime(),
     }),
   };

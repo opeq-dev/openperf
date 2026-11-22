@@ -9,7 +9,6 @@ export const errorGroupDetailResponse = errorGroupTriageSchema
     count: z.number().int(),
     users: z.number().int(),
     environments: z.array(z.string()),
-    services: z.array(z.string()),
     sample: errorOccurrenceSummarySchema.nullable(),
     issue: errorGroupIssueResponse.nullable(),
   })

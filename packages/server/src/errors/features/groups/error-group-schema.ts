@@ -8,7 +8,6 @@ export const errorGroupSchema = errorGroupTriageSchema
     count: z.number().int(),
     users: z.number().int(),
     environments: z.array(z.string()),
-    services: z.array(z.string()),
   })
   .meta({ id: "ErrorGroup" });
 

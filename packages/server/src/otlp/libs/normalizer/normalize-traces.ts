@@ -116,7 +116,6 @@ export const normalizeTraces = (
           statusMessage,
           ...timing,
           environment: resource.environment,
-          serviceName: resource.serviceName,
           platform: resource.platform,
           ...readSpanFields(values),
           measurements: measurementsOf(values),

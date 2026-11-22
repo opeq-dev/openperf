@@ -42,7 +42,6 @@ describe.concurrent("init", () => {
       httpRoute: "/users/:id",
       name: "GET /users/:id",
       parentSpanId: client?.spanId,
-      serviceName: "bun-preload",
       traceId: client?.traceId,
     });
     expect(server?.resourceAttributes).toMatchObject({ "process.runtime.name": "bun" });

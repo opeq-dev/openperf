@@ -231,7 +231,6 @@ export type ChangedTransaction = {
     transaction: string;
     op: string;
     platform: Platform;
-    serviceName: string;
     count: number;
     perMinute: number;
     failureRate: number;
@@ -445,7 +444,6 @@ export type ErrorGroup = {
     count: number;
     users: number;
     environments: Array<string>;
-    services: Array<string>;
 };
 
 export type ErrorGroupDetail = {
@@ -465,7 +463,6 @@ export type ErrorGroupDetail = {
     count: number;
     users: number;
     environments: Array<string>;
-    services: Array<string>;
     sample: ErrorOccurrenceSummary | null;
     issue: ErrorGroupIssue | null;
 };
@@ -512,7 +509,6 @@ export type ErrorOccurrence = {
     fingerprint: string;
     timestamp: string;
     environment: string;
-    serviceName: string;
     platform: 'server' | 'browser' | 'mobile' | 'unknown';
     level: 'warn' | 'error' | 'fatal';
     handled: boolean | null;
@@ -556,7 +552,6 @@ export type ErrorOccurrenceSummary = {
     fingerprint: string;
     timestamp: string;
     environment: string;
-    serviceName: string;
     platform: 'server' | 'browser' | 'mobile' | 'unknown';
     level: 'warn' | 'error' | 'fatal';
     handled: boolean | null;
@@ -690,7 +685,6 @@ export type LogEvent = {
     severityNumber: number;
     body: string;
     environment: string;
-    serviceName: string;
     platform: 'server' | 'browser' | 'mobile' | 'unknown';
     traceId: string | null;
     spanId: string | null;
@@ -1013,7 +1007,6 @@ export type Span = {
     endTime: string;
     durationNs: number;
     environment: string;
-    serviceName: string;
     platform: 'server' | 'browser' | 'mobile' | 'unknown';
     httpMethod: string | null;
     httpRoute: string | null;
@@ -1056,6 +1049,7 @@ export type SuspectCommit = {
 
 export type TraceDetail = {
     traceId: string;
+    projectIds: Array<string>;
     startTime: string;
     endTime: string;
     durationMs: number;
@@ -1064,7 +1058,6 @@ export type TraceDetail = {
     spans: Array<Span>;
     logs: Array<LogEvent>;
     logCount: number;
-    logProjectIds: Array<string>;
     errors: Array<TraceError>;
 };
 
@@ -1074,7 +1067,6 @@ export type TraceError = {
     fingerprint: string;
     timestamp: string;
     environment: string;
-    serviceName: string;
     platform: 'server' | 'browser' | 'mobile' | 'unknown';
     level: 'warn' | 'error' | 'fatal';
     handled: boolean | null;
@@ -1108,11 +1100,11 @@ export type TraceSeries = {
 
 export type TraceSummary = {
     projectId: string;
+    projectIds: Array<string>;
     traceId: string;
     transaction: string;
     rootName: string;
     rootOp: string;
-    rootService: string;
     environment: string;
     platform: Platform;
     startTime: string;
@@ -1120,7 +1112,6 @@ export type TraceSummary = {
     status: 'unset' | 'ok' | 'error';
     spanCount: number;
     errorCount: number;
-    services: Array<string>;
 };
 
 export type TransactionChange = {
@@ -1154,7 +1145,6 @@ export type TransactionListItem = {
     transaction: string;
     op: string;
     platform: Platform;
-    serviceName: string;
     count: number;
     perMinute: number;
     failureRate: number;
@@ -1173,7 +1163,6 @@ export type TransactionSummary = {
     transaction: string;
     op: string;
     platform: Platform;
-    serviceName: string;
     count: number;
     perMinute: number;
     failureRate: number;
@@ -1189,7 +1178,6 @@ export type TransactionTimeShare = {
     transaction: string;
     op: string;
     platform: Platform;
-    serviceName: string;
     count: number;
     perMinute: number;
     failureRate: number;
@@ -2205,7 +2193,6 @@ export type ErrorFindAllData = {
         projectIds?: Array<string>;
         message?: string;
         environment?: Array<string>;
-        service?: Array<string>;
         release?: Array<string>;
         level?: Array<ErrorLevel>;
         handled?: Array<ErrorHandledFilter>;
@@ -2633,7 +2620,6 @@ export type ErrorFindSeriesData = {
         projectIds?: Array<string>;
         message?: string;
         environment?: Array<string>;
-        service?: Array<string>;
         release?: Array<string>;
         level?: Array<ErrorLevel>;
         handled?: Array<ErrorHandledFilter>;
@@ -4112,7 +4098,7 @@ export type ProjectCreateDemoErrors = {
 export type ProjectCreateDemoError = ProjectCreateDemoErrors[keyof ProjectCreateDemoErrors];
 
 export type ProjectCreateDemoResponses = {
-    201: ProjectSummary;
+    201: Array<ProjectSummary>;
 };
 
 export type ProjectCreateDemoResponse = ProjectCreateDemoResponses[keyof ProjectCreateDemoResponses];
@@ -4738,9 +4724,7 @@ export type TraceFindOneData = {
     path: {
         traceId: string;
     };
-    query?: {
-        projectIds?: Array<string>;
-    };
+    query?: never;
     url: '/api/v1/traces/{traceId}';
 };
 

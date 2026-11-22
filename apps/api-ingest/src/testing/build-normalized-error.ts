@@ -16,7 +16,6 @@ export const buildNormalizedError = ({
   fingerprint,
   timestamp: "2026-09-01T10:00:00.000Z",
   environment: "production",
-  serviceName: "checkout",
   platform: "server",
   level: "error",
   handled: null,

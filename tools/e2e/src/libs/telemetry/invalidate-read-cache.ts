@@ -8,8 +8,10 @@ export const invalidateReadCache = () => {
     "-T",
     "redis-cache",
     "valkey-cli",
-    "SET",
-    `cache:read:tag:project:${inject("e2e").projectId}`,
-    Bun.randomUUIDv7(),
+    "MSET",
+    ...Object.values(inject("e2e").projects).flatMap((project) => [
+      `cache:read:tag:project:${project.id}`,
+      Bun.randomUUIDv7(),
+    ]),
   ]).quiet();
 };

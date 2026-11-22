@@ -3,6 +3,7 @@ import { generateBatch } from "../generate-batch";
 import { normalizeBatch } from "../ingest";
 import { resolveRates } from "../resolve-rates";
 import { buildSeedFixture } from "./build-seed-fixture";
+import { mapSeedProjects } from "./map-seed-projects";
 
 interface NormalizeSeedFixtureParams {
   days: number;
@@ -20,7 +21,7 @@ export const normalizeSeedFixture = ({
   const fixture = buildSeedFixture({ seed, days, platform });
 
   return normalizeBatch({
-    projectId: "project",
+    projects: mapSeedProjects("project"),
     nowMs: fixture.window.to.getTime(),
     draft: generateBatch({
       ...fixture,

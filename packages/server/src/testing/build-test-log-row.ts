@@ -9,7 +9,6 @@ export const buildTestLogRow = (overrides: Row = {}): Row => ({
   severity_number: 9,
   body: "request finished",
   environment: "production",
-  service_name: "web",
   platform: "server",
   trace_id: "trace",
   span_id: "",

@@ -9,7 +9,7 @@ import { formatDuration } from "@/libs/format";
 import { useOrganization } from "@/providers/organization-provider";
 
 interface RelatedTraceProps {
-  occurrence: Pick<ErrorOccurrence, "projectId" | "spanId" | "traceId">;
+  occurrence: Pick<ErrorOccurrence, "spanId" | "traceId">;
 }
 
 export const RelatedTrace = ({ occurrence }: RelatedTraceProps) => {
@@ -20,7 +20,6 @@ export const RelatedTrace = ({ occurrence }: RelatedTraceProps) => {
   const trace = useQuery({
     ...traceFindOneOptions({
       path: { traceId: traceId ?? "" },
-      query: { projectIds: [occurrence.projectId] },
     }),
     enabled: Boolean(traceId),
     placeholderData: keepPreviousData,

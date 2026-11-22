@@ -21,7 +21,6 @@ export const createSpanFixture = (overrides: Partial<Span> = {}): Span => ({
   endTime: "2026-09-25T00:00:01.000Z",
   durationNs: 1_000_000_000,
   environment: "production",
-  serviceName: "api",
   platform: "server",
   httpMethod: "GET",
   httpRoute: "/api/users",

@@ -43,7 +43,7 @@ Install `@openperf/sdk` and call `init()` before the app loads. For Node.js, put
 ```js
 import { init } from "@openperf/sdk/node";
 
-init({ serviceName: "checkout" });
+init();
 ```
 
 ```bash

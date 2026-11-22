@@ -11,12 +11,12 @@ import {
 import type { TraceSummary } from "./trace-summary-schema";
 
 export const toTraceSummary = (row: Row): TraceSummary => ({
-  projectId: readText(row.project_id),
+  projectId: readText(row.root_project_id),
+  projectIds: readTextList(row.project_ids),
   traceId: readText(row.trace_id),
   transaction: readText(row.transaction),
   rootName: readText(row.root_name),
   rootOp: readText(row.root_op),
-  rootService: readText(row.root_service),
   environment: readText(row.environment),
   platform: readOneOf(platforms, row.platform) ?? "unknown",
   startTime: readIsoTime(row.start_time),
@@ -24,5 +24,4 @@ export const toTraceSummary = (row: Row): TraceSummary => ({
   status: readOneOf(spanStatuses, row.status) ?? "unset",
   spanCount: readCount(row.span_count),
   errorCount: readCount(row.error_count),
-  services: readTextList(row.services),
 });

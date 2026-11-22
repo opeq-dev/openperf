@@ -9,7 +9,6 @@ export const errorEvent = z.object({
   fingerprint: z.string(),
   timestamp: z.iso.datetime(),
   environment: z.string(),
-  serviceName: z.string(),
   platform: z.enum(platforms),
   level: z.enum(errorLevels),
   handled: z.boolean().nullable(),

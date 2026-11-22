@@ -37,6 +37,7 @@ interface TraceStats {
 
 const bounds = {
   days: "1",
+  project_ids: ["web", "api"],
   first_seen: "2026-10-01T00:00:00.500000Z",
   last_seen: "2026-10-01T00:00:03.000000Z",
 };
@@ -126,7 +127,7 @@ describe("findTrace", () => {
         first: "2026-10-01T00:00:01.000000Z",
         last: "2026-10-01T00:00:02.000000Z",
       },
-      logs: [{ ...buildTestLogRow(), trace_project_ids: ["web"] }],
+      logs: [buildTestLogRow()],
       logStats: {
         total: "3",
         first: "2026-10-01T00:00:00.500000Z",
@@ -146,7 +147,7 @@ describe("findTrace", () => {
       spanCount: 1,
       errorCount: 1,
       logCount: 3,
-      logProjectIds: ["web"],
+      projectIds: ["web", "api"],
     });
   });
 

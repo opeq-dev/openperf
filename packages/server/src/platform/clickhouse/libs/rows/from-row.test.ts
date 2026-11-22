@@ -6,10 +6,10 @@ import { fromRow } from "./from-row";
 describe("fromRow", () => {
   it("should read snake_case columns and empty strings as null only for nullable fields", () => {
     expect(
-      fromRow(z.object({ serviceName: z.string(), traceId: z.string().nullable() }), {
-        service_name: "",
+      fromRow(z.object({ scopeName: z.string(), traceId: z.string().nullable() }), {
+        scope_name: "",
         trace_id: "",
       }),
-    ).toEqual({ serviceName: "", traceId: null });
+    ).toEqual({ scopeName: "", traceId: null });
   });
 });

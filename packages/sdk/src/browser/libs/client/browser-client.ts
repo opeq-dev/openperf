@@ -1,7 +1,6 @@
 import {
   ATTR_DEPLOYMENT_ENVIRONMENT_NAME,
   ATTR_EXCEPTION_MESSAGE,
-  ATTR_SERVICE_NAME,
   ATTR_SERVICE_VERSION,
   ATTR_TELEMETRY_SDK_LANGUAGE,
   ATTR_URL_PATH,
@@ -66,7 +65,6 @@ export class BrowserClient implements Client {
     const resource = toOtlpAttributes(
       compactAttributes({
         [ATTR_DEPLOYMENT_ENVIRONMENT_NAME]: params.options.environment,
-        [ATTR_SERVICE_NAME]: params.options.serviceName,
         [ATTR_SERVICE_VERSION]: params.options.release,
         [ATTR_TELEMETRY_SDK_LANGUAGE]: TELEMETRY_SDK_LANGUAGE_VALUE_WEBJS,
       }),

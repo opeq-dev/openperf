@@ -45,10 +45,10 @@ export const readTraceSeries = ({
               countIf(error_count = 0) AS ok,
               countIf(error_count > 0) AS failed
             FROM (
-              SELECT project_id, trace_id, ${unique([...filters.columns, "sum(error_count) AS error_count"]).join(", ")}
+              SELECT trace_id, ${unique([...filters.columns, "sum(error_count) AS error_count"]).join(", ")}
               FROM traces_daily
               WHERE ${rows.sql}
-              GROUP BY project_id, trace_id
+              GROUP BY trace_id
               HAVING ${filters.traces.sql}
             )
             GROUP BY bucket`,

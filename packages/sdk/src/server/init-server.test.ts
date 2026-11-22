@@ -31,7 +31,6 @@ describe("initServer", () => {
         dsn: receiver.dsn,
         environment: "test",
         release: "1.2.0",
-        serviceName: "checkout",
       },
     });
   });
@@ -84,7 +83,6 @@ describe("initServer", () => {
       environment: "test",
       handled: true,
       message: "card declined",
-      serviceName: "checkout",
       type: "Error",
       userId: "user-1",
     });

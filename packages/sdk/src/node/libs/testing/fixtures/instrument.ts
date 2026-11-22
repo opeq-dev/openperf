@@ -2,7 +2,7 @@ import { addHook } from "import-in-the-middle";
 
 import { init } from "../../..";
 
-init({ serviceName: "node-esm" });
+init();
 addHook((url) => {
   process.stdout.write(`${url}\n`);
 });

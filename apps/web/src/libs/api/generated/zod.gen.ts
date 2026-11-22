@@ -470,7 +470,6 @@ export const zErrorOccurrence = z.object({
     fingerprint: z.string(),
     timestamp: z.iso.datetime(),
     environment: z.string(),
-    serviceName: z.string(),
     platform: z.enum([
         'server',
         'browser',
@@ -524,7 +523,6 @@ export const zErrorOccurrenceSummary = z.object({
     fingerprint: z.string(),
     timestamp: z.iso.datetime(),
     environment: z.string(),
-    serviceName: z.string(),
     platform: z.enum([
         'server',
         'browser',
@@ -683,7 +681,6 @@ export const zLogEvent = z.object({
     severityNumber: z.int().gte(-9007199254740991).lte(9007199254740991),
     body: z.string(),
     environment: z.string(),
-    serviceName: z.string(),
     platform: z.enum([
         'server',
         'browser',
@@ -829,8 +826,7 @@ export const zErrorGroup = z.object({
     lastSeenAt: z.iso.datetime(),
     count: z.int().gte(-9007199254740991).lte(9007199254740991),
     users: z.int().gte(-9007199254740991).lte(9007199254740991),
-    environments: z.array(z.string()),
-    services: z.array(z.string())
+    environments: z.array(z.string())
 });
 
 export const zErrorGroupDetail = z.object({
@@ -850,7 +846,6 @@ export const zErrorGroupDetail = z.object({
     count: z.int().gte(-9007199254740991).lte(9007199254740991),
     users: z.int().gte(-9007199254740991).lte(9007199254740991),
     environments: z.array(z.string()),
-    services: z.array(z.string()),
     sample: zErrorOccurrenceSummary.nullable(),
     issue: zErrorGroupIssue.nullable()
 });
@@ -1190,7 +1185,6 @@ export const zSpan = z.object({
     endTime: z.iso.datetime(),
     durationNs: z.number(),
     environment: z.string(),
-    serviceName: z.string(),
     platform: z.enum([
         'server',
         'browser',
@@ -1238,7 +1232,6 @@ export const zTraceError = z.object({
     fingerprint: z.string(),
     timestamp: z.iso.datetime(),
     environment: z.string(),
-    serviceName: z.string(),
     platform: z.enum([
         'server',
         'browser',
@@ -1267,6 +1260,7 @@ export const zTraceError = z.object({
 
 export const zTraceDetail = z.object({
     traceId: z.string(),
+    projectIds: z.array(z.string()),
     startTime: z.iso.datetime(),
     endTime: z.iso.datetime(),
     durationMs: z.number(),
@@ -1275,7 +1269,6 @@ export const zTraceDetail = z.object({
     spans: z.array(zSpan),
     logs: z.array(zLogEvent),
     logCount: z.int().gte(-9007199254740991).lte(9007199254740991),
-    logProjectIds: z.array(z.string()),
     errors: z.array(zTraceError)
 });
 
@@ -1291,11 +1284,11 @@ export const zTraceSeries = z.object({
 
 export const zTraceSummary = z.object({
     projectId: z.string(),
+    projectIds: z.array(z.string()),
     traceId: z.string(),
     transaction: z.string(),
     rootName: z.string(),
     rootOp: z.string(),
-    rootService: z.string(),
     environment: z.string(),
     platform: zPlatform,
     startTime: z.iso.datetime(),
@@ -1306,8 +1299,7 @@ export const zTraceSummary = z.object({
         'error'
     ]),
     spanCount: z.int().gte(-9007199254740991).lte(9007199254740991),
-    errorCount: z.int().gte(-9007199254740991).lte(9007199254740991),
-    services: z.array(z.string())
+    errorCount: z.int().gte(-9007199254740991).lte(9007199254740991)
 });
 
 export const zTransactionChange = z.object({
@@ -1325,7 +1317,6 @@ export const zChangedTransaction = z.object({
     transaction: z.string(),
     op: z.string(),
     platform: zPlatform,
-    serviceName: z.string(),
     count: z.int().gte(-9007199254740991).lte(9007199254740991),
     perMinute: z.number(),
     failureRate: z.number(),
@@ -1343,7 +1334,6 @@ export const zTransactionListItem = z.object({
     transaction: z.string(),
     op: z.string(),
     platform: zPlatform,
-    serviceName: z.string(),
     count: z.int().gte(-9007199254740991).lte(9007199254740991),
     perMinute: z.number(),
     failureRate: z.number(),
@@ -1371,7 +1361,6 @@ export const zTransactionSummary = z.object({
     transaction: z.string(),
     op: z.string(),
     platform: zPlatform,
-    serviceName: z.string(),
     count: z.int().gte(-9007199254740991).lte(9007199254740991),
     perMinute: z.number(),
     failureRate: z.number(),
@@ -1387,7 +1376,6 @@ export const zTransactionTimeShare = z.object({
     transaction: z.string(),
     op: z.string(),
     platform: zPlatform,
-    serviceName: z.string(),
     count: z.int().gte(-9007199254740991).lte(9007199254740991),
     perMinute: z.number(),
     failureRate: z.number(),
@@ -1780,7 +1768,6 @@ export const zErrorFindAllQuery = z.object({
     projectIds: z.array(z.string()).optional(),
     message: z.string().max(500).optional(),
     environment: z.array(z.string()).optional(),
-    service: z.array(z.string()).optional(),
     release: z.array(z.string()).optional(),
     level: z.array(zErrorLevel).optional(),
     handled: z.array(zErrorHandledFilter).optional(),
@@ -1874,7 +1861,6 @@ export const zErrorFindSeriesQuery = z.object({
     projectIds: z.array(z.string()).optional(),
     message: z.string().max(500).optional(),
     environment: z.array(z.string()).optional(),
-    service: z.array(z.string()).optional(),
     release: z.array(z.string()).optional(),
     level: z.array(zErrorLevel).optional(),
     handled: z.array(zErrorHandledFilter).optional(),
@@ -2137,7 +2123,7 @@ export const zSourceMapUploadQuery = z.object({
 
 export const zSourceMapUploadResponse = z.array(zSourceMap);
 
-export const zProjectCreateDemoResponse = zProjectSummary;
+export const zProjectCreateDemoResponse = z.array(zProjectSummary);
 
 export const zReleaseFindAllQuery = z.object({
     from: z.iso.datetime(),
@@ -2271,10 +2257,6 @@ export const zTraceFindAllResponse = z.object({
 
 export const zTraceFindOnePath = z.object({
     traceId: z.string().regex(/^[0-9a-f]{1,32}$/)
-});
-
-export const zTraceFindOneQuery = z.object({
-    projectIds: z.array(z.string()).optional()
 });
 
 export const zTraceFindOneResponse = zTraceDetail;

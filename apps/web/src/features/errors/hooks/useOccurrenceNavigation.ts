@@ -39,7 +39,6 @@ export const useOccurrenceNavigation = (params: UseOccurrenceNavigationParams) =
       await queryClient.query(
         traceFindOneOptions({
           path: { traceId: next.occurrence.traceId },
-          query: { projectIds: [next.occurrence.projectId] },
         }),
       );
     }

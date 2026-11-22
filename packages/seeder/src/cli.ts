@@ -13,7 +13,7 @@ import {
   seedSignals,
 } from "./libs";
 import { QuotaAwareClickhouseConnection } from "./libs/quota-aware-clickhouse-connection";
-import { seedProject } from "./seed-project";
+import { seedOrganization } from "./seed-organization";
 
 const dayArgument = (value: string): number => {
   const days = Number(value);
@@ -44,7 +44,7 @@ const formatProgress = (progress: SeedProgress): string => {
       return `Estimated ~${progress.rows} rows; this run will take a while`;
     }
     case "reset": {
-      return `Resetting telemetry of project ${progress.projectId}`;
+      return `Resetting telemetry of ${progress.projects} project(s)`;
     }
     default: {
       const exhaustive: never = progress;
@@ -82,17 +82,19 @@ program
   .name("seed")
   .description(
     [
-      "Fill an existing project with realistic demo telemetry: server and browser traces,",
+      "Fill an organization with realistic demo telemetry: server and browser traces,",
       "web vitals, logs and error groups with triage.",
       "",
-      "Pass --platform server or --platform browser to fill a backend-only or a frontend-only",
-      "project; run the command once per project.",
+      "Each demo service writes to its own project, found by its slug: web, api, orders,",
+      "payments, inventory and worker. Missing projects are created.",
+      "",
+      "Pass --platform server or --platform browser to seed one side of the wire.",
       "",
       "A window longer than the 180-day ClickHouse retention is still seeded, but rows past",
       "the TTL are merged away over time.",
     ].join("\n"),
   )
-  .requiredOption("--project <id|slug>", "id or slug of the project to fill")
+  .requiredOption("--organization <id|slug>", "id or slug of the organization to fill")
   .option("--days <n>", "days of history, counting back from now", dayArgument, 14)
   .option("--volume <mult>", "multiplier on every daily rate", volumeArgument, 1)
   .option("--seed <text>", "generator seed, for reproducible runs", "openperf")
@@ -103,14 +105,14 @@ program
     platformArgument,
     "all",
   )
-  .option("--reset", "delete the project's telemetry before seeding", false)
+  .option("--reset", "delete the telemetry of the demo projects before seeding", false)
   .parse();
 
 const options = program.opts<{
   days: number;
   only: SeedSignal[];
+  organization: string;
   platform: SeedPlatform;
-  project: string;
   reset: boolean;
   seed: string;
   volume: number;
@@ -131,10 +133,10 @@ const bootstrap = async (): Promise<void> => {
   const connection = new QuotaAwareClickhouseConnection(getClickhouseConfig(environment));
 
   try {
-    const summary = await seedProject({
+    const summary = await seedOrganization({
       connection,
       database,
-      project: options.project,
+      organization: options.organization,
       days: options.days,
       volume: options.volume,
       seed: options.seed,
@@ -146,7 +148,7 @@ const bootstrap = async (): Promise<void> => {
     });
 
     console.log(
-      `Seeded ${summary.projectName} (${summary.projectId}) over ${summary.days} day(s), platform ${summary.platform}:`,
+      `Seeded ${summary.projects} project(s) of ${summary.organizationName} over ${summary.days} day(s), platform ${summary.platform}:`,
     );
 
     console.log(`  spans:  ${summary.spans}`);

@@ -21,7 +21,6 @@ export const buildTestSpanRow = (overrides: Row = {}): Row => ({
   end_time: "2026-10-01T00:00:01.000000Z",
   duration_ns: "1000000000",
   environment: "production",
-  service_name: "api",
   platform: "server",
   http_method: "GET",
   http_route: "",

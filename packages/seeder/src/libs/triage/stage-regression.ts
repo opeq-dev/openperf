@@ -7,7 +7,7 @@ import { MINUTE_MS } from "../constants";
 import { createOccurrence } from "../create-occurrence";
 import { normalizeBatch, writeBatch } from "../ingest";
 import type { SeedWindow } from "../resolve-window";
-import type { Scenario } from "../types";
+import type { Scenario, SeedProjects } from "../types";
 import { applyTriageAction } from "./apply-triage-action";
 import { REGRESSED_KEY } from "./constants";
 
@@ -17,7 +17,7 @@ interface StageRegressionParams {
   database: Database;
   fingerprints: ReadonlyMap<string, string>;
   organizationId: string;
-  projectId: string;
+  projects: SeedProjects;
   scenario: Scenario;
   shape: TableShape;
   window: SeedWindow;
@@ -40,7 +40,7 @@ export const stageRegression = async (
       ...params,
       resolver: null,
       batch: normalizeBatch({
-        projectId: params.projectId,
+        projects: params.projects,
         nowMs: toMs,
         draft: {
           spans: [],
@@ -68,6 +68,7 @@ export const stageRegression = async (
 
   await applyTriageAction({
     ...params,
+    projectIds: Object.values(params.projects),
     fingerprints: new Map([[REGRESSED_KEY, fingerprint]]),
     action: {
       atMs: toMs - 10 * MINUTE_MS,

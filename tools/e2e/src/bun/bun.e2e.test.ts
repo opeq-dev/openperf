@@ -15,7 +15,7 @@ describe("bun server app", () => {
     );
 
     expect(trace.spans.find((span) => span.kind === "server")).toMatchObject({
-      serviceName: "e2e-bun",
+      projectId: inject("e2e").projects.bun.id,
       environment: "e2e",
       httpRoute: "/users/:id",
       httpStatusCode: 200,
@@ -36,7 +36,7 @@ describe("bun server app", () => {
     );
 
     expect(errors).toMatchObject([
-      { message: `bun captured ${id}`, handled: true, serviceName: "e2e-bun" },
+      { message: `bun captured ${id}`, handled: true, projectId: inject("e2e").projects.bun.id },
     ]);
     expect(errors[0]?.stack).toContain("app.ts");
   });
@@ -48,6 +48,8 @@ describe("bun server app", () => {
 
     const { errors } = await waitForTrace(traceId, (trace) => trace.errors.length > 0);
 
-    expect(errors).toMatchObject([{ message: `bun thrown ${id}`, serviceName: "e2e-bun" }]);
+    expect(errors).toMatchObject([
+      { message: `bun thrown ${id}`, projectId: inject("e2e").projects.bun.id },
+    ]);
   });
 });

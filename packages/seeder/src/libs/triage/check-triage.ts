@@ -1,20 +1,26 @@
 import type { ClickhouseConnection } from "@openperf/server/clickhouse";
 import { type Database, errorGroup } from "@openperf/server/postgres";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 interface CheckTriageParams {
   connection: ClickhouseConnection;
   database: Database;
-  projectId: string;
+  projectIds: readonly string[];
   skip?: null | string | undefined;
 }
 
 export const checkTriage = async (params: CheckTriageParams) => {
   const resolved = (
     await params.database
-      .select({ fingerprint: errorGroup.fingerprint, changedAt: errorGroup.statusChangedAt })
+      .select({
+        projectId: errorGroup.projectId,
+        fingerprint: errorGroup.fingerprint,
+        changedAt: errorGroup.statusChangedAt,
+      })
       .from(errorGroup)
-      .where(and(eq(errorGroup.projectId, params.projectId), eq(errorGroup.status, "resolved")))
+      .where(
+        and(inArray(errorGroup.projectId, params.projectIds), eq(errorGroup.status, "resolved")),
+      )
   ).filter((group) => group.fingerprint !== params.skip);
 
   if (resolved.length === 0) {
@@ -23,14 +29,18 @@ export const checkTriage = async (params: CheckTriageParams) => {
 
   const late = await params.connection.read<{ fingerprint: string }>(
     `SELECT DISTINCT fingerprint FROM error_events
-     WHERE project_id = {projectId:String}
+     WHERE project_id IN {projectIds:Array(String)}
        AND fingerprint IN {fingerprints:Array(String)}
-       AND timestamp > parseDateTime64BestEffortOrNull({changedAt:Map(String, String)}[fingerprint], 6, 'UTC')`,
+       AND timestamp > parseDateTime64BestEffortOrNull(
+         {changedAt:Map(String, String)}[concat(project_id, ':', fingerprint)], 6, 'UTC')`,
     {
-      projectId: params.projectId,
+      projectIds: params.projectIds,
       fingerprints: resolved.map((group) => group.fingerprint),
       changedAt: Object.fromEntries(
-        resolved.map((group) => [group.fingerprint, group.changedAt.toISOString()]),
+        resolved.map((group) => [
+          `${group.projectId}:${group.fingerprint}`,
+          group.changedAt.toISOString(),
+        ]),
       ),
     },
   );

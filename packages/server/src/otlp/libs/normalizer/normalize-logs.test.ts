@@ -57,7 +57,6 @@ describe("normalizeLogs", () => {
     expect(logs).toEqual([
       expect.objectContaining({
         body: "payment declined",
-        serviceName: "checkout",
         environment: "production",
         scopeName: "fixture",
       }),

@@ -17,7 +17,6 @@ export const rollupSummaryAggregates = `
 export const rollupTransactionAggregates = `
   any(op) AS op,
   any(platform) AS platform,
-  any(service_name) AS service_name,
   max(last_seen) AS last_seen,
   ${rollupSummaryAggregates}`;
 

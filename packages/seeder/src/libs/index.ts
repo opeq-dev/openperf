@@ -3,8 +3,8 @@ export { type SeedPlatform, seedPlatforms, type SeedSignal, seedSignals } from "
 export { estimateRowCount } from "./estimate-row-count";
 export { findLiveVersions } from "./find-live-versions";
 export { resetProjectTelemetry } from "./reset-project-telemetry";
-export { resolveProject } from "./resolve-project";
 export { resolveRates } from "./resolve-rates";
+export { resolveSeedProjects } from "./resolve-seed-projects";
 export { resolveWindow } from "./resolve-window";
 export { seedReleases } from "./seed-releases";
 export type { SeedProgress, SeedSummary } from "./types";

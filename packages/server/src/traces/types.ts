@@ -10,8 +10,8 @@ export interface TraceFilter {
   minDurationMs?: number | undefined;
   name?: string | undefined;
   platform?: readonly Platform[] | undefined;
+  projectIds?: readonly string[] | undefined;
   releaseRefs?: readonly ReleaseRef[] | undefined;
-  service?: readonly string[] | undefined;
   statusCode?: readonly number[] | undefined;
   to: string;
 }

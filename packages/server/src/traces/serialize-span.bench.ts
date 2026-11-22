@@ -26,7 +26,6 @@ const spans = Array.from({ length: 500 }, (_, index): Span => ({
   endTime: "2026-10-01T00:00:00.120000Z",
   durationNs: 120_000_000,
   environment: "production",
-  serviceName: "checkout",
   platform: "server",
   httpMethod: "GET",
   httpRoute: "/orders/:id",

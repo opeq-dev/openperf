@@ -58,7 +58,6 @@ const transactionRow = (transaction: string, p95: number) => ({
   op: "http.server",
   project_id: "p1",
   platform: "server",
-  service_name: "api",
   last_seen: "2026-11-09T00:00:00.000Z",
   total: 100,
   p95,

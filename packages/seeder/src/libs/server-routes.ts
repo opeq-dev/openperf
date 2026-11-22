@@ -1,5 +1,7 @@
+import type { DemoService } from "@openperf/server/ingest";
+
 export interface QueueTemplate {
-  consumer: string;
+  consumer: DemoService;
   db: readonly string[];
   destination: string;
   medianMs: number;
@@ -11,7 +13,7 @@ export interface RpcTemplate {
   host: string;
   method: string;
   service: string;
-  target: string;
+  target: DemoService;
 }
 
 export interface ServerRouteTemplate {
@@ -28,7 +30,7 @@ export interface ServerRouteTemplate {
   repeatedQuery?: string | undefined;
   route: string;
   rpc?: RpcTemplate | undefined;
-  service: string;
+  service: DemoService;
   weight: number;
 }
 

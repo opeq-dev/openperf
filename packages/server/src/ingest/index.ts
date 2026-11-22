@@ -1,8 +1,9 @@
 export { errorProcessingEnvSchema, ingestEnvSchema } from "./config";
-export { ingestQueueOptions, ingestQueues } from "./constants";
+export { type DemoService, demoServices, ingestQueueOptions, ingestQueues } from "./constants";
 export { ERROR_INTAKE_TABLE, getErrorClaimKey, processErrorIntake } from "./features/error-intake";
 export { cleanupProject } from "./features/project-cleanup";
 export {
+  createDsn,
   createProjectKeyResolver,
   getIngestKey,
   invalidateProjectKey,

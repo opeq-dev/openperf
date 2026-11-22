@@ -15,7 +15,6 @@ export const readTransactions = async (scope: ReadScope) => {
     "op",
     "project_id",
     "platform",
-    "service_name",
     "last_seen",
     "duration_sum",
   ]);
@@ -28,7 +27,7 @@ export const readTransactions = async (scope: ReadScope) => {
     `SELECT *
      FROM (
        SELECT transaction, op, project_id, any(platform) AS platform,
-         any(service_name) AS service_name, max(last_seen) AS last_seen,
+         max(last_seen) AS last_seen,
          ${rollupSummaryAggregates},
          sum(duration_sum) / sum(sum(duration_sum)) OVER () AS time_share,
          row_number() OVER (

@@ -31,7 +31,7 @@ export const createCaptureLog = ({ occurrence, scenario }: CreateCaptureLogParam
     spanId: sample?.rootSpanId ?? null,
     resource: createResource({
       scenario,
-      service: occurrence.serviceName,
+      service: occurrence.service,
       environment: occurrence.environment,
       moment: new Date(sample ? Date.parse(sample.timestamp) : occurrence.atMs),
       platform: definition.platform,

@@ -26,7 +26,7 @@ export const listErrorGroups = async ({
   const rows = await context.cache.read({
     sql: `SELECT project_id, fingerprint, group_id, status, status_changed_at, first_seen,
        type, message, culprit, level, platform, handled,
-       total, users, environments, services, last_seen,
+       total, users, environments, last_seen,
        count() OVER () AS matched
      ${query.sql}
      ORDER BY ${ERROR_GROUP_SORT_COLUMNS[filter.sort]} ${order}, fingerprint ${order}, project_id ${order}

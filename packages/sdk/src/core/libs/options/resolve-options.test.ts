@@ -19,7 +19,6 @@ describe("resolveOptions", () => {
       endpoint: "https://ingest.example.com",
       environment: "staging",
       release: "1.2.0",
-      serviceName: undefined,
       token: "opf_01abc",
       tracesSampleRate: 1,
     });

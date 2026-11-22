@@ -15,7 +15,6 @@ import {
 export const errorsFilterDto = windowQueryDto.extend({
   message: searchText,
   environment: stringList,
-  service: stringList,
   release: stringList,
   level: queryArray(errorLevelSchema).optional(),
   handled: queryArray(

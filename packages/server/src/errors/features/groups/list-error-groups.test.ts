@@ -29,7 +29,6 @@ const row: Row = {
   total: "12",
   users: "3",
   environments: ["staging", "production"],
-  services: ["web"],
   last_seen: "2026-10-05T23:00:00.000000Z",
   matched: "7",
 };

@@ -38,7 +38,7 @@ export const apiErrorMessages: Record<ApiErrorCode, MessageDescriptor> = {
   INTEGRATION_WEBHOOK_UNSUPPORTED: msg`This integration does not accept webhooks`,
   MCP_DISABLED: msg`The MCP server is turned off for this organization`,
   ORGANIZATION_ACCESS_DENIED: msg`You don't have access to this organization`,
-  ORGANIZATION_HAS_PROJECTS: msg`A demo project can only be created in an organization without projects`,
+  ORGANIZATION_HAS_PROJECTS: msg`Demo projects can only be created in an organization without projects`,
   ORGANIZATION_REQUIRED: msg`Select an organization`,
   ORGANIZATION_SLUG_RESERVED: msg`This slug is reserved`,
   ORGANIZATION_OWNER_ACCESS_DENIED: msg`Only the organization owner can do this`,

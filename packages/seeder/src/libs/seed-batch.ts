@@ -8,14 +8,14 @@ import { normalizeBatch, writeBatch } from "./ingest";
 import type { SeedHour } from "./list-seed-hours";
 import type { SeedRates } from "./resolve-rates";
 import type { SeedWindow } from "./resolve-window";
-import type { Scenario } from "./types";
+import type { Scenario, SeedProjects } from "./types";
 
 interface SeedBatchParams {
   connection: ClickhouseConnection;
   database: Database;
   hours: readonly SeedHour[];
   platform: SeedPlatform;
-  projectId: string;
+  projects: SeedProjects;
   rates: SeedRates;
   resolver: null | SourceMapResolver;
   scenario: Scenario;
@@ -31,7 +31,7 @@ export const seedBatch = async (params: SeedBatchParams) => {
 
   const normalized = normalizeBatch({
     draft,
-    projectId: params.projectId,
+    projects: params.projects,
     nowMs: (params.hours.at(-1)?.start.getTime() ?? params.window.to.getTime()) + HOUR_MS,
   });
 

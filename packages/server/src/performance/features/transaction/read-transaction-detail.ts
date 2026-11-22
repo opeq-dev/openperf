@@ -57,12 +57,11 @@ const readSlowest = async ({ read, where }: ReadSlowestParams) => {
   const ranges = buildHourRanges({ column: "start_time", hours });
 
   return read(
-    `SELECT project_id, trace_id, transaction,
-            name AS root_name, op AS root_op, service_name AS root_service,
+    `SELECT project_id AS root_project_id, [project_id] AS project_ids, trace_id, transaction,
+            name AS root_name, op AS root_op,
             environment, platform, start_time,
             duration_ns / 1000 AS duration_us, status, 1 AS span_count,
-            CASE WHEN status = 'error' THEN 1 ELSE 0 END AS error_count,
-            [service_name] AS services
+            CASE WHEN status = 'error' THEN 1 ELSE 0 END AS error_count
      FROM spans
      WHERE ${where.sql} AND is_transaction AND ${buildTimeBetween("start_time").sql} AND (${ranges.sql})
      ORDER BY duration_ns DESC
@@ -99,7 +98,7 @@ export const readTransactionDetail = async ({
     columns: ["total", "failures", "duration_state"],
     bucketSeconds,
   });
-  const source = buildTransactionSource(where, ["op", "platform", "service_name", "last_seen"]);
+  const source = buildTransactionSource(where, ["op", "platform", "last_seen"]);
 
   const readPeriod = async (scope: Pick<PeriodScope, "read">) => {
     const [summaryRows, seriesRows] = await Promise.all([

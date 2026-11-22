@@ -5,7 +5,6 @@ export interface LogFilter {
   errorGroup?: { fingerprint: string; projectId: string } | undefined;
   from: string;
   message?: string | undefined;
-  service?: readonly string[] | undefined;
   severity?: readonly Severity[] | undefined;
   to: string;
   traceId?: string | undefined;

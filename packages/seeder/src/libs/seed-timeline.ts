@@ -9,7 +9,7 @@ import type { SeedRates } from "./resolve-rates";
 import type { SeedWindow } from "./resolve-window";
 import { seedBatch } from "./seed-batch";
 import { applyTriageAction, type TriageAction } from "./triage";
-import type { Scenario, SeedProgress } from "./types";
+import type { Scenario, SeedProgress, SeedProjects } from "./types";
 
 interface ListSeedBatchesParams {
   cuts: readonly number[];
@@ -40,7 +40,7 @@ interface SeedTimelineParams {
   onProgress?: ((progress: SeedProgress) => void) | undefined;
   organizationId: string;
   platform: SeedPlatform;
-  projectId: string;
+  projects: SeedProjects;
   rates: SeedRates;
   resolver: null | SourceMapResolver;
   scenario: Scenario;
@@ -81,7 +81,12 @@ export const seedTimeline = async (params: SeedTimelineParams) => {
     pending.splice(0, due.length);
 
     for (const action of due) {
-      const changed = await applyTriageAction({ ...params, action, fingerprints });
+      const changed = await applyTriageAction({
+        ...params,
+        action,
+        fingerprints,
+        projectIds: Object.values(params.projects),
+      });
       totals[action.status === "ignored" ? "ignored" : "resolved"] += changed.length;
     }
 

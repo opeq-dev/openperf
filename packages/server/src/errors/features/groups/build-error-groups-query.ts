@@ -23,7 +23,6 @@ export const buildErrorGroupsQuery = ({
   const stats = buildErrorStatsSource({
     projectIds,
     environment: filter.environment,
-    service: filter.service,
     release: filter.release,
     current: window,
   });

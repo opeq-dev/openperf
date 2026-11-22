@@ -102,7 +102,6 @@ describe("normalizeTraces", () => {
       op: "http.server",
       status: "ok",
       httpStatusCode: 200,
-      serviceName: "checkout",
       environment: "production",
       resourceAttributes: backendResource,
     });

@@ -1,5 +1,5 @@
 import { type Browser, chromium } from "playwright";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vite-plus/test";
 
 import { createTraceparent } from "../libs/api";
 import { collectExportedSpans, hidePage, openBrowserApp } from "../libs/browser";
@@ -28,14 +28,15 @@ describe("browser app", () => {
     await fetch(`${NODE_APP_URL}/flush`, { method: "POST" });
 
     expect(traceId).toHaveLength(createTraceparent().traceId.length);
-    const expected = ["e2e-browser:client", "e2e-node:server"];
+    const expected = [
+      `${inject("e2e").projects.browser.id}:client`,
+      `${inject("e2e").projects.node.id}:server`,
+    ];
     const { spans } = await waitForTrace(traceId, (trace) =>
-      expected.every((key) =>
-        trace.spans.some((span) => `${span.serviceName}:${span.kind}` === key),
-      ),
+      expected.every((key) => trace.spans.some((span) => `${span.projectId}:${span.kind}` === key)),
     );
     await context.close();
-    expect(spans.map((span) => `${span.serviceName}:${span.kind}`)).toEqual(
+    expect(spans.map((span) => `${span.projectId}:${span.kind}`)).toEqual(
       expect.arrayContaining(expected),
     );
   });
@@ -76,7 +77,7 @@ describe("browser app", () => {
     const error = await waitForError(`browser thrown ${id}`);
     await context.close();
 
-    expect(error).toMatchObject({ handled: false, serviceName: "e2e-browser" });
+    expect(error).toMatchObject({ handled: false, projectId: inject("e2e").projects.browser.id });
     expect(error.stack).toContain("src/main.ts");
   });
 });

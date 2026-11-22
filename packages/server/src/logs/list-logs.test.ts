@@ -13,7 +13,6 @@ const logRow = (id: string, timestamp: string): Row => ({
   severity_number: 17,
   body: "payment failed",
   environment: "production",
-  service_name: "api",
   platform: "server",
   trace_id: "",
   span_id: "",

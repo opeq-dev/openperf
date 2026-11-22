@@ -15,7 +15,7 @@ export const registerGetErrorGroupTool = (server: McpServer, deps: ToolDeps) =>
     "get_error_group",
     {
       title: "Get error group",
-      description: `Get one error group with its totals, environments, services and the latest occurrence with its stack trace. ${TELEMETRY_NOTE}`,
+      description: `Get one error group with its totals, environments and the latest occurrence with its stack trace. ${TELEMETRY_NOTE}`,
       inputSchema,
       annotations: { readOnlyHint: true },
     },

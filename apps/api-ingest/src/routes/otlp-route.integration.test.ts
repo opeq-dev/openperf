@@ -138,8 +138,8 @@ const sendLimited = createSender(
 
 const waitForSpans = async (traceId: string) => {
   for (let attempt = 0; attempt < 100; attempt += 1) {
-    const rows = await clickhouse.read<{ name: string; project_id: string; service_name: string }>(
-      "SELECT project_id, name, service_name FROM spans WHERE trace_id = {traceId:String}",
+    const rows = await clickhouse.read<{ name: string; project_id: string }>(
+      "SELECT project_id, name FROM spans WHERE trace_id = {traceId:String}",
       { traceId },
     );
 
@@ -167,9 +167,7 @@ describe("OTLP traces endpoint", () => {
     const before = await queueLength();
     expect((await send(projectId, buildTraces(traceId))).status).toBe(200);
     expect(await queueLength()).toBe(before + 1);
-    expect(await waitForSpans(traceId)).toEqual([
-      { project_id: projectId, name: "GET /checkout", service_name: "checkout" },
-    ]);
+    expect(await waitForSpans(traceId)).toEqual([{ project_id: projectId, name: "GET /checkout" }]);
   });
 
   it("should reject the key of a demo project", async () => {

@@ -30,7 +30,6 @@ export const span = z.object({
   endTime: z.iso.datetime(),
   durationNs: z.number(),
   environment: z.string(),
-  serviceName: z.string(),
   platform: z.enum(platforms),
   httpMethod: z.string().nullable(),
   httpRoute: z.string().nullable(),

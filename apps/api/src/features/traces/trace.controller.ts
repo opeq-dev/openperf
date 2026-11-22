@@ -19,7 +19,7 @@ import {
 
 import { Access, type AuthenticatedRequest } from "../../common/auth";
 import { ApiErrors, ApiResult } from "../../common/http";
-import { cursorPage, type ProjectScopeQuery, projectScopeQueryDto } from "../../common/schema";
+import { cursorPage } from "../../common/schema";
 import { TELEMETRY_CONTEXT } from "../../common/stores";
 import { RequestScope } from "../organizations";
 import { type TraceQuery, traceQueryDto, type TraceSeriesQuery, traceSeriesQueryDto } from "./dto";
@@ -34,6 +34,15 @@ export class TraceController {
     private readonly scope: RequestScope,
   ) {}
 
+  private async resolveProjectIds(request: AuthenticatedRequest, selected?: readonly string[]) {
+    const [projectIds] = await Promise.all([
+      this.scope.projectIds(request),
+      this.scope.projectIds(request, selected),
+    ]);
+
+    return projectIds;
+  }
+
   @Get()
   @ApiResult(cursorPage(traceSummarySchema))
   async findAll(
@@ -42,7 +51,7 @@ export class TraceController {
   ) {
     return listTraces({
       context: this.telemetry,
-      projectIds: await this.scope.projectIds(request, query.projectIds),
+      projectIds: await this.resolveProjectIds(request, query.projectIds),
       filter: query,
       limit: query.limit,
       cursor: query.cursor,
@@ -57,7 +66,7 @@ export class TraceController {
   ): Promise<TraceSeries> {
     return readTraceSeries({
       context: this.telemetry,
-      projectIds: await this.scope.projectIds(request, query.projectIds),
+      projectIds: await this.resolveProjectIds(request, query.projectIds),
       filter: query,
     });
   }
@@ -66,15 +75,12 @@ export class TraceController {
   @ApiResult(traceDetailSchema)
   async findOne(
     @Param("traceId", { schema: traceIdSchema }) traceId: string,
-    @Query({ schema: projectScopeQueryDto }) query: ProjectScopeQuery,
     @Req() request: AuthenticatedRequest,
   ): Promise<TraceDetail> {
-    const projectIds = await this.scope.projectIds(request, query.projectIds);
-
     return findTrace({
       context: this.telemetry,
       database: this.database,
-      projectIds,
+      projectIds: await this.scope.projectIds(request),
       traceId,
       spanLimit: TRACE_SPAN_LIMIT,
       logLimit: TRACE_LOG_LIMIT,

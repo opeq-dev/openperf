@@ -52,11 +52,11 @@ export const readTransactionList = async ({
           }
         : null,
     ]),
-    ["transaction", "platform", "op", "project_id", "service_name", "last_seen"],
+    ["transaction", "platform", "op", "project_id", "last_seen"],
   );
 
   const rows = await read(
-    `SELECT transaction, platform, op, project_id, any(service_name) AS service_name,
+    `SELECT transaction, platform, op, project_id,
        max(last_seen) AS last_seen, ${rollupSummaryAggregates}, count(*) OVER () AS total_groups
      FROM (${source.sql})
      GROUP BY transaction, platform, op, project_id

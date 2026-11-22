@@ -37,7 +37,6 @@ describe("BrowserClient", () => {
       environment: "test",
       op: "function",
       platform: "browser",
-      serviceName: "storefront",
       userId: "user-1",
     });
     expect(spans.find((span) => span.name === "pay")).toMatchObject({

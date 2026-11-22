@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker/locale/en";
+import type { DemoService } from "@openperf/server/ingest";
 import { type Platform, type Severity } from "@openperf/shared";
 
 import { HOUR_MS } from "./constants";
@@ -8,11 +9,12 @@ import { isSeededPlatform } from "./is-seeded-platform";
 import type { SeedHour } from "./list-seed-hours";
 import type { ErrorOccurrence, LogDraft, Scenario, TrafficSample } from "./types";
 
-const scopes: Record<string, string> = {
+const scopes: Record<DemoService, string> = {
   web: "web/router",
   api: "api/http",
   orders: "orders/checkout",
   payments: "payments/charges",
+  inventory: "inventory/stock",
   worker: "worker/jobs",
 };
 
@@ -23,7 +25,7 @@ interface LogOfParams {
   platform: Platform;
   resourceAtMs?: number | undefined;
   scenario: Scenario;
-  serviceName: string;
+  service: DemoService;
   severity: Severity;
   spanId: null | string;
   timestampMs: number;
@@ -37,16 +39,31 @@ const logOf = (params: LogOfParams): LogDraft => ({
   body: params.body,
   traceId: params.traceId,
   spanId: params.spanId,
-  scope: scopes[params.serviceName] ?? "app",
+  scope: scopes[params.service],
   attributes: params.attributes,
   resource: createResource({
     scenario: params.scenario,
-    service: params.serviceName,
+    service: params.service,
     environment: params.environment,
     moment: new Date(params.resourceAtMs ?? params.timestampMs),
     platform: params.platform,
   }),
 });
+
+const appLines: Partial<Record<DemoService, (product: string) => string[]>> = {
+  api: (product) => [
+    `cache miss for ${product}`,
+    `serialized ${faker.number.int({ min: 2, max: 40 })} products`,
+  ],
+  orders: (product) => [
+    `order placed for ${product}`,
+    `cart updated (+${faker.number.int({ min: 1, max: 5 })} items)`,
+  ],
+  payments: () => [
+    `charge captured (${faker.number.int({ min: 8, max: 240 })}.00 USD)`,
+    `payment method lookup finished in ${faker.number.int({ min: 4, max: 60 })}ms`,
+  ],
+};
 
 interface AppLineOfParams {
   sample: TrafficSample;
@@ -57,31 +74,9 @@ const appLineOf = (params: AppLineOfParams): LogDraft => {
   const { scenario, sample } = params;
   const product = faker.helpers.arrayElement(scenario.products);
 
-  const body = (() => {
-    switch (sample.serviceName) {
-      case "api": {
-        return faker.helpers.arrayElement([
-          `cache miss for ${product}`,
-          `serialized ${faker.number.int({ min: 2, max: 40 })} products`,
-        ]);
-      }
-      case "orders": {
-        return faker.helpers.arrayElement([
-          `order placed for ${product}`,
-          `cart updated (+${faker.number.int({ min: 1, max: 5 })} items)`,
-        ]);
-      }
-      case "payments": {
-        return faker.helpers.arrayElement([
-          `charge captured (${faker.number.int({ min: 8, max: 240 })}.00 USD)`,
-          `payment method lookup finished in ${faker.number.int({ min: 4, max: 60 })}ms`,
-        ]);
-      }
-      default: {
-        return `request context built for ${sample.transaction}`;
-      }
-    }
-  })();
+  const body = faker.helpers.arrayElement(
+    appLines[sample.service]?.(product) ?? [`request context built for ${sample.transaction}`],
+  );
 
   return logOf({
     scenario,
@@ -89,7 +84,7 @@ const appLineOf = (params: AppLineOfParams): LogDraft => {
     resourceAtMs: Date.parse(sample.timestamp),
     severity: faker.datatype.boolean(0.15) ? "debug" : "info",
     body,
-    serviceName: sample.serviceName,
+    service: sample.service,
     environment: sample.environment,
     platform: sample.platform,
     traceId: sample.traceId,
@@ -118,7 +113,7 @@ export const generateLogs = (params: GenerateLogsParams): LogDraft[] => {
         resourceAtMs: Date.parse(sample.timestamp),
         severity: sample.ok ? "info" : "error",
         body: `${sample.transaction} ${sample.status} in ${sample.durationMs}ms`,
-        serviceName: sample.serviceName,
+        service: sample.service,
         environment: sample.environment,
         platform: sample.platform,
         traceId: sample.traceId,
@@ -138,7 +133,7 @@ export const generateLogs = (params: GenerateLogsParams): LogDraft[] => {
         resourceAtMs: failure.sample ? Date.parse(failure.sample.timestamp) : failure.atMs,
         severity: "error",
         body: `${failure.definition.type}: ${failure.message}`,
-        serviceName: failure.serviceName,
+        service: failure.service,
         environment: failure.environment,
         platform: failure.definition.platform,
         traceId: failure.sample?.traceId ?? null,
@@ -159,7 +154,7 @@ export const generateLogs = (params: GenerateLogsParams): LogDraft[] => {
                   `cache warmed for ${faker.helpers.arrayElement(params.scenario.products)}`,
                   `queue depth above threshold (${faker.number.int({ min: 120, max: 900 })})`,
                 ]),
-                serviceName: "worker",
+                service: "worker",
                 environment: faker.helpers.arrayElement(["production", "production", "staging"]),
                 platform: "server",
                 traceId: null,
