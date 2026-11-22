@@ -7,8 +7,6 @@ description: Find, read and triage errors, and learn how OpenPerf groups them.
 
 ## Find errors
 
-The filter bar has a project picker, a search box and a time range. The range defaults to the last 7 days and spans at most 90.
-
 The search box takes `key:value` filters. Separate values with commas and quote values that contain spaces:
 
 ```text
@@ -24,23 +22,19 @@ status:resolved,archived level:fatal message:"connection reset"
 | `release`     | Release versions.                                                                                 |
 | `environment` | Environment names.                                                                                |
 
-Words without a key are not applied. **Sorted by** orders the list by **Events**, **Users** or **Last seen**. Counts cover the selected range only.
+Words without a key are not applied. Counts cover the selected time range only.
 
 ## Read an error
 
-The error page shows one occurrence at a time, the latest in the time range by default.
+The error page shows one occurrence at a time, the latest by default.
 
 - **Occurrences**: events over time, with release markers. Click a bar to open an event from that moment.
-- The occurrence bar shows when it happened, its position such as "3 of 120 events", and tags: environment, release, level, handled, transaction, runtime, browser, OS, device and user.
-- **Stack trace**: the frames of your code, with library frames folded. The causes of the error are listed under it. **Show all frames** unfolds everything and **Raw** shows the original text.
-- **Breadcrumbs**: what led up to the error. The browser SDK records clicks, navigations and console messages; `addBreadcrumb` adds your own.
-- **Trace** and **Logs**: the trace the error happened in and its logs. **Open trace** and **Open in Logs** jump to them.
-- **All attributes**: every attribute of the event and its resource.
-
-The sidebar shows the status, level, project, a linked Linear issue, events in the range against the period before, users, when the error was first and last seen with links to those releases, and its environments.
+- **Stack trace**: the frames of your code, with library frames folded.
+- **Breadcrumbs**: what led up to the error.
+- **Trace** and **Logs**: the trace the error happened in and its logs.
 
 :::tip
-Minified browser stack traces become readable when the [source maps](/releases#upload-source-maps) of the release are uploaded before the errors arrive. Errors received earlier stay minified.
+Minified browser stack traces need the [source maps](/releases#upload-source-maps) of the release, uploaded before the errors arrive.
 :::
 
 ## Triage
@@ -55,12 +49,7 @@ Every error group has a status:
 | **Archived**   | Hidden from the default list.         | Recorded; it stays archived.         |
 | **Ignored**    | Hidden from the default list.         | Dropped.                             |
 
-To change it:
-
-- **In the list**, select rows to open the action bar. **Resolve** is the main action, or **Reopen** when every selected error is closed. **Archive** and **Ignore** are under **More actions**.
-- **On an error**, use the **Properties** section or a shortcut.
-
-Any member of the organization can change a status, and the [audit log](/organization#audit-log) records each change. New and regressed errors send [webhooks](/webhooks) and can fire [alerts](/alerts).
+Change it from the action bar of the list, or on the error page under **Properties**. Any member of the organization can do it, and the [audit log](/organization#audit-log) records each change. New and regressed errors send [webhooks](/webhooks) and can fire [alerts](/alerts).
 
 | Key       | Action                   |
 | --------- | ------------------------ |
@@ -68,9 +57,6 @@ Any member of the organization can change a status, and the [audit log](/organiz
 | `A`       | Archive                  |
 | `Shift+I` | Ignore                   |
 | `J` / `K` | Older / newer occurrence |
-| `L`       | Latest occurrence        |
-| `U`       | Back to the list         |
-| `Shift+C` | Copy link                |
 | `?`       | All shortcuts            |
 
 ## What becomes an error
@@ -82,11 +68,11 @@ Any member of the organization can change a status, and the [audit log](/organiz
 | A span event named `exception` (see [OpenTelemetry](/opentelemetry#errors))       | Error.                                                  |
 | A log record with `exception.type`, `exception.message` or `exception.stacktrace` | Fatal or Error from the log severity, Warning below it. |
 
-Errors from browser extensions, known browser noise and web crawlers are dropped before they reach the list. You can switch each rule off in the project's [Inbound filters](/projects#inbound-filters).
+Errors from browser extensions, known browser noise and web crawlers are dropped. You can switch each rule off in the project's [Inbound filters](/projects#inbound-filters).
 
 ## Grouping
 
-Events join one group when they share the error type and the top frames of your code. Line numbers, hashes in file names, IDs and other values that change between deploys and browsers are ignored, so a new release doesn't split a group. An event without a stack trace groups by type and message.
+Events join one group when they share the error type and the top frames of your code. Line numbers and other values that change between deploys are ignored, so a new release doesn't split a group. An event without a stack trace groups by type and message.
 
 To decide the grouping yourself, give events the same fingerprint:
 
@@ -105,8 +91,8 @@ It needs a code mapping, which tells OpenPerf where the files of a stack trace l
 - **Stack root**: the start of file paths in stack traces, such as `/app/` or `webpack://app/`. Empty matches every path.
 - **Source root**: the repository folder it points to. Empty means the repository root.
 
-For Java and PHP, OpenPerf builds the file path from the package or namespace, such as `com/acme/Orders.java`, so the stack root can be `com/acme/`.
+For Java and PHP, the file path is built from the package or namespace, such as `com/acme/Orders.java`, so the stack root can be `com/acme/`.
 
 ## Linear issues
 
-Once an owner or admin connects Linear under **Settings → Integrations**, **More actions → Create issue** on an error opens a Linear issue with a title, description, workspace and team. The issue links back to the error and shows in its sidebar. **Unlink issue** removes the link without touching the issue.
+Once an owner or admin connects Linear under **Settings → Integrations**, **More actions → Create issue** on an error opens a Linear issue that links back to the error. **Unlink issue** removes the link without touching the issue.

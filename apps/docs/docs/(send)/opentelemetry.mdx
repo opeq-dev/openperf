@@ -14,7 +14,7 @@ Bodies are protobuf or JSON, plain or gzipped. Metrics and gRPC are not accepted
 
 ## Configure the exporter
 
-Copy the DSN from the **Connection** section of your [project's settings](/projects#connection). The part that starts with `opf_` is the token, and the host is the address to send to.
+Copy the DSN from your [project's settings](/projects#connection). The part that starts with `opf_` is the token, and the host is the address to send to.
 
 Then set the standard OpenTelemetry variables:
 
@@ -27,7 +27,7 @@ OTEL_SERVICE_NAME="checkout"
 OTEL_RESOURCE_ATTRIBUTES="deployment.environment.name=production,service.version=1.4.2"
 ```
 
-- `OTEL_EXPORTER_OTLP_ENDPOINT` takes the address without `/v1`; the SDK adds the paths itself. The per-signal variables, such as `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, take the full URL. **Endpoint** in the project settings shows the address with `/v1` already added.
+- `OTEL_EXPORTER_OTLP_ENDPOINT` takes the address without `/v1`. The per-signal variables, such as `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, take the full URL.
 - A client that can't set headers can pass the token in the URL as `?key=opf_…`.
 - Browser exporters work too. To accept browser data only from your sites, fill in [Allowed origins](/projects#allowed-origins).
 
@@ -90,7 +90,7 @@ Errors with a similar type and stack join one group. To group them yourself, set
 
 ### Stack traces
 
-OpenPerf parses `exception.stacktrace` in the format each language's OpenTelemetry SDK sends. A parsed stack shows its frames with library code folded and groups by the frames of your code.
+OpenPerf parses `exception.stacktrace` in the format each language's OpenTelemetry SDK sends:
 
 | Language            | Stack format                             |
 | ------------------- | ---------------------------------------- |
@@ -101,7 +101,7 @@ OpenPerf parses `exception.stacktrace` in the format each language's OpenTelemet
 | Java, Kotlin, Scala | `Throwable.printStackTrace()`.           |
 | PHP                 | The stack of the OpenTelemetry PHP SDK.  |
 
-The language comes from the `telemetry.sdk.language` resource attribute, which the SDKs set themselves. A stack in another language or format is kept and shown as text.
+A stack in another language or format is shown as text.
 
 :::note[Go]
 The Go SDK sends a stack only when asked: `span.RecordError(err, trace.WithStackTrace(true))`.

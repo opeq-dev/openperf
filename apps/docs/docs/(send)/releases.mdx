@@ -50,8 +50,6 @@ npm run build
 npx openperf sourcemaps upload ./dist
 ```
 
-Keep `OPENPERF_AUTH_TOKEN` in the secrets of your CI.
-
 ### Create a release
 
 ```bash
@@ -64,22 +62,13 @@ This creates the release, or adds the project to an existing one. Running it aga
 
 ### Upload source maps
 
-Browser stack traces point into minified bundles. With the source maps of a release uploaded, OpenPerf maps them back to your source.
+Turn on source maps in your bundler, then upload the build output:
 
-<Steps>
-  <Step title="Build with source maps on">
-    Turn on source maps in your bundler, so the build writes `.map` files next to the scripts.
-  </Step>
-  <Step title="Upload the build output">
+```bash
+npx openperf sourcemaps upload ./dist
+```
 
-    ```bash
-    npx openperf sourcemaps upload ./dist
-    ```
-
-    The CLI uploads every `.map` file in the directory and its subfolders. Uploading a file again for the same release replaces it.
-
-  </Step>
-</Steps>
+The CLI uploads every `.map` file in the directory and its subfolders.
 
 :::warning[Upload before the release goes live]
 Stack traces are mapped when an error arrives. Errors received before the upload stay minified.
@@ -96,7 +85,6 @@ A map is matched to the script URL in the stack by its path inside the uploaded 
 | `https://app.example.com/assets/app.js`                      | `~/` (default)             |
 | `https://app.example.com/static/assets/app.js`               | `~/static/`                |
 | `https://cdn.example.com/assets/app.js`, only from that host | `https://cdn.example.com/` |
-| `capacitor://localhost/assets/app.js` in a hybrid app        | `~/` (default)             |
 
 ## Record a deploy
 

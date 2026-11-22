@@ -5,9 +5,7 @@ description: Follow a request across services span by span, search logs, and jum
 
 A trace is the full path of one request or page load: every service it passed through and every step each one took. Logs are the lines your apps write. OpenPerf links both to each other and to errors.
 
-**Traces** and **Logs** share the same filter bar: a project picker, a `key:value` search box and a time range. The range defaults to the last 7 days and spans at most 90. Click a bar in the chart above the list to zoom into that slice.
-
-In the search box, separate values with commas and quote values that contain spaces:
+Both lists take `key:value` filters in the search box. Separate values with commas and quote values that contain spaces:
 
 ```text
 severity:warn,error message:"payment failed"
@@ -17,7 +15,7 @@ Traces and logs are kept for 180 days.
 
 ## Traces
 
-Each row is one trace, named after its root transaction, with its span count, duration and start time. A trace counts as **With errors** when any of its spans failed.
+Each row is one trace, named after its root transaction. A trace counts as **With errors** when any of its spans failed.
 
 | Key           | Matches                                   |
 | ------------- | ----------------------------------------- |
@@ -27,20 +25,9 @@ Each row is one trace, named after its root transaction, with its span count, du
 
 ### Read a trace
 
-- The bar at the top splits the trace's time by service and marks the first error.
-- The span waterfall shows every span on a shared timeline. Select a span for its duration, its start, its **Self time** without children, its status, its attributes and its error with **Open error**.
+- The span waterfall shows every span on a shared timeline. Select a span for its timing, its attributes and its error.
 - **Errors** lists the errors raised in the trace, each linked to its error group.
-- **Logs** lists the logs written during the trace. **Open in Logs** opens them in **Logs**.
-- The sidebar shows the environment, release, project, platform, timing, and the span, error and log counts.
-
-**More actions** has **Copy link**, **Copy trace ID** and, with a span selected, **Copy span ID**.
-
-| Key       | Action                  |
-| --------- | ----------------------- |
-| `J` / `K` | Next / previous span    |
-| `Escape`  | Clear the selected span |
-| `U`       | Back to the list        |
-| `Shift+C` | Copy link               |
+- **Logs** lists the logs written during the trace.
 
 ### Traces across services
 
@@ -48,7 +35,7 @@ A trace spans several services when each one passes the trace context on. Server
 
 ## Logs
 
-Each row shows the level, message, project and time. Click a row to expand it: its timestamp, service, environment, trace and span IDs and attributes, with **Open trace**, **Logs of this trace** and **Copy JSON**.
+Click a row to expand it: its service, environment and attributes, with a link to its trace.
 
 | Key           | Matches                                             |
 | ------------- | --------------------------------------------------- |
@@ -58,13 +45,3 @@ Each row shows the level, message, project and time. Click a row to expand it: i
 | `environment` | Environment names.                                  |
 
 The Node.js and Bun SDKs forward pino, winston and bunyan logs on their own. Any OTLP log works too; see [OpenTelemetry](/opentelemetry). A log record that carries an exception also becomes an [error](/errors#what-becomes-an-error).
-
-## Move between errors, traces and logs
-
-| From                      | Go to                                       |
-| ------------------------- | ------------------------------------------- |
-| An error occurrence       | **Open trace**, **Open in Logs**            |
-| A span with an error      | **Open error**                              |
-| A log row with a trace ID | **Open trace**, **Logs of this trace**      |
-| An endpoint or a page     | **Open in Traces** under **Slowest traces** |
-| A query or domain sample  | The sample's trace                          |

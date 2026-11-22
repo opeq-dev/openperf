@@ -5,7 +5,7 @@ description: Find slow endpoints, database queries, outbound calls and pages, an
 
 **Performance** is built from the traces your apps send. It needs no setup beyond the [SDK](/sdk) or [OpenTelemetry](/opentelemetry).
 
-It has two parts. **Backend** shows what your servers do, **Frontend** shows how pages load in the browser.
+**Backend** shows what your servers do, **Frontend** shows how pages load in the browser.
 
 | Section          | A row is                         | Use it to                                  |
 | ---------------- | -------------------------------- | ------------------------------------------ |
@@ -14,28 +14,23 @@ It has two parts. **Backend** shows what your servers do, **Frontend** shows how
 | **Outbound**     | A domain your servers call.      | See which external services slow you down. |
 | **Page loads**   | A page of your site.             | Find pages with poor web vitals.           |
 
-Every list has a search box, **Project** and **Environment** filters, and a time range from the last 15 minutes to the last 90 days. Click a column header to sort.
-
 ## Backend
 
 ### Overview
 
-The overview answers "is the backend healthy?" with four numbers, each compared with the previous period:
+Four numbers, each compared with the previous period:
 
 - **Latency p95**: 95% of requests are faster than this.
 - **Failure rate**: the share of transactions that ended with an error.
 - **Apdex**: a satisfaction score. A request under 500 ms counts as satisfying, under 2 s as tolerable. Failed requests count as neither.
 - **Throughput**: requests per minute.
 
-Below them, **Needs attention** lists the endpoints whose latency or failures changed the most against the previous period. The other tables show where server time goes: the endpoints that take the biggest share of it, the slowest database queries and the slowest outbound services.
+**Needs attention** lists the endpoints whose latency or failures changed the most.
 
 ### Transactions
 
-A transaction is one unit of server work: a request to an endpoint, or a job taken from a queue. The list shows each one's throughput, its latency from p50 to p99, p95 and failure rate.
+A transaction is one unit of server work: a request to an endpoint, or a job taken from a queue. Open one to see:
 
-Open a transaction to see:
-
-- charts of **Latency p95**, **Throughput** and **Failure rate**;
 - **Where time goes**: what the time of a request is spent on;
 - **Queries and calls**: the database queries and outbound calls it makes;
 - **Slowest traces**: the ten slowest requests, each one click from its [trace](/traces-and-logs).
@@ -44,23 +39,19 @@ Open a transaction to see:
 
 ### Queries
 
-Each row is a database statement with its throughput, average and p95 duration, failure rate and the total time spent in it. The list is sorted by **Time spent**, so the queries that cost the most are on top.
+Each row is a database statement. The list is sorted by **Time spent**, so the queries that cost the most are on top. An **N+1** badge marks a statement that runs five or more times per request on average.
 
-An **N+1** badge marks a statement that runs five or more times per request on average.
-
-Open a query for its statement, the endpoints it is **Found in**, and **Samples**: the slowest calls and the latest failures, linked to their traces.
+Open a query for the endpoints it is **Found in** and for **Samples**: the slowest calls and the latest failures, linked to their traces.
 
 ### Outbound
 
-Each row is a domain your servers call over HTTP, with its throughput, average and p95 duration, failures and 5xx responses. Open a domain for its endpoints, the transactions that call it and samples.
+Each row is a domain your servers call over HTTP. Open a domain for its endpoints, the transactions that call it and samples.
 
 ## Frontend
 
 ### Overview
 
-The overview shows the **Web vitals score** of the site with LCP, INP and CLS, the **Page load p75**, **Failed requests** from the browser, and **Users**.
-
-**Pages to fix** lists the pages where LCP, INP or CLS is not good. **All pages** lists the most viewed ones.
+The overview shows the **Web vitals score** of the site, the **Page load p75**, **Failed requests** from the browser, and **Users**. **Pages to fix** lists the pages where LCP, INP or CLS is not good.
 
 ### Web vitals
 
@@ -74,17 +65,15 @@ Web vitals measure how a page feels to a real user. OpenPerf takes the 75th perc
 | **FCP**  | When the first content appears.                | 1.8 s      | 3 s        |
 | **TTFB** | How fast the server starts to answer.          | 800 ms     | 1.8 s      |
 
-Values in between show as **Needs improvement**.
-
 The **score**, from 0 to 100, combines the vitals a page has data for. LCP and INP weigh the most, then CLS, then FCP and TTFB. 90 and above is good, 50 to 89 needs improvement.
 
 ### Page loads
 
-Each row is a page with its throughput and its load time from p50 to p99. Open a page for its web vitals score over time with a breakdown by vital, its users and failure rate, where its time goes and its slowest traces.
+Each row is a page. Open one for its web vitals score over time, where its time goes and its slowest traces.
 
 ## Search
 
-The search box takes `key:value` filters, like the other lists. `environment` takes several names separated by commas; the other keys take one piece of text.
+The search box takes `key:value` filters. `environment` takes several names separated by commas; the other keys take one piece of text.
 
 | Key           | List                     | Matches                |
 | ------------- | ------------------------ | ---------------------- |

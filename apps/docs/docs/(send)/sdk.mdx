@@ -3,7 +3,7 @@ title: SDK
 description: Add @openperf/sdk to a browser, Node.js or Bun app to collect errors, traces, logs and web vitals.
 ---
 
-`@openperf/sdk` is one package with two entry points. Both export the same API; the few options that work only in the browser are marked as such.
+`@openperf/sdk` is one package with two entry points that export the same API.
 
 | Entry point             | Use it in                       |
 | ----------------------- | ------------------------------- |
@@ -20,7 +20,7 @@ The package also brings the `openperf` CLI for [releases and source maps](/relea
 
 ## Set up
 
-Call `init` once, before the rest of your app. The DSN comes from the **Connection** section of your [project's settings](/projects#connection).
+Call `init` once, before the rest of your app. The DSN is in your [project's settings](/projects#connection).
 
 <Tabs>
   <Tab title="Browser">
@@ -35,7 +35,7 @@ Call `init` once, before the rest of your app. The DSN comes from the **Connecti
     });
     ```
 
-    The browser has no environment variables, so pass `dsn`, `environment` and `release` in code, for example from your bundler's env.
+    In the browser, pass `dsn`, `environment` and `release` in code.
 
   </Tab>
   <Tab title="Node.js">
@@ -84,7 +84,7 @@ Without a DSN, `init` does nothing, so you can leave it in local builds.
 
 ## What it collects
 
-After `init`, the SDK works on its own. You don't have to wrap handlers or report errors by hand.
+After `init`, the SDK collects these on its own.
 
 ### In the browser
 
@@ -93,8 +93,6 @@ After `init`, the SDK works on its own. You don't have to wrap handlers or repor
 - **Web vitals**: LCP, INP, CLS, FCP and TTFB.
 - **Requests**: a span for every `fetch` and `XMLHttpRequest`.
 - **Breadcrumbs**: clicks, console messages and navigations, attached to the errors that follow them.
-
-Data is sent in batches and when the page is hidden.
 
 :::note
 In a single-page app, LCP, INP and CLS are measured for each route in Chromium 151 and later. Other browsers report them for the page that was loaded first.
@@ -142,8 +140,6 @@ captureException(error, { fingerprint: "payment-declined" });
 | `flush()`                           | Sends everything queued.                                                                                                     |
 
 On a server, `setUser`, `setTag` and `addBreadcrumb` called inside a request apply to that request only. Outside a request, and in the browser, they apply to everything after the call.
-
-Before `init`, these functions do nothing and `startSpan` only runs its callback, so libraries can call them safely.
 
 ## Connect browser and backend traces
 

@@ -7,15 +7,7 @@ A project collects the telemetry of one app. Projects live under **Settings → 
 
 ## Create a project
 
-Click **New project** and fill in:
-
-| Field         | Value                                                                                                    |
-| ------------- | -------------------------------------------------------------------------------------------------------- |
-| **Name**      | Any name, up to 80 characters.                                                                           |
-| **Type**      | Where the telemetry comes from: **Bun**, **Node.js** or **JavaScript / Web**. It can't be changed later. |
-| **Framework** | Optional.                                                                                                |
-
-**Create project** opens the project's settings.
+Click **New project**, name it and pick its **Type**: **Bun**, **Node.js** or **JavaScript / Web**. The type can't be changed later.
 
 ## Connection
 
@@ -28,19 +20,17 @@ The DSN can only send data, so it is safe in browser code.
 
 ## Allowed origins
 
-Anyone can read a DSN from the code of your site. To accept browser data only from your own sites, list them under **Allowed origins**, such as `https://app.example.com`, one per line, up to 20.
-
-Empty accepts any origin. Requests from an origin that is not on the list get `403`.
+Anyone can read a DSN from the code of your site. To accept browser data only from your own sites, list them under **Allowed origins**, such as `https://app.example.com`. Requests from other origins get `403`. Empty accepts any origin.
 
 ## Inbound filters
 
 OpenPerf drops browser data your code can't fix. Each rule is a switch under **Inbound filters**, all on by default:
 
-| Filter              | Drops                                                                                                                                     |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Browser extensions  | Errors raised inside a browser extension.                                                                                                 |
-| Known browser noise | Errors with a well-known message from an extension or an in-app browser, such as `Script error.` or `ResizeObserver loop limit exceeded`. |
-| Web crawlers        | Everything a page sends while a crawler loads it, such as Googlebot or GPTBot. Uptime and speed monitors are kept.                        |
+| Filter              | Drops                                                                             |
+| ------------------- | --------------------------------------------------------------------------------- |
+| Browser extensions  | Errors raised inside a browser extension.                                         |
+| Known browser noise | Errors with a well-known message, such as `Script error.`.                        |
+| Web crawlers        | Everything a page sends while a crawler loads it. Uptime and speed monitors stay. |
 
 To drop errors of your own choice, use the [SDK filters](/sdk#drop-errors-you-dont-need).
 
@@ -48,16 +38,14 @@ To drop errors of your own choice, use the [SDK filters](/sdk#drop-errors-you-do
 
 URLs often carry secrets. Before a URL of a span or a log is stored, OpenPerf replaces its user name and password with `FILTERED`, and the values of some query parameters too. **Query filter** chooses which:
 
-| Preset          | Filters                                                                                                                                                                                                                                  |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Recommended** | Parameters that look like secrets: a name that contains `token`, `secret`, `passw`, `signature` and similar; has the word `key`, `auth` or `session`, as in `api_key`; or is exactly `code`, `otp`, `pass`, `sid` or `sig`. The default. |
-| **Custom**      | Only the parameters you list, by exact name, ignoring case. One per line, up to 50. An empty list filters none.                                                                                                                          |
+| Preset          | Filters                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------ |
+| **Recommended** | Parameters that look like secrets, such as `token`, `api_key`, `password` or `signature`. The default. |
+| **Custom**      | Only the parameters you list, by exact name, ignoring case.                                            |
 
 ## Demo project
 
-**Create demo** makes a project named **Demo**, filled with three days of sample errors, traces, logs and releases, so you can look around before you connect an app. The button is on the first-project step of a new organization and in the empty project list under **Settings → Projects**, so it is there only while the organization has no projects.
-
-The demo data is not refreshed. The project has no DSN and no alert rules, and triggers no webhooks. Delete it under **Settings → Projects** when you no longer need it.
+While the organization has no projects, **Create demo** makes a **Demo** project with three days of sample errors, traces, logs and releases. Its data is not refreshed, and it has no DSN. Delete it when you no longer need it.
 
 ## Delete a project
 

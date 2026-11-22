@@ -8,9 +8,9 @@ This guide is for an app that runs in the browser, on Node.js 22.15 or later, or
 <Steps>
   <Step title="Create a project">
 
-    In the dashboard, open **Settings → Projects → New project**. Name the project and pick its type: **JavaScript / Web**, **Node.js** or **Bun**. A new organization offers this step right after you sign up.
+    In the dashboard, open **Settings → Projects → New project** and pick the project's type.
 
-    Then copy the **DSN** from the **Connection** section of the project's settings. It looks like `https://opf_…@ingest.example.com` and tells the SDK where to send data. A DSN can only send data, so it is safe in browser code.
+    Then copy the **DSN** from the project's settings. It tells the SDK where to send data.
 
     :::tip
     Just looking around? While the organization has no projects, **Create demo** gives you a [demo project](/projects#demo-project) with sample data.
@@ -85,7 +85,7 @@ This guide is for an app that runs in the browser, on Node.js 22.15 or later, or
   </Step>
   <Step title="Send a test error">
 
-    Import `captureException` from the entry point you initialized, `@openperf/sdk/browser` or `@openperf/sdk/node`:
+    Call `captureException` from the same entry point:
 
     ```ts
     import { captureException } from "@openperf/sdk/browser";

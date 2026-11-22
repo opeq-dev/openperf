@@ -3,7 +3,7 @@ title: Alerts
 description: Get a message in chat or email about new errors, regressions, spikes and metrics that cross a threshold.
 ---
 
-An alert watches one project and tells you when something goes wrong. Alerts live under **Settings → Alerts**. Owners and admins create them with **New alert**; members see them read-only and choose which ones email them.
+An alert watches one project and tells you when something goes wrong. Owners and admins create alerts under **Settings → Alerts** with **New alert**.
 
 ## Choose what to watch
 
@@ -32,18 +32,9 @@ The project of an alert can't be changed later.
 
 ## Choose where it goes
 
-- **Team chats**: Slack channels, Discord channels and Telegram chats. Pick them per alert under **Team chats**.
-- **Email**: each member picks alerts under **Settings → Notifications → Alert emails**, and the switch of that section turns all alert emails off. Creating an alert doesn't subscribe you.
+- **Team chats**: Slack channels, Discord channels and Telegram chats, picked per alert. Owners and admins connect them under **Settings → Integrations** with **Add channel**.
+- **Email**: each member picks alerts under **Settings → Notifications → Alert emails**. Creating an alert doesn't subscribe you.
 - **Webhooks**: every alert also sends `alert.firing` and `alert.resolved` events to the organization's [webhooks](/webhooks).
-
-### Connect a chat
-
-Owners and admins connect chats under **Settings → Integrations** with **Add channel**:
-
-- **Slack** and **Discord** ask you to pick a channel.
-- **Telegram** opens the bot: pick the chat that should get alerts and add the bot to it.
-
-A provider's page lists its channels and how many alerts use each. **Send test** posts a test message. **Disconnect** removes the chat from every alert.
 
 ## How alerts fire
 
@@ -71,18 +62,10 @@ A provider's page lists its channels and how many alerts use each. **Send test**
 
 ## Manage an alert
 
-| Status       | Meaning                            |
-| ------------ | ---------------------------------- |
-| **Watching** | Enabled and not firing.            |
-| **Firing**   | A spike or metric condition holds. |
-| **Muted**    | Muted until a set time.            |
-| **Disabled** | Turned off.                        |
-
 Owners and admins manage an alert from its page:
 
-- **Mute** for 1, 8 or 24 hours, or **Unmute**. Nothing is checked or sent while muted, and nothing is sent later.
+- **Mute** for 1, 8 or 24 hours. Nothing is checked or sent while muted, and nothing is sent later.
 - **Send test** sends a test notification to the alert's chats and email subscribers. Webhooks don't get it.
-- **Disable** and **Enable** turn the alert off and on.
-- **Delete alert** also deletes its notification history.
+- **Disable** turns the alert off. **Delete alert** also deletes its notification history.
 
-**Recent notifications** shows the last 20 notifications and how each delivery went: **Sending**, **Sent**, **Failed** or **Skipped**. Hover a failed delivery for the error. Temporary failures are retried, up to five attempts in all. **Skipped** means email delivery isn't set up.
+**Recent notifications** shows the last 20 notifications and how each delivery went. Failed deliveries are retried, up to five attempts in all. **Skipped** means email delivery isn't set up.

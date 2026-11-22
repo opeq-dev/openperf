@@ -17,37 +17,26 @@ An organization can have several owners. The only owner can't leave.
 
 ## Invite people
 
-Owners and admins invite people under **Settings → Members → Invite** with an email and a role. OpenPerf emails them a link.
+Owners and admins invite people under **Settings → Members → Invite** with an email and a role. The invitation link works only for that email and expires after 48 hours.
 
-- An invitation expires after 48 hours. **Send email again** sends it once more and restarts the 48 hours.
-- **Copy invitation link** copies the link, so you can share it yourself. **Cancel invitation** stops it from working.
-- The link works only for the invited email.
-
-To change a role, pick it in the member's row. **Remove from organization** ends a member's access at once. **Leave organization**, on your own row or under **Settings → General**, does the same for you; coming back takes a new invitation.
+To change a role, pick it in the member's row. **Remove from organization** ends a member's access at once.
 
 ## Environments
 
 An environment, such as `production` or `staging`, comes from the `environment` option of the [SDK](/sdk#options) or the `deployment.environment.name` attribute in [OpenTelemetry](/opentelemetry).
 
-**Settings → Environments** lists the environments reported in the last 30 days. Owners and admins can turn one off to hide it from the **Environment** filter and the alert form for everyone. Its data stays, and still counts when no environment is selected.
+Owners and admins can turn an environment off under **Settings → Environments** to hide it from the **Environment** filter and the alert form. Its data stays, and still counts when no environment is selected.
 
 ## API tokens
 
 API tokens authenticate the `openperf` [CLI](/releases#set-up-the-cli) and [MCP clients](/mcp) that take a header.
 
-<Steps>
-  <Step title="Create the token">
-    Under **Settings → API**, an owner or admin clicks **New token** and names it.
-  </Step>
-  <Step title="Copy it">The token starts with `opt_` and isn't shown again.</Step>
-</Steps>
+An owner or admin creates one under **Settings → API** with **New token**. The token starts with `opt_` and is shown only once.
 
-A token acts for the organization, with full access to every project, and doesn't expire. The list shows who created each token and when it was last used. **Revoke** stops it at once.
+A token has full access to every project of the organization and doesn't expire. **Revoke** stops it at once.
 
 ## Audit log
 
 Owners see **Settings → Audit log**: who changed what, from the app, the API and MCP. Events are kept for 90 days.
 
-It records sign-ins, sessions and passkeys, API tokens, invitations and roles, changes to settings, projects, releases, alerts, integrations and webhooks, error status changes and MCP tool calls.
-
-Filter by **Action**, **Source** and **Time range**. The history button on a row in **Members** or **API tokens** opens the log for that person or token.
+It records sign-ins, API tokens, invitations and roles, changes to settings, projects, releases, alerts, integrations and webhooks, error status changes and MCP tool calls.
