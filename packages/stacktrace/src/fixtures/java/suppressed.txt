@@ -1,0 +1,8 @@
+java.lang.IllegalStateException: order 7 not found
+	at com.acme.shop.Orders.load(Orders.java:4)
+	at com.acme.shop.Orders.suppressed(Orders.java:7)
+	at com.acme.shop.Orders.write(Orders.java:11)
+	at com.acme.shop.Orders.main(Orders.java:13)
+	Suppressed: java.io.IOException: close failed
+		at com.acme.shop.Orders.lambda$suppressed$0(Orders.java:7)
+		... 3 more

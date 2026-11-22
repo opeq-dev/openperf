@@ -1,0 +1,1 @@
+export { useDetailTime } from "./useDetailTime";

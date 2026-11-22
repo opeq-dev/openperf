@@ -1,0 +1,25 @@
+import { clickhouseEnvSchema } from "@openperf/server/clickhouse";
+import { ingestEnvSchema } from "@openperf/server/ingest";
+import { loggingEnvSchema } from "@openperf/server/logging";
+import { z } from "zod";
+
+const environmentSchema = z.object({
+  DATABASE_URL: z.string(),
+  REDIS_STATE_URL: z.url(),
+  REDIS_CACHE_URL: z.url(),
+  ...clickhouseEnvSchema.shape,
+  PORT: z.coerce.number().int().min(1).max(65_535).default(4100),
+  ...ingestEnvSchema.shape,
+  ...loggingEnvSchema.shape,
+  OTLP_MAX_BODY_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1024)
+    .default(10 * 1024 * 1024),
+  INGEST_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(0).default(10_000),
+  INGEST_IP_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(0).default(10_000),
+  INGEST_IDEMPOTENCY_WINDOW_MS: z.coerce.number().int().min(0).default(900_000),
+  TRUSTED_PROXIES: z.string().min(1).default("loopback"),
+});
+
+export const environment = environmentSchema.parse(process.env);

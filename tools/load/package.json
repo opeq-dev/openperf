@@ -1,0 +1,14 @@
+{
+  "name": "@openperf/load",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "bun src/cli.ts"
+  },
+  "devDependencies": {
+    "@openperf/server": "workspace:*",
+    "@types/k6": "2.3.1",
+    "zod": "catalog:"
+  }
+}

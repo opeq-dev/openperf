@@ -1,0 +1,18 @@
+{
+  "name": "@openperf/shared",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./attributes": "./src/schema/attribute-keys.ts",
+    "./releases": "./src/libs/releases/constants.ts",
+    "./source-maps": "./src/libs/source-maps/constants.ts"
+  },
+  "dependencies": {
+    "@opentelemetry/semantic-conventions": "catalog:",
+    "radashi": "catalog:",
+    "zod": "catalog:"
+  }
+}

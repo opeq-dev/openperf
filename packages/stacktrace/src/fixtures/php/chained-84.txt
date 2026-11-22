@@ -1,0 +1,12 @@
+LogicException: checkout failed
+	at App.Shop.OrderService.checkout(OrderService.php:6)
+	at {closure:/app/index.php:7}(index.php:7)
+	at run(index.php:4)
+	at {main}(index.php:7)
+Caused by: RuntimeException: order 42 not found
+	at App.Shop.OrderService.load(OrderService.php:4)
+	at App.Shop.OrderService.{closure:App.Shop.OrderService::place():5}(OrderService.php:5)
+	at array_map(Unknown Source)
+	at Illuminate.Support.Collection.each(Collection.php:3)
+	at App.Shop.OrderService.place(OrderService.php:5)
+	... 4 more

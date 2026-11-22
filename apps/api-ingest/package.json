@@ -1,0 +1,21 @@
+{
+  "name": "@openperf/api-ingest",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/main.ts src/db/migrate.ts --target=bun --packages=external --outdir=dist",
+    "db:migrate": "bun src/db/migrate.ts",
+    "dev": "bun --watch src/main.ts | pino-pretty --config ../../.pino-prettyrc",
+    "start": "bun src/main.ts"
+  },
+  "dependencies": {
+    "@openperf/server": "workspace:*",
+    "@openperf/shared": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@opentelemetry/otlp-transformer": "catalog:",
+    "pino-pretty": "catalog:"
+  }
+}

@@ -1,0 +1,5101 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-10-05 21:24+0200\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: ru\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+
+#: src/libs/transaction/constants.ts
+msgid "(unnamed)"
+msgstr "(без названия)"
+
+#. placeholder {0}: channels.length
+#: src/features/alerts/widgets/channels/AlertProvidersSection.tsx
+msgid "{0, plural, one {{failing} of # channel failing} other {{failing} of # channels failing}}"
+msgstr "{0, plural, one {{failing} из # канала с ошибками} few {{failing} из # каналов с ошибками} many {{failing} из # каналов с ошибками} other {{failing} из # канала с ошибками}}"
+
+#. placeholder {0}: delivery.attempts
+#: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
+msgid "{0, plural, one {# attempt} other {# attempts}}"
+msgstr "{0, plural, one {# попытка} few {# попытки} many {# попыток} other {# попытки}}"
+
+#. placeholder {0}: stats.count
+#: src/features/performance/widgets/dependency-detail/DependencyMetrics.tsx
+msgid "{0, plural, one {# call} other {# calls}}"
+msgstr "{0, plural, one {# вызов} few {# вызова} many {# вызовов} other {# вызова}}"
+
+#. placeholder {0}: channels.length
+#: src/features/alerts/widgets/channels/AlertProvidersSection.tsx
+msgid "{0, plural, one {# channel connected} other {# channels connected}}"
+msgstr "{0, plural, one {# канал подключен} few {# канала подключено} many {# каналов подключено} other {# канала подключено}}"
+
+#. placeholder {0}: merged.total
+#: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+msgid "{0, plural, one {# commit} other {# commits}}"
+msgstr "{0, plural, one {# коммит} few {# коммита} many {# коммитов} other {# коммита}}"
+
+#. placeholder {0}: rows.length
+#: src/features/releases/widgets/release-detail/ReleaseDeploys.tsx
+msgid "{0, plural, one {# deploy} other {# deploys}}"
+msgstr "{0, plural, one {# деплой} few {# деплоя} many {# деплоев} other {# деплоя}}"
+
+#. placeholder {0}: targets.length
+#. placeholder {1}: action.confirm.description
+#: src/features/errors/libs/getErrorActions.ts
+msgid "{0, plural, one {# error selected.} other {# errors selected.}} {1}"
+msgstr "{0, plural, one {Выбрана # ошибка.} few {Выбрано # ошибки.} many {Выбрано # ошибок.} other {Выбрано # ошибки.}} {1}"
+
+#. placeholder {0}: page.total
+#. placeholder {0}: trace.errorCount
+#: src/features/releases/widgets/release-detail/ReleaseNewIssues.tsx
+#: src/features/traces/widgets/trace-detail/TraceSidebarActivity.tsx
+msgid "{0, plural, one {# error} other {# errors}}"
+msgstr "{0, plural, one {# ошибка} few {# ошибки} many {# ошибок} other {# ошибки}}"
+
+#. placeholder {0}: stats.events
+#: src/features/errors/widgets/error-sidebar/ErrorSidebarActivity.tsx
+msgid "{0, plural, one {# event} other {# events}}"
+msgstr "{0, plural, one {# событие} few {# события} many {# событий} other {# события}}"
+
+#. placeholder {0}: item.count
+#: src/features/errors/widgets/error-occurrence/StackTrace.tsx
+msgid "{0, plural, one {# library frame} other {# library frames}}"
+msgstr "{0, plural, one {# фрейм библиотеки} few {# фрейма библиотек} many {# фреймов библиотек} other {# фрейма библиотек}}"
+
+#. placeholder {0}: trace.logCount
+#: src/features/traces/widgets/trace-detail/TraceSidebarActivity.tsx
+msgid "{0, plural, one {# log} other {# logs}}"
+msgstr "{0, plural, one {# лог} few {# лога} many {# логов} other {# лога}}"
+
+#. placeholder {0}: release.current.newIssues
+#: src/features/releases/widgets/release-detail/ReleaseHealth.tsx
+msgid "{0, plural, one {# new error} other {# new errors}}"
+msgstr "{0, plural, one {# новая ошибка} few {# новые ошибки} many {# новых ошибок} other {# новой ошибки}}"
+
+#. placeholder {0}: projects.length
+#: src/features/releases/widgets/release-detail/ReleaseProjects.tsx
+msgid "{0, plural, one {# project} other {# projects}}"
+msgstr "{0, plural, one {# проект} few {# проекта} many {# проектов} other {# проекта}}"
+
+#. placeholder {0}: data.length
+#: src/features/source-control/hooks/useIntegrationSyncRepositories.ts
+msgid "{0, plural, one {# repository available} other {# repositories available}}"
+msgstr "{0, plural, one {# репозиторий доступен} few {# репозитория доступно} many {# репозиториев доступно} other {# репозитория доступно}}"
+
+#. placeholder {0}: detail.summary.count
+#: src/features/performance/widgets/transaction-detail/TransactionActivity.tsx
+msgid "{0, plural, one {# request} other {# requests}}"
+msgstr "{0, plural, one {# запрос} few {# запроса} many {# запросов} other {# запроса}}"
+
+#. placeholder {0}: trace.data.spanCount
+#. placeholder {0}: trace.spanCount
+#: src/features/errors/widgets/error-occurrence/RelatedTrace.tsx
+#: src/features/traces/widgets/trace-detail/TraceSidebarActivity.tsx
+msgid "{0, plural, one {# span} other {# spans}}"
+msgstr "{0, plural, one {# спан} few {# спана} many {# спанов} other {# спана}}"
+
+#. placeholder {0}: detail.summary.users
+#. placeholder {0}: stats.users
+#: src/features/errors/widgets/error-sidebar/ErrorSidebarActivity.tsx
+#: src/features/performance/widgets/transaction-detail/TransactionActivity.tsx
+msgid "{0, plural, one {# user} other {# users}}"
+msgstr "{0, plural, one {# пользователь} few {# пользователя} many {# пользователей} other {# пользователя}}"
+
+#. placeholder {0}: countdown.remaining
+#: src/features/auth/widgets/sign-in/SignInCodeForm.tsx
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "{0, plural, one {Resend code in # second} other {Resend code in # seconds}}"
+msgstr "{0, plural, one {Отправить код повторно через # секунду} few {Отправить код повторно через # секунды} many {Отправить код повторно через # секунд} other {Отправить код повторно через # секунды}}"
+
+#. placeholder {0}: channel.ruleCount
+#: src/features/alerts/widgets/channels/AlertChannelListItem.tsx
+msgid "{0, plural, one {Used by # alert} other {Used by # alerts}}"
+msgstr "{0, plural, one {Используется в # алерте} few {Используется в # алертах} many {Используется в # алертах} other {Используется в # алерта}}"
+
+#. placeholder {0}: connected.name
+#: src/features/alerts/widgets/channels/DeepLinkConnectDialog.tsx
+msgid "{0} connected"
+msgstr "Интеграция {0} подключена"
+
+#. placeholder {0}: integration.name
+#: src/features/integrations/widgets/settings/ProviderDangerZone.tsx
+msgid "{0} disconnected"
+msgstr "Интеграция {0} отключена"
+
+#. placeholder {0}: invitation.data.inviterEmail
+#: src/features/organizations/pages/InvitationPage.tsx
+msgid "{0} invited you to join the team."
+msgstr "{0} приглашает вас в команду."
+
+#. placeholder {0}: formatNumber(navigation.position, i18n)
+#. placeholder {0}: formatNumber(webhook.data.events.length, i18n)
+#. placeholder {0}: formatNumber(webhook.events.length, i18n)
+#. placeholder {1}: navigation.total
+#. placeholder {1}: webhookEventTypes.length
+#: src/features/errors/widgets/error-occurrence/Navigator.tsx
+#: src/features/settings/pages/SettingsWebhookPage.tsx
+#: src/features/settings/widgets/webhooks/WebhookListDescription.tsx
+msgid "{0} of {1, plural, one {# event} other {# events}}"
+msgstr "{0} из {1, plural, one {# события} few {# событий} many {# событий} other {# события}}"
+
+#. placeholder {0}: formatNumber(webhook.events.length, i18n)
+#. placeholder {1}: formatNumber(webhookEventTypes.length, i18n)
+#: src/features/settings/widgets/webhooks/WebhookEventsSection.tsx
+msgid "{0} of {1}"
+msgstr "{0} из {1}"
+
+#. placeholder {0}: formatPercent(stats.timeSpentShare, i18n)
+#: src/features/performance/widgets/dependency-detail/DependencyMetrics.tsx
+msgid "{0} of server time"
+msgstr "{0} серверного времени"
+
+#. placeholder {0}: formatDecimal({ value: stats.perTransaction, fractionDigits: 1, i18n })
+#: src/features/performance/widgets/dependency-detail/DependencyMetrics.tsx
+msgid "{0} per request"
+msgstr "{0} на запрос"
+
+#. placeholder {0}: shown.count
+#: ../../packages/deft/src/components/action-bar/ActionBar.tsx
+msgid "{0} selected"
+msgstr "Выбрано: {0}"
+
+#. placeholder {0}: formatDuration(stats.timeSpent, i18n)
+#: src/features/performance/widgets/dependency-detail/DependencyMetrics.tsx
+msgid "{0} time spent"
+msgstr "{0} затрачено"
+
+#. placeholder {0}: client.name
+#: src/features/auth/widgets/sign-in/SignInHeading.tsx
+msgid "{0} wants to connect to your OpenPerf account."
+msgstr "{0} хочет подключиться к вашему аккаунту OpenPerf."
+
+#. placeholder {0}: client.name
+#: src/features/authorizations/pages/AuthorizationConsentPage.tsx
+msgid "{0} will be able to:"
+msgstr "{0} сможет:"
+
+#. placeholder {0}: client.name
+#: src/features/authorizations/pages/AuthorizationOrganizationPage.tsx
+msgid "{0} will only see data from the organization you choose."
+msgstr "{0} увидит данные только той организации, которую вы выберете."
+
+#. placeholder {0}: delta.text
+#: src/features/errors/widgets/error-sidebar/ErrorSidebarActivity.tsx
+msgid "{0}<0> vs previous period</0>"
+msgstr "{0}<0> к предыдущему периоду</0>"
+
+#. placeholder {0}: delta.text
+#: src/features/releases/widgets/release-detail/ReleaseHealthMetric.tsx
+msgid "{0}<0> vs previous release</0>"
+msgstr "{0}<0> к предыдущему релизу</0>"
+
+#: src/features/errors/hooks/useErrorUpdateStatus.ts
+msgid "{count, plural, one {# error archived} other {# errors archived}}"
+msgstr "{count, plural, one {# ошибка перемещена в архив} few {# ошибки перемещены в архив} many {# ошибок перемещено в архив} other {# ошибки перемещено в архив}}"
+
+#: src/features/errors/hooks/useErrorUpdateStatus.ts
+msgid "{count, plural, one {# error ignored} other {# errors ignored}}"
+msgstr "{count, plural, one {# ошибка проигнорирована} few {# ошибки проигнорированы} many {# ошибок проигнорировано} other {# ошибки проигнорировано}}"
+
+#: src/features/errors/hooks/useErrorUpdateStatus.ts
+msgid "{count, plural, one {# error regressed} other {# errors regressed}}"
+msgstr "{count, plural, one {# ошибка отмечена как регрессия} few {# ошибки отмечены как регрессия} many {# ошибок отмечено как регрессия} other {# ошибки отмечено как регрессия}}"
+
+#: src/features/errors/hooks/useErrorUpdateStatus.ts
+msgid "{count, plural, one {# error reopened} other {# errors reopened}}"
+msgstr "{count, plural, one {# ошибка открыта снова} few {# ошибки открыты снова} many {# ошибок открыто снова} other {# ошибки открыто снова}}"
+
+#: src/features/errors/hooks/useErrorUpdateStatus.ts
+msgid "{count, plural, one {# error resolved} other {# errors resolved}}"
+msgstr "{count, plural, one {# ошибка решена} few {# ошибки решены} many {# ошибок решено} other {# ошибки решено}}"
+
+#: src/features/releases/components/ReleaseNewErrors.tsx
+msgid "{count, plural, one {# new error} other {# new errors}}"
+msgstr "{count, plural, one {# новая ошибка} few {# новые ошибки} many {# новых ошибок} other {# новых ошибки}}"
+
+#: src/features/releases/libs/formatAdoptionBucket.ts
+msgid "{hours} after release"
+msgstr "{hours} после релиза"
+
+#: src/features/settings/pages/SettingsIntegrationPage.tsx
+msgid "{label} connected"
+msgstr "Интеграция {label} подключена"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "{maximum, plural, one {Add no more than # item} other {Add no more than # items}}"
+msgstr "{maximum, plural, one {Добавьте не более # элемента} few {Добавьте не более # элементов} many {Добавьте не более # элементов} other {Добавьте не более # элемента}}"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "{maximum, plural, one {Enter no more than # character} other {Enter no more than # characters}}"
+msgstr "{maximum, plural, one {Введите не более # символа} few {Введите не более # символов} many {Введите не более # символов} other {Введите не более # символа}}"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "{minimum, plural, one {Add at least # item} other {Add at least # items}}"
+msgstr "{minimum, plural, one {Добавьте не менее # элемента} few {Добавьте не менее # элементов} many {Добавьте не менее # элементов} other {Добавьте не менее # элемента}}"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "{minimum, plural, one {Enter at least # character} other {Enter at least # characters}}"
+msgstr "{minimum, plural, one {Введите не менее # символа} few {Введите не менее # символов} many {Введите не менее # символов} other {Введите не менее # символа}}"
+
+#: src/features/performance/libs/formatMetricChange.ts
+msgid "{points} pp"
+msgstr "{points} п. п."
+
+#: src/features/performance/libs/formatMetricChange.ts
+msgid "{points} pts"
+msgstr "{points} балл."
+
+#: src/features/settings/pages/SettingsEnvironmentsPage.tsx
+msgid "{shown} of {total} shown"
+msgstr "Показано {shown} из {total}"
+
+#: src/features/alerts/libs/formatAlertCondition.ts
+msgid "{threshold, plural, one {≥ # event of a single error in {window}} other {≥ # events of a single error in {window}}}"
+msgstr "{threshold, plural, one {≥ # событие одной ошибки за {window}} few {≥ # события одной ошибки за {window}} many {≥ # событий одной ошибки за {window}} other {≥ # события одной ошибки за {window}}}"
+
+#: src/features/releases/pages/ReleasesPage.tsx
+msgid "{total, plural, one {# release} other {# releases}}"
+msgstr "{total, plural, one {# релиз} few {# релиза} many {# релизов} other {# релиза}}"
+
+#: src/features/releases/widgets/release-detail/ReleaseHealth.tsx
+msgid "{value} errors / 1k"
+msgstr "{value} ошибок на 1k"
+
+#: src/features/releases/widgets/release-detail/ReleaseHealth.tsx
+msgid "{value} failure rate"
+msgstr "{value} сбоев"
+
+#: src/features/releases/widgets/release-detail/ReleaseHealth.tsx
+msgid "{value} transactions"
+msgstr "{value} транзакций"
+
+#: src/features/performance/libs/formatMetricValue.ts
+msgid "/ 100"
+msgstr "/ 100"
+
+#: src/features/alerts/constants.ts
+msgid "%"
+msgstr "%"
+
+#: src/libs/format/formatPercent.ts
+msgid "<{floor}"
+msgstr "<{floor}"
+
+#: src/features/performance/widgets/dependency-detail/DependencyMetrics.tsx
+#: src/features/performance/widgets/transaction-detail/TransactionActivity.tsx
+msgid "<0/> failure rate"
+msgstr "<0/> сбоев"
+
+#: src/features/performance/libs/formatMetricChange.ts
+msgid "≈ no change"
+msgstr "≈ без изменений"
+
+#: src/libs/time-window/constants.ts
+msgid "15 min before"
+msgstr "15 мин назад"
+
+#: src/features/settings/widgets/preferences/PreferencesRegionSection.tsx
+msgid "24-hour time"
+msgstr "24-часовой формат"
+
+#: src/libs/time-window/constants.ts
+msgid "30 days before"
+msgstr "30 дней до"
+
+#: src/features/performance/widgets/perf-list/createDomainColumns.tsx
+msgid "5xx"
+msgstr "5xx"
+
+#: src/libs/time-window/constants.ts
+msgid "90 days before"
+msgstr "90 дней до"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "A demo project can only be created in an organization without projects"
+msgstr "Демо-проект можно создать только в организации без проектов"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "A failure rate threshold is a percentage from 0 to 100"
+msgstr "Порог доли ошибок — процент от 0 до 100"
+
+#: src/features/settings/constants.ts
+msgid "A firing alert is back to normal."
+msgstr "Сработавший алерт вернулся в норму."
+
+#: src/features/errors/hooks/useErrorUpdateStatus.ts
+msgid "A new event reopens it as regressed."
+msgstr "Новое событие снова откроет ее как регрессию."
+
+#: src/features/organizations/pages/NewOrganizationPage.tsx
+msgid "A new organization starts empty and becomes the active one."
+msgstr "Новая организация создается пустой и становится активной."
+
+#: src/features/settings/pages/SettingsNewProjectPage.tsx
+msgid "A new project with its own DSN."
+msgstr "Новый проект со своим DSN."
+
+#: src/features/onboarding/pages/OnboardingProjectPage.tsx
+msgid "A project gives you a DSN to point your app at. You can add more later."
+msgstr "Проект выдает DSN, который нужно указать в приложении. Другие проекты можно добавить позже."
+
+#: src/features/settings/constants.ts
+msgid "A release is created."
+msgstr "Создан релиз."
+
+#: src/features/settings/constants.ts
+msgid "A release is deployed to an environment."
+msgstr "Релиз развернут в окружении."
+
+#: src/features/settings/constants.ts
+msgid "A resolved error group comes back."
+msgstr "Решенная группа ошибок появилась снова."
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "A spike threshold is a whole number of events, at least 1"
+msgstr "Порог всплеска — целое число событий, не меньше 1"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleThresholdFields.tsx
+msgid "Above"
+msgstr "Выше"
+
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+msgid "Accent color"
+msgstr "Акцентный цвет"
+
+#: src/features/organizations/pages/InvitationPage.tsx
+msgid "Accept invitation"
+msgstr "Принять приглашение"
+
+#: src/features/audit-log/constants.ts
+msgid "Access"
+msgstr "Доступ"
+
+#: src/features/settings/pages/SettingsAccountPage.tsx
+#: src/features/source-control/widgets/settings/CodeProviderSettings.tsx
+#: src/widgets/settings-shell/SettingsShell.tsx
+msgid "Account"
+msgstr "Аккаунт"
+
+#: src/features/organizations/components/CreateOrganizationForm.tsx
+msgid "Acme Engineering"
+msgstr "Acme Engineering"
+
+#: src/features/organizations/components/CreateOrganizationForm.tsx
+msgid "acme-engineering"
+msgstr "acme-engineering"
+
+#: src/features/audit-log/widgets/audit-log/AuditLogFilters.tsx
+msgid "Action"
+msgstr "Действие"
+
+#: src/features/alerts/widgets/channels/AlertChannelListItem.tsx
+msgid "Active"
+msgstr "Активен"
+
+#: src/features/errors/widgets/error-sidebar/ErrorSidebarActivity.tsx
+#: src/features/performance/widgets/transaction-detail/TransactionActivity.tsx
+#: src/features/traces/widgets/trace-detail/TraceSidebarActivity.tsx
+msgid "Activity"
+msgstr "Активность"
+
+#: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
+msgid "Actor"
+msgstr "Актор"
+
+#: src/features/alerts/widgets/channels/AlertChannelsSection.tsx
+msgid "Add a channel to send alerts there."
+msgstr "Добавьте канал, чтобы отправлять в него алерты."
+
+#: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+msgid "Add a code mapping in the source code integration settings."
+msgstr "Добавьте сопоставление кода в настройках интеграции «Исходный код»."
+
+#: src/features/source-control/widgets/settings/CodeMappingsSection.tsx
+msgid "Add a mapping to link a project's stack traces and releases to this code."
+msgstr "Добавьте сопоставление, чтобы связать стектрейсы и релизы проекта с этим кодом."
+
+#: src/features/settings/widgets/webhooks/WebhooksSection.tsx
+msgid "Add an endpoint to get errors, releases and alerts as HTTP requests."
+msgstr "Добавьте эндпоинт, чтобы получать ошибки, релизы и алерты HTTP-запросами."
+
+#: src/features/alerts/widgets/channels/AddAlertChannelButton.tsx
+msgid "Add channel"
+msgstr "Добавить канал"
+
+#: src/features/source-control/widgets/settings/CodeMappingDialog.tsx
+msgid "Add code mapping"
+msgstr "Добавить сопоставление кода"
+
+#: src/features/settings/pages/SettingsIntegrationPage.tsx
+msgid "Add code mappings to link stack frames to source."
+msgstr "Добавьте сопоставления кода, чтобы связать фреймы стека с исходниками."
+
+#: src/features/settings/widgets/mcp/McpConnectDialog.tsx
+msgid "Add it to opencode.json, then run opencode mcp auth openperf to sign in."
+msgstr "Добавьте это в opencode.json и выполните opencode mcp auth openperf, чтобы войти."
+
+#: src/features/source-control/widgets/settings/CodeMappingDialog.tsx
+#: src/features/source-control/widgets/settings/CodeMappingsSection.tsx
+msgid "Add mapping"
+msgstr "Добавить сопоставление"
+
+#: src/features/settings/widgets/security/PasskeysSection.tsx
+msgid "Add passkey"
+msgstr "Добавить ключ доступа"
+
+#: src/features/settings/widgets/webhooks/CreateWebhookDialog.tsx
+msgid "Add webhook"
+msgstr "Добавить вебхук"
+
+#: src/features/settings/widgets/security/PasskeysSection.tsx
+msgid "Added <0/>"
+msgstr "Добавлен <0/>"
+
+#: src/features/settings/constants.ts
+msgid "Admin"
+msgstr "Администратор"
+
+#: src/features/releases/widgets/release-detail/ReleaseCharts.tsx
+msgid "Adoption, first 48 hours"
+msgstr "Внедрение, первые 48 часов"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleGeneralFields.tsx
+msgid "Alert"
+msgstr "Алерт"
+
+#: src/features/alerts/widgets/rule-detail/AlertRuleActions.tsx
+msgid "Alert actions"
+msgstr "Действия с алертом"
+
+#: src/features/alerts/hooks/useAlertRuleCreate.ts
+msgid "Alert created"
+msgstr "Алерт создан"
+
+#: src/features/alerts/hooks/useAlertRuleDelete.ts
+msgid "Alert deleted"
+msgstr "Алерт удален"
+
+#: src/features/alerts/hooks/useAlertRuleUpdate.ts
+msgid "Alert disabled"
+msgstr "Алерт выключен"
+
+#: src/features/alerts/widgets/notifications/AlertEmailSection.tsx
+msgid "Alert emails"
+msgstr "Письма об алертах"
+
+#: src/features/alerts/hooks/useAlertRuleUpdate.ts
+msgid "Alert enabled"
+msgstr "Алерт включен"
+
+#: src/features/alerts/hooks/useAlertRuleUpdate.ts
+msgid "Alert muted"
+msgstr "Алерт заглушен"
+
+#: src/features/alerts/pages/AlertRulePageFallback.tsx
+msgid "Alert not found in this organization"
+msgstr "Алерт не найден в этой организации"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Alert rule not found"
+msgstr "Правило алерта не найдено"
+
+#: src/features/alerts/hooks/useAlertRuleUpdate.ts
+msgid "Alert saved"
+msgstr "Алерт сохранен"
+
+#: src/features/alerts/hooks/useAlertRuleUpdate.ts
+msgid "Alert unmuted"
+msgstr "Заглушение алерта снято"
+
+#: src/features/alerts/pages/AlertRuleNewPage.tsx
+#: src/features/alerts/pages/AlertRulesPage.tsx
+#: src/features/alerts/widgets/rule-detail/AlertRuleSettings.tsx
+#: src/features/audit-log/constants.ts
+#: src/features/settings/pages/SettingsIntegrationsPage.tsx
+#: src/widgets/settings-shell/SettingsShell.tsx
+msgid "Alerts"
+msgstr "Алерты"
+
+#: src/features/alerts/widgets/channels/AlertChannelsSection.tsx
+msgid "Alerts no longer post to this channel."
+msgstr "Алерты больше не отправляются в этот канал."
+
+#: src/features/alerts/widgets/channels/AlertChannelListItem.tsx
+msgid "Alerts stop posting to this chat, and it's removed from every alert."
+msgstr "Алерты перестанут приходить в этот чат, и он будет удален из всех алертов."
+
+#: src/features/audit-log/widgets/audit-log/AuditLogFilters.tsx
+msgid "All actions"
+msgstr "Все действия"
+
+#: src/features/errors/widgets/error-occurrence/Attributes.tsx
+msgid "All attributes"
+msgstr "Все атрибуты"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleConditionFields.tsx
+msgid "All environments"
+msgstr "Все окружения"
+
+#: src/features/settings/widgets/webhooks/WebhookListDescription.tsx
+msgid "All events"
+msgstr "Все события"
+
+#: src/features/performance/pages/FrontendOverviewPage.tsx
+msgid "All pages"
+msgstr "Все страницы"
+
+#: src/features/audit-log/widgets/audit-log/AuditLogFilters.tsx
+msgid "All sources"
+msgstr "Все источники"
+
+#: src/features/authorizations/pages/AuthorizationConsentPage.tsx
+msgid "Allow"
+msgstr "Разрешить"
+
+#. placeholder {0}: client.name
+#: src/features/authorizations/pages/AuthorizationConsentPage.tsx
+msgid "Allow {0} to access {organizationName}?"
+msgstr "Разрешить {0} доступ к {organizationName}?"
+
+#: src/features/settings/widgets/project/ProjectGeneralSection.tsx
+msgid "Allowed origins"
+msgstr "Разрешенные источники"
+
+#: src/features/settings/widgets/notifications/NotificationUpdatesSection.tsx
+msgid "Always on"
+msgstr "Всегда включено"
+
+#: src/features/projects/libs/getProjectColorLabel.ts
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+msgid "Amber"
+msgstr "Янтарный"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "An account with this email already exists"
+msgstr "Аккаунт с таким email уже существует"
+
+#: src/features/auth/libs/getSocialSignInErrorMessage.ts
+msgid "An account with this email already exists. Sign in with an email code first."
+msgstr "Аккаунт с этой почтой уже есть. Сначала войдите по коду из письма."
+
+#: src/features/settings/constants.ts
+msgid "An alert starts firing."
+msgstr "Алерт срабатывает."
+
+#: src/features/authorizations/hooks/useAuthorizationClient.ts
+msgid "An app"
+msgstr "Приложение"
+
+#: src/features/settings/constants.ts
+msgid "An error group appears for the first time."
+msgstr "Группа ошибок появилась впервые."
+
+#: src/features/settings/widgets/project/ProjectsSection.tsx
+msgid "An owner or admin can create a project for this organization."
+msgstr "Создать проект в этой организации может владелец или администратор."
+
+#: src/features/alerts/widgets/rule-list/AlertRulesSection.tsx
+msgid "An owner or admin can create alerts for this organization."
+msgstr "Создавать алерты в этой организации может владелец или администратор."
+
+#: src/features/organizations/hooks/useInvitationReject.ts
+msgid "An owner or admin can invite you again."
+msgstr "Владелец или администратор может пригласить вас снова."
+
+#: src/features/errors/widgets/error-occurrence/StackTrace.tsx
+msgid "anonymous"
+msgstr "анонимная функция"
+
+#: src/features/source-control/widgets/settings/CodeMappingListItem.tsx
+msgid "Any path"
+msgstr "Любой путь"
+
+#: src/features/audit-log/constants.ts
+#: src/features/settings/pages/SettingsApiPage.tsx
+#: src/features/settings/pages/SettingsWebhookPage.tsx
+#: src/widgets/settings-shell/SettingsShell.tsx
+msgid "API"
+msgstr "API"
+
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+msgid "API token"
+msgstr "API-токен"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "API token not found"
+msgstr "API-токен не найден"
+
+#: src/features/settings/hooks/useApiTokenRevoke.ts
+msgid "API token revoked"
+msgstr "API-токен отозван"
+
+#: src/features/settings/widgets/api-tokens/ApiTokensSection.tsx
+msgid "API tokens"
+msgstr "API-токены"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "API tokens can't use this action"
+msgstr "Это действие недоступно для API-токенов"
+
+#: src/features/audit-log/constants.ts
+#: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
+msgid "App"
+msgstr "Приложение"
+
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+msgid "Appearance"
+msgstr "Оформление"
+
+#: src/features/errors/libs/getErrorActions.ts
+#: src/libs/hotkeys/constants.ts
+msgid "Archive"
+msgstr "Архивировать"
+
+#: src/features/errors/libs/getErrorActions.ts
+msgid "Archive these errors?"
+msgstr "Архивировать эти ошибки?"
+
+#: src/features/errors/libs/getErrorActions.ts
+msgid "Archived errors are hidden from the list, but new events are still recorded. Filter by the Archived status to find or reopen them."
+msgstr "Архивированные ошибки скрыты из списка, но новые события по-прежнему записываются. Чтобы найти или снова открыть их, отфильтруйте по статусу «В архиве»."
+
+#: src/features/route-errors/pages/RouteErrorPage.tsx
+msgid "Ask an owner of this organization to give you access."
+msgstr "Попросите владельца организации выдать вам доступ."
+
+#: src/features/settings/widgets/mcp/McpConnectDialog.tsx
+msgid "Assistant"
+msgstr "Ассистент"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Attach at least one .map file"
+msgstr "Прикрепите хотя бы один файл .map"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Audit event not found"
+msgstr "Событие аудита не найдено"
+
+#: src/features/audit-log/pages/AuditEventPageFallback.tsx
+msgid "Audit event not found in this organization"
+msgstr "В этой организации нет такого события аудита"
+
+#: src/features/audit-log/pages/SettingsAuditEventPage.tsx
+#: src/features/audit-log/pages/SettingsAuditPage.tsx
+#: src/widgets/settings-shell/SettingsShell.tsx
+msgid "Audit log"
+msgstr "Журнал аудита"
+
+#: src/features/releases/widgets/release-detail/createCommitColumns.tsx
+msgid "Author"
+msgstr "Автор"
+
+#: src/features/settings/widgets/profile/ProfileSection.tsx
+msgid "Avatar"
+msgstr "Аватар"
+
+#: src/features/settings/hooks/useUserRemoveAvatar.ts
+msgid "Avatar removed"
+msgstr "Аватар удален"
+
+#: src/features/settings/hooks/useUserUploadAvatar.ts
+msgid "Avatar uploaded"
+msgstr "Аватар загружен"
+
+#: src/features/performance/widgets/overview/createSlowestDependencyColumns.tsx
+#: src/features/performance/widgets/perf-list/createDependencyListColumns.tsx
+msgid "Avg"
+msgstr "Сред."
+
+#. placeholder {0}: formatDuration(count > 0 ? row.original.timeSpent / count : 0, i18n)
+#: src/features/performance/widgets/transaction-detail/createTimeBreakdownColumns.tsx
+msgid "avg {0}"
+msgstr "среднее {0}"
+
+#: src/components/page-layout/PageLayoutBack.tsx
+#: src/widgets/settings-shell/SettingsShell.tsx
+msgid "Back"
+msgstr "Назад"
+
+#: src/features/errors/hooks/useErrorUpdateStatus.ts
+msgid "Back in the list. New events are tracked as usual."
+msgstr "Снова в списке. Новые события отслеживаются как обычно."
+
+#: src/features/organizations/pages/NewOrganizationPage.tsx
+#: src/widgets/settings-shell/SettingsShell.tsx
+msgid "Back to app"
+msgstr "Вернуться в приложение"
+
+#: src/libs/hotkeys/constants.ts
+msgid "Back to list"
+msgstr "Назад к списку"
+
+#: src/features/performance/constants.ts
+msgid "Backend"
+msgstr "Бэкенд"
+
+#: src/libs/time-window/constants.ts
+msgid "Before"
+msgstr "До"
+
+#: src/features/performance/widgets/overview/createChangeColumns.tsx
+msgid "Before → now"
+msgstr "Было → стало"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleThresholdFields.tsx
+msgid "Below"
+msgstr "Ниже"
+
+#: src/features/performance/pages/BackendOverviewPage.tsx
+msgid "Biggest share of server time"
+msgstr "Больше всего серверного времени"
+
+#: src/features/projects/libs/getProjectColorLabel.ts
+msgid "Blue"
+msgstr "Синий"
+
+#: src/features/errors/widgets/error-occurrence/Breadcrumbs.tsx
+msgid "Breadcrumbs"
+msgstr "Действия перед ошибкой"
+
+#: src/features/performance/widgets/transaction-detail/TransactionVitals.tsx
+msgid "Breakdown"
+msgstr "Разбивка"
+
+#: src/features/settings/constants.ts
+msgid "Browser extensions"
+msgstr "Расширения браузера"
+
+#: src/features/settings/widgets/preferences/PreferencesRegionSection.tsx
+msgid "Browser time zone"
+msgstr "Часовой пояс браузера"
+
+#: ../../packages/deft/src/components/action-bar/ActionBar.tsx
+msgid "Bulk actions"
+msgstr "Действия с выбранными"
+
+#: src/features/projects/libs/getProjectTypeLabel.ts
+msgid "Bun"
+msgstr "Bun"
+
+#: src/features/performance/widgets/dependency-detail/createCallerColumns.tsx
+#: src/features/performance/widgets/dependency-detail/createEndpointColumns.tsx
+#: src/features/performance/widgets/overview/createSlowestDependencyColumns.tsx
+msgid "Calls"
+msgstr "Вызовы"
+
+#: ../../packages/deft/src/composed/dialog-confirm/DialogConfirmForm.tsx
+#: src/components/dialog-form/DialogForm.tsx
+#: src/features/alerts/widgets/channels/DeepLinkConnectDialog.tsx
+#: src/features/alerts/widgets/rule-form/AlertRuleCreator.tsx
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+#: src/features/settings/widgets/project/NewProjectForm.tsx
+msgid "Cancel"
+msgstr "Отмена"
+
+#: src/features/settings/widgets/members/InvitationListItem.tsx
+#: src/features/settings/widgets/members/InvitationsSection.tsx
+msgid "Cancel invitation"
+msgstr "Отменить приглашение"
+
+#. placeholder {0}: invitation.email
+#: src/features/settings/widgets/members/InvitationsSection.tsx
+msgid "Cancel the invitation for {0}?"
+msgstr "Отменить приглашение для {0}?"
+
+#. placeholder {0}: item.title
+#: src/features/errors/widgets/error-occurrence/StackTrace.tsx
+msgid "Caused by: {0}"
+msgstr "Причина: {0}"
+
+#: src/features/performance/widgets/overview/createChangeColumns.tsx
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "Change"
+msgstr "Изменить"
+
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "Change email"
+msgstr "Изменить почту"
+
+#: src/features/authorizations/pages/AuthorizationConsentPage.tsx
+msgid "Change error status"
+msgstr "Менять статус ошибок"
+
+#: src/features/settings/widgets/notifications/NotificationUpdatesSection.tsx
+msgid "Changelog"
+msgstr "Список изменений"
+
+#: src/features/settings/hooks/useOrganizationRemoveLogo.ts
+#: src/features/settings/hooks/useOrganizationUpdate.ts
+#: src/features/settings/hooks/useOrganizationUploadLogo.ts
+msgid "Changes apply to every member."
+msgstr "Изменения применяются ко всем участникам."
+
+#: src/features/alerts/widgets/channels/AlertChannelListItem.tsx
+msgid "Channel actions"
+msgstr "Действия с каналом"
+
+#: src/features/settings/pages/SettingsIntegrationPage.tsx
+msgid "Channel connected"
+msgstr "Канал подключен"
+
+#: src/features/alerts/widgets/channels/AlertChannelsSection.tsx
+msgid "Channel disconnected"
+msgstr "Канал отключен"
+
+#: src/features/alerts/widgets/channels/AlertChannelsSection.tsx
+msgid "Channels"
+msgstr "Каналы"
+
+#. placeholder {0}: index + 1
+#: ../../packages/deft/src/components/otp-input/OtpInputRoot.tsx
+msgid "Character {0} of {length}"
+msgstr "Символ {0} из {length}"
+
+#: ../../packages/deft/src/components/chart/ChartTooltip.tsx
+msgid "Chart data"
+msgstr "Данные графика"
+
+#: src/features/alerts/hooks/useAlertIntegrationSendTest.ts
+msgid "Check the channel for the message."
+msgstr "Проверьте сообщение в канале."
+
+#: src/features/organizations/pages/InvitationPageFallback.tsx
+msgid "Check your connection and try again."
+msgstr "Проверьте подключение и попробуйте ещё раз."
+
+#: src/features/auth/widgets/sign-in/SignInCodeStep.tsx
+msgid "Check your email"
+msgstr "Проверьте почту"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleGeneralFields.tsx
+msgid "Checkout errors"
+msgstr "Ошибки оформления заказа"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Choose a PNG, JPG or WebP image up to 4096×4096"
+msgstr "Выберите изображение PNG, JPG или WebP размером до 4096×4096"
+
+#: src/features/settings/components/SettingsImagePicker.tsx
+msgid "Choose a PNG, JPG or WebP image."
+msgstr "Выберите изображение PNG, JPG или WebP."
+
+#: src/features/errors/widgets/error-occurrence/Navigator.tsx
+msgid "Choose a wider time range."
+msgstr "Выберите период пошире."
+
+#: src/features/settings/components/SettingsImagePicker.tsx
+msgid "Choose an image smaller than 5 MB."
+msgstr "Выберите изображение размером меньше 5 МБ."
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Choose an image to upload"
+msgstr "Выберите изображение для загрузки"
+
+#: src/features/authorizations/pages/AuthorizationOrganizationPage.tsx
+msgid "Choose an organization"
+msgstr "Выберите организацию"
+
+#: src/hooks/useImagePreview.ts
+msgid "Choose another file."
+msgstr "Выберите другой файл."
+
+#: src/components/image-picker/ImagePicker.tsx
+msgid "Choose image"
+msgstr "Выбрать изображение"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "Choose one of the available options"
+msgstr "Выберите один из доступных вариантов"
+
+#: src/widgets/page-filters/PageFilters.tsx
+msgid "Clear filters"
+msgstr "Сбросить фильтры"
+
+#: ../../packages/deft/src/components/action-bar/ActionBar.tsx
+msgid "Clear selection"
+msgstr "Снять выделение"
+
+#: src/libs/hotkeys/constants.ts
+msgid "Clear span selection"
+msgstr "Снять выделение спана"
+
+#: ../../packages/deft/src/components/dialog/DialogContent.tsx
+#: ../../packages/deft/src/components/drawer/DrawerContent.tsx
+#: ../../packages/deft/src/components/toast/ToastList.tsx
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+msgid "Close"
+msgstr "Закрыть"
+
+#: ../../packages/deft/src/components/sidebar/SidebarRoot.tsx
+msgid "Close navigation"
+msgstr "Закрыть навигацию"
+
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+msgid "Cobalt"
+msgstr "Кобальт"
+
+#: src/features/auth/widgets/sign-in/SignInCodeForm.tsx
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "Code"
+msgstr "Код"
+
+#: src/features/source-control/hooks/useCodeMappingCreate.ts
+msgid "Code mapping added"
+msgstr "Сопоставление кода добавлено"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Code mapping not found"
+msgstr "Сопоставление кода не найдено"
+
+#: src/features/source-control/hooks/useCodeMappingRemove.ts
+msgid "Code mapping removed"
+msgstr "Сопоставление кода удалено"
+
+#: src/features/source-control/hooks/useCodeMappingUpdate.ts
+msgid "Code mapping saved"
+msgstr "Сопоставление кода сохранено"
+
+#: src/features/source-control/widgets/settings/CodeMappingsSection.tsx
+msgid "Code mappings"
+msgstr "Сопоставления кода"
+
+#: ../../packages/deft/src/components/table/TableExpandableRow.tsx
+msgid "Collapse row"
+msgstr "Свернуть строку"
+
+#: ../../packages/deft/src/components/waterfall/WaterfallRow.tsx
+msgid "Collapse span"
+msgstr "Свернуть спан"
+
+#: src/features/settings/widgets/project/ProjectGeneralSection.tsx
+msgid "Color"
+msgstr "Цвет"
+
+#: src/features/releases/widgets/release-detail/createCommitColumns.tsx
+msgid "Commit"
+msgstr "Коммит"
+
+#: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+msgid "Commits"
+msgstr "Коммиты"
+
+#: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+msgid "Commits show up from the next release on."
+msgstr "Коммиты появятся, начиная со следующего релиза."
+
+#: src/features/releases/widgets/release-detail/createCommitColumns.tsx
+msgid "Committed"
+msgstr "Закоммичен"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleConditionFields.tsx
+msgid "Condition"
+msgstr "Условие"
+
+#: ../../packages/deft/src/composed/dialog-confirm/DialogConfirmForm.tsx
+msgid "Confirm"
+msgstr "Подтвердить"
+
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "Confirm it's you"
+msgstr "Подтвердите, что это вы"
+
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "Confirm new email"
+msgstr "Подтвердите новую почту"
+
+#: src/features/integrations/components/ConnectProviderButton.tsx
+msgid "Connect"
+msgstr "Подключить"
+
+#: src/features/alerts/widgets/channels/DeepLinkConnectDialog.tsx
+msgid "Connect a {label} chat"
+msgstr "Подключить чат {label}"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleDeliveryFields.tsx
+msgid "Connect a chat in the integration settings to post alerts there."
+msgstr "Подключите чат в настройках интеграции, чтобы отправлять туда алерты."
+
+#: src/features/issues/widgets/settings/IssueProviderSettings.tsx
+msgid "Connect a workspace to create issues from errors."
+msgstr "Подключите рабочее пространство, чтобы создавать задачи из ошибок."
+
+#: src/features/settings/widgets/mcp/McpConnectDialog.tsx
+#: src/features/settings/widgets/mcp/McpSection.tsx
+msgid "Connect an assistant"
+msgstr "Подключить ассистента"
+
+#: src/features/integrations/widgets/settings/ProviderOverviewSection.tsx
+msgid "Connected <0/>"
+msgstr "Подключено <0/>"
+
+#. placeholder {0}: integration.connectedBy.name
+#: src/features/integrations/widgets/settings/ProviderOverviewSection.tsx
+msgid "Connected by {0} <0/>"
+msgstr "Подключил {0} <0/>"
+
+#: src/features/settings/widgets/project/ProjectConnectionSection.tsx
+msgid "Connection"
+msgstr "Подключение"
+
+#: src/features/auth/widgets/sign-in/SignInCodeForm.tsx
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "Continue"
+msgstr "Продолжить"
+
+#: src/features/auth/widgets/sign-in/SignInMethods.tsx
+msgid "Continue with email"
+msgstr "Войти по email"
+
+#: src/features/auth/widgets/sign-in/SignInMethods.tsx
+msgid "Continue with GitHub"
+msgstr "Войти через GitHub"
+
+#: src/features/auth/widgets/sign-in/SignInMethods.tsx
+msgid "Continue with Google"
+msgstr "Войти через Google"
+
+#: src/features/auth/widgets/sign-in/SignInMethods.tsx
+msgid "Continue with passkey"
+msgstr "Войти с ключом доступа"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleCooldownField.tsx
+msgid "Cooldown"
+msgstr "Период ожидания"
+
+#: src/components/copy-value/CopyButton.tsx
+msgid "Copied"
+msgstr "Скопировано"
+
+#: src/components/copy-value/CopyButton.tsx
+msgid "Copy"
+msgstr "Копировать"
+
+#: src/features/settings/widgets/members/InvitationListItem.tsx
+msgid "Copy invitation link"
+msgstr "Копировать ссылку-приглашение"
+
+#: src/features/logs/widgets/log-list/LogRowPanel.tsx
+msgid "Copy JSON"
+msgstr "Скопировать JSON"
+
+#: src/features/errors/components/error-menu/ErrorMenu.tsx
+#: src/features/performance/widgets/detail/DetailToolbar.tsx
+#: src/features/releases/widgets/release-actions/ReleaseActionsMenu.tsx
+#: src/features/traces/widgets/trace-detail/TraceMenu.tsx
+#: src/libs/hotkeys/constants.ts
+msgid "Copy link"
+msgstr "Копировать ссылку"
+
+#: src/features/performance/widgets/detail/DetailToolbar.tsx
+msgid "Copy name"
+msgstr "Скопировать название"
+
+#: src/features/releases/widgets/release-actions/ReleaseActionsMenu.tsx
+msgid "Copy release ID"
+msgstr "Копировать ID релиза"
+
+#: src/features/traces/widgets/trace-detail/TraceMenu.tsx
+msgid "Copy span ID"
+msgstr "Копировать ID спана"
+
+#. placeholder {0}: created.name
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+msgid "Copy the token for {0} now. You won't see it again."
+msgstr "Скопируйте токен для {0} сейчас. Больше вы его не увидите."
+
+#: src/features/traces/widgets/trace-detail/TraceMenu.tsx
+msgid "Copy trace ID"
+msgstr "Копировать ID трейса"
+
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+msgid "Copy your token"
+msgstr "Скопируйте ваш токен"
+
+#: src/features/performance/widgets/overview/VitalTiles.tsx
+msgid "Core web vitals, p75"
+msgstr "Core Web Vitals, p75"
+
+#: src/features/organizations/hooks/useInvitationAccept.ts
+msgid "Could not accept the invitation"
+msgstr "Не удалось принять приглашение"
+
+#: src/features/settings/hooks/usePasskeyAdd.ts
+msgid "Could not add passkey"
+msgstr "Не удалось добавить ключ доступа"
+
+#: src/features/source-control/hooks/useCodeMappingCreate.ts
+msgid "Could not add the code mapping"
+msgstr "Не удалось добавить сопоставление кода"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Could not add the passkey. Try again."
+msgstr "Не удалось добавить ключ доступа. Попробуйте ещё раз."
+
+#: src/features/authorizations/hooks/useAuthorizationConsent.ts
+msgid "Could not answer the authorization request"
+msgstr "Не удалось ответить на запрос доступа"
+
+#: src/features/settings/hooks/useInvitationCancel.ts
+msgid "Could not cancel invitation"
+msgstr "Не удалось отменить приглашение"
+
+#: src/features/settings/hooks/useMemberUpdateRole.ts
+msgid "Could not change role"
+msgstr "Не удалось изменить роль"
+
+#: src/features/alerts/hooks/useAlertRuleSubscription.ts
+msgid "Could not change the subscription"
+msgstr "Не удалось изменить подписку"
+
+#: src/features/integrations/hooks/useConnectResultToast.ts
+msgid "Could not connect"
+msgstr "Не удалось подключить"
+
+#. placeholder {0}: params.error
+#: src/features/integrations/libs/getConnectErrorMessage.ts
+msgid "Could not connect: {0}"
+msgstr "Не удалось подключить: {0}"
+
+#: src/features/authorizations/hooks/useAuthorizationContinue.ts
+msgid "Could not continue the authorization"
+msgstr "Не удалось продолжить авторизацию"
+
+#: src/features/alerts/hooks/useAlertRuleCreate.ts
+msgid "Could not create alert"
+msgstr "Не удалось создать алерт"
+
+#: src/features/settings/hooks/useApiTokenCreate.ts
+msgid "Could not create API token"
+msgstr "Не удалось создать API-токен"
+
+#: src/features/organizations/hooks/useOrganizationCreate.ts
+msgid "Could not create organization"
+msgstr "Не удалось создать организацию"
+
+#: src/features/projects/hooks/useProjectCreate.ts
+msgid "Could not create project"
+msgstr "Не удалось создать проект"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Could not create the account. Try again."
+msgstr "Не удалось создать аккаунт. Попробуйте еще раз."
+
+#: src/features/projects/hooks/useDemoProjectCreate.ts
+msgid "Could not create the demo project"
+msgstr "Не удалось создать демо-проект"
+
+#: src/features/errors/hooks/useErrorIssueManager.ts
+msgid "Could not create the issue"
+msgstr "Не удалось создать задачу"
+
+#: src/features/settings/hooks/useWebhookCreate.ts
+msgid "Could not create webhook"
+msgstr "Не удалось создать вебхук"
+
+#: src/features/organizations/hooks/useInvitationReject.ts
+msgid "Could not decline the invitation"
+msgstr "Не удалось отклонить приглашение"
+
+#: src/features/alerts/hooks/useAlertRuleDelete.ts
+msgid "Could not delete alert"
+msgstr "Не удалось удалить алерт"
+
+#: src/features/settings/hooks/useOrganizationDelete.ts
+msgid "Could not delete organization"
+msgstr "Не удалось удалить организацию"
+
+#: src/features/settings/hooks/usePasskeyDelete.ts
+msgid "Could not delete passkey"
+msgstr "Не удалось удалить ключ доступа"
+
+#: src/features/projects/hooks/useProjectDelete.ts
+msgid "Could not delete project"
+msgstr "Не удалось удалить проект"
+
+#: src/features/releases/hooks/useReleaseDelete.ts
+msgid "Could not delete release"
+msgstr "Не удалось удалить релиз"
+
+#: src/features/settings/hooks/useWebhookDelete.ts
+msgid "Could not delete webhook"
+msgstr "Не удалось удалить вебхук"
+
+#. placeholder {0}: integration.name
+#: src/features/integrations/widgets/settings/ProviderDangerZone.tsx
+msgid "Could not disconnect {0}"
+msgstr "Не удалось отключить {0}"
+
+#: src/features/alerts/widgets/channels/AlertChannelsSection.tsx
+msgid "Could not disconnect the channel"
+msgstr "Не удалось отключить канал"
+
+#: src/features/settings/hooks/useMemberInvite.ts
+msgid "Could not invite member"
+msgstr "Не удалось пригласить участника"
+
+#: src/features/settings/hooks/useOrganizationLeave.ts
+msgid "Could not leave organization"
+msgstr "Не удалось покинуть организацию"
+
+#: src/features/performance/pages/DomainPageFallback.tsx
+msgid "Could not load domain"
+msgstr "Не удалось загрузить домен"
+
+#: src/features/errors/pages/ErrorPageFallback.tsx
+msgid "Could not load error"
+msgstr "Не удалось загрузить ошибку"
+
+#: src/features/performance/pages/QueryPageFallback.tsx
+msgid "Could not load query"
+msgstr "Не удалось загрузить запрос"
+
+#: src/features/releases/pages/ReleasePageFallback.tsx
+msgid "Could not load release"
+msgstr "Не удалось загрузить релиз"
+
+#: src/features/releases/widgets/release-detail/ReleaseHealth.tsx
+msgid "Could not load release health."
+msgstr "Не удалось загрузить состояние релиза."
+
+#. placeholder {0}: getErrorMessage(teams.error, i18n)
+#: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
+#: src/features/issues/widgets/settings/IssueSettingsSection.tsx
+msgid "Could not load teams: {0}"
+msgstr "Не удалось загрузить команды: {0}"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Could not load the invitation. Try again."
+msgstr "Не удалось загрузить приглашение. Попробуйте еще раз."
+
+#: src/components/page-query-fallback/PageQueryFallback.tsx
+#: src/features/settings/components/SettingsPageFallback.tsx
+msgid "Could not load this page"
+msgstr "Не удалось загрузить эту страницу"
+
+#: src/features/traces/pages/TracePageFallback.tsx
+msgid "Could not load trace"
+msgstr "Не удалось загрузить трейс"
+
+#: src/features/performance/pages/TransactionPageFallback.tsx
+msgid "Could not load transaction"
+msgstr "Не удалось загрузить транзакцию"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Could not load your session. Sign in again."
+msgstr "Не удалось загрузить сессию. Войдите снова."
+
+#: src/hooks/useImagePreview.ts
+msgid "Could not read this image"
+msgstr "Не удалось прочитать изображение"
+
+#: src/features/settings/hooks/useUserRemoveAvatar.ts
+msgid "Could not remove avatar"
+msgstr "Не удалось удалить аватар"
+
+#: src/features/settings/hooks/useOrganizationRemoveLogo.ts
+msgid "Could not remove logo"
+msgstr "Не удалось удалить логотип"
+
+#: src/features/settings/hooks/useMemberRemove.ts
+msgid "Could not remove member"
+msgstr "Не удалось удалить участника"
+
+#: src/features/source-control/hooks/useCodeMappingRemove.ts
+msgid "Could not remove the code mapping"
+msgstr "Не удалось удалить сопоставление кода"
+
+#: src/features/settings/hooks/useApiTokenRevoke.ts
+msgid "Could not revoke API token"
+msgstr "Не удалось отозвать API-токен"
+
+#: src/features/settings/hooks/useSessionRevoke.ts
+msgid "Could not revoke session"
+msgstr "Не удалось завершить сессию"
+
+#: src/features/alerts/hooks/useAlertRuleUpdate.ts
+msgid "Could not save alert"
+msgstr "Не удалось сохранить алерт"
+
+#: src/hooks/useInlineTextField.ts
+msgid "Could not save changes"
+msgstr "Не удалось сохранить изменения"
+
+#: src/features/settings/hooks/useProjectUpdate.ts
+msgid "Could not save project"
+msgstr "Не удалось сохранить проект"
+
+#: src/features/source-control/hooks/useCodeMappingUpdate.ts
+msgid "Could not save the code mapping"
+msgstr "Не удалось сохранить сопоставление кода"
+
+#: src/features/issues/hooks/useIssueUpdateSettings.ts
+msgid "Could not save the default team"
+msgstr "Не удалось сохранить команду по умолчанию"
+
+#: src/features/alerts/hooks/useAlertEmailUpdate.ts
+msgid "Could not save the email setting"
+msgstr "Не удалось сохранить настройку email"
+
+#: src/features/settings/hooks/useWebhookUpdate.ts
+msgid "Could not save webhook"
+msgstr "Не удалось сохранить вебхук"
+
+#: src/features/settings/hooks/useWebhookSendTest.ts
+msgid "Could not send a test event"
+msgstr "Не удалось отправить тестовое событие"
+
+#: src/features/alerts/hooks/useAlertIntegrationSendTest.ts
+msgid "Could not send a test message"
+msgstr "Не удалось отправить тестовое сообщение"
+
+#: src/features/alerts/hooks/useAlertRuleSendTest.ts
+msgid "Could not send a test notification"
+msgstr "Не удалось отправить тестовое уведомление"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Could not sign in with this passkey"
+msgstr "Не удалось войти с этим ключом доступа"
+
+#: src/features/settings/hooks/useSessionRevokeOthers.ts
+msgid "Could not sign out other sessions"
+msgstr "Не удалось завершить другие сессии"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Could not sign you in. Try again."
+msgstr "Не удалось выполнить вход. Попробуйте еще раз."
+
+#: src/features/integrations/hooks/useIntegrationConnect.ts
+msgid "Could not start the connection"
+msgstr "Не удалось начать подключение"
+
+#: src/features/source-control/hooks/useIntegrationSyncRepositories.ts
+msgid "Could not sync the repositories"
+msgstr "Не удалось синхронизировать репозитории"
+
+#: src/features/errors/hooks/useErrorIssueManager.ts
+msgid "Could not unlink the issue"
+msgstr "Не удалось отвязать задачу"
+
+#: src/features/settings/hooks/useEnvironmentSetHidden.ts
+msgid "Could not update hidden environments"
+msgstr "Не удалось обновить скрытые окружения"
+
+#: src/features/errors/hooks/useErrorUpdateStatus.ts
+msgid "Could not update status"
+msgstr "Не удалось обновить статус"
+
+#: src/features/settings/hooks/useMcpSettingsUpdate.ts
+msgid "Could not update the MCP server"
+msgstr "Не удалось обновить MCP-сервер"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Could not update your profile. Try again."
+msgstr "Не удалось обновить профиль. Попробуйте еще раз."
+
+#: src/features/settings/hooks/useUserUploadAvatar.ts
+msgid "Could not upload avatar"
+msgstr "Не удалось загрузить аватар"
+
+#: src/features/settings/hooks/useOrganizationUploadLogo.ts
+msgid "Could not upload logo"
+msgstr "Не удалось загрузить логотип"
+
+#: src/features/organizations/pages/InvitationPageFallback.tsx
+msgid "Couldn't load the invitation"
+msgstr "Не удалось загрузить приглашение"
+
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+msgid "Couldn't prepare the demo project"
+msgstr "Не удалось подготовить демо-проект"
+
+#: src/features/auth/libs/getSocialSignInErrorMessage.ts
+msgid "Couldn't sign in. Try again or choose another way."
+msgstr "Не удалось войти. Попробуйте ещё раз или выберите другой способ."
+
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+msgid "Create"
+msgstr "Создать"
+
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+msgid "Create a demo project"
+msgstr "Создать демо-проект"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleCreator.tsx
+#: src/features/performance/widgets/transaction-detail/TransactionActions.tsx
+msgid "Create alert"
+msgstr "Создать алерт"
+
+#: src/features/alerts/widgets/rule-list/AlertRulesSection.tsx
+msgid "Create an alert to hear about new errors, regressions, spikes or slow transactions."
+msgstr "Создайте алерт, чтобы узнавать о новых ошибках, регрессиях, всплесках и медленных транзакциях."
+
+#: src/features/authorizations/pages/AuthorizationOrganizationPage.tsx
+msgid "Create an organization"
+msgstr "Создать организацию"
+
+#: src/features/projects/widgets/demo-project/DemoProjectButton.tsx
+msgid "Create demo"
+msgstr "Создать демо"
+
+#: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
+#: src/features/errors/components/error-menu/ErrorMenu.tsx
+msgid "Create issue"
+msgstr "Создать задачу"
+
+#: src/features/settings/pages/SettingsIntegrationPage.tsx
+msgid "Create issues right from the error page."
+msgstr "Создавайте задачи прямо со страницы ошибки."
+
+#: src/features/organizations/components/CreateOrganizationForm.tsx
+#: src/features/organizations/pages/NewOrganizationPage.tsx
+msgid "Create organization"
+msgstr "Создать организацию"
+
+#: src/features/projects/components/CreateProjectForm.tsx
+#: src/features/settings/widgets/project/NewProjectForm.tsx
+msgid "Create project"
+msgstr "Создать проект"
+
+#: src/features/releases/widgets/release-list/ReleaseListTable.tsx
+msgid "Create releases from CI and set service.version on your telemetry to track their health."
+msgstr "Создавайте релизы из CI и задавайте service.version в телеметрии, чтобы отслеживать их состояние."
+
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+msgid "Create token"
+msgstr "Создать токен"
+
+#: src/features/onboarding/pages/OnboardingProjectPage.tsx
+msgid "Create your first project"
+msgstr "Создайте первый проект"
+
+#: src/features/settings/widgets/project/ProjectsSection.tsx
+msgid "Create your first project to start collecting telemetry."
+msgstr "Создайте первый проект, чтобы начать собирать телеметрию."
+
+#: src/features/onboarding/pages/OnboardingPage.tsx
+msgid "Create your organization"
+msgstr "Создайте организацию"
+
+#. placeholder {0}: rule.createdBy.name
+#: src/features/alerts/widgets/rule-detail/AlertRuleSettings.tsx
+msgid "Created by {0}"
+msgstr "Создал {0}"
+
+#: src/features/performance/constants.ts
+msgid "Critical"
+msgstr "Критично"
+
+#: src/features/errors/libs/buildIssueDraft.ts
+msgid "Culprit: `{culprit}`"
+msgstr "Источник: `{culprit}`"
+
+#: src/features/settings/widgets/project/ProjectQueryFilterFields.tsx
+msgid "Custom"
+msgstr "Свой"
+
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+msgid "Daily deploys to staging and production"
+msgstr "Ежедневные выкладки в staging и production"
+
+#: src/components/danger-zone/DangerZone.tsx
+msgid "Danger zone"
+msgstr "Опасная зона"
+
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+#: src/widgets/app-shell/AppShellUser.tsx
+msgid "Dark"
+msgstr "Темная"
+
+#: src/widgets/theme-toggle/ThemeToggle.tsx
+msgid "Dark theme"
+msgstr "Темная тема"
+
+#: src/features/performance/widgets/dependency-detail/QuerySidebar.tsx
+msgid "Database"
+msgstr "База данных"
+
+#: src/components/severity/constants.ts
+msgid "Debug"
+msgstr "Отладка"
+
+#: src/features/organizations/pages/InvitationPage.tsx
+msgid "Decline"
+msgstr "Отклонить"
+
+#: src/features/issues/widgets/settings/IssueSettingsSection.tsx
+msgid "Default team"
+msgstr "Команда по умолчанию"
+
+#: src/features/performance/constants.ts
+msgid "Degraded"
+msgstr "Ухудшение"
+
+#: src/features/alerts/widgets/rule-detail/AlertRuleDangerZone.tsx
+#: src/features/releases/hooks/useReleaseDeletion.ts
+#: src/features/settings/widgets/organization/OrganizationDangerZone.tsx
+#: src/features/settings/widgets/project/ProjectDangerZone.tsx
+#: src/features/settings/widgets/security/PasskeysSection.tsx
+#: src/features/settings/widgets/webhooks/WebhookDangerZone.tsx
+msgid "Delete"
+msgstr "Удалить"
+
+#. placeholder {0}: organization.name
+#. placeholder {0}: project.name
+#. placeholder {0}: rule.name
+#: src/features/alerts/widgets/rule-detail/AlertRuleDangerZone.tsx
+#: src/features/settings/widgets/organization/OrganizationDangerZone.tsx
+#: src/features/settings/widgets/project/ProjectDangerZone.tsx
+msgid "Delete {0}?"
+msgstr "Удалить {0}?"
+
+#: src/features/alerts/widgets/rule-detail/AlertRuleDangerZone.tsx
+msgid "Delete alert"
+msgstr "Удалить алерт"
+
+#: src/features/settings/widgets/project/ProjectDangerZone.tsx
+msgid "Delete demo"
+msgstr "Удалить демо"
+
+#: src/features/settings/widgets/organization/OrganizationDangerZone.tsx
+msgid "Delete organization"
+msgstr "Удалить организацию"
+
+#: src/features/settings/widgets/project/ProjectDangerZone.tsx
+msgid "Delete project"
+msgstr "Удалить проект"
+
+#: src/features/releases/widgets/release-actions/ReleaseActionsMenu.tsx
+msgid "Delete release"
+msgstr "Удалить релиз"
+
+#. placeholder {0}: release.version
+#: src/features/releases/hooks/useReleaseDeletion.ts
+msgid "Delete release {0}?"
+msgstr "Удалить релиз {0}?"
+
+#: src/features/settings/widgets/project/ProjectDangerZone.tsx
+msgid "Delete the demo project?"
+msgstr "Удалить демо-проект?"
+
+#: src/features/settings/widgets/security/PasskeysSection.tsx
+msgid "Delete this passkey?"
+msgstr "Удалить этот ключ доступа?"
+
+#: src/features/settings/widgets/webhooks/WebhookDangerZone.tsx
+msgid "Delete this webhook?"
+msgstr "Удалить этот вебхук?"
+
+#: src/features/settings/widgets/webhooks/WebhookDangerZone.tsx
+msgid "Delete webhook"
+msgstr "Удалить вебхук"
+
+#: src/features/settings/widgets/organization/OrganizationDangerZone.tsx
+msgid "Deletes all its data. This can't be undone."
+msgstr "Все данные будут удалены. Это действие нельзя отменить."
+
+#: src/features/settings/widgets/project/ProjectsSection.tsx
+msgid "Demo"
+msgstr "Демо"
+
+#: src/features/authorizations/pages/AuthorizationConsentPage.tsx
+msgid "Deny"
+msgstr "Отклонить"
+
+#: src/features/releases/widgets/release-detail/createDeployColumns.tsx
+msgid "Deploy"
+msgstr "Деплой"
+
+#: src/features/releases/widgets/release-detail/ReleaseDeploys.tsx
+msgid "Deploys"
+msgstr "Деплои"
+
+#: src/features/releases/hooks/useReleaseDeletion.ts
+msgid "Deploys of this release are removed. Telemetry is kept."
+msgstr "Деплои этого релиза будут удалены. Телеметрия сохранится."
+
+#: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
+msgid "Description"
+msgstr "Описание"
+
+#: src/libs/hotkeys/constants.ts
+msgid "Detail pages"
+msgstr "Детальные страницы"
+
+#: src/features/errors/widgets/error-occurrence/Breadcrumbs.tsx
+msgid "Details"
+msgstr "Подробности"
+
+#: src/features/alerts/widgets/rule-detail/AlertRuleActions.tsx
+#: src/features/settings/widgets/webhooks/WebhookActions.tsx
+msgid "Disable"
+msgstr "Выключить"
+
+#: src/features/settings/pages/SettingsWebhookPage.tsx
+#: src/features/settings/widgets/webhooks/WebhooksSection.tsx
+msgid "Disabled"
+msgstr "Отключено"
+
+#: src/features/settings/widgets/webhooks/WebhookListDescription.tsx
+msgid "Disabled after repeated failed deliveries"
+msgstr "Отключён после повторных неудачных доставок"
+
+#: src/components/unsaved-changes-bar/UnsavedChangesBar.tsx
+msgid "Discard"
+msgstr "Не сохранять"
+
+#: src/features/alerts/widgets/channels/AlertChannelListItem.tsx
+#: src/features/integrations/widgets/settings/ProviderDangerZone.tsx
+msgid "Disconnect"
+msgstr "Отключить"
+
+#. placeholder {0}: integration.name
+#: src/features/integrations/widgets/settings/ProviderDangerZone.tsx
+msgid "Disconnect {0}"
+msgstr "Отключить {0}"
+
+#. placeholder {0}: channel.name
+#. placeholder {0}: integration.name
+#: src/features/alerts/widgets/channels/AlertChannelListItem.tsx
+#: src/features/integrations/widgets/settings/ProviderDangerZone.tsx
+msgid "Disconnect {0}?"
+msgstr "Отключить {0}?"
+
+#: src/features/integrations/constants.ts
+msgid "Discord"
+msgstr "Discord"
+
+#: src/features/settings/widgets/webhooks/WebhookActions.tsx
+#: src/widgets/app-shell/AppShellLinks.tsx
+msgid "Docs"
+msgstr "Документация"
+
+#: src/features/performance/api/domainsQuery.ts
+#: src/features/performance/pages/BackendOverviewPage.tsx
+#: src/features/performance/widgets/perf-list/createDomainColumns.tsx
+msgid "Domain"
+msgstr "Домен"
+
+#: src/features/performance/pages/DomainPageFallback.tsx
+#: src/libs/api/apiErrorMessages.ts
+msgid "Domain not found"
+msgstr "Домен не найден"
+
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+#: src/features/settings/widgets/mcp/McpConnectDialog.tsx
+#: src/features/settings/widgets/webhooks/WebhookDeliveryDialog.tsx
+msgid "Done"
+msgstr "Готово"
+
+#: src/features/settings/constants.ts
+msgid "Drop browser errors raised inside an extension."
+msgstr "Отбрасывать ошибки браузера, возникшие внутри расширения."
+
+#: src/features/settings/constants.ts
+msgid "Drop browser errors with messages known to come from extensions and in-app browsers."
+msgstr "Отбрасывать ошибки браузера с сообщениями, которые обычно приходят от расширений и встроенных браузеров."
+
+#: src/features/settings/constants.ts
+msgid "Drop everything a page sends while a crawler loads it."
+msgstr "Отбрасывать всё, что страница отправляет, когда её загружает краулер."
+
+#: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
+#: src/features/performance/widgets/dependency-detail/createSampleColumns.tsx
+#: src/features/releases/widgets/release-detail/createDeployColumns.tsx
+#: src/features/traces/widgets/trace-detail/SpanDetails.tsx
+#: src/features/traces/widgets/trace-list/createTraceColumns.tsx
+msgid "Duration"
+msgstr "Длительность"
+
+#. placeholder {0}: formatDuration(trace.durationMs, i18n)
+#: src/features/traces/widgets/trace-detail/TraceSidebar.tsx
+msgid "Duration {0}"
+msgstr "Длительность {0}"
+
+#: src/features/performance/widgets/dependency-detail/DependencySummary.tsx
+msgid "Duration p95"
+msgstr "Длительность p95"
+
+#: src/features/source-control/widgets/settings/CodeMappingListItem.tsx
+msgid "Edit"
+msgstr "Изменить"
+
+#: src/features/source-control/widgets/settings/CodeMappingDialog.tsx
+msgid "Edit code mapping"
+msgstr "Изменить сопоставление кода"
+
+#: src/features/auth/widgets/sign-in/SignInEmailForm.tsx
+#: src/features/settings/widgets/members/InviteMemberDialog.tsx
+#: src/features/settings/widgets/profile/ProfileSection.tsx
+msgid "Email"
+msgstr "Эл. почта"
+
+#: src/features/settings/hooks/useEmailChange.ts
+msgid "Email changed"
+msgstr "Почта изменена"
+
+#. placeholder {0}: rule.name
+#: src/features/alerts/widgets/notifications/AlertEmailSection.tsx
+msgid "Email me about {0}"
+msgstr "Присылать письма о {0}"
+
+#: src/features/settings/pages/SettingsNotificationsPage.tsx
+msgid "Emails OpenPerf sends you."
+msgstr "Письма, которые присылает OpenPerf."
+
+#: src/features/alerts/widgets/rule-detail/AlertRuleActions.tsx
+#: src/features/settings/widgets/webhooks/WebhookActions.tsx
+msgid "Enable"
+msgstr "Включить"
+
+#: src/features/settings/widgets/mcp/McpSection.tsx
+msgid "Enable MCP server"
+msgstr "Включить MCP-сервер"
+
+#: src/features/settings/pages/SettingsWebhookPage.tsx
+#: src/features/settings/widgets/webhooks/WebhooksSection.tsx
+msgid "Enabled"
+msgstr "Включено"
+
+#: src/features/traces/widgets/trace-detail/TraceSidebar.tsx
+msgid "Ended {endedAt}"
+msgstr "Завершён {endedAt}"
+
+#: src/features/performance/pages/TransactionsPage.tsx
+#: src/features/performance/widgets/dependency-detail/createCallerColumns.tsx
+#: src/features/performance/widgets/dependency-detail/createEndpointColumns.tsx
+#: src/features/performance/widgets/overview/createChangeColumns.tsx
+#: src/features/performance/widgets/overview/createTimeShareColumns.tsx
+#: src/features/settings/widgets/project/ProjectConnectionSection.tsx
+msgid "Endpoint"
+msgstr "Эндпоинт"
+
+#: src/features/settings/widgets/webhooks/CreateWebhookDialog.tsx
+#: src/features/settings/widgets/webhooks/WebhookGeneralSection.tsx
+msgid "Endpoint URL"
+msgstr "URL эндпоинта"
+
+#: src/features/performance/widgets/dependency-detail/DomainEndpoints.tsx
+msgid "Endpoints"
+msgstr "Эндпоинты"
+
+#: src/features/settings/widgets/organization/OrganizationDetailsSection.tsx
+#: src/features/settings/widgets/project/ProjectGeneralSection.tsx
+msgid "Enter a name"
+msgstr "Введите название"
+
+#: src/libs/auth/authErrorMessages.ts
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "Enter a valid email address"
+msgstr "Введите корректный адрес эл. почты"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "Enter a valid URL"
+msgstr "Введите корректный URL"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "Enter a valid value"
+msgstr "Введите корректное значение"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "Enter a value greater than {minimum}"
+msgstr "Введите значение больше {minimum}"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "Enter a value less than {maximum}"
+msgstr "Введите значение меньше {maximum}"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "Enter a value of at least {minimum}"
+msgstr "Введите значение не меньше {minimum}"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "Enter a value of at most {maximum}"
+msgstr "Введите значение не больше {maximum}"
+
+#: src/features/settings/widgets/webhooks/CreateWebhookDialog.tsx
+#: src/features/settings/widgets/webhooks/WebhookGeneralSection.tsx
+msgid "Enter an HTTPS URL"
+msgstr "Введите URL с HTTPS"
+
+#: src/features/settings/widgets/project/ProjectQueryFilterFields.tsx
+msgid "Enter one name per line, up to 50 names of 64 characters"
+msgstr "Введите по одному имени в строке: до 50 имён, до 64 символов каждое"
+
+#: src/features/settings/widgets/project/ProjectGeneralSection.tsx
+msgid "Enter one origin per line, up to 20"
+msgstr "Один источник на строку, не более 20"
+
+#: src/features/auth/widgets/sign-in/SignInCodeStep.tsx
+msgid "Enter the 6-digit code we sent to <0>{email}.</0>"
+msgstr "Введите 6-значный код, который мы отправили на <0>{email}.</0>"
+
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "Enter the code we sent to {email} to confirm it's you. Then we'll send a code to {newEmail}."
+msgstr "Введите код, который мы отправили на {email}, чтобы подтвердить, что это вы. Затем мы отправим код на {newEmail}."
+
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "Enter the code we sent to {newEmail}. We don't send codes to an email that already has an account."
+msgstr "Введите код, который мы отправили на {newEmail}. Если к этой почте уже привязан аккаунт, код не придет."
+
+#: src/features/settings/widgets/profile/ProfileSection.tsx
+msgid "Enter your name"
+msgstr "Введите ваше имя"
+
+#: src/features/releases/widgets/release-detail/createDeployColumns.tsx
+#: src/libs/page-query/constants.ts
+msgid "Environment"
+msgstr "Окружение"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleConditionFields.tsx
+#: src/features/errors/widgets/error-sidebar/ErrorSidebar.tsx
+#: src/features/settings/pages/SettingsEnvironmentsPage.tsx
+#: src/widgets/settings-shell/SettingsShell.tsx
+msgid "Environments"
+msgstr "Окружения"
+
+#: src/features/settings/pages/SettingsEnvironmentsPage.tsx
+msgid "Environments shown in the Env filter."
+msgstr "Окружения, которые видны в фильтре Env."
+
+#: src/components/severity/constants.ts
+#: src/features/alerts/widgets/channels/AlertChannelListItem.tsx
+#: src/features/errors/widgets/error-list-table/createErrorListColumns.tsx
+#: src/features/errors/widgets/error-sidebar/ErrorSidebarProperties.tsx
+#: src/features/settings/widgets/webhooks/WebhookDeliveryDialog.tsx
+#: src/features/traces/widgets/trace-detail/createTraceErrorColumns.tsx
+msgid "Error"
+msgstr "Ошибка"
+
+#: src/features/alerts/constants.ts
+msgid "Error count"
+msgstr "Число ошибок"
+
+#: src/features/alerts/libs/formatAlertCondition.ts
+msgid "Error count above {count} in {window}"
+msgstr "Число ошибок выше {count} за {window}"
+
+#: src/features/alerts/libs/formatAlertCondition.ts
+msgid "Error count below {count} in {window}"
+msgstr "Число ошибок ниже {count} за {window}"
+
+#: src/features/errors/widgets/error-events/ErrorEvents.tsx
+msgid "Error events"
+msgstr "События ошибок"
+
+#: src/features/errors/pages/ErrorPageFallback.tsx
+msgid "Error group not found"
+msgstr "Группа ошибок не найдена"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Error not found"
+msgstr "Ошибка не найдена"
+
+#: src/features/alerts/constants.ts
+msgid "Error spike"
+msgstr "Всплеск ошибок"
+
+#: src/features/alerts/constants.ts
+msgid "errors"
+msgstr "ошибок"
+
+#: src/features/audit-log/constants.ts
+#: src/features/errors/pages/ErrorPageFallback.tsx
+#: src/features/errors/pages/ErrorsPage.tsx
+#: src/features/errors/widgets/error-header/ErrorHeader.tsx
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+#: src/features/releases/widgets/release-detail/ReleaseCharts.tsx
+#: src/features/releases/widgets/release-detail/ReleaseSeriesChart.tsx
+#: src/features/traces/widgets/trace-detail/TraceErrors.tsx
+#: src/libs/hotkeys/constants.ts
+#: src/widgets/app-shell/AppShellNav.tsx
+msgid "Errors"
+msgstr "Ошибки"
+
+#: src/features/releases/widgets/release-detail/createProjectHealthColumns.tsx
+msgid "Errors / 1k"
+msgstr "Ошибок / 1 тыс."
+
+#: src/features/releases/widgets/release-detail/ReleaseCharts.tsx
+msgid "Errors and failed transactions"
+msgstr "Ошибки и неуспешные транзакции"
+
+#: src/features/releases/widgets/release-detail/ReleaseSeriesChart.tsx
+msgid "Errors and failed transactions over time"
+msgstr "Ошибки и неуспешные транзакции во времени"
+
+#: src/features/issues/widgets/settings/IssueProviderSettings.tsx
+msgid "Errors can no longer create issues in this workspace. Issues already linked stay linked."
+msgstr "Из ошибок больше нельзя создавать задачи в этом рабочем пространстве. Уже связанные задачи останутся связанными."
+
+#: src/features/auth/widgets/sign-in/SignInHeading.tsx
+msgid "Errors, traces and logs of your apps in one place."
+msgstr "Ошибки, трейсы и логи ваших приложений в одном месте."
+
+#: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
+#: src/features/errors/widgets/error-occurrence/Breadcrumbs.tsx
+msgid "Event"
+msgstr "Событие"
+
+#: src/features/alerts/constants.ts
+msgid "events"
+msgstr "событий"
+
+#: src/features/errors/widgets/error-list-table/createErrorListColumns.tsx
+#: src/features/settings/widgets/webhooks/WebhookEventsSection.tsx
+msgid "Events"
+msgstr "События"
+
+#: src/features/errors/libs/buildIssueDraft.ts
+msgid "Events: {count} · first seen {firstSeenAt} · last seen {lastSeenAt}"
+msgstr "События: {count} · впервые замечено {firstSeenAt} · последний раз замечено {lastSeenAt}"
+
+#: src/features/settings/widgets/security/SessionsSection.tsx
+msgid "Every browser except this one has to sign in again."
+msgstr "Во всех браузерах, кроме этого, придется войти заново."
+
+#: src/features/performance/pages/FrontendOverviewPage.tsx
+msgid "Every page meets the web vitals targets."
+msgstr "Все страницы укладываются в целевые значения Web Vitals."
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Every project must be part of the release"
+msgstr "Все проекты должны входить в релиз"
+
+#: ../../packages/deft/src/components/table/TableExpandableRow.tsx
+msgid "Expand row"
+msgstr "Развернуть строку"
+
+#: ../../packages/deft/src/components/waterfall/WaterfallRow.tsx
+msgid "Expand span"
+msgstr "Развернуть спан"
+
+#: src/features/settings/widgets/api-tokens/ApiTokenListItem.tsx
+msgid "Expired"
+msgstr "Истек"
+
+#: src/features/settings/widgets/api-tokens/ApiTokenListItem.tsx
+#: src/features/settings/widgets/members/InvitationListItem.tsx
+msgid "Expires <0/>"
+msgstr "Истекает <0/>"
+
+#: src/features/performance/widgets/dependency-detail/createEndpointColumns.tsx
+#: src/features/performance/widgets/overview/createTimeShareColumns.tsx
+#: src/features/performance/widgets/perf-list/createDependencyListColumns.tsx
+#: src/features/performance/widgets/perf-list/createTransactionColumns.tsx
+#: src/features/releases/widgets/release-detail/createProjectHealthColumns.tsx
+#: src/features/releases/widgets/release-list/createReleaseColumns.tsx
+#: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
+msgid "Failed"
+msgstr "Ошибка"
+
+#: src/features/performance/pages/FrontendOverviewPage.tsx
+msgid "Failed requests"
+msgstr "Неуспешные запросы"
+
+#: src/features/releases/widgets/release-detail/ReleaseCharts.tsx
+#: src/features/releases/widgets/release-detail/ReleaseSeriesChart.tsx
+msgid "Failed transactions"
+msgstr "Неуспешные транзакции"
+
+#: src/features/performance/constants.ts
+msgid "Failing"
+msgstr "Падает"
+
+#: src/features/audit-log/constants.ts
+msgid "Failure"
+msgstr "Ошибка"
+
+#: src/features/alerts/constants.ts
+#: src/features/performance/pages/BackendOverviewPage.tsx
+#: src/features/performance/pages/TransactionPage.tsx
+#: src/features/performance/widgets/dependency-detail/DependencySummary.tsx
+#: src/features/performance/widgets/transaction-detail/TransactionPageMetrics.tsx
+#: src/features/traces/widgets/trace-list/TraceVolume.tsx
+msgid "Failure rate"
+msgstr "Доля сбоев"
+
+#: src/features/alerts/libs/formatAlertCondition.ts
+msgid "Failure rate above {rate} in {window}"
+msgstr "Доля сбоев выше {rate} за {window}"
+
+#: src/features/alerts/libs/formatAlertCondition.ts
+msgid "Failure rate below {rate} in {window}"
+msgstr "Доля сбоев ниже {rate} за {window}"
+
+#: src/features/performance/constants.ts
+msgid "Faster"
+msgstr "Быстрее"
+
+#: src/components/severity/constants.ts
+#: src/features/errors/widgets/error-sidebar/ErrorSidebarProperties.tsx
+msgid "Fatal"
+msgstr "Критическая"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "File storage is not configured on this server"
+msgstr "Файловое хранилище не настроено на этом сервере"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Fill in all required fields"
+msgstr "Заполните все обязательные поля"
+
+#: src/widgets/page-filter-bar/PageFilterBar.tsx
+msgid "Filter with key:value…"
+msgstr "Фильтр в виде ключ:значение…"
+
+#: src/features/settings/widgets/project/ProjectQueryFilterFields.tsx
+msgid "Filtered query parameters"
+msgstr "Фильтруемые параметры запроса"
+
+#: src/features/releases/widgets/release-detail/createDeployColumns.tsx
+msgid "Finished"
+msgstr "Завершён"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleThresholdFields.tsx
+msgid "Fires when one error group reaches this many events."
+msgstr "Срабатывает, когда группа ошибок набирает столько событий."
+
+#: src/features/alerts/widgets/rule-form/AlertRuleThresholdFields.tsx
+msgid "Fires when the value crosses it and resolves when it's back."
+msgstr "Срабатывает при пересечении порога и снимается при возврате значения."
+
+#: src/features/settings/widgets/preferences/PreferencesRegionSection.tsx
+msgid "First day of the week"
+msgstr "Первый день недели"
+
+#: src/features/errors/widgets/error-sidebar/ErrorSidebarActivity.tsx
+msgid "First seen {firstSeen}"
+msgstr "Впервые {firstSeen}"
+
+#: src/features/errors/hooks/useErrorUpdateStatus.ts
+msgid "Flagged as broken again after a fix."
+msgstr "Снова сломалась после исправления."
+
+#: src/features/alerts/widgets/rule-detail/AlertMuteMenu.tsx
+msgid "For 1 hour"
+msgstr "На 1 час"
+
+#: src/features/alerts/widgets/rule-detail/AlertMuteMenu.tsx
+msgid "For 24 hours"
+msgstr "На 24 часа"
+
+#: src/features/alerts/widgets/rule-detail/AlertMuteMenu.tsx
+msgid "For 8 hours"
+msgstr "На 8 часов"
+
+#: src/features/performance/widgets/dependency-detail/DependencyCallers.tsx
+msgid "Found in"
+msgstr "Найдено в"
+
+#: src/features/errors/widgets/error-occurrence/StackTrace.tsx
+msgid "Frames"
+msgstr "Фреймы"
+
+#: src/features/projects/components/CreateProjectForm.tsx
+#: src/features/settings/widgets/project/NewProjectForm.tsx
+#: src/features/settings/widgets/project/ProjectGeneralSection.tsx
+msgid "Framework"
+msgstr "Фреймворк"
+
+#: src/features/performance/constants.ts
+msgid "Frontend"
+msgstr "Фронтенд"
+
+#: src/features/settings/widgets/profile/ProfileSection.tsx
+msgid "Full name"
+msgstr "Полное имя"
+
+#: src/features/settings/pages/SettingsOrganizationPage.tsx
+#: src/features/settings/widgets/project/ProjectGeneralSection.tsx
+#: src/features/settings/widgets/webhooks/WebhookGeneralSection.tsx
+#: src/libs/hotkeys/constants.ts
+#: src/widgets/settings-shell/SettingsShell.tsx
+msgid "General"
+msgstr "Общие"
+
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+msgid "Generating the sample data. This usually takes less than half a minute; the demo opens when it's ready."
+msgstr "Генерируем демо-данные. Обычно это занимает меньше полуминуты — демо откроется, как только всё будет готово."
+
+#: src/features/integrations/constants.ts
+msgid "GitHub"
+msgstr "GitHub"
+
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+msgid "GitHub Actions"
+msgstr "GitHub Actions"
+
+#: src/features/integrations/libs/getConnectErrorMessage.ts
+msgid "GitHub didn't say which installation to connect. Try again."
+msgstr "GitHub не сообщил, какую установку подключить. Попробуйте еще раз."
+
+#: src/features/source-control/widgets/settings/CodeRepositoriesSection.tsx
+msgid "Give the app access to repositories on GitHub, then sync."
+msgstr "Дайте приложению доступ к репозиториям на GitHub, затем синхронизируйте."
+
+#: src/features/route-errors/components/StandaloneErrorPage.tsx
+msgid "Go back"
+msgstr "Назад"
+
+#: src/features/organizations/pages/InvitationPageFallback.tsx
+#: src/features/route-errors/components/StandaloneErrorPage.tsx
+msgid "Go to OpenPerf"
+msgstr "Перейти в OpenPerf"
+
+#: src/features/performance/constants.ts
+msgid "Good"
+msgstr "Хорошо"
+
+#: src/features/projects/libs/getProjectColorLabel.ts
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+msgid "Green"
+msgstr "Зелёный"
+
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+msgid "Grouped with stack traces, some resolved, ignored and regressed"
+msgstr "Сгруппированы, со стек-трейсами; часть решена, проигнорирована или вернулась"
+
+#: src/features/errors/api/errorsQuery.ts
+msgid "Handled"
+msgstr "Обработана"
+
+#: src/features/releases/widgets/release-detail/ReleaseHealth.tsx
+msgid "Health"
+msgstr "Здоровье"
+
+#: src/features/errors/hooks/useErrorUpdateStatus.ts
+msgid "Hidden from the list. New events are still recorded."
+msgstr "Скрыто из списка. Новые события по-прежнему записываются."
+
+#: src/features/errors/hooks/useErrorUpdateStatus.ts
+msgid "Hidden from the list. New events will be dropped."
+msgstr "Скрыто из списка. Новые события будут отбрасываться."
+
+#: src/libs/time-window/constants.ts
+msgid "Hour before"
+msgstr "Час назад"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleThresholdFields.tsx
+msgid "How far back each check looks. Checks run every minute."
+msgstr "Период, который охватывает каждая проверка. Проверки выполняются каждую минуту."
+
+#. placeholder {0}: delivery.responseStatus
+#: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
+msgid "HTTP {0}"
+msgstr "HTTP {0}"
+
+#: src/features/errors/libs/getErrorActions.ts
+#: src/libs/hotkeys/constants.ts
+msgid "Ignore"
+msgstr "Игнорировать"
+
+#: src/features/errors/libs/getErrorActions.ts
+msgid "Ignore these errors?"
+msgstr "Игнорировать эти ошибки?"
+
+#: src/features/errors/libs/getErrorActions.ts
+msgid "Ignored errors are hidden from the list and their new events are dropped, so they won't come back on their own. Filter by the Ignored status to find or reopen them."
+msgstr "Проигнорированные ошибки скрыты из списка, а их новые события отбрасываются, поэтому сами они не вернутся. Чтобы найти или снова открыть их, отфильтруйте по статусу «Проигнорировано»."
+
+#: src/components/image-picker/ImagePicker.tsx
+msgid "Image for {name}"
+msgstr "Изображение для {name}"
+
+#: src/hooks/useImagePreview.ts
+msgid "Image is too large"
+msgstr "Изображение слишком большое"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Image not found"
+msgstr "Изображение не найдено"
+
+#: src/features/performance/constants.ts
+msgid "Improved"
+msgstr "Улучшение"
+
+#: src/features/settings/widgets/mcp/McpConnectDialog.tsx
+msgid "In Claude.ai, add the server URL under Settings → Connectors instead."
+msgstr "В Claude.ai вместо этого добавьте URL сервера в Settings → Connectors."
+
+#: src/features/settings/widgets/project/ProjectInboundFiltersSection.tsx
+msgid "Inbound filters"
+msgstr "Входящие фильтры"
+
+#: src/components/severity/constants.ts
+msgid "Info"
+msgstr "Инфо"
+
+#: src/features/source-control/widgets/settings/CodeProviderSettings.tsx
+msgid "Install the app to link releases and stack traces to your code."
+msgstr "Установите приложение, чтобы связать релизы и стектрейсы с вашим кодом."
+
+#: src/features/audit-log/constants.ts
+msgid "Integration"
+msgstr "Интеграция"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Integration not found"
+msgstr "Интеграция не найдена"
+
+#: src/features/audit-log/constants.ts
+#: src/features/settings/pages/SettingsIntegrationPage.tsx
+#: src/features/settings/pages/SettingsIntegrationsPage.tsx
+#: src/widgets/settings-shell/SettingsShell.tsx
+msgid "Integrations"
+msgstr "Интеграции"
+
+#: src/features/settings/widgets/preferences/PreferencesLanguageField.tsx
+msgid "Interface language"
+msgstr "Язык интерфейса"
+
+#: src/features/settings/widgets/members/InvitationListItem.tsx
+msgid "Invitation actions"
+msgstr "Действия с приглашением"
+
+#: src/features/settings/hooks/useInvitationCancel.ts
+msgid "Invitation canceled"
+msgstr "Приглашение отменено"
+
+#: src/features/settings/hooks/useMemberInvite.ts
+msgid "Invitation created"
+msgstr "Приглашение создано"
+
+#: src/features/organizations/hooks/useInvitationReject.ts
+msgid "Invitation declined"
+msgstr "Приглашение отклонено"
+
+#: src/features/settings/widgets/members/InvitationsSection.tsx
+msgid "Invitation link copied"
+msgstr "Ссылка-приглашение скопирована"
+
+#: src/features/settings/hooks/useMemberInvite.ts
+msgid "Invitation sent again"
+msgstr "Приглашение отправлено повторно"
+
+#: src/features/organizations/pages/InvitationPageFallback.tsx
+msgid "Invitations expire after 48 hours and work only for the email they were sent to. Ask for a new one."
+msgstr "Приглашение действует 48 часов и только для адреса, на который его отправили. Попросите новое."
+
+#: src/features/settings/widgets/members/InviteMemberDialog.tsx
+msgid "Invite"
+msgstr "Пригласить"
+
+#: src/features/settings/widgets/members/InviteMemberDialog.tsx
+msgid "Invite member"
+msgstr "Пригласить участника"
+
+#: src/widgets/app-shell/AppShellManageItems.tsx
+msgid "Invite members"
+msgstr "Пригласить участников"
+
+#: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
+msgid "IP address"
+msgstr "IP-адрес"
+
+#: src/features/errors/widgets/error-sidebar/ErrorSidebar.tsx
+msgid "Issue"
+msgstr "Задача"
+
+#. placeholder {0}: issue.identifier
+#: src/features/errors/hooks/useErrorIssueManager.ts
+msgid "Issue {0} created"
+msgstr "Задача {0} создана"
+
+#: src/features/settings/pages/SettingsIntegrationsPage.tsx
+msgid "Issue tracking"
+msgstr "Трекер задач"
+
+#: src/features/errors/hooks/useErrorIssueManager.ts
+msgid "Issue unlinked"
+msgstr "Задача отвязана"
+
+#: src/features/alerts/constants.ts
+msgid "Issues"
+msgstr "Проблемы"
+
+#: src/features/settings/hooks/usePasskeyDelete.ts
+msgid "It can no longer be used to sign in."
+msgstr "Войти с ним больше нельзя."
+
+#: src/features/alerts/hooks/useAlertRuleUpdate.ts
+msgid "It checks its condition again."
+msgstr "Он снова проверяет условие."
+
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+msgid "It has no DSN and no alert rules. Delete it any time in its settings."
+msgstr "У него нет DSN и правил алертов. Удалить его можно в любой момент в настройках."
+
+#: src/features/errors/pages/ErrorPageFallback.tsx
+msgid "It has no occurrences."
+msgstr "У нее нет событий."
+
+#: src/features/releases/pages/ReleasePageFallback.tsx
+msgid "It may belong to another organization."
+msgstr "Возможно, он принадлежит другой организации."
+
+#: src/features/alerts/hooks/useAlertRuleDelete.ts
+msgid "It no longer sends notifications."
+msgstr "Он больше не отправляет уведомления."
+
+#: src/features/alerts/hooks/useAlertRuleSendTest.ts
+msgid "It reaches every channel and subscriber of this alert within a minute."
+msgstr "Оно придет во все каналы и всем подписчикам этого алерта в течение минуты."
+
+#: src/features/performance/pages/TransactionPageFallback.tsx
+msgid "It recorded nothing on this platform."
+msgstr "По ней на этой платформе ничего не записано."
+
+#: src/features/settings/hooks/useWebhookSendTest.ts
+msgid "It shows up in the deliveries below within a minute."
+msgstr "Оно появится в доставках ниже в течение минуты."
+
+#: src/features/alerts/hooks/useAlertRuleUpdate.ts
+msgid "It stops checking and sends no notifications."
+msgstr "Он больше не проверяет условие и не отправляет уведомления."
+
+#: src/features/releases/hooks/useReleaseDelete.ts
+msgid "Its deploys were removed. Telemetry is kept."
+msgstr "Его деплои удалены. Телеметрия сохранена."
+
+#: src/features/projects/hooks/useProjectDelete.ts
+msgid "Its DSN no longer accepts telemetry."
+msgstr "Его DSN больше не принимает телеметрию."
+
+#: src/features/settings/widgets/project/ProjectDangerZone.tsx
+msgid "Its DSN stops accepting telemetry right away. Stored telemetry is no longer shown and expires when its retention ends."
+msgstr "Его DSN сразу перестанет принимать телеметрию. Сохраненная телеметрия больше не отображается и удалится по истечении срока хранения."
+
+#: src/features/alerts/widgets/rule-detail/AlertRuleDangerZone.tsx
+msgid "Its notification history is deleted too. This can't be undone."
+msgstr "История уведомлений тоже будет удалена. Это действие нельзя отменить."
+
+#: src/features/settings/widgets/organization/OrganizationDangerZone.tsx
+msgid "Its projects, DSNs, releases, API tokens and members are deleted. Ingesting with its DSNs stops right away. This can't be undone."
+msgstr "Ее проекты, DSN, релизы, API-токены и участники будут удалены. Прием данных по ее DSN сразу прекратится. Это действие нельзя отменить."
+
+#: src/features/projects/hooks/useProjectDelete.ts
+msgid "Its sample data is deleted."
+msgstr "Его демо-данные удалены."
+
+#: src/features/settings/widgets/project/ProjectDangerZone.tsx
+msgid "Its sample data is deleted. Your other projects stay as they are."
+msgstr "Его демо-данные будут удалены. Остальные проекты не изменятся."
+
+#: src/features/traces/pages/TracePageFallback.tsx
+msgid "Its spans may have aged out of the retention window."
+msgstr "Возможно, его спаны вышли за пределы срока хранения."
+
+#: src/features/organizations/components/CreateOrganizationForm.tsx
+#: src/features/organizations/pages/InvitationPage.tsx
+msgid "Jane Doe"
+msgstr "Анна Иванова"
+
+#: src/features/projects/libs/getProjectTypeLabel.ts
+msgid "JavaScript / Web"
+msgstr "JavaScript / Web"
+
+#. placeholder {0}: invitation.data.organizationName
+#: src/features/organizations/pages/InvitationPage.tsx
+msgid "Join {0}"
+msgstr "Присоединиться к {0}"
+
+#: src/features/logs/widgets/log-list/LogRowPanel.tsx
+msgid "JSON copied"
+msgstr "JSON скопирован"
+
+#: src/libs/format/formatRelativeTime.ts
+msgid "just now"
+msgstr "только что"
+
+#: src/features/performance/widgets/detail/DetailMetrics.tsx
+#: src/features/performance/widgets/overview/OverviewMetrics.tsx
+msgid "Key metrics"
+msgstr "Ключевые метрики"
+
+#: src/widgets/app-shell/AppShellLinks.tsx
+#: src/widgets/hotkeys-dialog/HotkeysDialog.tsx
+msgid "Keyboard shortcuts"
+msgstr "Горячие клавиши"
+
+#: src/features/settings/constants.ts
+msgid "Known browser noise"
+msgstr "Известный шум браузера"
+
+#: src/features/settings/widgets/preferences/PreferencesRegionSection.tsx
+msgid "Language and region"
+msgstr "Язык и регион"
+
+#: src/libs/time-window/constants.ts
+msgid "Last 15 min"
+msgstr "Последние 15 мин"
+
+#: src/libs/time-window/constants.ts
+msgid "Last 15 minutes"
+msgstr "Последние 15 минут"
+
+#: src/features/audit-log/constants.ts
+msgid "Last 24 hours"
+msgstr "Последние 24 часа"
+
+#: src/features/audit-log/constants.ts
+#: src/libs/time-window/constants.ts
+msgid "Last 30 days"
+msgstr "Последние 30 дней"
+
+#: src/features/audit-log/constants.ts
+#: src/libs/time-window/constants.ts
+msgid "Last 7 days"
+msgstr "Последние 7 дней"
+
+#: src/features/audit-log/constants.ts
+#: src/libs/time-window/constants.ts
+msgid "Last 90 days"
+msgstr "Последние 90 дней"
+
+#: src/libs/time-window/constants.ts
+msgid "Last day"
+msgstr "Последний день"
+
+#: src/libs/time-window/constants.ts
+msgid "Last hour"
+msgstr "Последний час"
+
+#: src/features/alerts/widgets/channels/AlertChannelListItem.tsx
+msgid "Last message <0/>"
+msgstr "Последнее сообщение <0/>"
+
+#: src/features/errors/widgets/error-list-table/createErrorListColumns.tsx
+#: src/features/performance/widgets/overview/createPageColumns.tsx
+msgid "Last seen"
+msgstr "Последнее событие"
+
+#: src/features/errors/widgets/error-sidebar/ErrorSidebarActivity.tsx
+#: src/features/performance/widgets/transaction-detail/TransactionActivity.tsx
+#: src/features/releases/widgets/release-detail/ReleaseSidebar.tsx
+msgid "Last seen {lastSeen}"
+msgstr "Последний раз {lastSeen}"
+
+#: src/features/alerts/widgets/rule-detail/AlertRuleSettings.tsx
+msgid "Last triggered <0/>"
+msgstr "Последнее срабатывание <0/>"
+
+#: src/features/auth/widgets/sign-in/SignInMethods.tsx
+msgid "Last used"
+msgstr "В прошлый раз"
+
+#: src/libs/time-window/constants.ts
+msgid "Last week"
+msgstr "Прошлая неделя"
+
+#: src/features/performance/pages/BackendOverviewPage.tsx
+#: src/features/performance/pages/TransactionPage.tsx
+msgid "Latency p95"
+msgstr "Задержка p95"
+
+#: src/features/errors/widgets/error-occurrence/NavigatorButtons.tsx
+msgid "Latest"
+msgstr "Последнее"
+
+#: src/libs/hotkeys/constants.ts
+msgid "Latest occurrence"
+msgstr "Последнее событие"
+
+#: src/features/settings/widgets/members/MembersSection.tsx
+#: src/features/settings/widgets/organization/OrganizationDangerZone.tsx
+msgid "Leave"
+msgstr "Покинуть"
+
+#. placeholder {0}: organization.name
+#: src/features/settings/widgets/members/MembersSection.tsx
+#: src/features/settings/widgets/organization/OrganizationDangerZone.tsx
+msgid "Leave {0}?"
+msgstr "Покинуть {0}?"
+
+#: src/features/settings/components/MemberRowMenu.tsx
+#: src/features/settings/widgets/organization/OrganizationDangerZone.tsx
+msgid "Leave organization"
+msgstr "Покинуть организацию"
+
+#: src/features/errors/api/errorsQuery.ts
+#: src/features/logs/api/logsQuery.ts
+#: src/features/logs/widgets/log-list/createLogColumns.tsx
+msgid "Level"
+msgstr "Уровень"
+
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+#: src/widgets/app-shell/AppShellUser.tsx
+msgid "Light"
+msgstr "Светлая"
+
+#: src/widgets/theme-toggle/ThemeToggle.tsx
+msgid "Light theme"
+msgstr "Светлая тема"
+
+#: src/features/integrations/constants.ts
+msgid "Linear"
+msgstr "Linear"
+
+#: src/features/errors/widgets/error-header/ErrorToolbar.tsx
+#: src/features/performance/widgets/detail/DetailToolbar.tsx
+#: src/features/releases/widgets/release-detail/ReleaseToolbar.tsx
+#: src/features/traces/widgets/trace-detail/TraceToolbar.tsx
+msgid "Link copied"
+msgstr "Ссылка скопирована"
+
+#: src/features/errors/hooks/useErrorIssueManager.ts
+msgid "Linked to this error."
+msgstr "Связана с этой ошибкой."
+
+#: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
+msgid "Load more"
+msgstr "Загрузить ещё"
+
+#: ../../packages/deft/src/components/spinner/SpinnerRoot.tsx
+msgid "Loading"
+msgstr "Загрузка"
+
+#: src/features/logs/widgets/log-list/LogVolume.tsx
+msgid "Log volume"
+msgstr "Объём логов"
+
+#: src/features/settings/widgets/organization/OrganizationDetailsSection.tsx
+msgid "Logo"
+msgstr "Логотип"
+
+#: src/features/settings/hooks/useOrganizationRemoveLogo.ts
+msgid "Logo removed"
+msgstr "Логотип удален"
+
+#: src/features/settings/hooks/useOrganizationUploadLogo.ts
+msgid "Logo uploaded"
+msgstr "Логотип загружен"
+
+#: src/features/errors/widgets/error-occurrence/RelatedLogs.tsx
+#: src/features/logs/pages/LogsPage.tsx
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+#: src/features/traces/widgets/trace-detail/TraceLogs.tsx
+#: src/widgets/app-shell/AppShellNav.tsx
+msgid "Logs"
+msgstr "Логи"
+
+#: src/features/logs/widgets/log-list/LogRowPanel.tsx
+msgid "Logs of this trace"
+msgstr "Логи этого трейса"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleDeliveryFields.tsx
+msgid "Manage chats"
+msgstr "Управление чатами"
+
+#: src/features/source-control/widgets/settings/CodeMappingListItem.tsx
+msgid "Mapping actions"
+msgstr "Действия с сопоставлением"
+
+#: src/features/audit-log/constants.ts
+msgid "MCP"
+msgstr "MCP"
+
+#: src/features/audit-log/constants.ts
+msgid "MCP calls"
+msgstr "Вызовы MCP"
+
+#: src/features/authorizations/pages/AuthorizationOrganizationPage.tsx
+msgid "MCP off"
+msgstr "MCP выключен"
+
+#: src/features/settings/widgets/mcp/McpSection.tsx
+msgid "MCP server"
+msgstr "MCP-сервер"
+
+#: src/features/settings/constants.ts
+msgid "Member"
+msgstr "Участник"
+
+#: src/features/settings/components/MemberRowMenu.tsx
+msgid "Member actions"
+msgstr "Действия с участником"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Member not found"
+msgstr "Участник не найден"
+
+#: src/features/settings/hooks/useMemberRemove.ts
+msgid "Member removed"
+msgstr "Участник удален"
+
+#: src/features/audit-log/constants.ts
+#: src/features/settings/pages/SettingsMembersPage.tsx
+#: src/widgets/settings-shell/SettingsShell.tsx
+msgid "Members"
+msgstr "Участники"
+
+#: src/features/errors/api/errorsQuery.ts
+#: src/features/logs/api/logsQuery.ts
+#: src/features/logs/widgets/log-list/createLogColumns.tsx
+#: src/features/releases/widgets/release-detail/createCommitColumns.tsx
+msgid "Message"
+msgstr "Сообщение"
+
+#: src/features/alerts/constants.ts
+msgid "Metrics"
+msgstr "Метрики"
+
+#: src/features/settings/widgets/preferences/PreferencesRegionSection.tsx
+msgid "Monday"
+msgstr "Понедельник"
+
+#: src/features/errors/components/error-list-action-bar/ErrorListActionBar.tsx
+#: src/features/errors/widgets/error-header/ErrorToolbar.tsx
+#: src/features/performance/widgets/detail/DetailToolbar.tsx
+#: src/features/traces/widgets/trace-detail/TraceMenu.tsx
+msgid "More actions"
+msgstr "Другие действия"
+
+#: src/features/alerts/constants.ts
+msgid "ms"
+msgstr "мс"
+
+#: src/features/alerts/widgets/rule-detail/AlertMuteMenu.tsx
+msgid "Mute"
+msgstr "Заглушить"
+
+#: src/features/alerts/widgets/rule-detail/AlertMuteMenu.tsx
+msgid "Muted"
+msgstr "Заглушено"
+
+#: src/features/projects/components/CreateProjectForm.tsx
+#: src/features/settings/widgets/project/NewProjectForm.tsx
+msgid "My Bun app"
+msgstr "Мое приложение на Bun"
+
+#: src/features/performance/components/NPlusOneBadge.tsx
+msgid "N+1"
+msgstr "N+1"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleGeneralFields.tsx
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+#: src/features/settings/widgets/organization/OrganizationDetailsSection.tsx
+#: src/features/settings/widgets/project/NewProjectForm.tsx
+#: src/features/settings/widgets/project/ProjectGeneralSection.tsx
+#: src/features/traces/api/tracesQuery.ts
+msgid "Name"
+msgstr "Название"
+
+#: src/features/performance/widgets/detail/DetailToolbar.tsx
+msgid "Name copied"
+msgstr "Название скопировано"
+
+#: src/features/settings/pages/SettingsOrganizationPage.tsx
+msgid "Name, logo and slug of the organization."
+msgstr "Название, логотип и slug организации."
+
+#: ../../packages/deft/src/components/sidebar/SidebarRoot.tsx
+msgid "Navigation"
+msgstr "Навигация"
+
+#: src/features/performance/pages/BackendOverviewPage.tsx
+msgid "Needs attention"
+msgstr "Требует внимания"
+
+#: src/features/performance/constants.ts
+msgid "Needs improvement"
+msgstr "Требует улучшения"
+
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+msgid "Neutral"
+msgstr "Нейтральный"
+
+#: src/features/settings/widgets/api-tokens/ApiTokenListItem.tsx
+msgid "Never used"
+msgstr "Ни разу не использовался"
+
+#: src/features/alerts/pages/AlertRuleNewPage.tsx
+#: src/features/alerts/pages/AlertRulesPage.tsx
+msgid "New alert"
+msgstr "Новый алерт"
+
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+msgid "New API token"
+msgstr "Новый API-токен"
+
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "New email"
+msgstr "Новая почта"
+
+#: src/features/alerts/constants.ts
+msgid "New error"
+msgstr "Новая ошибка"
+
+#: src/features/alerts/libs/formatAlertCondition.ts
+#: src/features/releases/widgets/release-detail/createProjectHealthColumns.tsx
+#: src/features/releases/widgets/release-detail/ReleaseNewIssues.tsx
+#: src/features/releases/widgets/release-list/createReleaseColumns.tsx
+msgid "New errors"
+msgstr "Новые ошибки"
+
+#: src/features/settings/pages/SettingsOrganizationPage.tsx
+msgid "New organization"
+msgstr "Новая организация"
+
+#: src/features/settings/pages/SettingsNewProjectPage.tsx
+#: src/features/settings/pages/SettingsProjectsPage.tsx
+#: src/widgets/app-shell/AppShellManageItems.tsx
+msgid "New project"
+msgstr "Новый проект"
+
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+msgid "New token"
+msgstr "Новый токен"
+
+#: src/features/errors/widgets/error-occurrence/NavigatorButtons.tsx
+#: src/libs/hotkeys/constants.ts
+msgid "Newer occurrence"
+msgstr "Более новое событие"
+
+#: src/libs/hotkeys/constants.ts
+msgid "Next span"
+msgstr "Следующий спан"
+
+#: src/features/source-control/widgets/settings/CodeProviderSettings.tsx
+msgid "No account connected"
+msgstr "Аккаунт не подключен"
+
+#: src/features/alerts/widgets/notifications/AlertEmailSection.tsx
+#: src/features/alerts/widgets/rule-list/AlertRulesSection.tsx
+msgid "No alerts yet"
+msgstr "Алертов пока нет"
+
+#: src/features/settings/widgets/api-tokens/ApiTokensSection.tsx
+msgid "No API tokens yet"
+msgstr "API-токенов пока нет"
+
+#: src/features/errors/pages/ErrorsPage.tsx
+msgid "No archived errors match these filters"
+msgstr "Нет архивных ошибок, подходящих под эти фильтры"
+
+#: src/features/audit-log/widgets/audit-log/AuditLogList.tsx
+msgid "No audit events match these filters"
+msgstr "Нет событий по этим фильтрам"
+
+#: src/features/alerts/widgets/channels/AlertChannelsSection.tsx
+msgid "No channels connected"
+msgstr "Каналы не подключены"
+
+#: src/features/alerts/widgets/rule-detail/AlertEventListItem.tsx
+msgid "No channels or subscribers to notify."
+msgstr "Нет каналов или подписчиков для уведомления."
+
+#: src/features/alerts/widgets/rule-form/AlertRuleDeliveryFields.tsx
+msgid "No chats connected"
+msgstr "Чаты не подключены"
+
+#: src/features/source-control/widgets/settings/CodeMappingsSection.tsx
+msgid "No code mappings"
+msgstr "Нет сопоставлений кода"
+
+#: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+msgid "No commit is known for this release"
+msgstr "Для этого релиза коммит неизвестен"
+
+#: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+msgid "No commits since {version}"
+msgstr "Нет коммитов с {version}"
+
+#: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+msgid "No commits since the previous release"
+msgstr "Нет коммитов с предыдущего релиза"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleCooldownField.tsx
+msgid "No cooldown"
+msgstr "Без ожидания"
+
+#: src/features/performance/widgets/detail/DetailLayout.tsx
+msgid "No data in the selected range"
+msgstr "Нет данных за выбранный период"
+
+#: src/features/performance/pages/BackendOverviewPage.tsx
+msgid "No database queries recorded."
+msgstr "Запросы к базе данных не записаны."
+
+#: src/features/issues/widgets/settings/IssueSettingsSection.tsx
+msgid "No default"
+msgstr "Без значения по умолчанию"
+
+#: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
+msgid "No deliveries yet"
+msgstr "Доставок пока нет"
+
+#: src/features/releases/widgets/release-detail/ReleaseDeploys.tsx
+msgid "No deploys of this release yet"
+msgstr "Деплоев этого релиза пока нет"
+
+#: src/features/performance/pages/DomainsPage.tsx
+msgid "No domains match these filters"
+msgstr "Нет доменов под эти фильтры"
+
+#: src/features/performance/pages/BackendOverviewPage.tsx
+msgid "No endpoint got noticeably slower, faster or started failing."
+msgstr "Ни один эндпоинт заметно не замедлился, не ускорился и не начал падать."
+
+#: src/features/performance/pages/TransactionsPage.tsx
+msgid "No endpoints match these filters"
+msgstr "Нет эндпоинтов под эти фильтры"
+
+#: src/libs/page-query/constants.ts
+msgid "No environments"
+msgstr "Нет окружений"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleConditionFields.tsx
+msgid "No environments reported yet. The alert watches the whole project."
+msgstr "Окружения пока не получены. Алерт отслеживает весь проект."
+
+#: src/features/settings/widgets/environments/EnvironmentsSection.tsx
+msgid "No environments yet"
+msgstr "Окружений пока нет"
+
+#: src/features/releases/widgets/release-detail/ReleaseSeriesChart.tsx
+msgid "No errors in this release"
+msgstr "В этом релизе нет ошибок"
+
+#: src/features/errors/pages/ErrorsPage.tsx
+msgid "No errors match these filters"
+msgstr "Нет ошибок, подходящих под эти фильтры"
+
+#: src/features/errors/pages/ErrorsPage.tsx
+msgid "No ignored errors match these filters"
+msgstr "Нет проигнорированных ошибок, подходящих под эти фильтры"
+
+#: src/features/logs/widgets/log-list/LogListTable.tsx
+msgid "No logs match these filters"
+msgstr "Нет логов, подходящих под эти фильтры"
+
+#: src/features/releases/components/ReleaseNewErrors.tsx
+msgid "No new errors"
+msgstr "Нет новых ошибок"
+
+#: src/features/errors/widgets/error-occurrence/Navigator.tsx
+msgid "No occurrences in this range"
+msgstr "В этом периоде нет событий"
+
+#: src/features/performance/pages/BackendOverviewPage.tsx
+msgid "No outbound requests recorded."
+msgstr "Исходящие запросы не записаны."
+
+#: src/features/performance/pages/FrontendOverviewPage.tsx
+msgid "No page loads recorded."
+msgstr "Загрузок страниц нет."
+
+#: src/features/performance/pages/TransactionsPage.tsx
+msgid "No pages match these filters"
+msgstr "Нет страниц под эти фильтры"
+
+#: src/features/settings/widgets/security/PasskeysSection.tsx
+msgid "No passkeys yet"
+msgstr "Ключей доступа пока нет"
+
+#: src/features/releases/widgets/release-detail/ReleaseProjects.tsx
+msgid "No project health for this release yet"
+msgstr "Данных о состоянии проектов для этого релиза пока нет"
+
+#: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+msgid "No projects in this release"
+msgstr "В этом релизе нет проектов"
+
+#: src/features/settings/widgets/project/ProjectsSection.tsx
+#: src/libs/page-query/constants.ts
+msgid "No projects yet"
+msgstr "Проектов пока нет"
+
+#: src/features/performance/pages/QueriesPage.tsx
+msgid "No queries match these filters"
+msgstr "Нет запросов, подходящих под эти фильтры"
+
+#: src/features/errors/pages/ErrorsPage.tsx
+msgid "No regressed errors match these filters"
+msgstr "Нет ошибок с регрессией, подходящих под эти фильтры"
+
+#: src/features/releases/widgets/release-list/ReleaseListTable.tsx
+msgid "No releases match these filters"
+msgstr "Нет релизов, подходящих под эти фильтры"
+
+#: src/features/errors/api/errorsQuery.ts
+msgid "No releases yet"
+msgstr "Релизов пока нет"
+
+#: src/features/source-control/widgets/settings/CodeRepositoriesSection.tsx
+msgid "No repositories"
+msgstr "Нет репозиториев"
+
+#: src/features/errors/pages/ErrorsPage.tsx
+msgid "No resolved errors match these filters"
+msgstr "Нет решенных ошибок, подходящих под эти фильтры"
+
+#: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
+msgid "No response"
+msgstr "Нет ответа"
+
+#: src/features/performance/pages/BackendOverviewPage.tsx
+msgid "No server transactions recorded."
+msgstr "Серверных транзакций нет."
+
+#: src/features/performance/widgets/overview/TimeBreakdown.tsx
+msgid "No spans inside server transactions in this range."
+msgstr "В этом периоде нет спанов внутри серверных транзакций."
+
+#: src/features/errors/widgets/error-occurrence/StackTrace.tsx
+msgid "No stack trace captured."
+msgstr "Стектрейс не получен."
+
+#: src/features/traces/widgets/trace-list/TraceListTable.tsx
+msgid "No traces match these filters"
+msgstr "Нет трейсов, подходящих под эти фильтры"
+
+#: src/features/errors/pages/ErrorsPage.tsx
+msgid "No unresolved errors match these filters"
+msgstr "Нет нерешенных ошибок, подходящих под эти фильтры"
+
+#: src/features/settings/widgets/webhooks/WebhooksSection.tsx
+msgid "No webhooks yet"
+msgstr "Вебхуков пока нет"
+
+#: src/features/issues/widgets/settings/IssueProviderSettings.tsx
+msgid "No workspace connected"
+msgstr "Рабочее пространство не подключено"
+
+#: src/features/projects/libs/getProjectTypeLabel.ts
+msgid "Node.js"
+msgstr "Node.js"
+
+#: src/features/performance/constants.ts
+msgid "Normal"
+msgstr "Норма"
+
+#: src/features/alerts/widgets/channels/AlertChannelsSection.tsx
+#: src/features/integrations/widgets/settings/ProviderSettings.tsx
+msgid "Not configured on this server."
+msgstr "Не настроено на этом сервере."
+
+#: src/libs/api/constants.ts
+msgid "Not found"
+msgstr "Не найдено"
+
+#: src/features/settings/components/SettingsPageFallback.tsx
+msgid "Not found in this organization"
+msgstr "Не найдено в этой организации"
+
+#: src/features/projects/components/ProjectFrameworkSelect.tsx
+msgid "Not set"
+msgstr "Не задано"
+
+#: src/features/performance/pages/DomainPageFallback.tsx
+msgid "Nothing called this domain in the selected range."
+msgstr "За выбранный период к этому домену не было обращений."
+
+#: src/features/performance/pages/QueryPageFallback.tsx
+msgid "Nothing ran this query in the selected range."
+msgstr "За выбранный период этот запрос не выполнялся."
+
+#: src/features/alerts/widgets/rule-detail/AlertEventsSection.tsx
+msgid "Nothing sent yet"
+msgstr "Пока ничего не отправлено"
+
+#: src/features/settings/pages/SettingsNotificationsPage.tsx
+#: src/widgets/settings-shell/SettingsShell.tsx
+msgid "Notifications"
+msgstr "Уведомления"
+
+#: src/features/alerts/hooks/useAlertRuleUpdate.ts
+msgid "Notifications are sent again."
+msgstr "Уведомления снова отправляются."
+
+#. placeholder {0}: new Intl.DateTimeFormat(i18n.locale, { dateStyle: "medium", timeStyle: "short", hourCycle: dateTime.hourCycle, timeZone: dateTime.timeZone }).format(new Date(body.mutedUntil))
+#: src/features/alerts/hooks/useAlertRuleUpdate.ts
+msgid "Notifications resume {0}."
+msgstr "Уведомления возобновятся {0}."
+
+#: src/features/alerts/widgets/rule-form/AlertRuleConditionFields.tsx
+msgid "Notify on recovery"
+msgstr "Уведомлять о восстановлении"
+
+#: src/features/errors/widgets/error-occurrence/Chart.tsx
+#: src/features/errors/widgets/error-occurrence/Occurrences.tsx
+msgid "Occurrences"
+msgstr "События"
+
+#: src/features/errors/widgets/error-occurrence/Chart.tsx
+msgid "Occurrences over time"
+msgstr "Вхождения по времени"
+
+#: src/features/errors/widgets/error-occurrence/NavigatorButtons.tsx
+#: src/libs/hotkeys/constants.ts
+msgid "Older occurrence"
+msgstr "Более старое событие"
+
+#: src/features/audit-log/widgets/audit-log/AuditLogFilters.tsx
+msgid "One actor only"
+msgstr "Только один актор"
+
+#: src/features/settings/widgets/project/ProjectQueryFilterFields.tsx
+msgid "One name per line, up to 50. Only these parameters are filtered."
+msgstr "По одному имени в строке, до 50. Фильтруются только эти параметры."
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "One of the fields can't be changed"
+msgstr "Одно из полей нельзя изменить"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "One of the files is not a .map file"
+msgstr "Один из файлов не является файлом .map"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "One of the files is not a source map"
+msgstr "Один из файлов не является source map"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "One of the integrations does not belong to this organization or does not receive alerts"
+msgstr "Одна из интеграций не принадлежит этой организации или не принимает алерты"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "One of the subscribers is not a member of this organization"
+msgstr "Один из подписчиков не является участником этой организации"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "One or more projects are outside the selected organization"
+msgstr "Один или несколько проектов не относятся к выбранной организации"
+
+#: src/features/settings/widgets/project/ProjectGeneralSection.tsx
+msgid "One per line, up to 20. Leave empty to accept any origin."
+msgstr "По одному на строку, не больше 20. Оставьте пустым, чтобы принимать любой origin."
+
+#: src/features/errors/widgets/error-occurrence/StackTrace.tsx
+msgid "Only app frames"
+msgstr "Только фреймы приложения"
+
+#: src/features/alerts/pages/AlertRuleNewPage.tsx
+msgid "Only owners and admins can create alerts"
+msgstr "Создавать алерты могут только владельцы и администраторы"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Only the organization owner can do this"
+msgstr "Это может только владелец организации"
+
+#: src/features/settings/hooks/useSessionRevokeOthers.ts
+msgid "Only this device stays signed in."
+msgstr "Вход сохранен только на этом устройстве."
+
+#: src/features/errors/hooks/useErrorIssueManager.ts
+msgid "Open"
+msgstr "Открыть"
+
+#. placeholder {0}: repository.name
+#: src/features/source-control/widgets/settings/CodeRepositoriesSection.tsx
+msgid "Open {0} on GitHub"
+msgstr "Открыть {0} на GitHub"
+
+#: src/features/alerts/widgets/channels/DeepLinkConnectDialog.tsx
+msgid "Open {label}"
+msgstr "Открыть {label}"
+
+#: src/features/traces/widgets/trace-detail/SpanDetails.tsx
+msgid "Open error"
+msgstr "Открыть ошибку"
+
+#: src/features/errors/widgets/error-occurrence/RelatedLogs.tsx
+#: src/features/traces/widgets/trace-detail/TraceLogs.tsx
+msgid "Open in Logs"
+msgstr "Открыть в логах"
+
+#: src/features/performance/widgets/transaction-detail/TransactionCalls.tsx
+msgid "Open in Queries"
+msgstr "Открыть в запросах"
+
+#: src/features/audit-log/components/AuditLogLink.tsx
+msgid "Open in the audit log"
+msgstr "Открыть в журнале аудита"
+
+#: src/features/performance/widgets/transaction-detail/TransactionTraces.tsx
+msgid "Open in Traces"
+msgstr "Открыть в трейсах"
+
+#: ../../packages/deft/src/components/sidebar/SidebarTrigger.tsx
+msgid "Open navigation"
+msgstr "Открыть навигацию"
+
+#: src/features/alerts/widgets/channels/DeepLinkConnectDialog.tsx
+msgid "Open the link, pick the chat that should get alerts and add the bot. This window closes once the chat is connected."
+msgstr "Откройте ссылку, выберите чат для алертов и добавьте бота. Это окно закроется, когда чат будет подключен."
+
+#: src/features/settings/widgets/webhooks/WebhookActions.tsx
+msgid "Open the webhook docs"
+msgstr "Открыть документацию по вебхукам"
+
+#: src/features/errors/widgets/error-occurrence/RelatedTrace.tsx
+#: src/features/logs/widgets/log-list/LogRowPanel.tsx
+msgid "Open trace"
+msgstr "Открыть трейс"
+
+#: src/features/settings/widgets/members/InviteMemberDialog.tsx
+msgid "OpenPerf emails them a link. You can also copy it from the pending invitations."
+msgstr "OpenPerf отправит ссылку на почту. Её также можно скопировать в ожидающих приглашениях."
+
+#: src/features/settings/widgets/notifications/NotificationUpdatesSection.tsx
+msgid "OpenPerf updates"
+msgstr "Обновления OpenPerf"
+
+#: src/features/errors/libs/buildIssueDraft.ts
+msgid "OpenPerf: {url}"
+msgstr "OpenPerf: {url}"
+
+#: src/features/performance/widgets/overview/createOpShareColumns.tsx
+#: src/features/performance/widgets/transaction-detail/createTimeBreakdownColumns.tsx
+msgid "Operation"
+msgstr "Операция"
+
+#: src/features/auth/widgets/sign-in/SignInMethods.tsx
+#: src/features/onboarding/pages/OnboardingProjectPage.tsx
+msgid "or"
+msgstr "или"
+
+#: src/features/organizations/widgets/user-invitations/UserInvitationList.tsx
+msgid "or create your own"
+msgstr "или создайте свою"
+
+#: src/features/projects/libs/getProjectColorLabel.ts
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+msgid "Orange"
+msgstr "Оранжевый"
+
+#: src/features/audit-log/constants.ts
+#: src/features/settings/widgets/organization/OrganizationDetailsSection.tsx
+msgid "Organization"
+msgstr "Организация"
+
+#: src/features/organizations/components/CreateOrganizationForm.tsx
+msgid "Organization name"
+msgstr "Название организации"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Organization not found"
+msgstr "Организация не найдена"
+
+#: src/features/settings/hooks/useOrganizationUpdate.ts
+msgid "Organization saved"
+msgstr "Организация сохранена"
+
+#: ../../packages/deft/src/components/meter/MeterParts.tsx
+#: src/features/performance/widgets/overview/createOpShareColumns.tsx
+#: src/features/performance/widgets/overview/TimeBreakdown.tsx
+#: src/features/projects/libs/getProjectFrameworkLabel.ts
+msgid "Other"
+msgstr "Другое"
+
+#: src/features/auth/widgets/sign-in/SignInEmailForm.tsx
+msgid "Other ways to sign in"
+msgstr "Другие способы входа"
+
+#: src/features/performance/constants.ts
+msgid "Outbound"
+msgstr "Исходящие"
+
+#: src/widgets/app-shell/AppShellNav.tsx
+msgid "Overview"
+msgstr "Обзор"
+
+#: src/features/settings/constants.ts
+msgid "Owner"
+msgstr "Владелец"
+
+#: src/features/performance/widgets/perf-list/createTransactionColumns.tsx
+msgid "p50 – p99"
+msgstr "p50 – p99"
+
+#. placeholder {0}: formatDuration(row.original.p50, i18n)
+#. placeholder {1}: formatDuration(row.original.p95, i18n)
+#. placeholder {2}: formatDuration(row.original.p99, i18n)
+#: src/features/performance/widgets/perf-list/createTransactionColumns.tsx
+msgid "p50 {0} · p95 {1} · p99 {2}"
+msgstr "p50 {0} · p95 {1} · p99 {2}"
+
+#. placeholder {0}: formatDuration(row.original.p95, i18n)
+#: src/features/performance/widgets/transaction-detail/createTimeBreakdownColumns.tsx
+msgid "p95 {0}"
+msgstr "p95 {0}"
+
+#: src/features/releases/widgets/release-detail/ReleaseHealth.tsx
+msgid "p95 {value}"
+msgstr "p95 {value}"
+
+#: src/features/alerts/constants.ts
+msgid "P95 latency"
+msgstr "Задержка P95"
+
+#: src/features/alerts/libs/formatAlertCondition.ts
+msgid "P95 latency above {latency} in {window}"
+msgstr "Задержка P95 выше {latency} за {window}"
+
+#: src/features/alerts/libs/formatAlertCondition.ts
+msgid "P95 latency below {latency} in {window}"
+msgstr "Задержка P95 ниже {latency} за {window}"
+
+#: src/features/performance/pages/TransactionsPage.tsx
+#: src/features/performance/widgets/overview/createPageColumns.tsx
+msgid "Page"
+msgstr "Страница"
+
+#: src/features/performance/pages/FrontendOverviewPage.tsx
+msgid "Page load p75"
+msgstr "Загрузка страницы p75"
+
+#: src/features/performance/constants.ts
+msgid "Page loads"
+msgstr "Загрузки страниц"
+
+#: src/features/route-errors/pages/NotFoundPage.tsx
+msgid "Page not found"
+msgstr "Страница не найдена"
+
+#: src/features/performance/pages/FrontendOverviewPage.tsx
+msgid "Pages to fix"
+msgstr "Страницы, которые стоит исправить"
+
+#: src/features/settings/widgets/security/PasskeysSection.tsx
+msgid "Passkey"
+msgstr "Ключ доступа"
+
+#: src/features/settings/hooks/usePasskeyAdd.ts
+msgid "Passkey added"
+msgstr "Ключ доступа добавлен"
+
+#: src/features/settings/hooks/usePasskeyDelete.ts
+msgid "Passkey deleted"
+msgstr "Ключ доступа удалён"
+
+#: src/features/settings/widgets/security/PasskeysSection.tsx
+msgid "Passkeys"
+msgstr "Ключи доступа"
+
+#: src/features/errors/widgets/error-header/ErrorToolbar.tsx
+msgid "Paste it to share this error."
+msgstr "Вставьте ее, чтобы поделиться этой ошибкой."
+
+#: src/features/performance/widgets/detail/DetailToolbar.tsx
+msgid "Paste it to share this page."
+msgstr "Вставьте, чтобы поделиться страницей."
+
+#: src/features/releases/widgets/release-detail/ReleaseToolbar.tsx
+msgid "Paste it to share this release."
+msgstr "Вставьте ее, чтобы поделиться этим релизом."
+
+#: src/features/traces/widgets/trace-detail/TraceToolbar.tsx
+msgid "Paste it to share this trace."
+msgstr "Вставьте ее, чтобы поделиться этим трейсом."
+
+#: src/features/settings/widgets/webhooks/WebhookDeliveryDialog.tsx
+msgid "Payload"
+msgstr "Тело запроса"
+
+#: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
+msgid "Pending"
+msgstr "В очереди"
+
+#: src/features/settings/widgets/members/InvitationsSection.tsx
+msgid "Pending invitations"
+msgstr "Ожидающие приглашения"
+
+#: src/features/settings/pages/SettingsMembersPage.tsx
+msgid "People with access to this organization."
+msgstr "Люди с доступом к этой организации."
+
+#: src/features/performance/widgets/perf-list/createQueryColumns.tsx
+msgid "Per call"
+msgstr "На вызов"
+
+#: src/features/performance/widgets/dependency-detail/createCallerColumns.tsx
+#: src/features/performance/widgets/transaction-detail/createCallColumns.tsx
+#: src/features/performance/widgets/transaction-detail/createTimeBreakdownColumns.tsx
+msgid "Per request"
+msgstr "На запрос"
+
+#: src/features/performance/widgets/overview/OverviewLayout.tsx
+#: src/widgets/app-shell/AppShellNav.tsx
+msgid "Performance"
+msgstr "Производительность"
+
+#: src/widgets/settings-shell/SettingsShell.tsx
+msgid "Personal"
+msgstr "Личное"
+
+#: src/features/alerts/widgets/channels/DeepLinkConnectDialog.tsx
+#: src/features/settings/pages/SettingsIntegrationPage.tsx
+msgid "Pick it as a channel when you create an alert."
+msgstr "Выберите его как канал при создании алерта."
+
+#: src/features/projects/libs/getProjectColorLabel.ts
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+msgid "Pink"
+msgstr "Розовый"
+
+#: src/features/traces/api/tracesQuery.ts
+msgid "Platform"
+msgstr "Платформа"
+
+#: src/features/settings/components/SettingsImagePicker.tsx
+#: src/features/settings/widgets/organization/OrganizationDetailsSection.tsx
+#: src/features/settings/widgets/profile/ProfileSection.tsx
+msgid "PNG, JPG or WebP · 5 MB"
+msgstr "PNG, JPG или WebP · 5 МБ"
+
+#: src/features/performance/constants.ts
+msgid "Poor"
+msgstr "Плохо"
+
+#: src/features/settings/pages/SettingsPreferencesPage.tsx
+#: src/widgets/app-shell/AppShellUser.tsx
+#: src/widgets/settings-shell/SettingsShell.tsx
+msgid "Preferences"
+msgstr "Предпочтения"
+
+#. placeholder {0}: release.previousRelease.version
+#: src/features/releases/widgets/release-detail/ReleaseSidebar.tsx
+msgid "Previous {0}"
+msgstr "Предыдущий {0}"
+
+#: src/libs/hotkeys/constants.ts
+msgid "Previous span"
+msgstr "Предыдущий спан"
+
+#: src/features/settings/widgets/profile/ProfileSection.tsx
+#: src/widgets/app-shell/AppShellUser.tsx
+msgid "Profile"
+msgstr "Профиль"
+
+#: src/features/settings/hooks/useUserUpdate.ts
+msgid "Profile saved"
+msgstr "Профиль сохранен"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleGeneralFields.tsx
+#: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
+#: src/features/errors/widgets/error-sidebar/ErrorSidebarProject.tsx
+#: src/features/logs/widgets/log-list/createLogColumns.tsx
+#: src/features/releases/widgets/release-detail/createProjectHealthColumns.tsx
+#: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+#: src/features/settings/widgets/project/NewProjectForm.tsx
+#: src/features/source-control/widgets/settings/CodeMappingDialog.tsx
+#: src/features/traces/widgets/trace-detail/TraceSidebar.tsx
+#: src/libs/columns/createProjectColumn.tsx
+#: src/libs/page-query/constants.ts
+msgid "Project"
+msgstr "Проект"
+
+#: src/features/projects/hooks/useProjectCreate.ts
+msgid "Project created"
+msgstr "Проект создан"
+
+#: src/features/projects/hooks/useProjectDelete.ts
+msgid "Project deleted"
+msgstr "Проект удален"
+
+#: src/features/projects/components/CreateProjectForm.tsx
+msgid "Project name"
+msgstr "Название проекта"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Project not found"
+msgstr "Проект не найден"
+
+#: src/features/settings/pages/SettingsProjectPage.tsx
+msgid "Project not found in this organization"
+msgstr "Проект не найден в этой организации"
+
+#: src/features/settings/hooks/useProjectUpdate.ts
+msgid "Project saved"
+msgstr "Проект сохранен"
+
+#: src/features/audit-log/constants.ts
+#: src/features/releases/widgets/release-detail/ReleaseProjects.tsx
+#: src/features/releases/widgets/release-detail/ReleaseSidebar.tsx
+#: src/features/settings/pages/SettingsNewProjectPage.tsx
+#: src/features/settings/pages/SettingsProjectPage.tsx
+#: src/features/settings/pages/SettingsProjectsPage.tsx
+#: src/widgets/settings-shell/SettingsShell.tsx
+msgid "Projects"
+msgstr "Проекты"
+
+#: src/features/settings/pages/SettingsProjectsPage.tsx
+msgid "Projects and their DSNs."
+msgstr "Проекты и их DSN."
+
+#: src/features/authorizations/pages/AuthorizationConsentPage.tsx
+msgid "Projects, errors, traces, logs and releases"
+msgstr "Проекты, ошибки, трейсы, логи и релизы"
+
+#: src/features/errors/widgets/error-sidebar/ErrorSidebarProperties.tsx
+#: src/features/performance/widgets/dependency-detail/DomainSidebar.tsx
+#: src/features/performance/widgets/transaction-detail/TransactionSidebar.tsx
+#: src/features/releases/widgets/release-detail/ReleaseSidebar.tsx
+#: src/features/traces/widgets/trace-detail/TraceSidebar.tsx
+msgid "Properties"
+msgstr "Свойства"
+
+#: src/features/performance/constants.ts
+msgid "Queries"
+msgstr "Запросы"
+
+#: src/features/performance/widgets/transaction-detail/TransactionCalls.tsx
+msgid "Queries and calls"
+msgstr "Запросы и вызовы"
+
+#: src/features/performance/pages/BackendOverviewPage.tsx
+#: src/features/performance/widgets/perf-list/createQueryColumns.tsx
+msgid "Query"
+msgstr "Запрос"
+
+#: src/features/settings/widgets/project/ProjectQueryFilterFields.tsx
+msgid "Query filter"
+msgstr "Фильтр запроса"
+
+#: src/features/performance/pages/QueryPageFallback.tsx
+#: src/libs/api/apiErrorMessages.ts
+msgid "Query not found"
+msgstr "Запрос не найден"
+
+#: src/features/performance/widgets/transaction-detail/createCallColumns.tsx
+msgid "Query or call"
+msgstr "Запрос или вызов"
+
+#: src/features/errors/widgets/error-occurrence/StackTrace.tsx
+msgid "Raw"
+msgstr "Исходный текст"
+
+#: src/features/audit-log/widgets/audit-event/AuditEventRawSection.tsx
+msgid "Raw event"
+msgstr "Исходное событие"
+
+#: src/features/settings/widgets/api-tokens/ApiTokenListItem.tsx
+msgid "Read only"
+msgstr "Только чтение"
+
+#: src/features/authorizations/pages/AuthorizationConsentPage.tsx
+msgid "Read telemetry"
+msgstr "Читать телеметрию"
+
+#: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
+msgid "Recent deliveries"
+msgstr "Последние доставки"
+
+#: src/features/alerts/widgets/rule-detail/AlertEventsSection.tsx
+msgid "Recent notifications"
+msgstr "Последние уведомления"
+
+#: src/features/settings/widgets/project/ProjectQueryFilterFields.tsx
+msgid "Recommended"
+msgstr "Рекомендуемый"
+
+#: src/features/projects/libs/getProjectColorLabel.ts
+msgid "Red"
+msgstr "Красный"
+
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+msgid "Reduce motion"
+msgstr "Уменьшить анимацию"
+
+#: src/features/errors/widgets/error-events/ErrorEvents.tsx
+msgid "Regressed"
+msgstr "Регрессии"
+
+#: src/features/alerts/constants.ts
+msgid "Regression"
+msgstr "Регрессия"
+
+#: src/features/alerts/libs/formatAlertCondition.ts
+msgid "Regressions"
+msgstr "Регрессии"
+
+#: src/features/errors/api/errorsQuery.ts
+#: src/features/releases/widgets/release-list/createReleaseColumns.tsx
+msgid "Release"
+msgstr "Релиз"
+
+#. placeholder {0}: release.version
+#: src/features/errors/widgets/error-sidebar/ErrorSidebarActivity.tsx
+msgid "Release {0}"
+msgstr "Релиз {0}"
+
+#: src/features/releases/widgets/release-actions/ReleaseActionsMenu.tsx
+msgid "Release actions"
+msgstr "Действия с релизом"
+
+#: src/features/releases/hooks/useReleaseDelete.ts
+msgid "Release deleted"
+msgstr "Релиз удален"
+
+#: src/features/releases/widgets/release-actions/ReleaseActionsMenu.tsx
+msgid "Release ID copied"
+msgstr "ID релиза скопирован"
+
+#: src/features/releases/pages/ReleasePageFallback.tsx
+#: src/libs/api/apiErrorMessages.ts
+msgid "Release not found"
+msgstr "Релиз не найден"
+
+#: src/features/releases/widgets/release-list/createReleaseColumns.tsx
+msgid "Released"
+msgstr "Выпущен"
+
+#: src/features/releases/widgets/release-detail/ReleaseSidebar.tsx
+msgid "Released {releasedAt}"
+msgstr "Выпущен {releasedAt}"
+
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+#: src/features/releases/pages/ReleasePageFallback.tsx
+#: src/features/releases/pages/ReleasesPage.tsx
+#: src/features/releases/widgets/release-detail/ReleaseHeader.tsx
+#: src/features/releases/widgets/release-list/ReleaseListTable.tsx
+#: src/widgets/app-shell/AppShellNav.tsx
+msgid "Releases"
+msgstr "Релизы"
+
+#: src/features/source-control/widgets/settings/CodeProviderSettings.tsx
+msgid "Releases and stack traces stop linking to these repositories. To revoke access, uninstall the app on GitHub too."
+msgstr "Релизы и стектрейсы перестанут ссылаться на эти репозитории. Чтобы отозвать доступ, удалите приложение и на GitHub."
+
+#: src/features/settings/widgets/members/MembersSection.tsx
+#: src/features/source-control/widgets/settings/CodeMappingListItem.tsx
+msgid "Remove"
+msgstr "Удалить"
+
+#. placeholder {0}: member.user.name
+#: src/features/settings/widgets/members/MembersSection.tsx
+msgid "Remove {0}?"
+msgstr "Удалить {0}?"
+
+#: src/features/settings/components/MemberRowMenu.tsx
+msgid "Remove from organization"
+msgstr "Удалить из организации"
+
+#: src/components/image-picker/ImagePicker.tsx
+msgid "Remove image"
+msgstr "Удалить изображение"
+
+#: src/features/source-control/widgets/settings/CodeMappingListItem.tsx
+msgid "Remove the mapping of {projectName}?"
+msgstr "Удалить сопоставление для {projectName}?"
+
+#: src/features/settings/widgets/project/ProjectDangerZone.tsx
+msgid "Removes the project with its sample data."
+msgstr "Удаляет проект вместе с демо-данными."
+
+#: src/features/errors/libs/getErrorActions.ts
+msgid "Reopen"
+msgstr "Открыть снова"
+
+#: src/features/source-control/widgets/settings/CodeRepositoriesSection.tsx
+msgid "Repositories"
+msgstr "Репозитории"
+
+#: src/features/source-control/hooks/useIntegrationSyncRepositories.ts
+msgid "Repositories synced"
+msgstr "Репозитории синхронизированы"
+
+#: src/features/source-control/widgets/settings/CodeMappingDialog.tsx
+msgid "Repository"
+msgstr "Репозиторий"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Repository not found"
+msgstr "Репозиторий не найден"
+
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+msgid "Request and worker logs linked to their spans"
+msgstr "Логи запросов и воркеров, связанные со спанами"
+
+#: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
+#: src/features/route-errors/components/StandaloneErrorPage.tsx
+msgid "Request ID"
+msgstr "ID запроса"
+
+#: src/features/settings/hooks/useApiTokenRevoke.ts
+msgid "Requests that use it are rejected from now on."
+msgstr "Запросы с ним теперь отклоняются."
+
+#: src/features/settings/hooks/useApiTokenRevocation.ts
+msgid "Requests with this token fail right away. This can't be undone."
+msgstr "Запросы с этим токеном сразу начнут завершаться ошибкой. Это действие нельзя отменить."
+
+#: src/features/auth/widgets/sign-in/SignInCodeForm.tsx
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "Resend code"
+msgstr "Отправить код повторно"
+
+#: src/widgets/page-filter-bar/PageFilterBar.tsx
+msgid "Reset"
+msgstr "Сбросить"
+
+#: src/features/errors/libs/getErrorActions.ts
+msgid "Resolve"
+msgstr "Решить"
+
+#: src/libs/hotkeys/constants.ts
+msgid "Resolve or reopen"
+msgstr "Решить или открыть снова"
+
+#: src/features/authorizations/pages/AuthorizationConsentPage.tsx
+msgid "Resolve, ignore or reopen errors"
+msgstr "Решать, игнорировать и переоткрывать ошибки"
+
+#: src/features/settings/widgets/webhooks/WebhookDeliveryDialog.tsx
+msgid "Response"
+msgstr "Ответ"
+
+#. placeholder {0}: payload.responseStatus
+#: src/features/settings/widgets/webhooks/WebhookDeliveryDialog.tsx
+msgid "Response · HTTP {0}"
+msgstr "Ответ · HTTP {0}"
+
+#: src/features/performance/widgets/dependency-detail/DomainSidebar.tsx
+msgid "Responses"
+msgstr "Ответы"
+
+#: src/components/inline-text-field/InlineTextField.tsx
+msgid "Retry"
+msgstr "Повторить"
+
+#. placeholder {0}: client.name
+#: src/features/authorizations/pages/AuthorizationSignInPage.tsx
+msgid "Returning to {0}…"
+msgstr "Возвращаемся в {0}…"
+
+#: src/features/settings/hooks/useApiTokenRevocation.ts
+#: src/features/settings/widgets/api-tokens/ApiTokenListItem.tsx
+#: src/features/settings/widgets/security/SessionListItem.tsx
+msgid "Revoke"
+msgstr "Отозвать"
+
+#. placeholder {0}: token.name
+#: src/features/settings/hooks/useApiTokenRevocation.ts
+msgid "Revoke {0}?"
+msgstr "Отозвать {0}?"
+
+#: src/features/settings/widgets/security/SessionListItem.tsx
+msgid "Revoke this session?"
+msgstr "Завершить эту сессию?"
+
+#: src/features/settings/widgets/members/InviteMemberDialog.tsx
+msgid "Role"
+msgstr "Роль"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Role not found"
+msgstr "Роль не найдена"
+
+#: src/features/performance/libs/formatMetricValue.ts
+msgid "rpm"
+msgstr "в мин"
+
+#: src/features/alerts/pages/AlertRulesPage.tsx
+msgid "Rules that notify you about errors and slow transactions."
+msgstr "Правила, которые сообщают об ошибках и медленных транзакциях."
+
+#: src/features/settings/widgets/mcp/McpConnectDialog.tsx
+msgid "Run both commands in a terminal."
+msgstr "Выполните обе команды в терминале."
+
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+msgid "Sample data could not be generated. Delete the demo project under Settings → Projects and try again later."
+msgstr "Не удалось сгенерировать демо-данные. Удалите демо-проект в разделе Настройки → Проекты и попробуйте позже."
+
+#: src/features/performance/widgets/dependency-detail/DependencySamples.tsx
+msgid "Samples"
+msgstr "Сэмплы"
+
+#: src/features/settings/widgets/preferences/PreferencesRegionSection.tsx
+msgid "Saturday"
+msgstr "Суббота"
+
+#: src/components/unsaved-changes-bar/UnsavedChangesBar.tsx
+#: src/features/source-control/widgets/settings/CodeMappingDialog.tsx
+msgid "Save"
+msgstr "Сохранить"
+
+#: src/features/alerts/widgets/rule-detail/AlertRuleSettings.tsx
+msgid "Save alert"
+msgstr "Сохранить алерт"
+
+#: src/features/performance/widgets/overview/createPageColumns.tsx
+msgid "Score"
+msgstr "Оценка"
+
+#: ../../packages/deft/src/components/combobox/ComboboxSearch.tsx
+msgid "Search"
+msgstr "Поиск"
+
+#: src/features/traces/api/tracesQuery.ts
+msgid "Search by transaction or root span…"
+msgstr "Поиск по транзакции или корневому спану…"
+
+#: src/features/errors/api/errorsQuery.ts
+msgid "Search by type or message…"
+msgstr "Поиск по типу или сообщению…"
+
+#: src/features/releases/api/releasesQuery.ts
+msgid "Search by version…"
+msgstr "Поиск по версии…"
+
+#: src/features/performance/api/domainsQuery.ts
+msgid "Search domains…"
+msgstr "Поиск доменов…"
+
+#: src/features/logs/api/logsQuery.ts
+msgid "Search messages…"
+msgstr "Поиск по сообщениям…"
+
+#: src/features/performance/api/queriesQuery.ts
+msgid "Search queries…"
+msgstr "Поиск запросов…"
+
+#: src/features/performance/api/transactionsQuery.ts
+msgid "Search transactions…"
+msgstr "Поиск транзакций…"
+
+#: src/features/settings/widgets/notifications/NotificationUpdatesSection.tsx
+msgid "Security advisories"
+msgstr "Уведомления о безопасности"
+
+#: src/features/authorizations/pages/AuthorizationConsentPage.tsx
+msgid "See your profile"
+msgstr "Видеть ваш профиль"
+
+#: src/widgets/page-filters/FilterCheckList.tsx
+msgid "Select all"
+msgstr "Выбрать все"
+
+#: ../../packages/deft/src/composed/data-table/DataTableHeader.tsx
+msgid "Select all rows"
+msgstr "Выбрать все строки"
+
+#: src/libs/api/apiErrorMessages.ts
+#: src/libs/auth/authErrorMessages.ts
+msgid "Select an organization"
+msgstr "Выберите организацию"
+
+#: ../../packages/deft/src/composed/data-table/DataTableRow.tsx
+msgid "Select row"
+msgstr "Выбрать строку"
+
+#: src/libs/time-window/constants.ts
+msgid "Selected"
+msgstr "Выбранный период"
+
+#: src/features/traces/widgets/trace-detail/SpanDetails.tsx
+msgid "Self time"
+msgstr "Собственное время"
+
+#: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
+msgid "Send a test event to check that the endpoint responds."
+msgstr "Отправьте тестовое событие, чтобы проверить, что эндпоинт отвечает."
+
+#: src/features/alerts/widgets/notifications/AlertEmailSection.tsx
+msgid "Send alert emails"
+msgstr "Присылать письма об алертах"
+
+#: src/features/auth/widgets/sign-in/SignInEmailForm.tsx
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "Send code"
+msgstr "Отправить код"
+
+#: src/features/settings/widgets/members/InvitationListItem.tsx
+msgid "Send email again"
+msgstr "Отправить письмо повторно"
+
+#: src/features/settings/widgets/members/InviteMemberDialog.tsx
+msgid "Send invitation"
+msgstr "Отправить приглашение"
+
+#. placeholder {0}: invitation.email
+#: src/features/settings/widgets/members/InvitationsSection.tsx
+msgid "Send it to {0} to join."
+msgstr "Отправьте ее {0}, чтобы присоединиться."
+
+#: src/features/settings/widgets/environments/EnvironmentsSection.tsx
+msgid "Send telemetry with deployment.environment.name to see it here."
+msgstr "Отправляйте телеметрию с deployment.environment.name, чтобы увидеть ее здесь."
+
+#: src/features/alerts/widgets/channels/AlertChannelListItem.tsx
+#: src/features/alerts/widgets/rule-detail/AlertRuleActions.tsx
+#: src/features/settings/widgets/webhooks/WebhookActions.tsx
+msgid "Send test"
+msgstr "Отправить тест"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleConditionFields.tsx
+msgid "Sends a resolved message when the value is back to normal."
+msgstr "Отправляет сообщение о восстановлении, когда значение возвращается к норме."
+
+#: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
+msgid "Sent"
+msgstr "Отправлено"
+
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+msgid "Server requests and page loads with web vitals"
+msgstr "Серверные запросы и загрузки страниц с Web Vitals"
+
+#: src/features/settings/widgets/mcp/McpSection.tsx
+msgid "Server URL"
+msgstr "URL сервера"
+
+#: src/features/settings/pages/SettingsIntegrationsPage.tsx
+msgid "Services connected to this organization."
+msgstr "Сервисы, подключённые к этой организации."
+
+#: src/features/settings/hooks/useSessionRevoke.ts
+msgid "Session revoked"
+msgstr "Сессия завершена"
+
+#: src/features/settings/widgets/security/SessionsSection.tsx
+msgid "Sessions"
+msgstr "Сеансы"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Set a threshold and a window for this alert"
+msgstr "Задайте порог и окно для этого алерта"
+
+#: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+msgid "Set the ref of the release or send the vcs.ref.head.revision resource attribute."
+msgstr "Укажите ref релиза или отправьте атрибут ресурса vcs.ref.head.revision."
+
+#: src/features/issues/widgets/settings/IssueSettingsSection.tsx
+#: src/widgets/app-shell/AppShellLinks.tsx
+msgid "Settings"
+msgstr "Настройки"
+
+#: src/features/performance/widgets/transaction-detail/createTimeBreakdownColumns.tsx
+msgid "Share"
+msgstr "Доля"
+
+#: src/features/performance/widgets/overview/createOpShareColumns.tsx
+#: src/features/performance/widgets/overview/createSlowestDependencyColumns.tsx
+#: src/features/performance/widgets/overview/createTimeShareColumns.tsx
+msgid "Share of time"
+msgstr "Доля времени"
+
+#: src/widgets/app-shell/AppShellNav.tsx
+msgid "Ship"
+msgstr "Доставка"
+
+#: src/widgets/hotkeys-dialog/HotkeysDialog.tsx
+msgid "Shortcuts available on this page are highlighted."
+msgstr "Клавиши, доступные на этой странице, выделены."
+
+#. placeholder {0}: formatNumber(total, i18n)
+#: src/components/section-toggle/SectionToggle.tsx
+msgid "Show all {0}"
+msgstr "Показать все {0}"
+
+#: src/features/errors/widgets/error-occurrence/StackTrace.tsx
+msgid "Show all frames"
+msgstr "Показать все фреймы"
+
+#: src/features/settings/widgets/mcp/McpConnectDialog.tsx
+msgid "Show instructions"
+msgstr "Инструкция"
+
+#: src/libs/hotkeys/constants.ts
+msgid "Show keyboard shortcuts"
+msgstr "Показать горячие клавиши"
+
+#: src/components/section-toggle/SectionToggle.tsx
+msgid "Show less"
+msgstr "Свернуть"
+
+#. placeholder {0}: item.label
+#: src/widgets/page-filters/FilterCheckList.tsx
+msgid "Show only {0}"
+msgstr "Показать только {0}"
+
+#: src/components/page-layout/PageLayoutAsideTrigger.tsx
+msgid "Show sidebar"
+msgstr "Показать боковую панель"
+
+#. placeholder {0}: merged.commits.length
+#. placeholder {1}: merged.total
+#: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+msgid "Showing {0} of {1, plural, one {# commit} other {# commits}}."
+msgstr "Показано {0} из {1, plural, one {# коммита} few {# коммитов} many {# коммитов} other {# коммита}}."
+
+#: src/features/performance/widgets/detail/DetailLayout.tsx
+msgid "Showing the previously selected range."
+msgstr "Показан предыдущий период."
+
+#: src/features/organizations/components/CreateOrganizationForm.tsx
+#: src/features/organizations/pages/InvitationPage.tsx
+msgid "Shown to your teammates."
+msgstr "Его увидят коллеги."
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Sign in again to do this"
+msgstr "Чтобы сделать это, войдите снова"
+
+#: src/libs/api/apiErrorMessages.ts
+#: src/libs/api/constants.ts
+msgid "Sign in to continue"
+msgstr "Войдите, чтобы продолжить"
+
+#. placeholder {0}: client.name
+#: src/features/auth/widgets/sign-in/SignInHeading.tsx
+msgid "Sign in to continue to {0}"
+msgstr "Войдите, чтобы продолжить в {0}"
+
+#: src/features/auth/widgets/sign-in/SignInHeading.tsx
+msgid "Sign in to OpenPerf"
+msgstr "Вход в OpenPerf"
+
+#: src/features/organizations/pages/InvitationPageFallback.tsx
+msgid "Sign in with another email"
+msgstr "Войти с другим email"
+
+#: src/features/settings/widgets/security/PasskeysSection.tsx
+msgid "Sign in with Face ID, Touch ID or a security key instead of an email code."
+msgstr "Входите с Face ID, Touch ID или аппаратным ключом вместо кода из письма."
+
+#: src/features/settings/widgets/security/SessionListItem.tsx
+#: src/features/settings/widgets/security/SessionsSection.tsx
+#: src/widgets/app-shell/AppShellUser.tsx
+msgid "Sign out"
+msgstr "Выйти"
+
+#: src/features/settings/widgets/security/SessionsSection.tsx
+msgid "Sign out of all other sessions?"
+msgstr "Выйти из всех других сессий?"
+
+#: src/features/settings/widgets/security/SessionsSection.tsx
+msgid "Sign out other sessions"
+msgstr "Выйти из других сессий"
+
+#: src/features/settings/hooks/useEmailChange.ts
+msgid "Sign-in codes and alerts now go to the new address."
+msgstr "Коды для входа и алерты теперь приходят на новый адрес."
+
+#: src/features/settings/hooks/useSessionRevokeOthers.ts
+msgid "Signed out of other sessions"
+msgstr "Выполнен выход из других сессий"
+
+#: src/features/settings/widgets/webhooks/WebhookGeneralSection.tsx
+msgid "Signing secret"
+msgstr "Секрет подписи"
+
+#: src/features/projects/components/CreateProjectForm.tsx
+msgid "Skip for now"
+msgstr "Пропустить"
+
+#: src/features/integrations/constants.ts
+msgid "Slack"
+msgstr "Slack"
+
+#: src/features/performance/constants.ts
+msgid "Slower"
+msgstr "Медленнее"
+
+#: src/features/performance/pages/BackendOverviewPage.tsx
+msgid "Slowest database queries"
+msgstr "Самые медленные запросы к базе"
+
+#: src/features/performance/pages/BackendOverviewPage.tsx
+msgid "Slowest outbound services"
+msgstr "Самые медленные внешние сервисы"
+
+#: src/features/performance/widgets/transaction-detail/TransactionTraces.tsx
+msgid "Slowest traces"
+msgstr "Самые медленные трейсы"
+
+#: src/features/settings/widgets/organization/OrganizationDetailsSection.tsx
+msgid "Slug"
+msgstr "Slug"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Some of the values are invalid"
+msgstr "Некоторые значения недопустимы"
+
+#: src/features/route-errors/pages/RouteErrorPage.tsx
+msgid "Something went wrong"
+msgstr "Что-то пошло не так"
+
+#: src/libs/api/constants.ts
+msgid "Something went wrong. Try again."
+msgstr "Что-то пошло не так. Повторите попытку."
+
+#: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
+#: src/features/audit-log/widgets/audit-log/AuditLogFilters.tsx
+msgid "Source"
+msgstr "Источник"
+
+#: src/features/settings/pages/SettingsIntegrationsPage.tsx
+msgid "Source code"
+msgstr "Исходный код"
+
+#: src/features/source-control/widgets/settings/CodeMappingDialog.tsx
+msgid "Source root"
+msgstr "Корень исходников"
+
+#: src/features/traces/widgets/trace-detail/TraceMenu.tsx
+msgid "Span ID copied"
+msgstr "ID спана скопирован"
+
+#: src/features/traces/widgets/trace-detail/TraceSpans.tsx
+#: src/features/traces/widgets/trace-detail/TraceTree.tsx
+msgid "Spans"
+msgstr "Спаны"
+
+#: src/features/source-control/hooks/useCodeMappingRemove.ts
+msgid "Stack frames under it no longer link to source."
+msgstr "Фреймы стека по этому пути больше не ведут к исходникам."
+
+#: src/features/source-control/widgets/settings/CodeMappingListItem.tsx
+msgid "Stack frames under this root stop linking to the repository."
+msgstr "Фреймы стека под этим корнем перестанут ссылаться на репозиторий."
+
+#: src/features/source-control/widgets/settings/CodeMappingDialog.tsx
+msgid "Stack frames whose path starts with the stack root link to files under the source root."
+msgstr "Фреймы стека, путь которых начинается с корня стека, ссылаются на файлы в корне исходников."
+
+#: src/features/source-control/widgets/settings/CodeMappingDialog.tsx
+msgid "Stack root"
+msgstr "Корень стека"
+
+#: src/features/errors/widgets/error-occurrence/StackTrace.tsx
+msgid "Stack trace"
+msgstr "Стектрейс"
+
+#: src/features/traces/widgets/trace-detail/SpanDetails.tsx
+msgid "Start"
+msgstr "Начало"
+
+#: src/features/traces/widgets/trace-detail/TraceSidebar.tsx
+msgid "Started {startedAt}"
+msgstr "Начат {startedAt}"
+
+#: src/features/performance/api/queriesQuery.ts
+#: src/features/performance/widgets/dependency-detail/QueryStatement.tsx
+msgid "Statement"
+msgstr "SQL-запрос"
+
+#: src/features/errors/api/errorsQuery.ts
+#: src/features/errors/widgets/error-list-table/createErrorListColumns.tsx
+#: src/features/errors/widgets/error-sidebar/ErrorSidebarProperties.tsx
+#: src/features/performance/widgets/dependency-detail/createSampleColumns.tsx
+#: src/features/performance/widgets/overview/createPagesToFixColumns.tsx
+#: src/features/releases/widgets/release-detail/createProjectHealthColumns.tsx
+#: src/features/releases/widgets/release-list/createReleaseColumns.tsx
+#: src/features/traces/widgets/trace-detail/SpanDetails.tsx
+#: src/features/traces/widgets/trace-list/createTraceColumns.tsx
+msgid "Status"
+msgstr "Статус"
+
+#: src/features/authorizations/pages/AuthorizationConsentPage.tsx
+msgid "Stay connected"
+msgstr "Оставаться подключённым"
+
+#: ../../packages/deft/src/components/step-progress/StepProgressRoot.tsx
+msgid "Step {current} of {count}"
+msgstr "Шаг {current} из {count}"
+
+#: src/features/audit-log/constants.ts
+msgid "Success"
+msgstr "Успешно"
+
+#: src/features/settings/widgets/preferences/PreferencesRegionSection.tsx
+msgid "Sunday"
+msgstr "Воскресенье"
+
+#: src/widgets/app-shell/AppShellLinks.tsx
+msgid "Support"
+msgstr "Поддержка"
+
+#: src/features/errors/components/error-suspect-commit/ErrorSuspectCommit.tsx
+msgid "Suspect commit"
+msgstr "Подозрительный коммит"
+
+#: src/features/source-control/widgets/settings/CodeRepositoriesSection.tsx
+msgid "Sync"
+msgstr "Синхронизировать"
+
+#: src/features/audit-log/constants.ts
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+#: src/widgets/app-shell/AppShellUser.tsx
+msgid "System"
+msgstr "Система"
+
+#: src/widgets/theme-toggle/ThemeToggle.tsx
+msgid "System theme"
+msgstr "Системная тема"
+
+#: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
+msgid "Target"
+msgstr "Объект"
+
+#: src/features/projects/libs/getProjectColorLabel.ts
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+msgid "Teal"
+msgstr "Бирюзовый"
+
+#: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
+msgid "Team"
+msgstr "Команда"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleDeliveryFields.tsx
+msgid "Team chats"
+msgstr "Чаты команды"
+
+#: src/features/settings/widgets/members/InviteMemberDialog.tsx
+msgid "teammate@example.com"
+msgstr "teammate@example.com"
+
+#: src/features/settings/hooks/useUserRemoveAvatar.ts
+#: src/features/settings/hooks/useUserUpdate.ts
+#: src/features/settings/hooks/useUserUploadAvatar.ts
+msgid "Teammates see your changes."
+msgstr "Коллеги видят ваши изменения."
+
+#: src/features/integrations/constants.ts
+msgid "Telegram"
+msgstr "Telegram"
+
+#: src/features/settings/hooks/useWebhookSendTest.ts
+msgid "Test event queued"
+msgstr "Тестовое событие в очереди"
+
+#: src/features/alerts/hooks/useAlertIntegrationSendTest.ts
+msgid "Test message failed"
+msgstr "Не удалось отправить тестовое сообщение"
+
+#: src/features/alerts/hooks/useAlertIntegrationSendTest.ts
+msgid "Test message sent"
+msgstr "Тестовое сообщение отправлено"
+
+#: src/features/alerts/hooks/useAlertRuleSendTest.ts
+msgid "Test notification queued"
+msgstr "Тестовое уведомление поставлено в очередь"
+
+#: src/features/settings/hooks/useSessionRevoke.ts
+msgid "That device has to sign in again."
+msgstr "Этому устройству нужно войти снова."
+
+#: src/features/settings/widgets/mcp/McpConnectDialog.tsx
+msgid "The assistant opens the browser to sign in to OpenPerf and choose an organization."
+msgstr "Ассистент откроет браузер, чтобы войти в OpenPerf и выбрать организацию."
+
+#: src/features/alerts/hooks/useAlertIntegrationSendTest.ts
+msgid "The channel did not accept the message."
+msgstr "Канал не принял сообщение."
+
+#: src/features/integrations/libs/getConnectErrorMessage.ts
+msgid "The connection link expired. Try again."
+msgstr "Срок действия ссылки для подключения истек. Попробуйте еще раз."
+
+#: src/features/integrations/libs/getConnectErrorMessage.ts
+msgid "The connection was canceled."
+msgstr "Подключение отменено."
+
+#: src/features/settings/widgets/project/ProjectDangerZone.tsx
+msgid "The DSN stops accepting telemetry right away. Error groups and release links of this project are deleted. This can't be undone."
+msgstr "DSN сразу перестает принимать телеметрию. Группы ошибок и связи с релизами этого проекта удаляются. Это действие нельзя отменить."
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "The email can't be changed"
+msgstr "Email нельзя изменить"
+
+#: src/features/settings/widgets/webhooks/WebhookActions.tsx
+msgid "The endpoint gets events again."
+msgstr "Эндпоинт снова получает события."
+
+#: src/features/settings/widgets/webhooks/CreateWebhookDialog.tsx
+msgid "The endpoint gets every event from all projects. You can pick events later."
+msgstr "Эндпоинт получает все события из всех проектов. События можно выбрать позже."
+
+#: src/features/settings/hooks/useWebhookDelete.ts
+msgid "The endpoint no longer gets events."
+msgstr "Эндпоинт больше не получает события."
+
+#: src/features/settings/widgets/webhooks/WebhookDangerZone.tsx
+msgid "The endpoint stops getting events right away."
+msgstr "Эндпоинт сразу перестает получать события."
+
+#: src/features/settings/widgets/webhooks/WebhookActions.tsx
+msgid "The endpoint stops getting events."
+msgstr "Эндпоинт перестаёт получать события."
+
+#: src/features/source-control/widgets/settings/CodeMappingDialog.tsx
+msgid "The folder in the repository that the stack root points to. Leave it empty for the repository root."
+msgstr "Папка в репозитории, на которую указывает корень стека. Оставьте пустым для корня репозитория."
+
+#: src/features/integrations/libs/getConnectErrorMessage.ts
+msgid "The installation is waiting for an owner of the GitHub account to approve it."
+msgstr "Установка ожидает подтверждения от владельца аккаунта GitHub."
+
+#: src/features/settings/hooks/useInvitationCancel.ts
+#: src/features/settings/widgets/members/InvitationsSection.tsx
+msgid "The invitation link stops working."
+msgstr "Ссылка-приглашение перестанет работать."
+
+#: src/features/errors/hooks/useErrorIssueManager.ts
+msgid "The issue is no longer linked to this error."
+msgstr "Задача больше не связана с этой ошибкой."
+
+#: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
+msgid "The issue links back to this error and shows up in its details."
+msgstr "Задача ссылается на эту ошибку и отображается в ее деталях."
+
+#: src/features/route-errors/pages/NotFoundPage.tsx
+msgid "The link may be broken, or the page was moved or deleted."
+msgstr "Ссылка могла устареть, или страницу перенесли или удалили."
+
+#: src/features/logs/widgets/log-list/LogRowPanel.tsx
+msgid "The log is on your clipboard."
+msgstr "Лог скопирован в буфер обмена."
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "The MCP server is turned off for this organization"
+msgstr "MCP-сервер выключен для этой организации"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "The organization needs at least one owner"
+msgstr "В организации должен быть хотя бы один владелец"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "The page link is no longer valid. Reload the list."
+msgstr "Ссылка на страницу устарела. Обновите список."
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "The passkey request didn't finish. Try again."
+msgstr "Запрос ключа доступа не завершился. Попробуйте ещё раз."
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "The passkey request expired. Try again."
+msgstr "Запрос ключа доступа устарел. Попробуйте ещё раз."
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "The person who invited you is no longer in the organization"
+msgstr "Пригласивший вас человек больше не состоит в организации"
+
+#: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+msgid "The project isn't linked to a repository"
+msgstr "Проект не связан с репозиторием"
+
+#: src/libs/api/constants.ts
+msgid "The request was not valid"
+msgstr "Некорректный запрос"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "The same source map file was uploaded twice"
+msgstr "Один и тот же файл source map загружен дважды"
+
+#: src/libs/api/constants.ts
+msgid "The server hit an error. Try again later."
+msgstr "Ошибка на сервере. Попробуйте позже."
+
+#: src/features/integrations/libs/getConnectErrorMessage.ts
+msgid "The service didn't confirm the connection. Try again."
+msgstr "Сервис не подтвердил подключение. Попробуйте еще раз."
+
+#: src/features/integrations/libs/getConnectErrorMessage.ts
+msgid "The service didn't send the connection back. Try again."
+msgstr "Сервис не вернул данные подключения. Попробуйте еще раз."
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "The service is limiting requests. Try again in a moment."
+msgstr "Сервис ограничивает число запросов. Попробуйте чуть позже."
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "The service is unavailable right now. Try again later."
+msgstr "Сервис сейчас недоступен. Попробуйте позже."
+
+#: src/features/integrations/libs/getConnectErrorMessage.ts
+msgid "The service refused the connection. Try again."
+msgstr "Сервис отклонил подключение. Попробуйте еще раз."
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "The service rejected the credentials"
+msgstr "Сервис отклонил учетные данные"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "The service rejected the request"
+msgstr "Сервис отклонил запрос"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleCooldownField.tsx
+msgid "The shortest time between two notifications for the same alert."
+msgstr "Минимальный интервал между двумя уведомлениями об одном алерте."
+
+#: src/features/source-control/widgets/settings/CodeMappingDialog.tsx
+msgid "The start of file paths in stack traces, such as /app/ or webpack://app/. Leave it empty to match every path."
+msgstr "Начало путей к файлам в стектрейсах, например /app/ или webpack://app/. Оставьте пустым, чтобы подходил любой путь."
+
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+msgid "The token acts as the organization. It can manage projects, environments, releases and source maps, and use the MCP server."
+msgstr "Токен действует от имени организации. Он может управлять проектами, окружениями, релизами и source maps и работать с MCP-сервером."
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "The upload could not be read. Try again."
+msgstr "Не удалось прочитать загруженный файл. Попробуйте еще раз."
+
+#: src/libs/api/apiErrorMessages.ts
+#: src/libs/api/constants.ts
+msgid "The upload is too large"
+msgstr "Загружаемый файл слишком большой"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "The webhook secret is invalid"
+msgstr "Недействительный секрет вебхука"
+
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+msgid "Theme"
+msgstr "Тема"
+
+#: src/features/settings/pages/SettingsPreferencesPage.tsx
+msgid "Theme, language and date format in this browser."
+msgstr "Тема, язык и формат дат в этом браузере."
+
+#. placeholder {0}: organization.name
+#: src/features/settings/widgets/members/MembersSection.tsx
+msgid "They lose access to {0} right away."
+msgstr "Участник сразу потеряет доступ к {0}."
+
+#: src/features/settings/hooks/useMemberRemove.ts
+msgid "They no longer have access to this organization."
+msgstr "У участника больше нет доступа к этой организации."
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "This API token is invalid"
+msgstr "Недействительный API-токен"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This code has expired. Send a new one."
+msgstr "Срок действия кода истёк. Отправьте новый."
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This code is incorrect"
+msgstr "Неверный код"
+
+#: src/libs/api/constants.ts
+msgid "This conflicts with the current state. Reload and try again."
+msgstr "Конфликт с текущим состоянием. Обновите страницу и попробуйте еще раз."
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "This error already has an issue"
+msgstr "Для этой ошибки уже есть задача"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "This error has no issue"
+msgstr "У этой ошибки нет задачи"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "This field is required"
+msgstr "Обязательное поле"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "This integration does not accept webhooks"
+msgstr "Эта интеграция не принимает вебхуки"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "This integration does not connect through a callback"
+msgstr "Эта интеграция не подключается через callback"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "This integration does not create issues"
+msgstr "Эта интеграция не создает задачи"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "This integration does not receive alerts"
+msgstr "Эта интеграция не получает алерты"
+
+#: src/features/settings/pages/SettingsIntegrationNotFound.tsx
+msgid "This integration doesn't exist"
+msgstr "Такой интеграции не существует"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "This integration is not configured on this server"
+msgstr "Эта интеграция не настроена на этом сервере"
+
+#: src/features/organizations/pages/InvitationPageFallback.tsx
+msgid "This invitation can't be opened"
+msgstr "Не удается открыть это приглашение"
+
+#: src/features/organizations/pages/InvitationPageFallback.tsx
+msgid "This invitation is for another email"
+msgstr "Это приглашение для другой почты"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This invitation was not found or has expired"
+msgstr "Приглашение не найдено или истекло"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This invitation was sent to a different email"
+msgstr "Это приглашение отправлено на другой email"
+
+#: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+msgid "This is the first release of the project"
+msgstr "Это первый релиз проекта"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This link has expired"
+msgstr "Срок действия ссылки истек"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This link is invalid"
+msgstr "Недействительная ссылка"
+
+#: src/features/errors/widgets/error-occurrence/Navigator.tsx
+msgid "This occurrence is no longer stored."
+msgstr "Это событие больше не хранится."
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This organization reached its invitation limit"
+msgstr "Организация достигла лимита приглашений"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This organization reached its member limit"
+msgstr "Организация достигла лимита участников"
+
+#: src/features/alerts/widgets/notifications/AlertEmailSection.tsx
+msgid "This organization's alerts show up here once an owner or admin creates them."
+msgstr "Алерты организации появятся здесь, когда их создаст владелец или администратор."
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This passkey is already added"
+msgstr "Этот ключ доступа уже добавлен"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This passkey isn't linked to an account"
+msgstr "Этот ключ доступа не привязан к аккаунту"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This person is already invited"
+msgstr "Этот человек уже приглашен"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "This project already maps the stack root to a repository"
+msgstr "В этом проекте корень стека уже сопоставлен с репозиторием"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "This project is not part of the release"
+msgstr "Проект не входит в этот релиз"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "This project version already belongs to another release"
+msgstr "Эта версия проекта уже относится к другому релизу"
+
+#: src/features/releases/widgets/release-detail/ReleaseNewIssues.tsx
+msgid "This release introduced no new errors"
+msgstr "Этот релиз не принес новых ошибок"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This request was blocked for security reasons"
+msgstr "Запрос заблокирован по соображениям безопасности"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This slug is already taken"
+msgstr "Этот slug уже занят"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "This slug is reserved"
+msgstr "Этот slug зарезервирован"
+
+#: src/features/authorizations/pages/AuthorizationSignInPage.tsx
+msgid "This takes a moment. Keep this tab open."
+msgstr "Это займёт пару секунд. Не закрывайте вкладку."
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This user is already a member of the organization"
+msgstr "Этот пользователь уже является участником организации"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "This user is not a member of the organization"
+msgstr "Этот пользователь не является участником организации"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "This value is invalid"
+msgstr "Недопустимое значение"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "This value is too large"
+msgstr "Слишком большое значение"
+
+#: src/libs/i18n/getZodIssueMessage.ts
+msgid "This value is too small"
+msgstr "Слишком маленькое значение"
+
+#: src/libs/time-window/constants.ts
+msgid "This week"
+msgstr "Эта неделя"
+
+#: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
+msgid "This workspace has no teams."
+msgstr "В этом рабочем пространстве нет команд."
+
+#: src/features/onboarding/pages/OnboardingProjectPage.tsx
+msgid "Three days of sample errors, traces and logs. No app needed."
+msgstr "Три дня примеров ошибок, трейсов и логов. Приложение не нужно."
+
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+msgid "Three days of telemetry from a demo shop, to look around before you connect your app."
+msgstr "Три дня телеметрии демо-магазина, чтобы осмотреться до подключения своего приложения."
+
+#: src/features/alerts/widgets/rule-form/AlertRuleThresholdFields.tsx
+msgid "Threshold"
+msgstr "Порог"
+
+#: src/features/performance/pages/BackendOverviewPage.tsx
+#: src/features/performance/pages/TransactionPage.tsx
+#: src/features/performance/widgets/dependency-detail/DependencySummary.tsx
+#: src/features/performance/widgets/overview/createChangeColumns.tsx
+#: src/features/performance/widgets/overview/createTimeShareColumns.tsx
+#: src/features/performance/widgets/perf-list/createDependencyListColumns.tsx
+#: src/features/performance/widgets/perf-list/createTransactionColumns.tsx
+msgid "Throughput"
+msgstr "Пропускная способность"
+
+#: src/features/errors/widgets/error-occurrence/Breadcrumbs.tsx
+#: src/features/logs/widgets/log-list/createLogColumns.tsx
+#: src/features/performance/widgets/dependency-detail/createSampleColumns.tsx
+#: src/features/performance/widgets/dependency-detail/DependencyMetrics.tsx
+#: src/features/performance/widgets/overview/createOpShareColumns.tsx
+#: src/features/traces/widgets/trace-detail/createTraceErrorColumns.tsx
+#: src/features/traces/widgets/trace-detail/TraceSidebar.tsx
+#: src/features/traces/widgets/trace-list/createTraceColumns.tsx
+msgid "Time"
+msgstr "Время"
+
+#: src/features/audit-log/widgets/audit-log/AuditLogFilters.tsx
+msgid "Time range"
+msgstr "Период"
+
+#: src/features/performance/widgets/dependency-detail/createCallerColumns.tsx
+#: src/features/performance/widgets/dependency-detail/createEndpointColumns.tsx
+#: src/features/performance/widgets/perf-list/createDependencyListColumns.tsx
+#: src/features/performance/widgets/transaction-detail/createCallColumns.tsx
+msgid "Time spent"
+msgstr "Затраченное время"
+
+#: src/features/settings/widgets/preferences/PreferencesRegionSection.tsx
+msgid "Time zone"
+msgstr "Часовой пояс"
+
+#: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
+msgid "Title"
+msgstr "Заголовок"
+
+#: src/libs/time-window/constants.ts
+msgid "Today"
+msgstr "Сегодня"
+
+#: src/features/settings/pages/SettingsApiPage.tsx
+msgid "Tokens, MCP server and webhooks."
+msgstr "Токены, MCP-сервер и вебхуки."
+
+#: src/libs/auth/getAuthErrorMessage.ts
+msgid "Too many attempts. Wait a minute and try again."
+msgstr "Слишком много попыток. Подождите минуту и попробуйте снова."
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Too many demo projects. Try again later."
+msgstr "Слишком много демо-проектов. Попробуйте позже."
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Too many files or fields in one upload"
+msgstr "Слишком много файлов или полей в одной загрузке"
+
+#: src/libs/api/apiErrorMessages.ts
+#: src/libs/api/constants.ts
+msgid "Too many requests. Try again in a moment."
+msgstr "Слишком много запросов. Попробуйте чуть позже."
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Too many wrong codes. Send a new one."
+msgstr "Слишком много неверных попыток. Отправьте новый код."
+
+#: src/features/performance/widgets/overview/createSlowestDependencyColumns.tsx
+msgid "Total"
+msgstr "Всего"
+
+#: src/components/severity/constants.ts
+#: src/features/errors/widgets/error-occurrence/RelatedTrace.tsx
+#: src/features/traces/widgets/trace-detail/TraceHeader.tsx
+msgid "Trace"
+msgstr "Трейс"
+
+#: src/features/logs/api/logsQuery.ts
+msgid "Trace ID"
+msgstr "Trace ID"
+
+#: src/features/traces/widgets/trace-detail/TraceMenu.tsx
+msgid "Trace ID copied"
+msgstr "ID трейса скопирован"
+
+#: src/features/logs/api/logsQuery.ts
+msgid "Trace ID…"
+msgstr "Trace ID…"
+
+#: src/features/traces/pages/TracePageFallback.tsx
+#: src/libs/api/apiErrorMessages.ts
+msgid "Trace not found"
+msgstr "Трейс не найден"
+
+#: src/features/traces/widgets/trace-list/TraceVolume.tsx
+msgid "Trace volume"
+msgstr "Объём трейсов"
+
+#: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+#: src/features/traces/pages/TracePageFallback.tsx
+#: src/features/traces/pages/TracesPage.tsx
+#: src/features/traces/widgets/trace-detail/TraceHeader.tsx
+#: src/libs/hotkeys/constants.ts
+#: src/widgets/app-shell/AppShellNav.tsx
+msgid "Traces"
+msgstr "Трейсы"
+
+#: src/features/performance/widgets/dependency-detail/DependencyMetrics.tsx
+msgid "Traffic"
+msgstr "Трафик"
+
+#: src/features/performance/api/transactionsQuery.ts
+#: src/features/performance/widgets/dependency-detail/createSampleColumns.tsx
+#: src/features/traces/widgets/trace-list/createTraceColumns.tsx
+msgid "Transaction"
+msgstr "Транзакция"
+
+#: src/features/performance/pages/TransactionPageFallback.tsx
+#: src/libs/api/apiErrorMessages.ts
+msgid "Transaction not found"
+msgstr "Транзакция не найдена"
+
+#: src/features/performance/constants.ts
+#: src/features/releases/components/ReleaseAdoption.tsx
+msgid "Transactions"
+msgstr "Транзакции"
+
+#: src/features/releases/components/ReleaseAdoption.tsx
+msgid "Transactions per 4 hours, first 48 hours"
+msgstr "Транзакции за 4 часа, первые 48 часов"
+
+#: src/features/organizations/pages/InvitationPageFallback.tsx
+#: src/features/route-errors/components/StandaloneErrorPage.tsx
+msgid "Try again"
+msgstr "Попробовать ещё раз"
+
+#: src/features/authorizations/pages/AuthorizationOrganizationPage.tsx
+msgid "Turn on MCP in Settings → API"
+msgstr "Включите MCP в Настройки → API"
+
+#: src/features/projects/components/CreateProjectForm.tsx
+#: src/features/settings/widgets/project/NewProjectForm.tsx
+#: src/features/settings/widgets/project/ProjectGeneralSection.tsx
+msgid "Type"
+msgstr "Тип"
+
+#. placeholder {0}: payload.expected
+#: ../../packages/deft/src/composed/dialog-confirm/DialogConfirmForm.tsx
+msgid "Type {0} to confirm"
+msgstr "Введите {0} для подтверждения"
+
+#: src/features/errors/widgets/error-events/ErrorEvents.tsx
+msgid "Unhandled"
+msgstr "Необработанные"
+
+#: src/features/settings/widgets/security/SessionListItem.tsx
+msgid "Unknown device"
+msgstr "Неизвестное устройство"
+
+#: src/libs/page-query/constants.ts
+msgid "Unknown project"
+msgstr "Неизвестный проект"
+
+#: src/features/performance/widgets/dependency-detail/QuerySidebar.tsx
+msgid "Unknown system"
+msgstr "Неизвестная система"
+
+#: src/features/errors/components/error-menu/ErrorMenu.tsx
+msgid "Unlink issue"
+msgstr "Отвязать задачу"
+
+#: src/features/alerts/widgets/rule-detail/AlertMuteMenu.tsx
+msgid "Unmute"
+msgstr "Включить уведомления"
+
+#: src/components/unsaved-changes-bar/UnsavedChangesBar.tsx
+msgid "Unsaved changes"
+msgstr "Несохранённые изменения"
+
+#: src/hooks/useImagePreview.ts
+msgid "Unsupported image format"
+msgstr "Неподдерживаемый формат изображения"
+
+#: src/features/authorizations/pages/AuthorizationConsentPage.tsx
+msgid "Until you revoke access"
+msgstr "Пока вы не отзовёте доступ"
+
+#: src/components/image-picker/ImagePicker.tsx
+msgid "Upload"
+msgstr "Загрузить"
+
+#: src/features/organizations/components/CreateOrganizationForm.tsx
+msgid "URL"
+msgstr "URL"
+
+#: src/features/auth/widgets/sign-in/SignInCodeForm.tsx
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "Use another email"
+msgstr "Другой email"
+
+#: src/features/settings/hooks/usePasskeyAdd.ts
+msgid "Use it the next time you sign in."
+msgstr "Используйте его при следующем входе."
+
+#: src/features/organizations/components/CreateOrganizationForm.tsx
+#: src/features/settings/widgets/organization/OrganizationDetailsSection.tsx
+msgid "Use lowercase letters, digits and dashes"
+msgstr "Используйте строчные буквы, цифры и дефисы"
+
+#: src/features/settings/widgets/api-tokens/ApiTokenListItem.tsx
+msgid "Used <0/>"
+msgstr "Использован <0/>"
+
+#: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
+msgid "User agent"
+msgstr "User agent"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "User not found"
+msgstr "Пользователь не найден"
+
+#: src/features/errors/widgets/error-list-table/createErrorListColumns.tsx
+#: src/features/performance/pages/FrontendOverviewPage.tsx
+#: src/features/performance/widgets/transaction-detail/TransactionPageMetrics.tsx
+msgid "Users"
+msgstr "Пользователи"
+
+#. placeholder {0}: formatNumber(event.value, i18n)
+#: src/features/alerts/widgets/rule-detail/AlertEventListItem.tsx
+msgid "Value {0}"
+msgstr "Значение {0}"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Verify your email before answering this invitation"
+msgstr "Подтвердите email, прежде чем отвечать на приглашение"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Verify your email before signing in"
+msgstr "Подтвердите email, прежде чем входить"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Verify your email to see invitations"
+msgstr "Подтвердите email, чтобы увидеть приглашения"
+
+#: src/features/releases/api/releasesQuery.ts
+msgid "Version"
+msgstr "Версия"
+
+#: src/features/performance/widgets/overview/OverviewSection.tsx
+msgid "View all"
+msgstr "Показать все"
+
+#: src/features/performance/widgets/overview/createPageColumns.tsx
+msgid "Views"
+msgstr "Просмотры"
+
+#: src/features/projects/libs/getProjectColorLabel.ts
+#: src/features/settings/widgets/preferences/PreferencesAppearanceSection.tsx
+msgid "Violet"
+msgstr "Фиолетовый"
+
+#: src/libs/time-window/constants.ts
+msgid "vs previous 15 minutes"
+msgstr "к прошлым 15 минутам"
+
+#: src/libs/time-window/constants.ts
+msgid "vs previous 30 days"
+msgstr "к прошлым 30 дням"
+
+#: src/libs/time-window/constants.ts
+msgid "vs previous 90 days"
+msgstr "к прошлым 90 дням"
+
+#: src/libs/time-window/constants.ts
+msgid "vs previous day"
+msgstr "к прошлому дню"
+
+#: src/libs/time-window/constants.ts
+msgid "vs previous hour"
+msgstr "к прошлому часу"
+
+#: src/libs/time-window/constants.ts
+msgid "vs previous period"
+msgstr "к прошлому периоду"
+
+#: src/libs/time-window/constants.ts
+msgid "vs previous week"
+msgstr "к прошлой неделе"
+
+#: src/components/severity/constants.ts
+msgid "Warn"
+msgstr "Предупреждение"
+
+#: src/features/errors/widgets/error-sidebar/ErrorSidebarProperties.tsx
+msgid "Warning"
+msgstr "Предупреждение"
+
+#: src/features/route-errors/pages/RouteErrorPage.tsx
+msgid "We couldn't load this page. Try again in a moment. If it keeps happening, contact your admin."
+msgstr "Не удалось загрузить страницу. Попробуйте ещё раз чуть позже. Если ошибка повторяется, обратитесь к администратору."
+
+#: src/features/route-errors/pages/RouteErrorPage.tsx
+msgid "We couldn't load this page. Try again in a moment. If it keeps happening, send the request ID to your admin."
+msgstr "Не удалось загрузить страницу. Попробуйте ещё раз чуть позже. Если ошибка повторяется, отправьте ID запроса администратору."
+
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "We'll send a code to your current address, then one to the new address."
+msgstr "Мы отправим код на текущую почту, а затем на новую."
+
+#: src/features/settings/constants.ts
+msgid "Web crawlers"
+msgstr "Краулеры"
+
+#: src/features/performance/widgets/transaction-detail/TransactionWebVitals.tsx
+msgid "Web vitals"
+msgstr "Web Vitals"
+
+#: src/features/performance/pages/FrontendOverviewPage.tsx
+#: src/features/performance/widgets/transaction-detail/TransactionPageMetrics.tsx
+msgid "Web vitals score"
+msgstr "Оценка Web Vitals"
+
+#: src/features/performance/widgets/transaction-detail/VitalScoreChart.tsx
+msgid "Web vitals score over time"
+msgstr "Оценка Web Vitals по времени"
+
+#: src/features/settings/hooks/useWebhookCreate.ts
+msgid "Webhook created"
+msgstr "Вебхук создан"
+
+#: src/features/settings/hooks/useWebhookDelete.ts
+msgid "Webhook deleted"
+msgstr "Вебхук удалён"
+
+#: src/features/settings/widgets/webhooks/WebhookActions.tsx
+msgid "Webhook disabled"
+msgstr "Вебхук отключён"
+
+#: src/features/settings/widgets/webhooks/WebhookActions.tsx
+msgid "Webhook enabled"
+msgstr "Вебхук включён"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Webhook not found"
+msgstr "Вебхук не найден"
+
+#: src/features/settings/pages/SettingsWebhookPageFallback.tsx
+msgid "Webhook not found in this organization"
+msgstr "Вебхук не найден в этой организации"
+
+#: src/features/settings/widgets/webhooks/WebhookGeneralSection.tsx
+msgid "Webhook saved"
+msgstr "Вебхук сохранен"
+
+#: src/features/settings/widgets/webhooks/WebhooksSection.tsx
+msgid "Webhooks"
+msgstr "Вебхуки"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "Webhooks are not configured on this server"
+msgstr "Вебхуки не настроены на этом сервере"
+
+#: src/features/alerts/widgets/rule-form/AlertRuleGeneralFields.tsx
+msgid "When"
+msgstr "Когда"
+
+#: src/features/performance/widgets/overview/TimeBreakdown.tsx
+msgid "Where server time goes"
+msgstr "Куда уходит серверное время"
+
+#: src/features/projects/components/CreateProjectForm.tsx
+msgid "Where the telemetry comes from. It can't be changed later."
+msgstr "Источник телеметрии. Изменить его позже нельзя."
+
+#: src/features/performance/widgets/transaction-detail/TransactionTimeBreakdown.tsx
+msgid "Where time goes"
+msgstr "Куда уходит время"
+
+#: src/features/settings/widgets/project/ProjectQueryFilterFields.tsx
+msgid "Which query parameters have their values replaced with FILTERED in stored URLs."
+msgstr "Значения каких параметров запроса заменяются на FILTERED в сохранённых URL."
+
+#: src/features/audit-log/pages/SettingsAuditPage.tsx
+msgid "Who changed what in the organization, from the app, the API and MCP. Kept for 90 days."
+msgstr "Кто и что менял в организации — в приложении, через API и MCP. Записи хранятся 90 дней."
+
+#: src/features/logs/widgets/log-list/LogListTable.tsx
+#: src/features/performance/widgets/perf-list/PerformanceTable.tsx
+#: src/features/traces/widgets/trace-list/TraceListTable.tsx
+msgid "Widen the time range or clear some search conditions."
+msgstr "Расширьте диапазон времени или уберите часть условий поиска."
+
+#: src/features/audit-log/widgets/audit-log/AuditLogList.tsx
+msgid "Widen the time range or clear the filters."
+msgstr "Расширьте период или сбросьте фильтры."
+
+#: src/features/errors/widgets/error-list-table/ErrorListTable.tsx
+msgid "Widen the time range, pick another status, or clear some search conditions."
+msgstr "Расширьте диапазон времени, выберите другой статус или уберите часть условий поиска."
+
+#: src/features/alerts/widgets/rule-form/AlertRuleThresholdFields.tsx
+msgid "Window"
+msgstr "Окно"
+
+#: src/features/traces/widgets/trace-list/TraceVolume.tsx
+msgid "With errors"
+msgstr "С ошибками"
+
+#: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
+#: src/features/issues/widgets/settings/IssueProviderSettings.tsx
+msgid "Workspace"
+msgstr "Рабочее пространство"
+
+#: src/features/authorizations/pages/AuthorizationConsentPage.tsx
+msgid "Write"
+msgstr "Запись"
+
+#: src/libs/time-window/constants.ts
+msgid "Yesterday"
+msgstr "Вчера"
+
+#: src/features/settings/widgets/members/MemberListItem.tsx
+msgid "You"
+msgstr "Вы"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "You are not a member of this organization"
+msgstr "Вы не участник этой организации"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "You are the only owner. Make someone else an owner before leaving."
+msgstr "Вы единственный владелец. Перед уходом назначьте владельцем кого-то еще."
+
+#: src/features/integrations/widgets/settings/ProviderDangerZone.tsx
+msgid "You can connect it again at any time."
+msgstr "Его можно подключить снова в любой момент."
+
+#: src/features/settings/widgets/security/PasskeysSection.tsx
+msgid "You can still sign in with an email code."
+msgstr "Вы по-прежнему сможете войти по коду из письма."
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "You can't create organizations"
+msgstr "Вы не можете создавать организации"
+
+#: src/libs/api/apiErrorMessages.ts
+#: src/libs/auth/authErrorMessages.ts
+msgid "You don't have access to this organization"
+msgstr "У вас нет доступа к этой организации"
+
+#: src/features/route-errors/pages/RouteErrorPage.tsx
+msgid "You don't have access to this page"
+msgstr "У вас нет доступа к этой странице"
+
+#: src/libs/api/apiErrorMessages.ts
+msgid "You don't have access to this project"
+msgstr "У вас нет доступа к этому проекту"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "You don't have permission to cancel this invitation"
+msgstr "У вас нет прав на отмену этого приглашения"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "You don't have permission to change this member"
+msgstr "У вас нет прав на изменение этого участника"
+
+#: src/libs/api/apiErrorMessages.ts
+#: src/libs/auth/authErrorMessages.ts
+msgid "You don't have permission to change this organization"
+msgstr "У вас нет прав на изменение этой организации"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "You don't have permission to delete this organization"
+msgstr "У вас нет прав на удаление этой организации"
+
+#: src/libs/api/constants.ts
+msgid "You don't have permission to do this"
+msgstr "У вас нет прав на это действие"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "You don't have permission to invite people"
+msgstr "У вас нет прав приглашать людей"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "You don't have permission to invite someone with this role"
+msgstr "У вас нет прав приглашать с этой ролью"
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "You don't have permission to remove this member"
+msgstr "У вас нет прав на удаление этого участника"
+
+#: src/components/unsaved-changes-bar/UnsavedChangesBar.tsx
+msgid "You have unsaved changes"
+msgstr "У вас есть несохраненные изменения"
+
+#: src/features/settings/widgets/members/MembersSection.tsx
+#: src/features/settings/widgets/organization/OrganizationDangerZone.tsx
+msgid "You lose access to its projects. An owner or admin has to invite you again."
+msgstr "Вы потеряете доступ к ее проектам. Владелец или администратор должен будет пригласить вас снова."
+
+#: src/features/integrations/libs/getConnectErrorMessage.ts
+msgid "You no longer have permission to manage this organization's integrations."
+msgstr "У вас больше нет прав на управление интеграциями этой организации."
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "You reached the maximum number of organizations"
+msgstr "Вы достигли максимального числа организаций"
+
+#: src/features/settings/widgets/organization/OrganizationDangerZone.tsx
+msgid "You'll need a new invitation to return."
+msgstr "Чтобы вернуться, понадобится новое приглашение."
+
+#: src/features/organizations/widgets/user-invitations/UserInvitationList.tsx
+msgid "You're invited to"
+msgstr "Вас пригласили в"
+
+#. placeholder {0}: session?.user.email ?? ""
+#: src/features/organizations/pages/InvitationPageFallback.tsx
+msgid "You're signed in as {0}. Sign in with the email the invitation was sent to."
+msgstr "Вы вошли как {0}. Войдите с почтой, на которую пришло приглашение."
+
+#: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
+msgid "you@example.com"
+msgstr "you@example.com"
+
+#: src/features/organizations/components/CreateOrganizationForm.tsx
+#: src/features/organizations/pages/InvitationPage.tsx
+msgid "Your name"
+msgstr "Ваше имя"
+
+#: src/features/authorizations/pages/AuthorizationConsentPage.tsx
+msgid "Your name and email address"
+msgstr "Имя и адрес электронной почты"
+
+#: src/features/authorizations/pages/AuthorizationConsentPage.tsx
+msgid "your organization"
+msgstr "вашей организации"
+
+#: src/features/settings/pages/SettingsAccountPage.tsx
+msgid "Your profile, passkeys and sessions."
+msgstr "Ваш профиль, ключи доступа и сеансы."
+
+#: src/features/onboarding/pages/OnboardingPage.tsx
+msgid "Your projects and team live in an organization."
+msgstr "Проекты и команда живут в организации."
+
+#: src/libs/auth/authErrorMessages.ts
+msgid "Your session expired. Sign in again."
+msgstr "Сессия истекла. Войдите снова."

@@ -1,0 +1,26 @@
+{
+  "name": "@openperf/seeder",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "seed": "bun src/cli.ts"
+  },
+  "dependencies": {
+    "@faker-js/faker": "10.6.0",
+    "@jridgewell/gen-mapping": "0.3.13",
+    "@openperf/server": "workspace:*",
+    "@openperf/shared": "workspace:*",
+    "@openperf/stacktrace": "workspace:*",
+    "@opentelemetry/api": "catalog:",
+    "commander": "15.0.0",
+    "drizzle-orm": "catalog:",
+    "radashi": "catalog:",
+    "ulid": "catalog:",
+    "zod": "catalog:"
+  }
+}

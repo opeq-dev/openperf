@@ -1,0 +1,1 @@
+export { logsQuery } from "./logsQuery";

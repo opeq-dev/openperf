@@ -1,0 +1,19 @@
+---
+title: Spacing and sizes
+description: A short spacing scale and one height per control size.
+---
+
+## Spacing
+
+<Component path="foundations/spacing" />
+
+Text in a row lines up with the page gutter: `inset` 20 + row padding 12 = `gutter` 32. The sidebar is `w-sidebar`, 232px.
+
+## Control sizes
+
+<Component path="foundations/sizes" />
+
+- `md` is the default for buttons and triggers; inputs default to `lg`. `xs` only appears inside 14px body text.
+- Rows come in three heights: `row` 32, `row-compact` 28 and `row-dense` 26; nothing else is in between.
+- One page breakpoint, `md` at 900px: below it, side panels drop under the content.
+- Tables respond to their own width, not the page: below `table-compact` (52rem) they switch to the compact column set, below `table-stacked` (36rem) rows stack.

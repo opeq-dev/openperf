@@ -1,0 +1,126 @@
+---
+title: Data table
+description: A table described by column definitions. Sorting, selection, expandable rows and a layout that adapts to its container.
+---
+
+<Component path="data-table/basic" />
+
+- Use it for a list of records with the same columns. Use the [Table](/deft/components/table) parts directly for grouped rows or rows that differ in shape.
+- Columns are TanStack Table column definitions; `meta` sets how a column looks and how it adapts to narrow containers.
+- Give every column a fixed `width` except the one that takes the remaining space, usually the `title` column, so header and rows line up.
+- Pass `data` in display order. The table never sorts or filters it.
+- Rows are keyed by `getRowId`, or by a string `id` on the row. `getRowId` is required when rows have no string `id`.
+
+## Sorting, selection and links
+
+<Component path="data-table/sortingSelectionAndLinks" />
+
+`sorting` makes the columns that have an `accessorFn` sortable. The first click sorts descending, the next ascending. `sorting.onChange` receives the next `SortingState` and the caller loads the data in that order.
+
+`selection` adds a checkbox column with select-all; Shift-click selects a range. `link` turns the `title` column into the row's destination; `onRowClick` is for a row action without one.
+
+## Expandable rows
+
+<Component path="data-table/expandable" />
+
+`renderDetail` adds a chevron column and renders its result under an open row. A click anywhere on the row opens it, and `onRowClick` is ignored. Cells read `row.getIsExpanded()` to change their content when the row is open.
+
+## Loading and empty
+
+<Component path="data-table/states" />
+
+`pending` replaces the body with `loadingRows` skeleton rows. After a successful load with no rows, `empty` fills the body; omit it while the request is failing.
+
+## Adaptive layout
+
+The table reacts to the width of its container, not the viewport.
+
+- In the compact layout, columns with `priority: "low"` are hidden and `compactWidth` replaces `width`.
+- In the stacked layout, the narrowest, the header is hidden and each row becomes a two-line card. The `title` and `aside` cells share the first line, `meta` cells wrap onto a smaller second line, and `lead` cells (checkbox, chevron, status icon) sit in a gutter on the left. Number cells on the second line are prefixed with their header. `priority: "medium"` hides visual-only columns, such as meters, in this layout.
+
+## Column kinds
+
+| Kind      | Area    | Defaults                                       |
+| --------- | ------- | ---------------------------------------------- |
+| `title`   | `title` | Medium weight; wrapped by `link`.              |
+| `number`  | `meta`  | End-aligned tabular figures, `secondary` tone. |
+| `date`    | `aside` | End-aligned tabular figures, `icon` tone.      |
+| `actions` | `aside` | End-aligned.                                   |
+| `text`    | `meta`  | The default kind.                              |
+
+Set `area`, `align`, `tone` or `weight` in `meta` to override a kind's default, for example to move a key metric to `aside`.
+
+## API
+
+<TypeTable
+  type={{
+    columns: { type: "DataTableColumnDef<TData>[]", required: true },
+    data: { type: "readonly TData[]", required: true, description: "Rows in display order." },
+    getRowId: {
+      type: "(row: TData) => string",
+      description: "Required when rows have no string id.",
+    },
+    columnVisibility: {
+      type: "Record<string, boolean>",
+      description: "Hides columns by id regardless of width.",
+    },
+    sorting: {
+      type: "{ state: SortingState; onChange: (next: SortingState) => void }",
+      description: "Manual sorting.",
+    },
+    selection: {
+      type: "{ selected: ReadonlySet<string>; onChange: (next: Set<string>) => void }",
+      description: "Row selection by row id.",
+    },
+    link: {
+      type: "(row: TData) => TableRowLinkProps | undefined",
+      description: "Row destination: href, or render for a router link.",
+    },
+    onRowClick: {
+      type: "(row: TData) => void",
+      description: "Row action without a link. Ignored with renderDetail.",
+    },
+    renderDetail: { type: "(row: TData) => ReactNode", description: "Expandable row panel." },
+    pending: { type: "boolean", description: "Shows skeleton rows." },
+    loadingRows: { type: "number", default: "8", description: "Skeleton row count." },
+    empty: {
+      type: "{ title: ReactNode; description?: ReactNode; actions?: ReactNode }",
+      description: "Empty state.",
+    },
+    hideHeader: { type: "boolean", description: "Omits the header row." },
+    "aria-label": { type: "string", description: "Names the table when no heading does." },
+    density: {
+      type: '"default" | "compact" | "dense"',
+      default: '"default"',
+      description: "Row height.",
+    },
+  }}
+/>
+
+### Column meta
+
+<TypeTable
+  type={{
+    kind: {
+      type: '"title" | "number" | "date" | "actions" | "text"',
+      default: '"text"',
+    },
+    area: {
+      type: '"lead" | "title" | "aside" | "meta"',
+      description: "Place in the stacked layout.",
+    },
+    width: {
+      type: "number | string",
+      description:
+        "A number is in pixels, a string is a grid track. Omitted, the column takes the remaining space.",
+    },
+    compactWidth: { type: "number | string", description: "Replaces width in the compact layout." },
+    priority: { type: '"high" | "medium" | "low"', description: "Which layouts hide the column." },
+    align: { type: '"start" | "end"' },
+    tone: { type: '"default" | "secondary" | "muted" | "icon"' },
+    weight: { type: '"regular" | "medium"' },
+    truncate: { type: "boolean", description: "Cuts long content with an ellipsis." },
+  }}
+/>
+
+Built on [Table](/deft/components/table), [Checkbox](/deft/components/checkbox) and [Empty](/deft/components/empty), with [TanStack Table](https://tanstack.com/table) for the row model.

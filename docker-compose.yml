@@ -1,0 +1,116 @@
+name: openperf-dev
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-openperf}
+      POSTGRES_USER: ${POSTGRES_USER:-openperf}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-openperf}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-openperf}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres18-data:/var/lib/postgresql
+    restart: unless-stopped
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.10-alpine
+    environment:
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB:-openperf}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-openperf}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-openperf}
+    ports:
+      - "127.0.0.1:${CLICKHOUSE_PORT:-8123}:8123"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- 'http://127.0.0.1:8123/ping' | grep -q 'Ok.'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./config/clickhouse/common/config.d/openperf-system-logs.xml:/etc/clickhouse-server/config.d/openperf-system-logs.xml:ro
+      - ./config/clickhouse/common/config.d/openperf-memory.xml:/etc/clickhouse-server/config.d/openperf-memory.xml:ro
+      - ./config/clickhouse/common/users.d/openperf-profilers.xml:/etc/clickhouse-server/users.d/openperf-profilers.xml:ro
+      - ./config/clickhouse/local/users.d/openperf-limits.xml:/etc/clickhouse-server/users.d/openperf-limits.xml:ro
+    restart: unless-stopped
+
+  redis:
+    image: valkey/valkey:9-alpine
+    command:
+      [
+        "valkey-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory",
+        "512mb",
+        "--maxmemory-policy",
+        "noeviction",
+      ]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+  redis-cache:
+    image: valkey/valkey:9-alpine
+    command: ["valkey-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lfu"]
+    mem_limit: 384m
+    ports:
+      - "127.0.0.1:${REDIS_CACHE_PORT:-6380}:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  rustfs:
+    image: rustfs/rustfs:1.0.5
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE_S3_ACCESS_KEY_ID:-openperf}
+      RUSTFS_SECRET_KEY: ${STORAGE_S3_SECRET_ACCESS_KEY:-openperf-secret}
+    ports:
+      - "127.0.0.1:${STORAGE_S3_PORT:-9000}:9000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - rustfs-data:/data
+    restart: unless-stopped
+
+  rustfs-bucket:
+    image: amazon/aws-cli:2.40.0
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${STORAGE_S3_ACCESS_KEY_ID:-openperf}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_S3_SECRET_ACCESS_KEY:-openperf-secret}
+      AWS_DEFAULT_REGION: us-east-1
+      BUCKET: ${STORAGE_S3_BUCKET:-openperf}
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket "$$BUCKET" ||
+        aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket "$$BUCKET"
+    restart: "no"
+
+volumes:
+  redis-data:
+  postgres18-data:
+  clickhouse-data:
+  rustfs-data:

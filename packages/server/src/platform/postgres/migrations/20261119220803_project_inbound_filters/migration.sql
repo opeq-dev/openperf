@@ -1,0 +1,1 @@
+ALTER TABLE "project" ADD COLUMN "inbound_filters" jsonb DEFAULT '["browser_extensions","known_noise","web_crawlers"]' NOT NULL;

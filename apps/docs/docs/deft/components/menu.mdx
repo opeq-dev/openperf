@@ -1,0 +1,56 @@
+---
+title: Menu
+description: A list of actions behind a button.
+---
+
+<Component path="menu/basic" />
+
+- Use a menu for secondary actions that don't fit in a toolbar. To pick a value for a form, use a [Select](/deft/components/select).
+- Separate groups of ordinary actions with `Menu.Separator`.
+- Put the destructive action last and set `tone="danger"` on it.
+- In menus opened from the [action bar](/deft/components/action-bar), set `size="sm"` on every item to match its smaller buttons.
+- `Menu.CheckboxItem` keeps the menu open on click, so several options can be toggled in a row.
+
+## Item content
+
+<Component path="menu/itemContent" />
+
+Render an icon as the first child to make a familiar action easier to scan, and add a `description` only when the action needs more context. Put a keyboard shortcut or a count in `trailing`, kept secondary to the label. Icons take the item tone, including `danger`.
+
+## Radio groups
+
+<Component path="menu/radioGroups" />
+
+Use `Menu.RadioGroup` for mutually exclusive choices; the selected item shows a check on the right. `Menu.GroupLabel` names the choice set, such as **Sort by**. Use separators rather than labels for groups of ordinary actions.
+
+## API
+
+<TypeTable
+  type={{
+    align: { type: '"start" | "center" | "end"', default: '"start"', description: "On Content." },
+    side: {
+      type: '"top" | "bottom" | "left" | "right" | "inline-start" | "inline-end"',
+      default: '"bottom"',
+      description: "On Content.",
+    },
+    sideOffset: { type: "number", default: "4", description: "On Content." },
+    tone: { type: '"default" | "danger"', default: '"default"', description: "On Item." },
+    size: {
+      type: '"sm" | "md"',
+      default: '"md"',
+      description: "On Item, CheckboxItem and RadioItem.",
+    },
+    description: {
+      type: "ReactNode",
+      description:
+        "On Item, CheckboxItem, RadioItem and SubmenuTrigger. A second line in muted text.",
+    },
+    trailing: {
+      type: "ReactNode",
+      description: "On Item and CheckboxItem. A shortcut or count on the right.",
+    },
+    closeOnClick: { type: "boolean", default: "false", description: "On CheckboxItem." },
+  }}
+/>
+
+Parts: `Root`, `CheckboxItem`, `Content`, `Footer`, `GroupLabel`, `Item`, `RadioItem`, `Separator`, `SubmenuTrigger`, plus the other Base UI Menu parts, such as `Trigger`, `RadioGroup`, `Group` and `SubmenuRoot`. `Content` wraps `Portal`, `Positioner` and `Popup`; `Footer` passes its props to the native `div`. Built on Base UI [Menu](https://base-ui.com/react/components/menu).

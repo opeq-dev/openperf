@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: vite
+  - package-ecosystem: docker
+    directories:
+      - /
+      - /apps/*
+      - /tools/e2e/sample-apps/*
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker-compose
+    directories:
+      - /
+      - /tools/e2e
+    schedule:
+      interval: weekly

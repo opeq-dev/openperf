@@ -1,0 +1,124 @@
+import { repository } from "@openperf/server/postgres";
+import { createTestDatabase } from "@openperf/server/testing";
+import { afterAll, describe, expect, it } from "vite-plus/test";
+
+import {
+  createTestApp,
+  createTestTenant,
+  insertTestIntegration,
+  TEST_API_DATABASE_URL,
+} from "../../testing";
+
+const app = await createTestApp();
+const { client, database } = createTestDatabase(TEST_API_DATABASE_URL);
+
+afterAll(async () => {
+  await app.close();
+  await client.close();
+});
+
+const owner = await createTestTenant(app);
+const outsider = await createTestTenant(app);
+
+const connectRepository = async (organizationId: string) => {
+  const integrationId = await insertTestIntegration({
+    database,
+    organizationId,
+    provider: "github",
+  });
+  const [created] = await database
+    .insert(repository)
+    .values({
+      organizationId,
+      integrationId,
+      provider: "github",
+      externalId: crypto.randomUUID(),
+      name: "acme/storefront",
+      url: "https://github.com/acme/storefront",
+      defaultBranch: "main",
+    })
+    .returning({ id: repository.id });
+
+  if (!created) {
+    throw new Error("Expected a repository");
+  }
+
+  return created.id;
+};
+
+const ownerRepositoryId = await connectRepository(owner.organizationId);
+const outsiderRepositoryId = await connectRepository(outsider.organizationId);
+
+const createMapping = (payload: Record<string, string>, tenant = owner) =>
+  tenant.request({ method: "POST", url: "/api/v1/code-mappings", payload });
+
+const mapOwnerProject = async (stackRoot: string) =>
+  (
+    await createMapping({
+      projectId: owner.projectId,
+      repositoryId: ownerRepositoryId,
+      stackRoot,
+      sourceRoot: "web/",
+    })
+  ).json<{ id: string }>().id;
+
+const listIds = async (tenant: typeof owner) =>
+  (await tenant.request({ url: "/api/v1/code-mappings" }))
+    .json<{ id: string }[]>()
+    .map((mapping) => mapping.id);
+
+describe("code mappings api", () => {
+  it("should map a project to a repository of the organization", async () => {
+    const id = await mapOwnerProject("/app/");
+    expect(await listIds(owner)).toContain(id);
+    expect(await listIds(outsider)).not.toContain(id);
+  });
+
+  it("should refuse to map a project of another organization", async () => {
+    const response = await createMapping(
+      {
+        projectId: owner.projectId,
+        repositoryId: outsiderRepositoryId,
+        stackRoot: "/",
+        sourceRoot: "",
+      },
+      outsider,
+    );
+    expect(response.statusCode).toBe(403);
+  });
+
+  it("should refuse to point at a repository of another organization", async () => {
+    const response = await createMapping(
+      {
+        projectId: outsider.projectId,
+        repositoryId: ownerRepositoryId,
+        stackRoot: "/",
+        sourceRoot: "",
+      },
+      outsider,
+    );
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toMatchObject({ code: "REPOSITORY_NOT_FOUND" });
+  });
+
+  it("should let only the owning organization change or remove a mapping", async () => {
+    const id = await mapOwnerProject("/srv/");
+    const url = `/api/v1/code-mappings/${id}`;
+    const foreignUpdate = await outsider.request({
+      method: "PATCH",
+      url,
+      payload: { sourceRoot: "hijacked/" },
+    });
+    const foreignRemove = await outsider.request({ method: "DELETE", url });
+    const ownUpdate = await owner.request({
+      method: "PATCH",
+      url,
+      payload: { sourceRoot: "apps/web/" },
+    });
+    const ownRemove = await owner.request({ method: "DELETE", url });
+    expect([foreignUpdate.statusCode, foreignRemove.statusCode]).toEqual([404, 404]);
+    expect(ownUpdate.json()).toMatchObject({ id, sourceRoot: "apps/web/" });
+    expect(ownRemove.statusCode).toBe(200);
+    expect(await listIds(owner)).not.toContain(id);
+  });
+});

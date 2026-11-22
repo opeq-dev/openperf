@@ -1,0 +1,1 @@
+export { IssueProviderSettings } from "./settings";

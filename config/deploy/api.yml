@@ -1,0 +1,114 @@
+service: openperf
+image: opeq-dev/openperf-api
+
+proxy:
+  app_port: 4000
+  ssl: true
+  forward_headers: true
+  healthcheck:
+    path: /health/ready
+    interval: 2
+    timeout: 3
+
+registry:
+  server: ghcr.io
+  username: opeq-dev
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+builder:
+  arch: amd64
+  context: .
+  dockerfile: apps/api/Dockerfile
+  secrets:
+    - GITHUB_TOKEN
+
+env:
+  clear:
+    NODE_ENV: production
+    PORT: 4000
+    CLICKHOUSE_URL: http://openperf-clickhouse:8123
+    CLICKHOUSE_USER: openperf
+    CLICKHOUSE_DATABASE: openperf
+    CLICKHOUSE_MAX_EXECUTION_TIME_SECONDS: 20
+    REDIS_STATE_URL: redis://openperf-redis:6379
+    REDIS_CACHE_URL: redis://openperf-redis-cache:6379
+    STORAGE_S3_ENDPOINT: http://openperf-rustfs:9000
+    STORAGE_S3_BUCKET: openperf
+    STORAGE_S3_REGION: us-east-1
+  secret:
+    - DATABASE_URL
+    - CLICKHOUSE_PASSWORD
+    - BETTER_AUTH_SECRET
+    - STORAGE_S3_ACCESS_KEY_ID
+    - STORAGE_S3_SECRET_ACCESS_KEY
+
+retain_containers: 5
+drain_timeout: 30
+
+accessories:
+  postgres:
+    image: postgres:18-alpine
+    roles:
+      - web
+    port: 127.0.0.1:5432:5432
+    env:
+      clear:
+        POSTGRES_DB: openperf
+        POSTGRES_USER: openperf
+      secret:
+        - POSTGRES_PASSWORD
+    volumes:
+      - openperf-postgres-data:/var/lib/postgresql
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.10-alpine
+    roles:
+      - web
+    port: 127.0.0.1:8123:8123
+    env:
+      clear:
+        CLICKHOUSE_DB: openperf
+        CLICKHOUSE_USER: openperf
+      secret:
+        - CLICKHOUSE_PASSWORD
+    files:
+      - config/clickhouse/common/config.d/openperf-system-logs.xml:/etc/clickhouse-server/config.d/openperf-system-logs.xml
+      - config/clickhouse/common/config.d/openperf-memory.xml:/etc/clickhouse-server/config.d/openperf-memory.xml
+      - config/clickhouse/server/config.d/openperf-server.xml:/etc/clickhouse-server/config.d/openperf-server.xml
+      - config/clickhouse/common/users.d/openperf-profilers.xml:/etc/clickhouse-server/users.d/openperf-profilers.xml
+      - config/clickhouse/local/users.d/openperf-limits.xml:/etc/clickhouse-server/users.d/openperf-limits.xml
+    volumes:
+      - openperf-clickhouse-data:/var/lib/clickhouse
+    options:
+      ulimit: nofile=262144:262144
+
+  redis:
+    image: valkey/valkey:9-alpine
+    roles:
+      - web
+    port: 127.0.0.1:6379:6379
+    cmd: valkey-server --appendonly yes --maxmemory 2gb --maxmemory-policy noeviction
+    volumes:
+      - openperf-redis-data:/data
+
+  redis-cache:
+    image: valkey/valkey:9-alpine
+    roles:
+      - web
+    port: 127.0.0.1:6380:6379
+    cmd: valkey-server --maxmemory 256mb --maxmemory-policy allkeys-lfu
+    options:
+      memory: 384m
+
+  rustfs:
+    image: rustfs/rustfs:1.0.1
+    roles:
+      - web
+    port: 127.0.0.1:9000:9000
+    env:
+      secret:
+        - RUSTFS_ACCESS_KEY
+        - RUSTFS_SECRET_KEY
+    volumes:
+      - openperf-rustfs-data:/data

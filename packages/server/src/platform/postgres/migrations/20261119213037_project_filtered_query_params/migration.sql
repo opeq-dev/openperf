@@ -1,0 +1,1 @@
+ALTER TABLE "project" ADD COLUMN "filtered_query_params" jsonb;

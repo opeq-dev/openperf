@@ -1,0 +1,1 @@
+export { getUserAvatar } from "./getUserAvatar";

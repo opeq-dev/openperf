@@ -1,0 +1,62 @@
+---
+title: Button
+description: Runs an action. Five variants, four sizes and three shapes.
+---
+
+<Component path="button/variants" />
+
+- One `primary` per view, for the main action on screen.
+- No outlined buttons. Use `ghost` when a fill is too loud.
+- `danger` only confirms a destructive action, such as Delete in its confirmation dialog. The button that opens that dialog stays `default` or `ghost`.
+- Labels are verbs in sentence case: "Resolve", "Create issue".
+- Icons sit before the label; a chevron that opens a menu sits after it.
+
+| Variant   | Use                                            |
+| --------- | ---------------------------------------------- |
+| `default` | Header actions: filters, period                |
+| `field`   | Actions inside a [List](/deft/components/list) |
+| `primary` | The one main action on screen                  |
+| `ghost`   | Toolbar, row and menu actions                  |
+| `danger`  | Confirms a destructive action                  |
+
+## Sizes
+
+<Component path="button/sizes" />
+
+`md` is the default, for panels and forms. `sm` goes in toolbars and the action bar, `xs` for compact buttons inside a field or a code frame. `inline` has no fixed height: it takes the font size and line height of the text around it, for a control inside a sentence.
+
+## Shapes
+
+<Component path="button/shapes" />
+
+`square` is for icon-only buttons and needs an `aria-label`. `pill` is for buttons on a pill surface, such as the [action bar](/deft/components/action-bar).
+
+## Loading
+
+<Component path="button/loading" />
+
+An `onClick` that returns a promise shows the spinner until it settles. `loading` shows it on demand. While loading, the button is disabled and sets `aria-busy`.
+
+## API
+
+<TypeTable
+  type={{
+    variant: {
+      type: '"default" | "field" | "primary" | "ghost" | "danger"',
+      default: '"default"',
+    },
+    size: { type: '"inline" | "xs" | "sm" | "md"', default: '"md"' },
+    shape: { type: '"rect" | "pill" | "square"', default: '"rect"' },
+    loading: { type: "boolean", description: "Shows a spinner and blocks clicks." },
+    onClick: {
+      type: "(event) => unknown",
+      description: "A returned promise shows the spinner until it settles.",
+    },
+    render: {
+      type: "ReactElement | function",
+      description: "Renders another element, such as a router link, with the button's styles.",
+    },
+  }}
+/>
+
+Other props go to the native `button`. Built on Base UI [Button](https://base-ui.com/react/components/button).

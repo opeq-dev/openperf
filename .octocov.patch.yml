@@ -1,0 +1,8 @@
+timeout: 5min
+coverage:
+  paths:
+    - coverage/lcov.info
+  exclude:
+    - "apps/web/**"
+    - "packages/deft/**"
+  acceptable: patch >= 80%

@@ -1,0 +1,51 @@
+---
+title: Select
+description: Picks one value, or several, from a short fixed list.
+---
+
+<Component path="select/basic" />
+
+- After selection, the trigger shows the current value. Before selection, use a specific `placeholder`, not a generic label like "Select…".
+- Use [Combobox](/deft/components/combobox) for lists longer than ten items or lists that people need to search.
+- Pass `multiple` to `Select.Root` for several values; a check marks the chosen ones.
+- The trigger takes the variants and sizes of [Button](/deft/components/button). Inside a [List](/deft/components/list), use `variant="field"`.
+- The list opens below the trigger, at least as wide as it, and scrolls when it runs out of room.
+
+## Inline
+
+<Component path="select/inline" />
+
+`size="inline"` with `variant="ghost"` sits inside a line of text and follows its size.
+
+## With pictures
+
+<Component path="select/media" />
+
+`media` on `Select.Item` puts a swatch or a thumbnail before the label. Pass the chosen item's picture to `Select.Trigger` with the same `media` prop so the trigger shows it too.
+
+## API
+
+<TypeTable
+  type={{
+    variant: {
+      type: '"default" | "field" | "primary" | "ghost" | "danger"',
+      default: '"default"',
+      description: "On Trigger.",
+    },
+    size: { type: '"inline" | "xs" | "sm" | "md"', default: '"md"', description: "On Trigger." },
+    placeholder: { type: "ReactNode", description: "On Trigger. Shown before a value is picked." },
+    children: {
+      type: "ReactNode",
+      description: "On Trigger. Shown before the value, such as an icon or a label.",
+    },
+    media: {
+      type: "ReactNode",
+      description:
+        "On Trigger and Item. A picture before the label, such as a swatch or a thumbnail.",
+    },
+    align: { type: '"start" | "center" | "end"', default: '"start"', description: "On Content." },
+    icon: { type: "TablerIcon", description: "On Item." },
+  }}
+/>
+
+Parts: all parts of Base UI [Select](https://base-ui.com/react/components/select), such as `Root`, `Group` and `Value`, with Deft's `Content`, `GroupLabel`, `Item`, `Separator` and `Trigger` in place of the Base UI ones. `Content` renders the portal, positioner, popup and list.

@@ -1,0 +1,21 @@
+---
+title: Badge
+description: A short label on a tinted fill. Marks what is new or what needs attention.
+---
+
+<Component path="badge/basic" />
+
+- `accent` for New only. `warning` and `danger` for flags on a row: N+1, Slow, Timeouts.
+- `neutral` for a fixed label such as an HTTP method.
+- One or two words. Counts are written in text ("4 errors"), not put in badges.
+
+## API
+
+<TypeTable
+  type={{
+    tone: { type: '"neutral" | "accent" | "warning" | "danger"', default: '"neutral"' },
+    render: { type: "ReactElement | function", description: "Renders another element." },
+  }}
+/>
+
+Parts: `Root`. Other props go to the native `span`.

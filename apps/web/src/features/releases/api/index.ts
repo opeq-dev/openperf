@@ -1,0 +1,1 @@
+export { releasesQuery } from "./releasesQuery";

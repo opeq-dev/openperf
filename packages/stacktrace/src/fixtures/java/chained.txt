@@ -1,0 +1,12 @@
+java.io.UncheckedIOException: checkout failed
+	at com.acme.shop.Orders.checkout(Orders.java:6)
+	at com.acme.shop.Orders.write(Orders.java:11)
+	at com.acme.shop.Orders.main(Orders.java:13)
+Caused by: java.io.IOException: db down
+	... 3 more
+Caused by: java.lang.IllegalStateException: order 42 not found
+	at com.acme.shop.Orders.load(Orders.java:4)
+	at com.acme.shop.Orders.lambda$place$0(Orders.java:5)
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75)
+	at com.acme.shop.Orders.place(Orders.java:5)
+	... 3 more

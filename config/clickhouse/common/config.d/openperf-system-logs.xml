@@ -1,0 +1,16 @@
+<clickhouse>
+  <metric_log remove="remove"/>
+  <trace_log remove="remove"/>
+  <text_log remove="remove"/>
+  <asynchronous_metric_log remove="remove"/>
+  <processors_profile_log remove="remove"/>
+  <query_metric_log remove="remove"/>
+  <error_log remove="remove"/>
+  <latency_log remove="remove"/>
+  <query_log>
+    <ttl>event_date + INTERVAL 7 DAY DELETE</ttl>
+  </query_log>
+  <part_log>
+    <ttl>event_date + INTERVAL 7 DAY DELETE</ttl>
+  </part_log>
+</clickhouse>

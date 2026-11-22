@@ -1,0 +1,87 @@
+import { ATTR_URL_FULL } from "@openperf/shared/attributes";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+
+import { unwrapProperty } from "../../../core";
+import { createTestClient } from "../testing";
+import { instrumentFetch } from "./instrument-fetch";
+
+const appFetch = vi.fn<typeof fetch>();
+
+const readTraceparent = (call: number) => {
+  return new Headers(appFetch.mock.calls[call]?.[1]?.headers).get("traceparent");
+};
+
+describe("instrumentFetch", () => {
+  beforeEach(() => {
+    appFetch.mockReset();
+    vi.stubGlobal("fetch", appFetch);
+  });
+
+  afterEach(() => {
+    unwrapProperty({ name: "fetch", target: globalThis });
+    vi.unstubAllGlobals();
+  });
+
+  it("should send the traceparent to the listed targets only and keep the request headers", async () => {
+    const { client } = createTestClient();
+    appFetch.mockResolvedValue(new Response(null, { status: 200 }));
+    instrumentFetch({ client, tracePropagationTargets: [/^https:\/\/api\.test\//u] });
+
+    await fetch("https://api.test/orders", { headers: { accept: "application/json" } });
+    await fetch("https://cdn.test/app.js");
+
+    expect(readTraceparent(0)).toMatch(/^00-[\da-f]{32}-[\da-f]{16}-01$/u);
+    expect(new Headers(appFetch.mock.calls[0]?.[1]?.headers).get("accept")).toBe(
+      "application/json",
+    );
+    expect(readTraceparent(1)).toBeNull();
+  });
+
+  it("should export failed requests as error spans without exceptions", async () => {
+    const { client, readExport } = createTestClient();
+    appFetch
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    instrumentFetch({ client, tracePropagationTargets: [] });
+
+    await fetch("https://api.test/orders", { method: "post" });
+    await expect(fetch("https://api.test/orders")).rejects.toThrow("Failed to fetch");
+    const { spanErrors, spans } = await readExport();
+
+    expect(spanErrors).toEqual([]);
+    expect(
+      spans.map((span) => [span.op, span.httpMethod, span.httpStatusCode, span.status]),
+    ).toEqual([
+      ["http.client", "POST", 503, "error"],
+      ["http.client", "GET", null, "error"],
+    ]);
+  });
+
+  it("should end aborted requests without marking them as failed", async () => {
+    const { client, readExport } = createTestClient();
+    appFetch.mockRejectedValueOnce(new DOMException("The operation was aborted.", "AbortError"));
+    instrumentFetch({ client, tracePropagationTargets: [] });
+
+    await expect(fetch("/search?q=a")).rejects.toThrow("aborted");
+    client.captureException(new Error("search failed"), { handled: true });
+    const { logErrors, spans } = await readExport();
+
+    expect(spans.map((span) => span.status)).toEqual(["unset"]);
+    expect(logErrors[0]?.breadcrumbs).toMatchObject([{ category: "fetch", level: "info" }]);
+  });
+
+  it("should resolve relative URLs against the document base URL", async () => {
+    const { client, readExport } = createTestClient();
+    const base = document.createElement("base");
+    base.href = "https://cdn.test/assets/";
+    document.head.append(base);
+    appFetch.mockResolvedValue(new Response(null, { status: 200 }));
+    instrumentFetch({ client, tracePropagationTargets: [] });
+
+    await fetch("data.json");
+    base.remove();
+    const { spans } = await readExport();
+
+    expect(spans[0]?.attributes[ATTR_URL_FULL]).toBe("https://cdn.test/assets/data.json");
+  });
+});

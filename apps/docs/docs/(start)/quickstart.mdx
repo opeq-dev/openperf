@@ -1,0 +1,113 @@
+---
+title: Quickstart
+description: Create a project, add the SDK and see your first error.
+---
+
+This guide is for an app that runs in the browser, on Node.js 22.15 or later, or on Bun. For any other language, send data over [OpenTelemetry](/opentelemetry) instead.
+
+<Steps>
+  <Step title="Create a project">
+
+    In the dashboard, open **Settings → Projects → New project**. Name the project and pick its type: **JavaScript / Web**, **Node.js** or **Bun**. A new organization offers this step right after you sign up.
+
+    Then copy the **DSN** from the **Connection** section of the project's settings. It looks like `https://opf_…@ingest.example.com` and tells the SDK where to send data. A DSN can only send data, so it is safe in browser code.
+
+    :::tip
+    Just looking around? While the organization has no projects, **Create demo** gives you a [demo project](/projects#demo-project) with sample data.
+    :::
+
+  </Step>
+  <Step title="Install the SDK">
+
+    ```package-install
+    npm i @openperf/sdk
+    ```
+
+  </Step>
+  <Step title="Initialize it">
+
+    Run `init` before the rest of your app.
+
+    <Tabs>
+      <Tab title="Browser">
+
+        ```ts
+        import { init } from "@openperf/sdk/browser";
+
+        init({
+          dsn: "https://opf_…@ingest.example.com",
+          environment: "production",
+          release: "1.4.2",
+        });
+        ```
+
+      </Tab>
+      <Tab title="Node.js">
+
+        Create `instrument.mjs`:
+
+        ```js instrument.mjs
+        import { init } from "@openperf/sdk/node";
+
+        init({ serviceName: "checkout" });
+        ```
+
+        Start your app with it, and pass the DSN in `OPENPERF_DSN`:
+
+        ```bash
+        OPENPERF_DSN="https://opf_…@ingest.example.com" \
+          node --import ./instrument.mjs app.mjs
+        ```
+
+      </Tab>
+      <Tab title="Bun">
+
+        Create `instrument.ts`:
+
+        ```ts instrument.ts
+        import { init } from "@openperf/sdk/node";
+
+        init({ serviceName: "checkout" });
+        ```
+
+        Preload it, and pass the DSN in `OPENPERF_DSN`:
+
+        ```bash
+        OPENPERF_DSN="https://opf_…@ingest.example.com" \
+          bun --preload ./instrument.ts app.ts
+        ```
+
+      </Tab>
+    </Tabs>
+
+    Without a DSN, `init` does nothing, so you can leave it in local builds.
+
+  </Step>
+  <Step title="Send a test error">
+
+    Import `captureException` from the entry point you initialized, `@openperf/sdk/browser` or `@openperf/sdk/node`:
+
+    ```ts
+    import { captureException } from "@openperf/sdk/browser";
+
+    captureException(new Error("OpenPerf test"));
+    ```
+
+    The error shows up under **Errors**. Requests your app serves or makes appear under **Traces**, and its logs under **Logs**.
+
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={3}>
+  <Card title="SDK" href="/sdk" icon="package">
+    What the SDK collects and how to tune it.
+  </Card>
+  <Card title="Source maps" href="/releases" icon="tag">
+    Readable stack traces for minified browser code.
+  </Card>
+  <Card title="Alerts" href="/alerts" icon="bell">
+    Get a message when something breaks.
+  </Card>
+</CardGroup>

@@ -1,0 +1,21 @@
+---
+title: Tag
+description: A static value on a control fill, optionally with its key.
+---
+
+<Component path="tag/basic" />
+
+- Use tags for attributes of one event or release: release, environment, browser.
+- A tag shows a value and does nothing on click. Use a [Chip](/deft/components/chip) for a toggle and a [Badge](/deft/components/badge) for a status that needs attention.
+- The key is muted, the value is default text. An icon before the value is small and takes the icon color.
+- The tag is compact and never wraps: a long value is clipped at the edge of its container, so keep values short.
+
+## API
+
+<TypeTable
+  type={{
+    label: { type: "ReactNode", description: "The key, shown muted before the value." },
+  }}
+/>
+
+Parts: `Root`. Other props go to the native `span`.

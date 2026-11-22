@@ -1,0 +1,30 @@
+---
+title: Tooltip
+description: Names an icon-only control on hover and focus.
+---
+
+<Component path="tooltip/basic" />
+
+- Tooltips name things; they never hold information that isn't anywhere else. Use a [Popover](/deft/components/popover) for content people need to read or act on.
+- The trigger still needs an `aria-label`.
+- Wrap the app in one `Tooltip.Provider`. After one tooltip opens, neighbouring tooltips open without another delay.
+- `Tooltip.Content` sits above the trigger, centred, and wraps long text. Pass `side` and `align` to move it.
+
+## API
+
+<TypeTable
+  type={{
+    side: {
+      type: '"top" | "bottom" | "left" | "right" | "inline-start" | "inline-end"',
+      default: '"top"',
+      description: "On Content.",
+    },
+    align: {
+      type: '"start" | "center" | "end"',
+      default: '"center"',
+      description: "On Content.",
+    },
+  }}
+/>
+
+Other `Tooltip.Content` props go to the Base UI popup. Parts: `Root`, `Trigger`, `Provider`, `Content`; the other Base UI parts pass through unstyled. Built on Base UI [Tooltip](https://base-ui.com/react/components/tooltip).

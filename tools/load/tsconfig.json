@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun", "k6"]
+  },
+  "include": ["src/**/*.ts"]
+}

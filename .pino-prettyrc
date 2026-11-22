@@ -1,0 +1,6 @@
+{
+  "ignore": "module,method,path,route,status",
+  "messageFormat": "{if module}{module}: {end}{msg}",
+  "singleLine": true,
+  "translateTime": "SYS:HH:MM:ss.l"
+}

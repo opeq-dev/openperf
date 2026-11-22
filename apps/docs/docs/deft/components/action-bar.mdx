@@ -1,0 +1,26 @@
+---
+title: Action bar
+description: Floats over a list while rows are selected. Holds the actions for the selection.
+---
+
+<Component path="action-bar/basic" />
+
+- One visible action, as a `primary` `pill` [Button](/deft/components/button) of size `sm`. Everything else goes behind a ⋯ menu.
+- The bar shows the count ("2 selected") and a clear button. Esc anywhere on the page or the clear button calls `onClear`; the bar renders nothing at zero.
+- Place it at the end of the scrolling content; it sticks just above the bottom edge of the viewport.
+- It is a `toolbar` labelled "Bulk actions", and screen readers announce the count when it changes.
+
+## API
+
+<TypeTable
+  type={{
+    count: { type: "number", required: true, description: "Selected rows. The bar hides at 0." },
+    onClear: {
+      type: "() => void",
+      required: true,
+      description: "Called by Esc and the clear button.",
+    },
+  }}
+/>
+
+Other props go to the native `div`.

@@ -1,0 +1,34 @@
+---
+title: OTP input
+description: One cell per character of a one-time code, with paste and autofill.
+---
+
+<Component path="otp-input/basic" />
+
+- Use it for codes sent by email or SMS. For any other short value, use an [Input](/deft/components/input).
+- Wrap it in a [Field](/deft/components/field): the label names the first cell, the others read as "Character 2 of 6".
+- Pasting or autofilling a code fills every cell, and Backspace steps back. The first cell carries `autocomplete="one-time-code"`.
+- `onValueComplete` fires once the last cell is filled, so the form can submit without a button press.
+
+## Invalid
+
+<Component path="otp-input/invalid" />
+
+Set `invalid` on the field when the server rejects the code. Keep the entered value so the person can see what they typed.
+
+## API
+
+<TypeTable
+  type={{
+    length: { type: "number", default: "6", description: "The number of cells." },
+    value: { type: "string" },
+    onValueChange: { type: "(value: string) => void" },
+    onValueComplete: { type: "(value: string) => void" },
+    validationType: {
+      type: '"numeric" | "alpha" | "alphanumeric" | "none"',
+      default: '"numeric"',
+    },
+  }}
+/>
+
+Other props go to the Base UI `Root`. Built on Base UI [OTP Field](https://base-ui.com/react/components/otp-field).

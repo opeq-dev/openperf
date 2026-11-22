@@ -1,0 +1,6 @@
+/usr/local/lib/ruby/3.4.0/json/common.rb:221:in 'JSON::Ext::Parser.parse': unexpected token at '{' (JSON::ParserError)
+	from /usr/local/lib/ruby/3.4.0/json/common.rb:221:in 'JSON.parse'
+	from /app/orders.rb:23:in 'Object#library'
+	from /app/orders.rb:28:in 'block in <main>'
+	from /app/orders.rb:28:in 'Array#each'
+	from /app/orders.rb:28:in '<main>'

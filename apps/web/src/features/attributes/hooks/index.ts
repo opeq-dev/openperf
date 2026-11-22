@@ -1,0 +1,1 @@
+export { useUserAttributeAvatar } from "./useUserAttributeAvatar";

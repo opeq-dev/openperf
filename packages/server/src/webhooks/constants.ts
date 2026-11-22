@@ -1,0 +1,5 @@
+export const WEBHOOK_TIMEOUT_MS = 10_000;
+
+export const RESPONSE_BODY_LIMIT = 2048;
+
+export const DELIVERY_RETENTION_DAYS = 30;

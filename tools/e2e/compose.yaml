@@ -1,0 +1,215 @@
+name: openperf-e2e
+
+x-server-environment: &server-environment
+  NODE_ENV: production
+  DATABASE_URL: postgresql://openperf:openperf@postgres:5432/openperf
+  CLICKHOUSE_URL: http://clickhouse:8123
+  CLICKHOUSE_USER: openperf
+  CLICKHOUSE_PASSWORD: openperf
+  CLICKHOUSE_DATABASE: openperf
+  REDIS_STATE_URL: redis://redis:6379
+  REDIS_CACHE_URL: redis://redis-cache:6379
+  STORAGE_S3_ENDPOINT: http://rustfs:9000
+  STORAGE_S3_BUCKET: openperf
+  STORAGE_S3_REGION: us-east-1
+  STORAGE_S3_ACCESS_KEY_ID: openperf
+  STORAGE_S3_SECRET_ACCESS_KEY: openperf-secret
+  API_ORIGIN: http://localhost:14000
+  APP_DASHBOARD_ORIGIN: http://localhost:14300
+
+x-server-healthcheck: &server-healthcheck
+  interval: 2s
+  timeout: 3s
+  retries: 60
+
+x-app-environment: &app-environment
+  OPENPERF_DSN: ${E2E_SERVER_DSN:-}
+  OPENPERF_ENVIRONMENT: e2e
+  OPENPERF_RELEASE: ${E2E_RELEASE:-}
+
+services:
+  postgres:
+    extends: { file: ../../docker-compose.yml, service: postgres }
+    ports: !reset []
+
+  clickhouse:
+    extends: { file: ../../docker-compose.yml, service: clickhouse }
+    ports: !reset []
+
+  redis:
+    extends: { file: ../../docker-compose.yml, service: redis }
+    ports: !reset []
+
+  redis-cache:
+    extends: { file: ../../docker-compose.yml, service: redis-cache }
+    ports: !reset []
+
+  rustfs:
+    extends: { file: ../../docker-compose.yml, service: rustfs }
+    ports: !reset []
+
+  rustfs-bucket:
+    extends: { file: ../../docker-compose.yml, service: rustfs-bucket }
+    depends_on:
+      rustfs:
+        condition: service_healthy
+
+  api:
+    build: { context: ../.., dockerfile: apps/api/Dockerfile, secrets: [GITHUB_TOKEN] }
+    image: openperf-e2e/api
+    command: ["sh", "-c", "bun dist/db/migrate.js && exec bun dist/main.js"]
+    environment:
+      <<: *server-environment
+      PORT: "4000"
+      BETTER_AUTH_SECRET: openperf-e2e-secret-openperf-e2e-secret
+      RATE_LIMIT_ENABLED: "false"
+    ports: ["127.0.0.1:14000:4000"]
+    healthcheck:
+      <<: *server-healthcheck
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "const r = await fetch('http://localhost:4000/health/ready'); process.exit(r.ok ? 0 : 1)",
+        ]
+    depends_on:
+      postgres: { condition: service_healthy }
+      clickhouse: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      redis-cache: { condition: service_healthy }
+      rustfs-bucket: { condition: service_completed_successfully }
+
+  api-ingest:
+    build: { context: ../.., dockerfile: apps/api-ingest/Dockerfile, secrets: [GITHUB_TOKEN] }
+    image: openperf-e2e/api-ingest
+    command: ["sh", "-c", "bun dist/db/migrate.js && exec bun dist/main.js"]
+    environment:
+      <<: *server-environment
+      PORT: "4100"
+    ports: ["127.0.0.1:14100:4100"]
+    healthcheck:
+      <<: *server-healthcheck
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "const r = await fetch('http://localhost:4100/healthz'); process.exit(r.ok ? 0 : 1)",
+        ]
+    depends_on:
+      api: { condition: service_healthy }
+
+  worker-errors:
+    build: { context: ../.., dockerfile: apps/worker-errors/Dockerfile, secrets: [GITHUB_TOKEN] }
+    image: openperf-e2e/worker-errors
+    environment:
+      <<: *server-environment
+      PORT: "4400"
+      ERROR_GROUP_FLUSH_MS: "0"
+    healthcheck:
+      <<: *server-healthcheck
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "const r = await fetch('http://localhost:4400/healthz'); process.exit(r.ok ? 0 : 1)",
+        ]
+    depends_on:
+      api-ingest: { condition: service_healthy }
+
+  worker-jobs:
+    build: { context: ../.., dockerfile: apps/worker-jobs/Dockerfile, secrets: [GITHUB_TOKEN] }
+    image: openperf-e2e/worker-jobs
+    environment:
+      <<: *server-environment
+      PORT: "4200"
+    healthcheck:
+      <<: *server-healthcheck
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "const r = await fetch('http://localhost:4200/healthz'); process.exit(r.ok ? 0 : 1)",
+        ]
+    depends_on:
+      api-ingest: { condition: service_healthy }
+
+  node-app:
+    profiles: [apps]
+    build:
+      context: sample-apps/node-express
+      additional_contexts: { sdk: .artifacts }
+      args: { NODE_VERSION: "${E2E_NODE_VERSION:-22}" }
+    image: openperf-e2e/node-app
+    environment:
+      <<: *app-environment
+      OTEL_SERVICE_NAME: e2e-node
+      BUN_APP_URL: http://bun-app:3000
+    ports: ["127.0.0.1:14201:3000"]
+    healthcheck:
+      <<: *server-healthcheck
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+
+  bun-app:
+    profiles: [apps]
+    build:
+      context: sample-apps/bun-server
+      additional_contexts: { sdk: .artifacts }
+      args: { BUN_VERSION: "${E2E_BUN_VERSION:-1.4.4}" }
+    image: openperf-e2e/bun-app
+    environment:
+      <<: *app-environment
+      OTEL_SERVICE_NAME: e2e-bun
+    ports: ["127.0.0.1:14202:3000"]
+    healthcheck:
+      <<: *server-healthcheck
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "const r = await fetch('http://localhost:3000/health'); process.exit(r.ok ? 0 : 1)",
+        ]
+
+  browser-app:
+    profiles: [apps]
+    build:
+      context: sample-apps/browser
+      additional_contexts: { sdk: .artifacts }
+      args: { NODE_VERSION: "${E2E_NODE_VERSION:-22}" }
+    image: openperf-e2e/browser-app
+    ports: ["127.0.0.1:14300:80"]
+
+  browser-sourcemaps:
+    profiles: [tools]
+    build:
+      context: sample-apps/browser
+      target: build
+      additional_contexts: { sdk: .artifacts }
+      args: { NODE_VERSION: "${E2E_NODE_VERSION:-22}" }
+    image: openperf-e2e/browser-build
+    environment:
+      OPENPERF_URL: http://api:4000
+      OPENPERF_AUTH_TOKEN: ${E2E_API_TOKEN:-}
+      OPENPERF_PROJECT: ${E2E_PROJECT_ID:-}
+      OPENPERF_RELEASE: ${E2E_RELEASE:-}
+    command: ["sh", "-c", "npx openperf releases create && npx openperf sourcemaps upload dist"]
+
+secrets:
+  GITHUB_TOKEN:
+    environment: GITHUB_TOKEN
+
+volumes:
+  postgres18-data:
+  clickhouse-data:
+  redis-data:
+  rustfs-data:

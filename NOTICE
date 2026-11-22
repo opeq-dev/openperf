@@ -1,0 +1,10 @@
+OpenPerf
+Copyright (c) 2026 OpeqDev (https://opeq.dev)
+
+This product is licensed under the Apache License, Version 2.0. See the
+LICENSE file for the full text.
+
+Third-party components keep their own licenses. The Ioskeley Mono font in
+packages/deft/src/styles/fonts is Copyright (c) 2015-2026 Renzhi Li (Belleve
+Invis) and (c) 2025 Ahmed Hatem, and is licensed under the SIL Open Font License, Version 1.1; see
+packages/deft/src/styles/fonts/IoskeleyMono-OFL.txt.

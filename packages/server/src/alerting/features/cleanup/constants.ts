@@ -1,0 +1,1 @@
+export const IDLE_STATE_RETENTION_DAYS = 2;

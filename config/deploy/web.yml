@@ -1,0 +1,32 @@
+service: openperf-web
+image: opeq-dev/openperf-web
+asset_path: /app/dist/client/assets
+
+proxy:
+  app_port: 3000
+  ssl: true
+  healthcheck:
+    path: /health/live
+    interval: 2
+    timeout: 3
+
+registry:
+  server: ghcr.io
+  username: opeq-dev
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+builder:
+  arch: amd64
+  context: .
+  dockerfile: apps/web/Dockerfile
+  secrets:
+    - GITHUB_TOKEN
+
+env:
+  clear:
+    NODE_ENV: production
+    PORT: 3000
+
+retain_containers: 5
+drain_timeout: 30

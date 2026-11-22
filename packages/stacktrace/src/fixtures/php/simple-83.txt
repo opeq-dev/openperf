@@ -1,0 +1,9 @@
+RuntimeException: order 42 not found
+	at App.Shop.OrderService.load(OrderService.php:4)
+	at App.Shop.OrderService.App.Shop.{closure}(OrderService.php:5)
+	at array_map(Unknown Source)
+	at Illuminate.Support.Collection.each(Collection.php:3)
+	at App.Shop.OrderService.place(OrderService.php:5)
+	at {closure}(index.php:6)
+	at run(index.php:4)
+	at {main}(index.php:6)

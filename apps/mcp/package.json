@@ -1,0 +1,23 @@
+{
+  "name": "@openperf/mcp",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/main.ts --target=bun --packages=external --outdir=dist",
+    "dev": "bun --watch src/main.ts | pino-pretty --config ../../.pino-prettyrc",
+    "start": "bun src/main.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "@openperf/server": "workspace:*",
+    "@openperf/shared": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "jose": "6.2.12",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@openperf/seeder": "workspace:*",
+    "pino-pretty": "catalog:"
+  }
+}

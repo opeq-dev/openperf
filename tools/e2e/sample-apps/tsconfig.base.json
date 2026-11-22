@@ -1,0 +1,9 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@openperf/sdk/browser": ["../../../packages/sdk/src/browser/index.ts"],
+      "@openperf/sdk/node": ["../../../packages/sdk/src/node/index.ts"]
+    }
+  }
+}

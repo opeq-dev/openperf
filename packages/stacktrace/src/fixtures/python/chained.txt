@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/app/orders.py", line 20, in chained
+    place()
+  File "/app/orders.py", line 9, in place
+    return retrylib.call(lambda: load_order(42))
+  File "/usr/local/lib/python3.9/site-packages/retrylib/__init__.py", line 2, in call
+    return fn()
+  File "/app/orders.py", line 9, in <lambda>
+    return retrylib.call(lambda: load_order(42))
+  File "/app/orders.py", line 6, in load_order
+    raise KeyError(order_id)
+KeyError: 42
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/app/orders.py", line 22, in chained
+    raise RuntimeError("checkout failed") from error
+RuntimeError: checkout failed

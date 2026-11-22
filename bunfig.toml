@@ -1,0 +1,5 @@
+[install]
+exact = true
+
+[install.scopes]
+"@opeq-dev" = { url = "https://npm.pkg.github.com", token = "$GITHUB_TOKEN" }

@@ -1,0 +1,8 @@
+/app/orders.rb:3:in 'Object#load_order': order 1 not found (KeyError)
+	from /app/orders.rb:6:in 'block in Object#place'
+	from /app/orders.rb:6:in 'Array#each'
+	from /app/orders.rb:6:in 'Object#place'
+	from /app/orders.rb:9:in 'Object#simple'
+	from /app/orders.rb:28:in 'block in <main>'
+	from /app/orders.rb:28:in 'Array#each'
+	from /app/orders.rb:28:in '<main>'

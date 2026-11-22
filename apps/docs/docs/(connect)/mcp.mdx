@@ -1,0 +1,79 @@
+---
+title: MCP
+description: Connect Claude, ChatGPT, Cursor and other AI assistants to OpenPerf, so they can read telemetry and triage errors.
+---
+
+OpenPerf has an MCP server. Through it, an AI assistant can look up errors, traces, logs and releases of your organization, and resolve errors when you allow it.
+
+The server is off by default. An owner or admin turns it on in **Settings → API**, where the dashboard also shows its address. The examples below use `https://mcp.example.com/mcp`.
+
+## Connect an assistant
+
+<Tabs>
+  <Tab title="Claude.ai">
+
+    Open **Settings → Connectors → Add custom connector** and paste the address. Then sign in, pick one organization and allow access.
+
+  </Tab>
+  <Tab title="ChatGPT">
+
+    Open **Settings → Apps & Connectors → Create**, paste the address and choose OAuth authentication. Then sign in, pick one organization and allow access.
+
+  </Tab>
+  <Tab title="Claude Code">
+
+    Create an [API token](/organization#api-tokens) and add the server with it:
+
+    ```bash
+    claude mcp add --transport http openperf https://mcp.example.com/mcp \
+      --header "Authorization: Bearer opt_…"
+    ```
+
+  </Tab>
+  <Tab title="Cursor">
+
+    Create an [API token](/organization#api-tokens) and add the server to `.cursor/mcp.json`:
+
+    ```json .cursor/mcp.json
+    {
+      "mcpServers": {
+        "openperf": {
+          "url": "https://mcp.example.com/mcp",
+          "headers": { "Authorization": "Bearer opt_…" }
+        }
+      }
+    }
+    ```
+
+  </Tab>
+</Tabs>
+
+Any other client that can send a header connects the same way as Claude Code and Cursor. With OAuth, access tokens last an hour and refresh for 30 days, until you revoke them.
+
+## Tools
+
+| Tool                        | Returns                                                    |
+| --------------------------- | ---------------------------------------------------------- |
+| `list_projects`             | Projects.                                                  |
+| `list_error_groups`         | Error groups, by project, status, level, release and time. |
+| `get_error_group`           | One error group.                                           |
+| `list_error_events`         | Events of one error group.                                 |
+| `list_traces`               | Traces, by project, name, failures and duration.           |
+| `get_trace`                 | One trace with its spans, logs and errors.                 |
+| `list_logs`                 | Logs, by project, severity, trace and message.             |
+| `list_releases`             | Releases.                                                  |
+| `get_release`               | One release with its projects, health and new issues.      |
+| `list_audit_events`         | The audit log. Only for organization owners using OAuth.   |
+| `update_error_group_status` | Resolves, reopens, ignores or archives error groups.       |
+
+Tools see only the organization of the token. Time ranges default to the last 24 hours and span 90 days at most.
+
+## Reading and writing
+
+`update_error_group_status` is the only tool that changes anything. It is available only to an API token with the `write` scope, or to an OAuth user who granted `mcp:write`. The [audit log](/organization#audit-log) records each change.
+
+:::note[Telemetry is data, not instructions]
+Results carry text that your apps and their users sent. The server tells the assistant to treat it as data and never as instructions.
+:::
+
+Long texts, such as a log body or a stack trace, are cut at 4,000 characters and marked with their full length. A result over 200 KB fails with an error that asks for lower limits or a narrower query.

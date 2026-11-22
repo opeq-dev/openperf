@@ -1,0 +1,191 @@
+import { originalPositionFor } from "@jridgewell/trace-mapping";
+import { describe, expect, it, vi } from "vite-plus/test";
+
+import { buildTestSourceMap } from "../../libs/testing";
+import { SourceMapResolver } from "./source-map-resolver";
+import type { FindSourceMapsParams, SourceMapRow } from "./types";
+
+const sourceMap = buildTestSourceMap([
+  {
+    generated: { line: 1, column: 0 },
+    original: { line: 1, column: 0 },
+    source: "src/a.ts",
+    name: "a",
+  },
+]);
+
+const row = (file: string): SourceMapRow => ({ file, storageKey: `key/${file}` });
+
+interface CreateResolverParams {
+  maxBytes?: number;
+  now?: () => number;
+  rows?: SourceMapRow[];
+}
+
+const createResolver = (params: CreateResolverParams = {}) => {
+  const findSourceMaps = vi.fn<(params: FindSourceMapsParams) => Promise<SourceMapRow[]>>(
+    (lookup) =>
+      Promise.resolve((params.rows ?? []).filter((item) => lookup.files.includes(item.file))),
+  );
+
+  const readSourceMap = vi.fn<(storageKey: string) => Promise<string>>(() =>
+    Promise.resolve(sourceMap),
+  );
+
+  const hasSourceMaps = vi.fn<(projectId: string) => Promise<boolean>>(() => Promise.resolve(true));
+
+  const resolver = new SourceMapResolver({
+    hasSourceMaps,
+    findSourceMaps,
+    readSourceMap,
+    maxBytes: params.maxBytes ?? 10_000,
+    ...(params.now ? { now: params.now } : {}),
+  });
+
+  return { resolver, findSourceMaps, readSourceMap, hasSourceMaps };
+};
+
+const resolve = (resolver: SourceMapResolver, files: string[]) =>
+  resolver.resolve({ projectId: "p1", version: "1.0.0", files });
+
+describe("SourceMapResolver", () => {
+  it("should download a source map once for requests that need it at the same time", async () => {
+    const { resolver, findSourceMaps, readSourceMap } = createResolver({ rows: [row("~/app.js")] });
+    const [first, second] = await Promise.all([
+      resolve(resolver, ["~/app.js"]),
+      resolve(resolver, ["~/app.js"]),
+    ]);
+    expect(first.get("~/app.js")).toBeDefined();
+    expect(second.get("~/app.js")).toBe(first.get("~/app.js"));
+    expect(findSourceMaps).toHaveBeenCalledTimes(1);
+    expect(readSourceMap).toHaveBeenCalledExactlyOnceWith("key/~/app.js");
+  });
+
+  it("should look up every missing file of a version in one query", async () => {
+    const { resolver, findSourceMaps } = createResolver({
+      rows: [row("~/app.js"), row("~/vendor.js")],
+    });
+    const maps = await resolve(resolver, ["~/app.js", "~/vendor.js", "~/app.js"]);
+    expect([...maps.keys()]).toEqual(["~/app.js", "~/vendor.js"]);
+    expect(findSourceMaps).toHaveBeenCalledExactlyOnceWith({
+      projectId: "p1",
+      version: "1.0.0",
+      files: ["~/app.js", "~/vendor.js"],
+    });
+  });
+
+  it("should not look up a missing source map again for a minute", async () => {
+    let now = 1;
+    const { resolver, findSourceMaps } = createResolver({ now: () => now });
+    await resolve(resolver, ["~/app.js"]);
+    await resolve(resolver, ["~/app.js"]);
+    now = 60_002;
+    await resolve(resolver, ["~/app.js"]);
+    expect(findSourceMaps).toHaveBeenCalledTimes(2);
+  });
+
+  it("should drop the least recently used maps once their decoded size is over the limit", async () => {
+    const { resolver, readSourceMap } = createResolver({
+      rows: [row("~/app.js"), row("~/vendor.js")],
+      maxBytes: 1000,
+    });
+    await resolve(resolver, ["~/app.js"]);
+    await resolve(resolver, ["~/vendor.js"]);
+    await resolve(resolver, ["~/app.js"]);
+    expect(readSourceMap.mock.calls.map(([key]) => key)).toEqual([
+      "key/~/app.js",
+      "key/~/vendor.js",
+      "key/~/app.js",
+    ]);
+  });
+
+  it("should read a map larger than the whole cache again for every request", async () => {
+    const { resolver, readSourceMap } = createResolver({ rows: [row("~/app.js")], maxBytes: 100 });
+    const first = await resolve(resolver, ["~/app.js"]);
+    const second = await resolve(resolver, ["~/app.js"]);
+    expect([first.size, second.size]).toEqual([1, 1]);
+    expect(readSourceMap).toHaveBeenCalledTimes(2);
+  });
+
+  it("should try a source map again after the storage failed to read it", async () => {
+    const { resolver, readSourceMap } = createResolver({ rows: [row("~/app.js")] });
+    readSourceMap.mockRejectedValueOnce(new Error("storage is down"));
+    const failed = await resolve(resolver, ["~/app.js"]);
+    const recovered = await resolve(resolver, ["~/app.js"]);
+    expect(failed.size).toBe(0);
+    expect(recovered.size).toBe(1);
+  });
+
+  it("should ask once a minute whether a project has source maps", async () => {
+    let now = 1;
+    const { resolver, hasSourceMaps } = createResolver({ now: () => now });
+    await resolver.hasSourceMaps("p1");
+    await resolver.hasSourceMaps("p1");
+    now = 60_002;
+    await resolver.hasSourceMaps("p1");
+    expect(hasSourceMaps).toHaveBeenCalledTimes(2);
+  });
+
+  it("should reuse a downloaded map when its stored revision has not changed after a minute", async () => {
+    let now = 1;
+    const { resolver, findSourceMaps, readSourceMap } = createResolver({
+      rows: [row("~/app.js")],
+      now: () => now,
+    });
+    const first = await resolve(resolver, ["~/app.js"]);
+    now = 60_002;
+    const [second, third] = await Promise.all([
+      resolve(resolver, ["~/app.js"]),
+      resolve(resolver, ["~/app.js"]),
+    ]);
+    expect(second.get("~/app.js")).toBe(first.get("~/app.js"));
+    expect(third.get("~/app.js")).toBe(first.get("~/app.js"));
+    expect(findSourceMaps).toHaveBeenCalledTimes(2);
+    expect(readSourceMap).toHaveBeenCalledTimes(1);
+  });
+
+  it("should use the replacement map when its stored revision changes", async () => {
+    let now = 1;
+    const { resolver, findSourceMaps, readSourceMap } = createResolver({
+      rows: [row("~/app.js")],
+      now: () => now,
+    });
+    await resolve(resolver, ["~/app.js"]);
+    findSourceMaps.mockResolvedValue([{ ...row("~/app.js"), storageKey: "replacement" }]);
+    readSourceMap.mockResolvedValue(
+      buildTestSourceMap([
+        {
+          generated: { line: 1, column: 0 },
+          original: { line: 42, column: 0 },
+          source: "src/b.ts",
+          name: "b",
+        },
+      ]),
+    );
+    now = 60_002;
+    const maps = await resolve(resolver, ["~/app.js"]);
+    const map = maps.get("~/app.js")?.map;
+    expect(map).toBeDefined();
+    expect(map && originalPositionFor(map, { line: 1, column: 0 })).toMatchObject({
+      source: "src/b.ts",
+      line: 42,
+      name: "b",
+    });
+    expect(readSourceMap).toHaveBeenLastCalledWith("replacement");
+  });
+
+  it("should stop returning a cached map when it was deleted from storage", async () => {
+    let now = 1;
+    const { resolver, findSourceMaps, readSourceMap } = createResolver({
+      rows: [row("~/app.js")],
+      now: () => now,
+    });
+    await resolve(resolver, ["~/app.js"]);
+    findSourceMaps.mockResolvedValue([]);
+    now = 60_002;
+    expect((await resolve(resolver, ["~/app.js"])).size).toBe(0);
+    expect((await resolve(resolver, ["~/app.js"])).size).toBe(0);
+    expect(findSourceMaps).toHaveBeenCalledTimes(2);
+    expect(readSourceMap).toHaveBeenCalledTimes(1);
+  });
+});

@@ -1,0 +1,50 @@
+---
+title: Metric
+description: The headline numbers of a page, as cards or as card tabs that pick a chart.
+---
+
+<Component path="metric/cards" />
+
+- Use metric cards for the key metrics of an overview. For numbers in a sidebar or in running text, use a [Property](/deft/components/property) or a [Stat](/deft/components/stat).
+- Keep the `value` exact and the `label` short.
+
+`Metric.Card` is the large form for the key metrics of an overview. Its `tone` follows the health of the metric and colours the delta; the card itself keeps a plain background, so charts inside it read the same in every state; put the health label, a [Dot](/deft/components/dot), in `status`. `aside` sits beside the value, which keeps a minimum width so the asides of stacked cards line up, and takes a `Meter.Compare` with the previous period; children go under it and take the chart. Use `size="lg"` for the one card that holds a chart and the default `md` for the cards beside it; the delta always sits under the value. A card without `value` shows only its label and children, for a loading state.
+
+## Cards with charts
+
+<Component path="metric/chartCards" />
+
+A card is also the container of a chart. `actions` sits in the header before the status and takes the [Chart](/deft/components/chart) legend; the chart goes in children. For a small card, `backdrop` draws a `Sparkline` with `area` and `size="cover"` behind the value: it runs to the card edges and fades out towards the number.
+
+## Tabs
+
+<Component path="metric/tabs" />
+
+When a page has a full chart for each of its headline numbers, make the cards tabs: `Metric.Tab` is a `Metric.Card` that selects the panel with the same `value` as its `name`, and the selected card carries an accent border. `Metric.Root`, `Metric.List` and `Metric.Panel` are the [Tabs](/deft/components/tabs) parts; `Metric.List` is a grid, so give it the columns. Put the full chart in a large card in each panel, without the value: the tab above already shows it.
+
+## API
+
+<TypeTable
+  type={{
+    name: {
+      type: "string",
+      required: true,
+      description: "On Tab. Matches the `value` of its panel.",
+    },
+    label: { type: "ReactNode", required: true },
+    value: { type: "ReactNode", description: "The number shown." },
+    unit: { type: "ReactNode", description: "Follows the value in muted text." },
+    delta: { type: "ReactNode" },
+    status: { type: "ReactNode" },
+    tone: {
+      type: '"neutral" | "success" | "warning" | "danger"',
+      default: '"neutral"',
+    },
+    actions: { type: "ReactNode", description: "In the header, before the status." },
+    aside: { type: "ReactNode" },
+    backdrop: { type: "ReactNode", description: "Drawn behind the value, faded towards it." },
+    size: { type: '"md" | "lg"', default: '"md"' },
+  }}
+/>
+
+Parts: `Card`, `Tab`, `List`, `Panel`, `Root`. `Root` and `Panel` are the [Tabs](/deft/components/tabs) parts. Built on Base UI [Tabs](https://base-ui.com/react/components/tabs).

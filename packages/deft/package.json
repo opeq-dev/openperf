@@ -1,0 +1,44 @@
+{
+  "name": "@openperf/deft",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles/index.css",
+    "./theme.css": "./src/styles/theme.css"
+  },
+  "scripts": {
+    "tables": "cn build --css src/styles/index.css --content 'src/**/*.{ts,tsx}' --out src/libs/tailwind/cnTables.gen.ts --quiet"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "@fontsource-variable/manrope": "5.3.0",
+    "@lingui/react": "catalog:",
+    "@tabler/icons-react": "catalog:",
+    "@tanstack/react-table": "catalog:",
+    "cn": "catalog:",
+    "d3-scale": "4.0.2",
+    "shiki": "4.5.0",
+    "tailwind-variants": "3.3.1",
+    "usehooks-ts": "catalog:"
+  },
+  "devDependencies": {
+    "@babel/core": "catalog:",
+    "@lingui/babel-plugin-lingui-macro": "catalog:",
+    "@lingui/conf": "catalog:",
+    "@rolldown/plugin-babel": "catalog:",
+    "@testing-library/dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/d3-scale": "4.0.9",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwindcss": "4.3.3"
+  },
+  "peerDependencies": {
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  }
+}

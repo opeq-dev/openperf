@@ -1,0 +1,11 @@
+export const readScalarText = (value: unknown): null | string => {
+  if (typeof value === "string") {
+    return value;
+  }
+
+  if (typeof value === "number" || typeof value === "bigint" || typeof value === "boolean") {
+    return String(value);
+  }
+
+  return null;
+};

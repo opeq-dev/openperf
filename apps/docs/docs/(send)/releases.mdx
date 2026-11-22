@@ -1,0 +1,142 @@
+---
+title: Releases and source maps
+description: Tell OpenPerf which version of your code is running, upload source maps and record deploys.
+---
+
+A release is a version of your code, named by a string you choose, such as a version number or a commit SHA. With releases you get:
+
+- readable stack traces for minified browser code, through source maps;
+- the health of each version compared with the previous one;
+- the commits and deploys behind each version.
+
+## Tag your telemetry
+
+Set the release where your app starts, and use the same string in your build and in the CLI:
+
+| You use                         | Set                                                       |
+| ------------------------------- | --------------------------------------------------------- |
+| The [SDK](/sdk) in the browser  | The `release` option of `init`.                           |
+| The SDK on Node.js or Bun       | The `release` option, or the `OPENPERF_RELEASE` variable. |
+| [OpenTelemetry](/opentelemetry) | The `service.version` resource attribute.                 |
+
+A release appears under **Releases** once you create it with the CLI. One release can span several projects of the organization.
+
+## Set up the CLI
+
+The `openperf` CLI comes with `@openperf/sdk` and needs Node.js 22.15 or later. Every command needs these four values, as flags or as variables. A flag wins over its variable.
+
+| Flag        | Variable              | Value                                                        |
+| ----------- | --------------------- | ------------------------------------------------------------ |
+| `--url`     | `OPENPERF_URL`        | The OpenPerf API, such as `https://api.example.com`.         |
+| `--token`   | `OPENPERF_AUTH_TOKEN` | An [API token](/organization#api-tokens), `opt_…`.           |
+| `--project` | `OPENPERF_PROJECT`    | The project ID: the last part of the project's settings URL. |
+| `--release` | `OPENPERF_RELEASE`    | The release version.                                         |
+
+:::warning
+An API token has full access to every project of the organization and never expires. Keep it in your CI secrets and revoke it when it's no longer used.
+:::
+
+## Release from CI
+
+A typical pipeline creates the release, builds, and uploads the source maps before the new version takes traffic:
+
+```bash
+export OPENPERF_URL="https://api.example.com"
+export OPENPERF_PROJECT="…"
+export OPENPERF_RELEASE="$GITHUB_SHA"
+
+npx openperf releases create --ref "$GITHUB_SHA"
+npm run build
+npx openperf sourcemaps upload ./dist
+```
+
+Keep `OPENPERF_AUTH_TOKEN` in the secrets of your CI.
+
+### Create a release
+
+```bash
+npx openperf releases create --ref "$GITHUB_SHA"
+```
+
+This creates the release, or adds the project to an existing one. Running it again is safe.
+
+`--ref` is the commit the release was built from. With the GitHub integration and a [code mapping](/errors#suspect-commit) for the project, the release lists its commits since the previous one.
+
+### Upload source maps
+
+Browser stack traces point into minified bundles. With the source maps of a release uploaded, OpenPerf maps them back to your source.
+
+<Steps>
+  <Step title="Build with source maps on">
+    Turn on source maps in your bundler, so the build writes `.map` files next to the scripts.
+  </Step>
+  <Step title="Upload the build output">
+
+    ```bash
+    npx openperf sourcemaps upload ./dist
+    ```
+
+    The CLI uploads every `.map` file in the directory and its subfolders. Uploading a file again for the same release replaces it.
+
+  </Step>
+</Steps>
+
+:::warning[Upload before the release goes live]
+Stack traces are mapped when an error arrives. Errors received before the upload stay minified.
+:::
+
+Only browser errors with the same release and project as the upload are mapped.
+
+#### When scripts are served from another path
+
+A map is matched to the script URL in the stack by its path inside the uploaded directory. By default, `dist/assets/app.js.map` serves `/assets/app.js` on any host. If your scripts live elsewhere, pass `--url-prefix`:
+
+| Scripts are served from                                      | `--url-prefix`             |
+| ------------------------------------------------------------ | -------------------------- |
+| `https://app.example.com/assets/app.js`                      | `~/` (default)             |
+| `https://app.example.com/static/assets/app.js`               | `~/static/`                |
+| `https://cdn.example.com/assets/app.js`, only from that host | `https://cdn.example.com/` |
+| `capacitor://localhost/assets/app.js` in a hybrid app        | `~/` (default)             |
+
+## Record a deploy
+
+A deploy says that a release reached an environment. It shows on the release page and sends the `release.deployed` [webhook](/webhooks).
+
+Record it with two API calls after the release is created. The first finds the release ID, the second adds the deploy:
+
+```bash
+RELEASE_ID=$(curl -fsS -H "Authorization: Bearer $OPENPERF_AUTH_TOKEN" \
+  "https://api.example.com/api/v1/releases/lookup?projectId=$OPENPERF_PROJECT&version=$OPENPERF_RELEASE" \
+  | jq -r .id)
+
+curl -fsS -X POST "https://api.example.com/api/v1/releases/$RELEASE_ID/deploys" \
+  -H "Authorization: Bearer $OPENPERF_AUTH_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"environment": "production"}'
+```
+
+| Field         | Description                                                       |
+| ------------- | ----------------------------------------------------------------- |
+| `environment` | Required. Up to 100 characters.                                   |
+| `projectIds`  | The projects deployed. Every project of the release when omitted. |
+| `name`        | A label, such as a pipeline run.                                  |
+| `url`         | A link to the deploy, `http` or `https`.                          |
+| `startedAt`   | ISO 8601 time. Must not be after `finishedAt`.                    |
+| `finishedAt`  | ISO 8601 time. Now when omitted.                                  |
+
+**Copy release ID** in the release's menu gives the same ID by hand.
+
+## Release health
+
+Each release page compares the release with the previous one: errors per 1,000 transactions, failure rate, new errors, adoption over the first 48 hours, commits and deploys. The status sums it up:
+
+| Status        | When                                                                                                     |
+| ------------- | -------------------------------------------------------------------------------------------------------- |
+| **Pending**   | Fewer than 100 transactions so far.                                                                      |
+| **Healthy**   | No new errors, and no growth below.                                                                      |
+| **Degraded**  | New errors, or the failure rate or errors per 1,000 transactions grew to 1.2 times the previous release. |
+| **Regressed** | The failure rate or errors per 1,000 transactions grew to 1.5 times the previous release.                |
+
+Growth counts only when the failure rate rises by at least 0.5 percentage points, or errors by at least 1 per 1,000 transactions.
+
+**Delete release** removes the release and its deploys. Its telemetry is kept.

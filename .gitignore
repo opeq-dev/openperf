@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.tanstack/
+.wrangler/
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+.idea/
+coverage/
+.octocov/
+.vitest-reports/
+
+tools/e2e/.artifacts/
+tools/load/.artifacts/

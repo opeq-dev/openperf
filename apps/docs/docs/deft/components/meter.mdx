@@ -1,0 +1,89 @@
+---
+title: Meter
+description: Small bars inside rows and panels. No axes; the number beside each bar carries its value.
+---
+
+<Component path="meter/basic" />
+
+- Use a meter for one value per row, inside a table, list or panel. For a value over time, use a [Sparkline](/deft/components/sparkline) or a [Chart](/deft/components/chart).
+- `Meter.Root` prints `value`, a fraction from 0 to 1, as a percentage and fills the bar to `value / max`; `max` defaults to 1.
+- For row-relative bars, give every row the same `max`, usually the largest row's value, so the largest row fills its bar and the others stay comparable. Set `showValue={false}` when the percent would read as the bar's length.
+- Use the same scale for bars that people compare.
+- Print percentages and values as text; a bar is never the only place a number lives.
+
+## Range
+
+<Component path="meter/range" />
+
+`Meter.Range` draws p50 to p95 as the main segment, p95 to p99 as the tail and a tick at p95. The scale is logarithmic, so `domain` starts above zero; values outside it are clamped to the edges. Share `domain` across rows. Set `failing` only when a row exceeds its limit; red is reserved for failing rows.
+
+## Distribution
+
+<Component path="meter/distribution" />
+
+Use `Meter.Distribution` for the good, fair and poor parts of a web vital. Each segment's width is its share of the three values, so percentages and fractions both work; a part of 0 is left out. Keep the percentages as text next to the bar; colour and segment width cannot carry the values alone. Use `size="sm"`, a thinner bar, inside table rows.
+
+## Part to whole
+
+<Component path="meter/parts" />
+
+`Meter.Parts` draws the parts in the order given, up to seven segments: with more than seven, the first six stay and the rest are grouped as Other. Pass them largest first. Segment `n` takes colour `n` of `partsRampClassNames`, so a table next to the bar can show the same swatch per row. The legend prints each value as a number; pass `formatValue` to show a percentage instead, and set `legend={false}` to draw the bar alone. Hover a segment or a legend item to highlight its counterpart.
+
+## Compare
+
+<Component path="meter/compare" />
+
+`Meter.Compare` puts the current period above the previous one, each as a row of its label, a bar and its value as text. Both bars share one scale, the larger of the two values. The value column keeps a minimum width, so the bars of meters stacked in a column start and end together. The current bar takes `tone`, `story`, `warning` or `danger`, to match the metric's health; the previous one stays in the grey of a data bar.
+
+## Scale
+
+<Component path="meter/scale" />
+
+`Meter.Scale` shows where a value sits against two limits, for a metric where lower is better, such as a web vital. The track has three equal segments: up to `good`, from `good` to `poor`, and past `poor`. The marker moves through each segment in proportion to `value` and stops at the end of the track, at one and a half times `poor`, so scales with different limits line up. Leave `value` out when there is no data. Print the value as text next to the scale.
+
+## API
+
+<TypeTable
+  type={{
+    value: {
+      type: "number",
+      required: true,
+      description: "On Root, a fraction from 0 to 1. On Scale, optional.",
+    },
+    max: { type: "number", default: "1", description: "On Root." },
+    showValue: { type: "boolean", default: "true", description: "On Root." },
+    p50: { type: "number", required: true, description: "On Range. Also `p95` and `p99`." },
+    domain: { type: "[number, number]", required: true, description: "On Range. Both above 0." },
+    failing: { type: "boolean", default: "false", description: "On Range." },
+    good: {
+      type: "number",
+      required: true,
+      description: "On Distribution. Also `fair` and `poor`.",
+    },
+    size: { type: '"sm" | "md"', default: '"md"', description: "On Distribution." },
+    parts: {
+      type: "{ id: string; label: ReactNode; value: number }[]",
+      required: true,
+      description: "On Parts.",
+    },
+    formatValue: { type: "(value: number, total: number) => ReactNode", description: "On Parts." },
+    legend: { type: "boolean", default: "true", description: "On Parts." },
+    current: {
+      type: "{ label: ReactNode; text: ReactNode; value: number }",
+      required: true,
+      description: "On Compare. Also `previous`.",
+    },
+    tone: {
+      type: '"story" | "warning" | "danger"',
+      default: '"story"',
+      description: "On Compare.",
+    },
+    poor: {
+      type: "number",
+      required: true,
+      description: "On Scale. Also `good`, in the units of `value`.",
+    },
+  }}
+/>
+
+Parts: `Root`, `Compare`, `Distribution`, `Parts`, `Range`, `Scale`. `partsRampClassNames` holds the segment colours of `Parts`, in order, for swatches that match them. Other props go to the native element.

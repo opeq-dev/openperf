@@ -1,0 +1,54 @@
+---
+title: Sparkline
+description: A trend without axes, always next to the number it explains.
+---
+
+<Component path="sparkline/basic" />
+
+- Keep it beside the number it explains; it supports that number and never replaces it. It is hidden from screen readers.
+- In rows, use the default `sm` size and the grey `trend` tone.
+- The line runs from zero at the bottom to the largest value at the top. A `null` value is skipped: the line runs on to the next value.
+- The line bends smoothly through every value without overshooting it, so peaks and dips stay where the data puts them. Set `curve="linear"` for straight segments.
+
+## Fill
+
+<Component path="sparkline/fill" />
+
+`size="fill"` stretches the line to the width of its container, and `tone="muted"` draws it in a darker grey for the historical values. `tail` draws the end of the line in the accent colour, to point at current activity without implying a status. `partial` draws the last segment dashed, for a last value whose time interval is still running and holds only part of its data.
+
+## Area
+
+<Component path="sparkline/area" />
+
+`area` fills under the line, and `size="cover"` stretches it over its container in both directions, for the backdrop of a [Metric](/deft/components/metric) card. The `story`, `warning` and `danger` tones follow the health of the metric.
+
+## API
+
+<TypeTable
+  type={{
+    values: {
+      type: "(number | null)[]",
+      required: true,
+      description: "A null value is skipped and the line bridges it.",
+    },
+    size: { type: '"sm" | "fill" | "cover"', default: '"sm"' },
+    tone: {
+      type: '"trend" | "muted" | "story" | "warning" | "danger"',
+      default: '"trend"',
+    },
+    area: { type: "boolean", default: "false", description: "Fills under the line." },
+    curve: { type: '"monotone" | "linear"', default: '"monotone"' },
+    partial: {
+      type: "boolean",
+      default: "false",
+      description: "Draws the last segment dashed: its value covers only part of its interval.",
+    },
+    tail: {
+      type: "number",
+      default: "0",
+      description: "Share of the line, from the end, drawn in the accent colour.",
+    },
+  }}
+/>
+
+Parts: `Root`. Other props go to the native `svg`.

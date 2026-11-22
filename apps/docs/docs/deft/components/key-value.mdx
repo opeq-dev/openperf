@@ -1,0 +1,25 @@
+---
+title: Key value
+description: Attributes of one event as a two-column list.
+---
+
+<Component path="key-value/basic" />
+
+- Keys are muted and break after a dot, so a long attribute key such as `telemetry.sdk.language` stays readable. Values wrap anywhere, so long IDs never overflow.
+- Inside a side panel, pass a narrower `keyWidth`.
+- On narrow screens the value moves under its key.
+
+## API
+
+<TypeTable
+  type={{
+    keyWidth: { type: "number", default: "188", description: "On Root. Key column width in px." },
+    label: {
+      type: "ReactNode",
+      required: true,
+      description: "On Item. The key; a string label breaks after each dot.",
+    },
+  }}
+/>
+
+Parts: `Root`, `Item`. `Root` renders a `dl`; `Item` renders a `div` with the `dt` and `dd` inside. Other props go to the `dl` and the `div`.

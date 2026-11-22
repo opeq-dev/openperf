@@ -1,0 +1,91 @@
+# OpenPerf
+
+[![Coverage](https://github.com/opeq-dev/openperf/raw/badges/coverage.svg)](https://github.com/opeq-dev/openperf/actions/workflows/continuous-integration.yml?query=branch%3Amain)
+[![Code to test ratio](https://github.com/opeq-dev/openperf/raw/badges/ratio.svg)](https://github.com/opeq-dev/openperf/actions/workflows/continuous-integration.yml?query=branch%3Amain)
+[![Test execution time](https://github.com/opeq-dev/openperf/raw/badges/time.svg)](https://github.com/opeq-dev/openperf/actions/workflows/continuous-integration.yml?query=branch%3Amain)
+
+Compact, self-hosted observability for application logs, errors, traces and
+performance.
+
+## Stack
+
+- Bun runtime and workspace tooling
+- NestJS with Fastify for the API
+- Drizzle ORM `1.0.0-rc.5+` and PostgreSQL for organizations, projects, DSNs, and inventory
+- ClickHouse for high-volume telemetry: logs, error events and spans
+- React and TanStack Start with a compact coss ui dashboard, server-rendered by a bun SSR server
+- OXC for linting and formatting, TypeScript 7, Vite 8 via Vite+
+
+## Layout
+
+| Path                 | Role                                                                                          |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `apps/api`           | Dashboard HTTP API and auth. Reads PostgreSQL and ClickHouse, serves JSON only.               |
+| `apps/api-ingest`    | OTLP ingestion. Queues rows in Redis, drains them into ClickHouse, owns its migrations.       |
+| `apps/worker-errors` | Drains the error intake api-ingest queues: symbolicates, groups and stores errors.            |
+| `apps/worker-jobs`   | Background jobs on pg-boss: alerts and their delivery, project cleanup, syncs and emails.     |
+| `apps/mcp`           | MCP server: gives AI agents access to errors, traces and logs.                                |
+| `apps/web`           | Dashboard. Server-rendered by its own bun container; the browser calls the API directly.      |
+| `packages/shared`    | Code the browser, the SDK and the server share: attribute keys, enums, vitals, stack parsing. |
+| `packages/server`    | Server modules behind subpaths: postgres, clickhouse, otlp, ingest, alerting, and more.       |
+| `packages/sdk`       | Published `@openperf/sdk`: the `/node` and `/browser` entry points and the `openperf` CLI.    |
+| `packages/deft`      | Design system: React components, theme and tokens. Documented in `apps/docs`.                 |
+| `apps/docs`          | Docs site: the product, the Deft design system and development.                               |
+
+The API does not serve the dashboard. Each process starts on its own, and each has
+its own `.env` file next to it.
+
+## Sending data
+
+Install `@openperf/sdk` and call `init()` before the app loads. For Node.js, put it in
+`instrument.mjs`; the DSN comes from `OPENPERF_DSN` or the `dsn` option:
+
+```js
+import { init } from "@openperf/sdk/node";
+
+init({ serviceName: "checkout" });
+```
+
+```bash
+node --import ./instrument.mjs app.mjs
+```
+
+Browser and Bun setup, the API and OpenTelemetry without the SDK are in [SDK](<apps/docs/docs/(send)/sdk.mdx>)
+and [OpenTelemetry](<apps/docs/docs/(send)/opentelemetry.mdx>). Releases and source map uploads with the
+`openperf` CLI are in [Releases](<apps/docs/docs/(send)/releases.mdx>).
+
+## Local development
+
+Run the stores with `docker compose up -d`, then every service from its own terminal:
+`bun run dev:api-ingest`, `dev:api`, `dev:worker-errors`, `dev:worker-jobs` and `dev:web`.
+
+The full guide lives in [Local development](<apps/docs/docs/development/(start)/local-development.mdx>),
+and every environment variable in [Configuration](apps/docs/docs/_self-hosting/configuration.mdx). To browse
+the docs site, run `bun run dev:docs` and open http://localhost:4300.
+
+The stores run from the main checkout only. In a linked worktree, run `bun run wt:setup` instead
+of `docker compose`. See [Worktrees](<apps/docs/docs/development/(start)/worktree.mdx>).
+
+The rest of the Development section:
+
+- [Worktrees](<apps/docs/docs/development/(start)/worktree.mdx>): running several checkouts side by side.
+- [Project layout](<apps/docs/docs/development/(conventions)/project-layout.mdx>): where code goes.
+- [Code style](<apps/docs/docs/development/(conventions)/code-style.mdx>): code and test rules.
+- [Frontend](<apps/docs/docs/development/(conventions)/frontend.mdx>): file names and classes in `apps/web` and `packages/deft`.
+- [Logging](<apps/docs/docs/development/(conventions)/logging.mdx>): how services log.
+- [Nest apps](<apps/docs/docs/development/(apps)/nest-apps.mdx>), [Web apps](<apps/docs/docs/development/(apps)/web-apps.mdx>)
+  and [Bun apps](<apps/docs/docs/development/(apps)/bun-apps.mdx>): conventions per app kind.
+
+## Before a pull request
+
+Run `bun run check` and `bun run test`; `bun run check:fix` formats and applies fixes. Run
+`bun run test:integration` too when the change touches code it covers. CI runs
+`bun run test:coverage` and octocov comments the coverage of the pull request. Commit messages and PR
+titles follow `type(scope): summary`, with `feat`, `fix`, `docs`, `chore`, `refactor` or `test`.
+
+## License
+
+OpenPerf is licensed under the [Apache License 2.0](LICENSE). Copyright (c) 2026 OpeqDev
+(https://opeq.dev). See [NOTICE](NOTICE) for attribution; third-party components keep their
+own licenses. `@openperf/sdk` bundles some third-party packages into its build; their licenses
+ship with it in [THIRD_PARTY_LICENSES.md](packages/sdk/THIRD_PARTY_LICENSES.md).

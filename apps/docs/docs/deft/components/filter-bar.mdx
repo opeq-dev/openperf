@@ -1,0 +1,14 @@
+---
+title: Filter bar
+description: The search line above a list.
+---
+
+<Component path="filter-bar/basic" />
+
+- `FilterBar.Controls` holds the search [Input](/deft/components/input), which takes the free width.
+- No count or sorting here: the [DataTable](/deft/composed/data-table) below sorts by its column headers.
+- The bar has no padding of its own: the page layout places it. Pickers and the period live in the page header and its sidebar, not here.
+
+## API
+
+Parts: `Root`, `Controls`. Other props go to the native `div`.

@@ -1,0 +1,36 @@
+---
+title: Stat
+description: A row of labeled numbers that summarizes what a panel shows.
+---
+
+<Component path="stat/basic" />
+
+- A stat is a label followed by its value. Put the stats of one panel in a `Group`; it wraps to the next line when space runs out.
+- Keep `Label` short and `Value` exact.
+- Use stats for a compact summary inside a panel, such as the details of a selected span. On an entity page, metrics go in its sidebar as [Property](/deft/components/property) rows. Use [Metric](/deft/components/metric) for tiles that pick what a chart shows.
+
+## Deltas
+
+<Component path="stat/deltas" />
+
+`Delta` compares the value with the previous period and sits inside `Value`. Its `tone` follows the health of the metric, not the direction of the change: `warning` when it got worse, `danger` when it is past its limit, `success` when it got better, `neutral` otherwise. [Metric](/deft/components/metric) tabs and cards show their change with the same `Delta`.
+
+## Notes
+
+<Component path="stat/notes" />
+
+Put context such as a sample size or a secondary percentile in a `Note` inside the value.
+
+## API
+
+<TypeTable
+  type={{
+    tone: {
+      type: '"neutral" | "success" | "warning" | "danger"',
+      default: '"neutral"',
+      description: "On Delta.",
+    },
+  }}
+/>
+
+Parts: `Root`, `Delta`, `Group`, `Label`, `Note`, `Value`. `Group` renders a `dl`, `Label` a `dt` and `Value` a `dd`; other props go to the native element.

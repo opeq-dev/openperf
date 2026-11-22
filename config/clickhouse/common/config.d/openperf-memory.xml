@@ -1,0 +1,7 @@
+<clickhouse>
+  <!-- Merges and mutations together may not take more than this; a merge that
+       needs more waits instead of pushing the server to its total limit. -->
+  <merges_mutations_memory_usage_soft_limit>1610612736</merges_mutations_memory_usage_soft_limit>
+  <!-- The default 5 GiB is most of a development machine's RAM. -->
+  <mark_cache_size>536870912</mark_cache_size>
+</clickhouse>

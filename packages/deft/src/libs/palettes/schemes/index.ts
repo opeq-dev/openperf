@@ -1,0 +1,9 @@
+export { basePalette } from "./basePalette";
+export { canyonPalette } from "./canyonPalette";
+export { covePalette } from "./covePalette";
+export { dunesPalette } from "./dunesPalette";
+export { frostPalette } from "./frostPalette";
+export { lupinePalette } from "./lupinePalette";
+export { mesaPalette } from "./mesaPalette";
+export { minimalPalette } from "./minimalPalette";
+export { valleyPalette } from "./valleyPalette";

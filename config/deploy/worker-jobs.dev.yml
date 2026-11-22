@@ -1,0 +1,9 @@
+servers:
+  worker:
+    hosts:
+      - 203.0.113.10
+
+env:
+  clear:
+    API_ORIGIN: https://api.dev.example.com
+    APP_DASHBOARD_ORIGIN: https://app.dev.example.com

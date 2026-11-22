@@ -1,0 +1,1 @@
+export { isIssueProvider } from "./isIssueProvider";

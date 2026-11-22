@@ -1,0 +1,54 @@
+import { Controller, Get, Inject, Query, Req } from "@nestjs/common";
+import type { TelemetryContext } from "@openperf/server/clickhouse";
+import {
+  listLogs,
+  logEventSchema,
+  type LogSeries,
+  logSeriesSchema,
+  readLogSeries,
+} from "@openperf/server/logs";
+
+import { Access, type AuthenticatedRequest } from "../../common/auth";
+import { ApiErrors, ApiResult } from "../../common/http";
+import { cursorPage } from "../../common/schema";
+import { TELEMETRY_CONTEXT } from "../../common/stores";
+import { RequestScope } from "../organizations";
+import { type LogQuery, logQueryDto, type LogSeriesQuery, logSeriesQueryDto } from "./dto";
+
+@ApiErrors()
+@Access("read")
+@Controller("api/v1/logs")
+export class LogController {
+  constructor(
+    @Inject(TELEMETRY_CONTEXT) private readonly telemetry: TelemetryContext,
+    private readonly scope: RequestScope,
+  ) {}
+
+  @Get()
+  @ApiResult(cursorPage(logEventSchema))
+  async findAll(
+    @Query({ schema: logQueryDto }) query: LogQuery,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return listLogs({
+      context: this.telemetry,
+      projectIds: await this.scope.projectIds(request, query.projectIds),
+      filter: query,
+      cursor: query.cursor,
+      limit: query.limit,
+    });
+  }
+
+  @Get("series")
+  @ApiResult(logSeriesSchema)
+  async series(
+    @Query({ schema: logSeriesQueryDto }) query: LogSeriesQuery,
+    @Req() request: AuthenticatedRequest,
+  ): Promise<LogSeries> {
+    return readLogSeries({
+      context: this.telemetry,
+      projectIds: await this.scope.projectIds(request, query.projectIds),
+      filter: query,
+    });
+  }
+}

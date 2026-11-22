@@ -1,0 +1,13 @@
+/app/orders.rb:17:in `rescue in chained': checkout failed (RuntimeError)
+	from /app/orders.rb:14:in `chained'
+	from /app/orders.rb:28:in `block in <main>'
+	from /app/orders.rb:28:in `each'
+	from /app/orders.rb:28:in `<main>'
+/app/orders.rb:3:in `load_order': order 1 not found (KeyError)
+	from /app/orders.rb:6:in `block in place'
+	from /app/orders.rb:6:in `each'
+	from /app/orders.rb:6:in `place'
+	from /app/orders.rb:15:in `chained'
+	from /app/orders.rb:28:in `block in <main>'
+	from /app/orders.rb:28:in `each'
+	from /app/orders.rb:28:in `<main>'

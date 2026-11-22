@@ -1,0 +1,21 @@
+---
+title: Icons
+description: Tabler Icons, outline, stroke 1.75, coloured from currentColor.
+---
+
+## Sizes
+
+<Component path="foundations/icons" />
+
+Match the icon size to its control: 10px for checkmarks, 12px for chips, tags and sort arrows, 14px for inputs, menu items and xs buttons, and 16px for buttons, rows and navigation. Avatars and breadcrumb separators scale their icon with their own size. The catalog keeps every size in neutral `text-icon`.
+
+## Colour and state
+
+<Component path="foundations/iconStates" />
+
+Use `text-icon` at rest and `text-default` on hover or when current. Reserve colour for state: `text-warning` for Unresolved, `text-danger` for Regressed and `text-success` for Resolved.
+
+## Rules
+
+- Import from `@tabler/icons-react`. The stroke is set to 1.75 by the theme; don't pass `stroke`. Checkmarks are the one exception: they are drawn at 2.5 so they hold at 10px.
+- An icon-only button needs an `aria-label`.

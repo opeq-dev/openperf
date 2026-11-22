@@ -1,0 +1,5 @@
+DivisionByZeroError: Division by zero
+	at intdiv(index.php:8)
+	at {closure}(index.php:8)
+	at run(index.php:4)
+	at {main}(index.php:8)

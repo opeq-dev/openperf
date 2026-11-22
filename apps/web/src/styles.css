@@ -1,0 +1,207 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/manrope";
+@import "@openperf/deft/theme.css";
+@source "../../../packages/deft/src";
+@custom-variant motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    &:not([data-reduce-motion] *) {
+      @slot;
+    }
+  }
+}
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+
+  &:is([data-reduce-motion] *) {
+    @slot;
+  }
+}
+
+@theme inline {
+  --animate-shake: shake 400ms ease-in-out;
+}
+
+::selection {
+  background: var(--accent-muted);
+}
+
+@layer base {
+  body {
+    position: relative;
+    margin: 0;
+    min-width: 320px;
+  }
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-feature-settings: normal;
+  }
+}
+
+@view-transition {
+  navigation: auto;
+  types: document-swap;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+:root {
+  --view-transition-duration: 200ms;
+  --view-transition-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+html:active-view-transition-type(document-swap) {
+  & * {
+    view-transition-name: none;
+  }
+  &::view-transition-old(root) {
+    animation: 120ms cubic-bezier(0.4, 0, 1, 1) both document-swap-out;
+  }
+  &::view-transition-new(root) {
+    animation: 220ms cubic-bezier(0.2, 0, 0, 1) 60ms both document-swap-in;
+  }
+}
+
+html:active-view-transition-type(page, settings-enter, settings-leave) {
+  &::view-transition-old(root),
+  &::view-transition-new(root),
+  &::view-transition-group(page) {
+    animation: none;
+  }
+  &::view-transition-old(page) {
+    display: none;
+  }
+  &::view-transition-new(page) {
+    animation: var(--view-transition-duration) var(--view-transition-ease) both page-in;
+  }
+}
+
+html:active-view-transition-type(settings-enter, settings-leave) {
+  & [data-slot="sidebar"] > [data-slot="sidebar-header"] {
+    view-transition-name: shell-sidebar-header;
+  }
+  & [data-slot="sidebar"] > [data-slot="sidebar-content"] {
+    view-transition-name: shell-sidebar-content;
+  }
+  & [data-slot="sidebar"] > [data-slot="sidebar-footer"] {
+    view-transition-name: shell-sidebar-footer;
+  }
+  &::view-transition-group(shell-sidebar-header),
+  &::view-transition-group(shell-sidebar-content),
+  &::view-transition-group(shell-sidebar-footer) {
+    animation-duration: var(--view-transition-duration);
+    animation-timing-function: var(--view-transition-ease);
+  }
+}
+
+html:active-view-transition-type(settings-enter) {
+  &::view-transition-old(shell-sidebar-header),
+  &::view-transition-old(shell-sidebar-content),
+  &::view-transition-old(shell-sidebar-footer) {
+    animation: var(--view-transition-duration) var(--view-transition-ease) both
+      shell-sidebar-out-left;
+  }
+  &::view-transition-new(shell-sidebar-header),
+  &::view-transition-new(shell-sidebar-content),
+  &::view-transition-new(shell-sidebar-footer) {
+    animation: var(--view-transition-duration) var(--view-transition-ease) both
+      shell-sidebar-in-right;
+  }
+}
+
+html:active-view-transition-type(settings-leave) {
+  &::view-transition-old(shell-sidebar-header),
+  &::view-transition-old(shell-sidebar-content),
+  &::view-transition-old(shell-sidebar-footer) {
+    animation: var(--view-transition-duration) var(--view-transition-ease) both
+      shell-sidebar-out-right;
+  }
+  &::view-transition-new(shell-sidebar-header),
+  &::view-transition-new(shell-sidebar-content),
+  &::view-transition-new(shell-sidebar-footer) {
+    animation: var(--view-transition-duration) var(--view-transition-ease) both
+      shell-sidebar-in-left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+html[data-reduce-motion],
+html[data-reduce-motion] * {
+  view-transition-name: none !important;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes document-swap-out {
+  to {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+}
+
+@keyframes document-swap-in {
+  from {
+    opacity: 0;
+    transform: scale(1.01);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+@keyframes shell-sidebar-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+@keyframes shell-sidebar-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+@keyframes shell-sidebar-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+@keyframes shell-sidebar-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}

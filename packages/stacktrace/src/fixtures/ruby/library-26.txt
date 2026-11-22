@@ -1,0 +1,6 @@
+/usr/lib/ruby/2.6.0/json/common.rb:156:in `parse': 767: unexpected token at '{' (JSON::ParserError)
+	from /usr/lib/ruby/2.6.0/json/common.rb:156:in `parse'
+	from /app/orders.rb:23:in `library'
+	from /app/orders.rb:28:in `block in <main>'
+	from /app/orders.rb:28:in `each'
+	from /app/orders.rb:28:in `<main>'

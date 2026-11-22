@@ -1,0 +1,12 @@
+{
+  "name": "@openperf/e2e-browser",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "@openperf/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "8.3.8"
+  }
+}

@@ -1,0 +1,16 @@
+<clickhouse>
+  <profiles>
+    <default>
+      <max_execution_time>30</max_execution_time>
+      <max_concurrent_queries_for_user>16</max_concurrent_queries_for_user>
+    </default>
+  </profiles>
+  <quotas>
+    <default>
+      <interval>
+        <duration>60</duration>
+        <query_selects>600</query_selects>
+      </interval>
+    </default>
+  </quotas>
+</clickhouse>

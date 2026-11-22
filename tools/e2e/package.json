@@ -1,0 +1,13 @@
+{
+  "name": "@openperf/e2e",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "bun --bun vitest run"
+  },
+  "devDependencies": {
+    "playwright": "1.65.0",
+    "zod": "catalog:"
+  }
+}

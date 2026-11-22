@@ -1,0 +1,35 @@
+{
+  "name": "@openperf/docs",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "blume build",
+    "deploy": "wrangler deploy",
+    "deploy:preview": "wrangler versions upload --preview-alias",
+    "dev": "blume dev --port 4300",
+    "doctor": "blume doctor",
+    "i18n": "lingui extract --clean && lingui compile --typescript",
+    "validate": "blume validate"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.0",
+    "@lingui/core": "catalog:",
+    "@lingui/react": "catalog:",
+    "@openperf/deft": "workspace:*",
+    "@tabler/icons-react": "catalog:",
+    "blume": "2.2.4",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@lingui/cli": "catalog:",
+    "@lingui/format-po": "catalog:",
+    "@lingui/vite-plugin": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "cn": "catalog:",
+    "vite": "catalog:",
+    "wrangler": "4.157.0"
+  }
+}

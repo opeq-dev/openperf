@@ -1,0 +1,14 @@
+java.util.concurrent.ExecutionException: java.lang.IllegalStateException: order 9 not found
+	at java.base/java.util.concurrent.FutureTask.report(FutureTask.java:124)
+	at java.base/java.util.concurrent.FutureTask.get(FutureTask.java:193)
+	at com.acme.shop.Orders.pool(Orders.java:8)
+	at com.acme.shop.Orders.write(Orders.java:11)
+	at com.acme.shop.Orders.main(Orders.java:13)
+Caused by: java.lang.IllegalStateException: order 9 not found
+	at com.acme.shop.Orders.load(Orders.java:4)
+	at com.acme.shop.Orders.lambda$pool$0(Orders.java:8)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1095)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:619)
+	at java.base/java.lang.Thread.run(Thread.java:1447)

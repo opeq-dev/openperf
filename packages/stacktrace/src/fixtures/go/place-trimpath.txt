@@ -1,0 +1,9 @@
+goroutine 1 [running]:
+go.opentelemetry.io/otel/sdk/trace.recordStackTrace(...)
+	go.opentelemetry.io/otel/sdk@v1.47.0/trace/span.go:527
+go.opentelemetry.io/otel/sdk/trace.(*recordingSpan).RecordError(0x7e36144805a0, {0x262c20, 0x7e36144983c0}, {0x7e36144983d0, 0x1, 0x1})
+	go.opentelemetry.io/otel/sdk@v1.47.0/trace/span.go:509 +0x388
+github.com/acme/shop/orders.(*Service).Place(0x7e3614492460?, {0x2646b0?, 0x47e100?}, 0x0?)
+	github.com/acme/shop/orders/orders.go:17 +0x174
+main.main()
+	github.com/acme/shop/main.go:33 +0x94

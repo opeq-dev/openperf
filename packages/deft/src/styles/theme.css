@@ -1,0 +1,267 @@
+@import "./palettes.gen.css";
+
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where([data-theme="system"], [data-theme="system"] *) {
+      @slot;
+    }
+  }
+}
+
+@font-face {
+  font-family: "Ioskeley Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("./fonts/IoskeleyMono-Regular-Latin.woff2") format("woff2");
+  unicode-range:
+    U+0020-007E, U+00A0-017F, U+2000-200D, U+2010-2029, U+202F-2064, U+20AC, U+2190-21FF, U+2212,
+    U+2500-25FF;
+}
+
+@font-face {
+  font-family: "Ioskeley Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("./fonts/IoskeleyMono-Regular-Cyrillic.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Ioskeley Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("./fonts/IoskeleyMono-Medium-Latin.woff2") format("woff2");
+  unicode-range:
+    U+0020-007E, U+00A0-017F, U+2000-200D, U+2010-2029, U+202F-2064, U+20AC, U+2190-21FF, U+2212,
+    U+2500-25FF;
+}
+
+@font-face {
+  font-family: "Ioskeley Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("./fonts/IoskeleyMono-Medium-Cyrillic.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Ioskeley Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("./fonts/IoskeleyMono-SemiBold-Latin.woff2") format("woff2");
+  unicode-range:
+    U+0020-007E, U+00A0-017F, U+2000-200D, U+2010-2029, U+202F-2064, U+20AC, U+2190-21FF, U+2212,
+    U+2500-25FF;
+}
+
+@font-face {
+  font-family: "Ioskeley Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("./fonts/IoskeleyMono-SemiBold-Cyrillic.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@theme inline {
+  --font-sans:
+    "Manrope Variable", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono:
+    "Ioskeley Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-heading-xl: 24px;
+  --text-heading-xl--line-height: 30px;
+  --text-heading-xl--font-weight: 600;
+  --text-heading-lg: 20px;
+  --text-heading-lg--line-height: 26px;
+  --text-heading-lg--font-weight: 600;
+  --text-heading-md: 18px;
+  --text-heading-md--line-height: 22px;
+  --text-heading-md--font-weight: 600;
+  --text-heading-sm: 16px;
+  --text-heading-sm--line-height: 20px;
+  --text-heading-sm--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 18px;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 14px;
+  --text-code: 13px;
+  --text-code--line-height: 18px;
+
+  --background-color-default: var(--bg-default);
+  --background-color-inset: var(--bg-inset);
+  --background-color-overlay: var(--bg-overlay);
+  --background-color-control: var(--bg-control);
+  --background-color-field: var(--bg-field);
+  --background-color-control-hover: var(--bg-control-hover);
+  --background-color-control-pressed: var(--bg-control-pressed);
+  --background-color-selected: var(--bg-selected);
+  --background-color-inverse: var(--fg-default);
+  --background-color-accent: var(--accent-emphasis);
+  --background-color-accent-hover: var(--accent-emphasis-hover);
+  --background-color-accent-muted: var(--accent-muted);
+  --background-color-accent-subtle: var(--bg-accent-subtle);
+  --background-color-warning-muted: var(--warning-muted);
+  --background-color-danger-muted: var(--danger-muted);
+  --background-color-scrim: var(--bg-scrim);
+  --background-color-hue-red: var(--hue-red-muted);
+  --background-color-hue-orange: var(--hue-orange-muted);
+  --background-color-hue-amber: var(--hue-amber-muted);
+  --background-color-hue-green: var(--hue-green-muted);
+  --background-color-hue-teal: var(--hue-teal-muted);
+  --background-color-hue-blue: var(--hue-blue-muted);
+  --background-color-hue-violet: var(--hue-violet-muted);
+  --background-color-hue-pink: var(--hue-pink-muted);
+
+  --text-color-default: var(--fg-default);
+  --text-color-secondary: var(--fg-secondary);
+  --text-color-muted: var(--fg-muted);
+  --text-color-icon: var(--fg-icon);
+  --text-color-subtle: var(--fg-subtle);
+  --text-color-placeholder: var(--fg-placeholder);
+  --text-color-accent: var(--accent-fg);
+  --text-color-on-accent: var(--fg-on-emphasis);
+  --text-color-on-inverse: var(--bg-default);
+  --text-color-success: var(--success-fg);
+  --text-color-warning: var(--warning-fg);
+  --text-color-danger: var(--danger-fg);
+  --text-color-danger-emphasis: var(--danger-emphasis);
+  --text-color-hue-red: var(--hue-red-fg);
+  --text-color-hue-orange: var(--hue-orange-fg);
+  --text-color-hue-amber: var(--hue-amber-fg);
+  --text-color-hue-green: var(--hue-green-fg);
+  --text-color-hue-teal: var(--hue-teal-fg);
+  --text-color-hue-blue: var(--hue-blue-fg);
+  --text-color-hue-violet: var(--hue-violet-fg);
+  --text-color-hue-pink: var(--hue-pink-fg);
+
+  --border-color-field: var(--border-field);
+  --border-color-subtle: var(--border-subtle);
+
+  --ring-color-control: var(--fg-subtle);
+  --ring-color-field: var(--border-field);
+
+  --color-accent: var(--accent-emphasis);
+  --color-ground: var(--bg-default);
+  --color-success: var(--success-fg);
+  --color-warning: var(--warning-fg);
+  --color-danger: var(--danger-fg);
+  --color-chart-neutral: var(--chart-neutral);
+  --color-chart-trend: var(--chart-trend);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-bar: var(--chart-bar);
+  --color-chart-line-muted: var(--chart-line-muted);
+  --color-chart-line: var(--chart-line);
+  --color-chart-warning: var(--chart-warning);
+  --color-chart-danger: var(--chart-danger);
+  --color-chart-critical: var(--chart-critical);
+  --color-chart-ramp-1: var(--chart-ramp-1);
+  --color-chart-ramp-2: var(--chart-ramp-2);
+  --color-chart-ramp-3: var(--chart-ramp-3);
+  --color-chart-ramp-4: var(--chart-ramp-4);
+  --color-chart-ramp-5: var(--chart-ramp-5);
+  --color-chart-series-1: var(--chart-series-1);
+  --color-chart-series-2: var(--chart-series-2);
+  --color-chart-series-3: var(--chart-series-3);
+  --color-chart-series-4: var(--chart-series-4);
+  --color-chart-series-5: var(--chart-series-5);
+
+  --spacing-control-xs: 22px;
+  --spacing-control-sm: 26px;
+  --spacing-control-md: 28px;
+  --spacing-control-lg: 30px;
+  --spacing-chip: 24px;
+  --spacing-row: 32px;
+  --spacing-row-compact: 28px;
+  --spacing-row-dense: 26px;
+  --spacing-inset: 20px;
+  --spacing-gutter: 32px;
+  --spacing-sidebar: 232px;
+
+  --radius-xs: 5px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+
+  --shadow-raised: var(--elevation-raised);
+  --shadow-floating: var(--elevation-floating);
+  --shadow-popover: var(--elevation-popover);
+
+  --breakpoint-md: 900px;
+
+  --container-table-compact: 52rem;
+  --container-table-stacked: 36rem;
+
+  --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root,
+[data-theme],
+[data-palette] {
+  --elevation-raised:
+    0 0 0 1px var(--elevation-raised-ring), 0 1px 2px var(--elevation-raised-shadow);
+  --elevation-floating:
+    0 0 0 1px var(--elevation-floating-ring), 0 8px 20px var(--elevation-floating-shadow);
+  --elevation-popover:
+    0 0 0 1px var(--elevation-popover-ring), 0 10px 28px var(--elevation-popover-shadow);
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+[data-theme="system"] {
+  color-scheme: light dark;
+}
+
+@utility bg-metric-card-pattern {
+  background-image: url("./images/metric-card-pattern.svg");
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-default);
+    color: var(--fg-default);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  a:not([data-slot]) {
+    border-radius: 5px;
+    color: var(--accent-fg);
+    font-weight: 500;
+    outline: none;
+    text-decoration: none;
+    transition: color 150ms;
+  }
+
+  a:not([data-slot]):hover {
+    color: var(--fg-default);
+  }
+
+  a:not([data-slot]):focus-visible {
+    box-shadow: 0 0 0 2px var(--accent-emphasis);
+  }
+
+  .tabler-icon {
+    stroke-width: 1.75;
+  }
+}

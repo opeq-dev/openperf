@@ -1,0 +1,1 @@
+export { parseTransactionName } from "./parseTransactionName";

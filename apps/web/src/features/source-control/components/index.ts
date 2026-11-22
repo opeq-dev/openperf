@@ -1,0 +1,1 @@
+export { CommitAuthor } from "./CommitAuthor";

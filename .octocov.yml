@@ -1,0 +1,36 @@
+timeout: 5min
+coverage:
+  paths:
+    - coverage/lcov.info
+  badge:
+    path: .octocov/badges/coverage.svg
+codeToTestRatio:
+  code:
+    - "{apps,packages,tools}/*/src/**/*.{ts,tsx}"
+    - "!**/*.test.{ts,tsx}"
+    - "!**/testing/**"
+    - "!**/generated/**"
+    - "!**/*.gen.ts"
+  test:
+    - "{apps,packages,tools}/*/src/**/*.test.{ts,tsx}"
+  badge:
+    path: .octocov/badges/ratio.svg
+testExecutionTime:
+  steps:
+    - Run tests with coverage
+  badge:
+    path: .octocov/badges/time.svg
+comment:
+  if: is_pull_request
+  updatePrevious: true
+  hideFooterLink: true
+summary:
+  if: true
+  hideFooterLink: true
+report:
+  datastores:
+    - artifact://${GITHUB_REPOSITORY}
+diff:
+  datastores:
+    - artifact://${GITHUB_REPOSITORY}
+viewer: artifact
