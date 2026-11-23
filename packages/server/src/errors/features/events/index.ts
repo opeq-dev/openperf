@@ -6,6 +6,7 @@ export {
 } from "./error-occurrence-navigation-schema";
 export { errorOccurrenceSummarySchema } from "./error-occurrence-summary-schema";
 export { listErrorEvents } from "./list-error-events";
+export { listSessionErrors } from "./list-session-errors";
 export { listTraceErrors } from "./list-trace-errors";
 export { readErrorEventSeries } from "./read-error-event-series";
 export { readErrorOccurrence } from "./read-error-occurrence";

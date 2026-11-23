@@ -5,7 +5,7 @@ export {
   buildAttributeTree,
   getContextPreviews,
 } from "./attributes";
-export { getUserAvatar } from "./avatar";
+export { getHttpUrl, getUserAvatar } from "./avatar";
 export {
   type BrandIcon,
   browserIcons,

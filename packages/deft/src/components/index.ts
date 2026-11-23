@@ -61,6 +61,7 @@ export {
   type MeterPart,
   type MeterPartsProps,
   type MeterRangeProps,
+  type MeterRingProps,
   type MeterScaleProps,
   type MeterShareProps,
   partsRampClassNames,
@@ -92,6 +93,7 @@ export {
   type SidebarUserProps,
 } from "./sidebar";
 export { Skeleton, type SkeletonProps } from "./skeleton";
+export { Slider, type SliderProps } from "./slider";
 export { Sparkline, type SparklineProps } from "./sparkline";
 export { Spinner, type SpinnerProps } from "./spinner";
 export { Standalone, type StandaloneHeadingProps } from "./standalone";

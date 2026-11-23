@@ -19,7 +19,10 @@ const readLimited = async (stream: ReadableStream<Uint8Array>, maxBytes: number)
   return new Uint8Array(Bun.concatArrayBuffers(chunks));
 };
 
-export const decompressBody = async (request: Request, maxBytes: number): Promise<Uint8Array> => {
+export const decompressBody = async (
+  request: Request,
+  maxBytes: number,
+): Promise<Uint8Array<ArrayBuffer>> => {
   const encoding = (request.headers.get("content-encoding") ?? "").trim().toLowerCase();
 
   if (!["", "gzip", "identity"].includes(encoding)) {

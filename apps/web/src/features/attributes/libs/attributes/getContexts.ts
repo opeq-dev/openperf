@@ -114,10 +114,12 @@ export const getContexts = (source: AttributeSource): AttributeContext[] => {
         ["email", "email", email],
         ["username", "username", get(ATTR_USER_NAME)],
         ["ip-address", "ip address", get(ATTR_CLIENT_ADDRESS), { copy: true }],
+        ["profile", "profile", get(OPENPERF_ATTR.userUrl), { copy: true }],
       ],
       preview: {
         text: pickValue([get(ATTR_USER_NAME), email, get(ATTR_USER_ID)]),
         kind: "user",
+        avatar: get(OPENPERF_ATTR.userAvatar),
         email,
       },
     }),

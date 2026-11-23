@@ -23,7 +23,13 @@ export const buildLogCounts = ({
   filter,
   bucketSeconds,
 }: BuildLogCountsParams): Predicate => {
-  if (bucketSeconds >= HOUR_SECONDS && !filter.message && !filter.traceId && !filter.errorGroup) {
+  if (
+    bucketSeconds >= HOUR_SECONDS &&
+    !filter.message &&
+    !filter.traceId &&
+    !filter.session &&
+    !filter.errorGroup
+  ) {
     const where = joinPredicates([
       buildProjectFilter(projectIds),
       buildHourBetween(),

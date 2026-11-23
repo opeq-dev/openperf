@@ -33,6 +33,7 @@
     "@opentelemetry/sdk-node": "catalog:",
     "@opentelemetry/sdk-trace": "catalog:",
     "@opentelemetry/semantic-conventions": "catalog:",
+    "@rrweb/record": "catalog:",
     "fflate": "catalog:",
     "import-in-the-middle": "catalog:",
     "web-vitals": "catalog:"

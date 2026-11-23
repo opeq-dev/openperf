@@ -7,6 +7,7 @@ init({
   dsn: params.get("dsn") ?? "",
   environment: "e2e",
   release: params.get("release") ?? "",
+  replaysSessionSampleRate: Number(params.get("replay") ?? 0),
   tracePropagationTargets: [backendUrl],
 });
 

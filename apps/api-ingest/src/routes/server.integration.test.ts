@@ -34,7 +34,9 @@ const server = createServer({
   pipeline,
   postgres: () => Promise.reject(new Error("postgres is down")),
   redis,
+  replayLimiter: limiter,
   resolveKey: () => Promise.resolve(null),
+  storage: null,
 });
 
 afterAll(async () => {

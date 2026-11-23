@@ -5,6 +5,7 @@ export { MalformedOtlpBodyError } from "./libs/codec/malformed-otlp-body";
 export { UnsupportedOtlpEncodingError } from "./libs/codec/unsupported-otlp-encoding";
 export { enrichErrors } from "./libs/enrichment/enrich-errors";
 export { isCrawler } from "./libs/enrichment/is-crawler";
+export { parseUserAgent } from "./libs/enrichment/parse-user-agent";
 export type { RequestContext } from "./libs/enrichment/types";
 export { severityFloors } from "./libs/normalizer/constants";
 export { createCulprit } from "./libs/normalizer/create-culprit";

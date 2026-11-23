@@ -9,6 +9,7 @@ import {
 } from "@openperf/server/ingest";
 import { configureLogging, logger } from "@openperf/server/logging";
 import { createDatabase } from "@openperf/server/postgres";
+import { createObjectStorage } from "@openperf/server/storage";
 import { RedisClient } from "bun";
 
 import { environment } from "./config/environment";
@@ -53,6 +54,13 @@ const ipLimiter = new RateLimiter({
   windowMs: 60_000,
 });
 
+const replayLimiter = new RateLimiter({
+  redis,
+  prefix: "ingest:replay-bytes",
+  limit: environment.INGEST_REPLAY_BYTES_PER_MINUTE,
+  windowMs: 60_000,
+});
+
 const deduplicator = new IngestDeduplicator({
   redis,
   windowMs: environment.INGEST_IDEMPOTENCY_WINDOW_MS,
@@ -64,6 +72,8 @@ const server = createServer({
   ingest,
   ipLimiter,
   limiter,
+  replayLimiter,
+  storage: createObjectStorage(environment),
   resolveKey: createProjectKeyResolver({
     cache,
     lookup: (key) => resolveProjectKey(database, key),

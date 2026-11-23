@@ -8,7 +8,9 @@
     ".": "./src/index.ts",
     "./attributes": "./src/schema/attribute-keys.ts",
     "./releases": "./src/libs/releases/constants.ts",
-    "./source-maps": "./src/libs/source-maps/constants.ts"
+    "./replays": "./src/libs/replays/index.ts",
+    "./source-maps": "./src/libs/source-maps/constants.ts",
+    "./url-filter": "./src/libs/url-filter/index.ts"
   },
   "dependencies": {
     "@opentelemetry/semantic-conventions": "catalog:",

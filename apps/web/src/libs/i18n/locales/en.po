@@ -37,6 +37,11 @@ msgstr "{0, plural, one {# call} other {# calls}}"
 msgid "{0, plural, one {# channel connected} other {# channels connected}}"
 msgstr "{0, plural, one {# channel connected} other {# channels connected}}"
 
+#. placeholder {0}: replay.clickCount
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
+msgid "{0, plural, one {# click} other {# clicks}}"
+msgstr "{0, plural, one {# click} other {# clicks}}"
+
 #. placeholder {0}: merged.total
 #: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
 msgid "{0, plural, one {# commit} other {# commits}}"
@@ -187,6 +192,11 @@ msgstr "{0} will be able to:"
 msgid "{0} will only see data from the organization you choose."
 msgstr "{0} will only see data from the organization you choose."
 
+#. placeholder {0}: formatDuration(inactiveMs, i18n)
+#: src/features/replays/components/ReplaySettingsMenu.tsx
+msgid "{0} without activity"
+msgstr "{0} without activity"
+
 #. placeholder {0}: delta.text
 #: src/features/errors/widgets/error-sidebar/ErrorSidebarActivity.tsx
 msgid "{0}<0> vs previous period</0>"
@@ -221,6 +231,10 @@ msgstr "{count, plural, one {# error resolved} other {# errors resolved}}"
 msgid "{count, plural, one {# new error} other {# new errors}}"
 msgstr "{count, plural, one {# new error} other {# new errors}}"
 
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
+msgid "{errorCount, plural, one {# error} other {# errors}}"
+msgstr "{errorCount, plural, one {# error} other {# errors}}"
+
 #: src/features/releases/libs/formatAdoptionBucket.ts
 msgid "{hours} after release"
 msgstr "{hours} after release"
@@ -244,6 +258,10 @@ msgstr "{minimum, plural, one {Add at least # item} other {Add at least # items}
 #: src/libs/i18n/getZodIssueMessage.ts
 msgid "{minimum, plural, one {Enter at least # character} other {Enter at least # characters}}"
 msgstr "{minimum, plural, one {Enter at least # character} other {Enter at least # characters}}"
+
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
+msgid "{pages, plural, one {# page} other {# pages}}"
+msgstr "{pages, plural, one {# page} other {# pages}}"
 
 #: src/features/performance/libs/formatMetricChange.ts
 msgid "{points} pp"
@@ -396,8 +414,14 @@ msgstr "Action"
 msgid "Active"
 msgstr "Active"
 
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
+msgid "Active {active} of the time"
+msgstr "Active {active} of the time"
+
 #: src/features/errors/widgets/error-sidebar/ErrorSidebarActivity.tsx
 #: src/features/performance/widgets/transaction-detail/TransactionActivity.tsx
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
+#: src/features/replays/widgets/replay-list/createReplayColumns.tsx
 #: src/features/traces/widgets/trace-detail/TraceSidebarActivity.tsx
 msgid "Activity"
 msgstr "Activity"
@@ -610,6 +634,10 @@ msgstr "An owner or admin can invite you again."
 msgid "anonymous"
 msgstr "anonymous"
 
+#: src/features/replays/components/ReplayUser.tsx
+msgid "Anonymous"
+msgstr "Anonymous"
+
 #: src/features/source-control/widgets/settings/CodeMappingListItem.tsx
 msgid "Any path"
 msgstr "Any path"
@@ -805,6 +833,10 @@ msgstr "Cancel invitation"
 #: src/features/settings/widgets/members/InvitationsSection.tsx
 msgid "Cancel the invitation for {0}?"
 msgstr "Cancel the invitation for {0}?"
+
+#: src/features/replays/widgets/replay-detail/ReplayRequests.tsx
+msgid "Canceled"
+msgstr "Canceled"
 
 #. placeholder {0}: item.title
 #: src/features/errors/widgets/error-occurrence/StackTrace.tsx
@@ -1041,6 +1073,10 @@ msgstr "Connected by {0} <0/>"
 msgid "Connection"
 msgstr "Connection"
 
+#: src/features/replays/widgets/replay-detail/ReplayConsole.tsx
+msgid "Console"
+msgstr "Console"
+
 #: src/features/auth/widgets/sign-in/SignInCodeForm.tsx
 #: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
 msgid "Continue"
@@ -1085,6 +1121,7 @@ msgstr "Copy JSON"
 #: src/features/errors/components/error-menu/ErrorMenu.tsx
 #: src/features/performance/widgets/detail/DetailToolbar.tsx
 #: src/features/releases/widgets/release-actions/ReleaseActionsMenu.tsx
+#: src/features/replays/widgets/replay-detail/ReplayToolbar.tsx
 #: src/features/traces/widgets/trace-detail/TraceMenu.tsx
 #: src/libs/hotkeys/constants.ts
 msgid "Copy link"
@@ -1097,6 +1134,10 @@ msgstr "Copy name"
 #: src/features/releases/widgets/release-actions/ReleaseActionsMenu.tsx
 msgid "Copy release ID"
 msgstr "Copy release ID"
+
+#: src/features/replays/widgets/replay-detail/ReplayToolbar.tsx
+msgid "Copy session ID"
+msgstr "Copy session ID"
 
 #: src/features/traces/widgets/trace-detail/TraceMenu.tsx
 msgid "Copy span ID"
@@ -1260,6 +1301,10 @@ msgstr "Could not load release"
 #: src/features/releases/widgets/release-detail/ReleaseHealth.tsx
 msgid "Could not load release health."
 msgstr "Could not load release health."
+
+#: src/features/replays/pages/ReplayPageFallback.tsx
+msgid "Could not load replay"
+msgstr "Could not load replay"
 
 #. placeholder {0}: getErrorMessage(teams.error, i18n)
 #: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
@@ -1633,6 +1678,10 @@ msgstr "Detail pages"
 msgid "Details"
 msgstr "Details"
 
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
+msgid "Device"
+msgstr "Device"
+
 #: src/features/alerts/widgets/rule-detail/AlertRuleActions.tsx
 #: src/features/settings/widgets/webhooks/WebhookActions.tsx
 msgid "Disable"
@@ -1709,12 +1758,15 @@ msgstr "Drop everything a page sends while a crawler loads it."
 #: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
 #: src/features/performance/widgets/dependency-detail/createSampleColumns.tsx
 #: src/features/releases/widgets/release-detail/createDeployColumns.tsx
+#: src/features/replays/widgets/replay-list/createReplayColumns.tsx
 #: src/features/traces/widgets/trace-detail/SpanDetails.tsx
 #: src/features/traces/widgets/trace-list/createTraceColumns.tsx
 msgid "Duration"
 msgstr "Duration"
 
+#. placeholder {0}: formatDuration(replay.durationMs, i18n)
 #. placeholder {0}: formatDuration(trace.durationMs, i18n)
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
 #: src/features/traces/widgets/trace-detail/TraceSidebar.tsx
 msgid "Duration {0}"
 msgstr "Duration {0}"
@@ -1913,6 +1965,9 @@ msgstr "errors"
 #: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
 #: src/features/releases/widgets/release-detail/ReleaseCharts.tsx
 #: src/features/releases/widgets/release-detail/ReleaseSeriesChart.tsx
+#: src/features/replays/api/replaysQuery.ts
+#: src/features/replays/widgets/replay-detail/ReplayErrors.tsx
+#: src/features/replays/widgets/replay-list/createReplayColumns.tsx
 #: src/features/traces/widgets/trace-detail/TraceErrors.tsx
 #: src/libs/hotkeys/constants.ts
 #: src/widgets/app-shell/AppShellNav.tsx
@@ -1949,6 +2004,7 @@ msgid "events"
 msgstr "events"
 
 #: src/features/errors/widgets/error-list-table/createErrorListColumns.tsx
+#: src/features/replays/components/ReplayEventsMenu.tsx
 #: src/features/settings/widgets/webhooks/WebhookEventsSection.tsx
 msgid "Events"
 msgstr "Events"
@@ -1968,6 +2024,10 @@ msgstr "Every page meets the web vitals targets."
 #: src/libs/api/apiErrorMessages.ts
 msgid "Every project must be part of the release"
 msgstr "Every project must be part of the release"
+
+#: src/features/replays/components/ReplayControls.tsx
+msgid "Exit full screen"
+msgstr "Exit full screen"
 
 #: ../../packages/deft/src/components/table/TableExpandableRow.tsx
 msgid "Expand row"
@@ -1992,6 +2052,7 @@ msgstr "Expires <0/>"
 #: src/features/performance/widgets/perf-list/createTransactionColumns.tsx
 #: src/features/releases/widgets/release-detail/createProjectHealthColumns.tsx
 #: src/features/releases/widgets/release-list/createReleaseColumns.tsx
+#: src/features/replays/widgets/replay-detail/ReplayRequests.tsx
 #: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
 msgid "Failed"
 msgstr "Failed"
@@ -2112,6 +2173,10 @@ msgstr "Frontend"
 #: src/features/settings/widgets/profile/ProfileSection.tsx
 msgid "Full name"
 msgstr "Full name"
+
+#: src/features/replays/components/ReplayControls.tsx
+msgid "Full screen"
+msgstr "Full screen"
 
 #: src/features/settings/pages/SettingsOrganizationPage.tsx
 #: src/features/settings/widgets/project/ProjectGeneralSection.tsx
@@ -2542,6 +2607,7 @@ msgstr "Linear"
 #: src/features/errors/widgets/error-header/ErrorToolbar.tsx
 #: src/features/performance/widgets/detail/DetailToolbar.tsx
 #: src/features/releases/widgets/release-detail/ReleaseToolbar.tsx
+#: src/features/replays/widgets/replay-detail/ReplayToolbar.tsx
 #: src/features/traces/widgets/trace-detail/TraceToolbar.tsx
 msgid "Link copied"
 msgstr "Link copied"
@@ -2577,6 +2643,7 @@ msgstr "Logo uploaded"
 #: src/features/errors/widgets/error-occurrence/RelatedLogs.tsx
 #: src/features/logs/pages/LogsPage.tsx
 #: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+#: src/features/replays/widgets/replay-detail/ReplayLogs.tsx
 #: src/features/traces/widgets/trace-detail/TraceLogs.tsx
 #: src/widgets/app-shell/AppShellNav.tsx
 msgid "Logs"
@@ -2650,6 +2717,7 @@ msgstr "Monday"
 #: src/features/errors/components/error-list-action-bar/ErrorListActionBar.tsx
 #: src/features/errors/widgets/error-header/ErrorToolbar.tsx
 #: src/features/performance/widgets/detail/DetailToolbar.tsx
+#: src/features/replays/widgets/replay-detail/ReplayToolbar.tsx
 #: src/features/traces/widgets/trace-detail/TraceMenu.tsx
 msgid "More actions"
 msgstr "More actions"
@@ -2864,6 +2932,10 @@ msgstr "No errors in this release"
 msgid "No errors match these filters"
 msgstr "No errors match these filters"
 
+#: src/features/replays/components/ReplaySettingsMenu.tsx
+msgid "No idle periods in this replay"
+msgstr "No idle periods in this replay"
+
 #: src/features/errors/pages/ErrorsPage.tsx
 msgid "No ignored errors match these filters"
 msgstr "No ignored errors match these filters"
@@ -2924,6 +2996,10 @@ msgstr "No releases match these filters"
 #: src/features/errors/api/errorsQuery.ts
 msgid "No releases yet"
 msgstr "No releases yet"
+
+#: src/features/replays/widgets/replay-list/ReplayListTable.tsx
+msgid "No replays match these filters"
+msgstr "No replays match these filters"
 
 #: src/features/source-control/widgets/settings/CodeRepositoriesSection.tsx
 msgid "No repositories"
@@ -3104,6 +3180,7 @@ msgid "Open error"
 msgstr "Open error"
 
 #: src/features/errors/widgets/error-occurrence/RelatedLogs.tsx
+#: src/features/replays/widgets/replay-detail/ReplayLogs.tsx
 #: src/features/traces/widgets/trace-detail/TraceLogs.tsx
 msgid "Open in Logs"
 msgstr "Open in Logs"
@@ -3120,9 +3197,21 @@ msgstr "Open in the audit log"
 msgid "Open in Traces"
 msgstr "Open in Traces"
 
+#: src/features/replays/widgets/replay-detail/ReplayErrors.tsx
+msgid "Open issue"
+msgstr "Open issue"
+
 #: ../../packages/deft/src/components/sidebar/SidebarTrigger.tsx
 msgid "Open navigation"
 msgstr "Open navigation"
+
+#: src/features/replays/components/ReplayUserCard.tsx
+msgid "Open profile"
+msgstr "Open profile"
+
+#: src/features/errors/widgets/error-occurrence/RelatedReplay.tsx
+msgid "Open session"
+msgstr "Open session"
 
 #: src/features/alerts/widgets/channels/DeepLinkConnectDialog.tsx
 msgid "Open the link, pick the chat that should get alerts and add the bot. This window closes once the chat is connected."
@@ -3132,8 +3221,10 @@ msgstr "Open the link, pick the chat that should get alerts and add the bot. Thi
 msgid "Open the webhook docs"
 msgstr "Open the webhook docs"
 
+#: src/features/errors/widgets/error-occurrence/BreadcrumbRequestCell.tsx
 #: src/features/errors/widgets/error-occurrence/RelatedTrace.tsx
 #: src/features/logs/widgets/log-list/LogRowPanel.tsx
+#: src/features/replays/widgets/replay-detail/ReplayRequests.tsx
 msgid "Open trace"
 msgstr "Open trace"
 
@@ -3242,6 +3333,7 @@ msgstr "P95 latency below {latency} in {window}"
 
 #: src/features/performance/pages/TransactionsPage.tsx
 #: src/features/performance/widgets/overview/createPageColumns.tsx
+#: src/features/replays/widgets/replay-list/createReplayColumns.tsx
 msgid "Page"
 msgstr "Page"
 
@@ -3289,9 +3381,17 @@ msgstr "Paste it to share this page."
 msgid "Paste it to share this release."
 msgstr "Paste it to share this release."
 
+#: src/features/replays/widgets/replay-detail/ReplayToolbar.tsx
+msgid "Paste it to share this replay."
+msgstr "Paste it to share this replay."
+
 #: src/features/traces/widgets/trace-detail/TraceToolbar.tsx
 msgid "Paste it to share this trace."
 msgstr "Paste it to share this trace."
+
+#: src/features/replays/components/ReplayControls.tsx
+msgid "Pause"
+msgstr "Pause"
 
 #: src/features/settings/widgets/webhooks/WebhookDeliveryDialog.tsx
 msgid "Payload"
@@ -3342,6 +3442,14 @@ msgstr "Pink"
 msgid "Platform"
 msgstr "Platform"
 
+#: src/features/replays/components/ReplayControls.tsx
+msgid "Play"
+msgstr "Play"
+
+#: src/features/replays/components/ReplaySettingsMenu.tsx
+msgid "Playback settings"
+msgstr "Playback settings"
+
 #: src/features/settings/components/SettingsImagePicker.tsx
 #: src/features/settings/widgets/organization/OrganizationDetailsSection.tsx
 #: src/features/settings/widgets/profile/ProfileSection.tsx
@@ -3381,6 +3489,7 @@ msgstr "Profile saved"
 #: src/features/errors/widgets/error-sidebar/ErrorSidebarProject.tsx
 #: src/features/releases/widgets/release-detail/createProjectHealthColumns.tsx
 #: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
 #: src/features/settings/widgets/project/NewProjectForm.tsx
 #: src/features/source-control/widgets/settings/CodeMappingDialog.tsx
 #: src/libs/columns/createProjectColumn.tsx
@@ -3591,6 +3700,27 @@ msgstr "Removes the project with its sample data."
 msgid "Reopen"
 msgstr "Reopen"
 
+#: src/features/errors/widgets/error-occurrence/RelatedReplay.tsx
+#: src/features/traces/widgets/trace-detail/TraceSidebarReplay.tsx
+msgid "Replay"
+msgstr "Replay"
+
+#: src/features/replays/pages/ReplayPageFallback.tsx
+#: src/libs/api/apiErrorMessages.ts
+msgid "Replay not found"
+msgstr "Replay not found"
+
+#: src/features/replays/pages/ReplayPageFallback.tsx
+#: src/features/replays/pages/ReplaysPage.tsx
+#: src/features/replays/widgets/replay-detail/ReplayHeader.tsx
+#: src/widgets/app-shell/AppShellNav.tsx
+msgid "Replays"
+msgstr "Replays"
+
+#: src/features/replays/pages/ReplayPageFallback.tsx
+msgid "Replays are kept for 30 days."
+msgstr "Replays are kept for 30 days."
+
 #: src/features/source-control/widgets/settings/CodeRepositoriesSection.tsx
 msgid "Repositories"
 msgstr "Repositories"
@@ -3615,6 +3745,10 @@ msgstr "Request and worker logs linked to their spans"
 #: src/features/route-errors/components/StandaloneErrorPage.tsx
 msgid "Request ID"
 msgstr "Request ID"
+
+#: src/features/replays/widgets/replay-detail/ReplayRequests.tsx
+msgid "Requests"
+msgstr "Requests"
 
 #: src/features/settings/hooks/useApiTokenRevoke.ts
 msgid "Requests that use it are rejected from now on."
@@ -3728,6 +3862,7 @@ msgid "Score"
 msgstr "Score"
 
 #: ../../packages/deft/src/components/combobox/ComboboxSearch.tsx
+#: src/features/replays/api/replaysQuery.ts
 msgid "Search"
 msgstr "Search"
 
@@ -3738,6 +3873,10 @@ msgstr "Search by transaction or root span…"
 #: src/features/errors/api/errorsQuery.ts
 msgid "Search by type or message…"
 msgstr "Search by type or message…"
+
+#: src/features/replays/api/replaysQuery.ts
+msgid "Search by user, page or release…"
+msgstr "Search by user, page or release…"
 
 #: src/features/releases/api/releasesQuery.ts
 msgid "Search by version…"
@@ -3766,6 +3905,10 @@ msgstr "Security advisories"
 #: src/features/authorizations/pages/AuthorizationConsentPage.tsx
 msgid "See your profile"
 msgstr "See your profile"
+
+#: src/features/replays/components/ReplayScrubber.tsx
+msgid "Seek"
+msgstr "Seek"
 
 #: src/widgets/page-filters/FilterCheckList.tsx
 msgid "Select all"
@@ -3847,6 +3990,18 @@ msgstr "Server URL"
 #: src/features/settings/pages/SettingsIntegrationsPage.tsx
 msgid "Services connected to this organization."
 msgstr "Services connected to this organization."
+
+#: src/features/logs/api/logsQuery.ts
+msgid "Session ID"
+msgstr "Session ID"
+
+#: src/features/replays/widgets/replay-detail/ReplayToolbar.tsx
+msgid "Session ID copied"
+msgstr "Session ID copied"
+
+#: src/features/logs/api/logsQuery.ts
+msgid "Session ID…"
+msgstr "Session ID…"
 
 #: src/features/settings/hooks/useSessionRevoke.ts
 msgid "Session revoked"
@@ -3994,6 +4149,10 @@ msgstr "Signing secret"
 msgid "Skip for now"
 msgstr "Skip for now"
 
+#: src/features/replays/components/ReplaySettingsMenu.tsx
+msgid "Skip inactivity"
+msgstr "Skip inactivity"
+
 #: src/features/integrations/constants.ts
 msgid "Slack"
 msgstr "Slack"
@@ -4052,6 +4211,10 @@ msgstr "Span ID copied"
 msgid "Spans"
 msgstr "Spans"
 
+#: src/features/replays/components/ReplaySettingsMenu.tsx
+msgid "Speed"
+msgstr "Speed"
+
 #: src/features/source-control/hooks/useCodeMappingRemove.ts
 msgid "Stack frames under it no longer link to source."
 msgstr "Stack frames under it no longer link to source."
@@ -4076,6 +4239,11 @@ msgstr "Stack trace"
 msgid "Start"
 msgstr "Start"
 
+#: src/features/replays/widgets/replay-list/createReplayColumns.tsx
+msgid "Started"
+msgstr "Started"
+
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
 #: src/features/traces/widgets/trace-detail/TraceSidebar.tsx
 msgid "Started {startedAt}"
 msgstr "Started {startedAt}"
@@ -4568,6 +4736,7 @@ msgstr "Throughput"
 #: src/features/performance/widgets/dependency-detail/createSampleColumns.tsx
 #: src/features/performance/widgets/dependency-detail/DependencyMetrics.tsx
 #: src/features/performance/widgets/overview/createOpShareColumns.tsx
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
 #: src/features/traces/widgets/trace-detail/createTraceErrorColumns.tsx
 #: src/features/traces/widgets/trace-detail/TraceSidebar.tsx
 #: src/features/traces/widgets/trace-list/createTraceColumns.tsx
@@ -4768,6 +4937,11 @@ msgstr "Use lowercase letters, digits and dashes"
 msgid "Used <0/>"
 msgstr "Used <0/>"
 
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
+#: src/features/replays/widgets/replay-list/createReplayColumns.tsx
+msgid "User"
+msgstr "User"
+
 #: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
 msgid "User agent"
 msgstr "User agent"
@@ -4851,6 +5025,14 @@ msgstr "Warn"
 #: src/features/errors/widgets/error-sidebar/ErrorSidebarProperties.tsx
 msgid "Warning"
 msgstr "Warning"
+
+#: src/features/errors/widgets/error-occurrence/RelatedReplay.tsx
+msgid "Watch from 10 seconds before"
+msgstr "Watch from 10 seconds before"
+
+#: src/features/traces/widgets/trace-detail/TraceSidebarReplay.tsx
+msgid "Watch this session"
+msgstr "Watch this session"
 
 #: src/features/route-errors/pages/RouteErrorPage.tsx
 msgid "We couldn't load this page. Try again in a moment. If it keeps happening, contact your admin."
@@ -4951,6 +5133,10 @@ msgstr "Widen the time range or clear some search conditions."
 msgid "Widen the time range or clear the filters."
 msgstr "Widen the time range or clear the filters."
 
+#: src/features/replays/widgets/replay-list/ReplayListTable.tsx
+msgid "Widen the time range, or set a replay sample rate in the browser SDK."
+msgstr "Widen the time range, or set a replay sample rate in the browser SDK."
+
 #: src/features/errors/widgets/error-list-table/ErrorListTable.tsx
 msgid "Widen the time range, pick another status, or clear some search conditions."
 msgstr "Widen the time range, pick another status, or clear some search conditions."
@@ -4959,9 +5145,14 @@ msgstr "Widen the time range, pick another status, or clear some search conditio
 msgid "Window"
 msgstr "Window"
 
+#: src/features/replays/api/replaysQuery.ts
 #: src/features/traces/widgets/trace-list/TraceVolume.tsx
 msgid "With errors"
 msgstr "With errors"
+
+#: src/features/replays/api/replaysQuery.ts
+msgid "Without errors"
+msgstr "Without errors"
 
 #: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
 #: src/features/issues/widgets/settings/IssueProviderSettings.tsx

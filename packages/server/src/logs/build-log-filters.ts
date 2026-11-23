@@ -1,5 +1,6 @@
 import {
   buildInFilter,
+  buildSessionTraceFilter,
   buildTimeBetween,
   joinPredicates,
   type Predicate,
@@ -21,6 +22,12 @@ export const buildLogFilters = (filter: LogFilter): Predicate =>
       : null,
     filter.traceId
       ? { sql: "trace_id = {traceId:String}", parameters: { traceId: filter.traceId } }
+      : null,
+    filter.session
+      ? buildSessionTraceFilter({
+          projectIds: filter.session.projectIds,
+          sessionId: filter.session.id,
+        })
       : null,
     filter.errorGroup
       ? {

@@ -1,12 +1,15 @@
 import {
   ATTR_DEPLOYMENT_ENVIRONMENT_NAME,
   ATTR_EXCEPTION_MESSAGE,
+  ATTR_EXCEPTION_TYPE,
   ATTR_SERVICE_VERSION,
+  ATTR_SESSION_ID,
   ATTR_TELEMETRY_SDK_LANGUAGE,
   ATTR_URL_PATH,
   OPENPERF_ATTR,
   TELEMETRY_SDK_LANGUAGE_VALUE_WEBJS,
 } from "@openperf/shared/attributes";
+import { REPLAY_INGEST_PATH } from "@openperf/shared/replays";
 
 import {
   type Attributes,
@@ -27,6 +30,7 @@ import { SEVERITY_NUMBER_ERROR, SEVERITY_NUMBER_FATAL } from "../../constants";
 import type { ErrorCaptureOptions, FetchLike, LogRecord, SpanKind, SpanRecord } from "../../types";
 import { ErrorLimiter, memoizeBeforeSend, prepareException } from "../errors";
 import { encodeLogs, encodeTraces, toOtlpAttributes } from "../otlp";
+import { type Replay, type ReplayContext, ReplayTransport } from "../replay";
 import { BrowserSpan } from "../spans";
 import { getNowMs } from "../time";
 import { Transaction } from "../transactions";
@@ -36,6 +40,7 @@ export interface BrowserClientParams {
   errorCapture: ErrorCaptureOptions;
   fetch: FetchLike;
   options: ResolvedOptions;
+  sessionId: string | undefined;
 }
 
 export interface CreateSpanParams {
@@ -57,9 +62,12 @@ export class BrowserClient implements Client {
   private readonly errors = new ErrorLimiter();
   private readonly errorCapture: ErrorCaptureOptions;
   private readonly logs: Transport<LogRecord>;
+  private replay: Replay | undefined;
   private readonly scope = new Scope();
+  private readonly sessionAttributes: Attributes;
   private readonly traces: Transport<SpanRecord>;
   private transaction: Transaction | undefined;
+  readonly replayTransport: ReplayTransport;
 
   constructor(private readonly params: BrowserClientParams) {
     const resource = toOtlpAttributes(
@@ -95,6 +103,14 @@ export class BrowserClient implements Client {
       token: params.options.token,
       url: `${params.options.endpoint}/v1/traces`,
     });
+    this.replayTransport = new ReplayTransport({
+      fetch: params.fetch,
+      keepaliveBudget,
+      pause,
+      token: params.options.token,
+      url: `${params.options.endpoint}${REPLAY_INGEST_PATH}`,
+    });
+    this.sessionAttributes = compactAttributes({ [ATTR_SESSION_ID]: params.sessionId });
   }
 
   private buildException(error: unknown, captureContext: CaptureContext): Attributes | null {
@@ -107,6 +123,16 @@ export class BrowserClient implements Client {
 
   addBreadcrumb(breadcrumb: Breadcrumb): void {
     this.scope.addBreadcrumb(breadcrumb);
+    this.replay?.addBreadcrumb({
+      category: breadcrumb.category,
+      data: breadcrumb.data ?? {},
+      level: breadcrumb.level ?? "info",
+      message: breadcrumb.message ?? "",
+    });
+  }
+
+  attachReplay(replay: Replay): void {
+    this.replay = replay;
   }
 
   captureException(error: unknown, captureContext: CaptureContext): void {
@@ -118,10 +144,16 @@ export class BrowserClient implements Client {
 
     const attributes: Attributes = {
       ...this.scope.getAttributes(),
+      ...this.sessionAttributes,
       [ATTR_URL_PATH]: location.pathname,
       ...exception,
     };
     const span = this.getActiveSpan();
+
+    this.replay?.captureError({
+      message: String(attributes[ATTR_EXCEPTION_MESSAGE] ?? "Error"),
+      type: String(attributes[ATTR_EXCEPTION_TYPE] ?? "Error"),
+    });
 
     this.logs.add({
       attributes,
@@ -143,7 +175,11 @@ export class BrowserClient implements Client {
       onEnd: (record) => {
         this.traces.add({
           ...record,
-          attributes: { ...this.scope.getAttributes(), ...record.attributes },
+          attributes: {
+            ...this.scope.getAttributes(),
+            ...this.sessionAttributes,
+            ...record.attributes,
+          },
         });
       },
       parent,
@@ -153,16 +189,24 @@ export class BrowserClient implements Client {
   }
 
   async flush(): Promise<void> {
-    await Promise.all([this.logs.flush(), this.traces.flush()]);
+    await Promise.all([this.logs.flush(), this.traces.flush(), this.replay?.flush(false)]);
   }
 
   flushOnPageHide(): void {
     this.transaction?.cancel();
-    void this.flush();
+    void Promise.all([this.logs.flush(), this.traces.flush(), this.replay?.flush(true)]);
   }
 
   getActiveSpan(): BrowserSpan | undefined {
     return this.activeSpan ?? this.transaction?.span;
+  }
+
+  getReplayContext(): ReplayContext {
+    return {
+      environment: this.params.options.environment,
+      release: this.params.options.release,
+      user: this.scope.getUser(),
+    };
   }
 
   getTransactionStartMs(): number | undefined {

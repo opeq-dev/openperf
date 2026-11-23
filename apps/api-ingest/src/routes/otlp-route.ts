@@ -1,10 +1,5 @@
 import type { RateLimiter } from "@openperf/server/http";
-import {
-  IngestProjectQuotaError,
-  IngestQueueFullError,
-  IngestQueueUnavailableError,
-  IngestRequestTooLargeError,
-} from "@openperf/server/ingest";
+import { IngestRequestTooLargeError } from "@openperf/server/ingest";
 import { assignLogContext } from "@openperf/server/logging";
 import {
   isCrawler,
@@ -12,18 +7,17 @@ import {
   UnsupportedOtlpEncodingError,
 } from "@openperf/server/otlp";
 
-import { authenticateProjectKey, type ProjectKeyResolver } from "../auth/project-key";
+import type { ProjectKeyResolver } from "../auth/project-key";
 import { BodyTooLargeError } from "../http/body-too-large-error";
 import { createJsonError } from "../http/create-json-error";
 import { createOtlpSuccess } from "../http/create-otlp-success";
 import { decompressBody } from "../http/decompress-body";
-import { getRequestContext } from "../http/get-request-context";
 import { MalformedContentEncodingError } from "../http/malformed-content-encoding-error";
 import { UnsupportedContentEncodingError } from "../http/unsupported-content-encoding-error";
-import { warnUntrustedForwarding } from "../http/warn-untrusted-forwarding";
 import type { IngestDeduplicator } from "../idempotency/ingest-deduplicator";
 import type { IngestService } from "../ingest/ingest.service";
-import { QUEUE_RETRY_AFTER_MS } from "./constants";
+import { admitRequest } from "./admit-request";
+import { mapQueueError } from "./map-queue-error";
 
 export interface RouteDeps {
   deduplicator: Pick<IngestDeduplicator, "isDuplicate" | "remember" | "toKey">;
@@ -36,32 +30,10 @@ export interface RouteDeps {
 }
 
 const mapError = (error: unknown, request: Request): Response => {
-  if (error instanceof IngestQueueFullError) {
-    return createJsonError({
-      status: 429,
-      message: "Ingestion queue is full",
-      request,
-      retryAfterMs: QUEUE_RETRY_AFTER_MS,
-    });
-  }
+  const queueError = mapQueueError(error, request);
 
-  if (error instanceof IngestProjectQuotaError) {
-    return createJsonError({
-      status: 429,
-      message: "Project ingestion quota exceeded",
-      request,
-      retryAfterMs: error.retryAfterMs,
-    });
-  }
-
-  if (error instanceof IngestQueueUnavailableError) {
-    assignLogContext({ err: error });
-    return createJsonError({
-      status: 503,
-      message: "Ingestion is unavailable",
-      request,
-      retryAfterMs: QUEUE_RETRY_AFTER_MS,
-    });
+  if (queueError) {
+    return queueError;
   }
 
   if (
@@ -101,41 +73,13 @@ export const otlpRoute = (deps: RouteDeps, signal: "logs" | "traces") => {
     server: Pick<Bun.Server<undefined>, "requestIP">,
   ): Promise<Response> => {
     try {
-      warnUntrustedForwarding({ request, server, isTrustedProxy: deps.isTrustedProxy });
+      const admitted = await admitRequest({ deps, request, server });
 
-      const context = getRequestContext({ request, server, isTrustedProxy: deps.isTrustedProxy });
-
-      const addressRetryAfterMs = context.clientAddress
-        ? await deps.ipLimiter.consume(`ip:${context.clientAddress}`)
-        : null;
-
-      if (addressRetryAfterMs !== null) {
-        return createJsonError({
-          status: 429,
-          message: "Rate limit exceeded",
-          request,
-          retryAfterMs: addressRetryAfterMs,
-        });
+      if (admitted instanceof Response) {
+        return admitted;
       }
 
-      const identity = await authenticateProjectKey(request, deps.resolveKey);
-
-      if (identity instanceof Response) {
-        return identity;
-      }
-
-      assignLogContext({ projectId: identity.projectId });
-
-      const retryAfterMs = await deps.limiter.consume(identity.projectId);
-
-      if (retryAfterMs !== null) {
-        return createJsonError({
-          status: 429,
-          message: "Rate limit exceeded",
-          request,
-          retryAfterMs,
-        });
-      }
+      const { context, identity } = admitted;
 
       if (
         identity.inboundFilters.includes("web_crawlers") &&

@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { alertRuleFindAll, alertRuleFindOne, apiTokenFindAll, auditLogFindEvent, auditLogFindEvents, codeMappingFindAll, environmentList, errorCommitFindSuspectCommit, errorFindAll, errorFindOccurrence, errorFindOne, errorFindSeries, errorReleaseFindReleases, errorSeries, errorStats, getAuthMethods, getOrganizationList, getSession, integrationFindAll, integrationProviders, integrationRepositories, integrationTeams, logFindAll, logSeries, mcpSettingsFind, mcpSettingsFindOrganizations, type Options, performanceBackendOverview, performanceDomain, performanceDomains, performanceFrontendOverview, performanceQueries, performanceQuery, performanceTransaction, performanceTransactions, projectFindAll, releaseCommitFindCommits, releaseFindAll, releaseFindDeploys, releaseFindHealth, releaseFindIssues, releaseFindOne, releaseFindVersions, releaseLookup, releaseSeries, traceFindAll, traceFindOne, traceSeries, webhookFindAll, webhookFindDeliveries, webhookFindOne } from '../sdk.gen';
-import type { AlertRuleFindAllData, AlertRuleFindAllError, AlertRuleFindAllResponse, AlertRuleFindOneData, AlertRuleFindOneError, AlertRuleFindOneResponse, ApiTokenFindAllData, ApiTokenFindAllError, ApiTokenFindAllResponse, AuditLogFindEventData, AuditLogFindEventError, AuditLogFindEventResponse, AuditLogFindEventsData, AuditLogFindEventsError, AuditLogFindEventsResponse, CodeMappingFindAllData, CodeMappingFindAllError, CodeMappingFindAllResponse, EnvironmentListData, EnvironmentListError, EnvironmentListResponse, ErrorCommitFindSuspectCommitData, ErrorCommitFindSuspectCommitError, ErrorCommitFindSuspectCommitResponse, ErrorFindAllData, ErrorFindAllError, ErrorFindAllResponse, ErrorFindOccurrenceData, ErrorFindOccurrenceError, ErrorFindOccurrenceResponse, ErrorFindOneData, ErrorFindOneError, ErrorFindOneResponse, ErrorFindSeriesData, ErrorFindSeriesError, ErrorFindSeriesResponse, ErrorReleaseFindReleasesData, ErrorReleaseFindReleasesError, ErrorReleaseFindReleasesResponse, ErrorSeriesData, ErrorSeriesError, ErrorSeriesResponse, ErrorStatsData, ErrorStatsError, ErrorStatsResponse, GetAuthMethodsData, GetAuthMethodsError, GetAuthMethodsResponse, GetOrganizationListData, GetOrganizationListError, GetOrganizationListResponse, GetSessionData, GetSessionError, GetSessionResponse, IntegrationFindAllData, IntegrationFindAllError, IntegrationFindAllResponse, IntegrationProvidersData, IntegrationProvidersError, IntegrationProvidersResponse, IntegrationRepositoriesData, IntegrationRepositoriesError, IntegrationRepositoriesResponse, IntegrationTeamsData, IntegrationTeamsError, IntegrationTeamsResponse, LogFindAllData, LogFindAllError, LogFindAllResponse, LogSeriesData, LogSeriesError, LogSeriesResponse, McpSettingsFindData, McpSettingsFindError, McpSettingsFindOrganizationsData, McpSettingsFindOrganizationsError, McpSettingsFindOrganizationsResponse, McpSettingsFindResponse, PerformanceBackendOverviewData, PerformanceBackendOverviewError, PerformanceBackendOverviewResponse, PerformanceDomainData, PerformanceDomainError, PerformanceDomainResponse, PerformanceDomainsData, PerformanceDomainsError, PerformanceDomainsResponse, PerformanceFrontendOverviewData, PerformanceFrontendOverviewError, PerformanceFrontendOverviewResponse, PerformanceQueriesData, PerformanceQueriesError, PerformanceQueriesResponse, PerformanceQueryData, PerformanceQueryError, PerformanceQueryResponse, PerformanceTransactionData, PerformanceTransactionError, PerformanceTransactionResponse, PerformanceTransactionsData, PerformanceTransactionsError, PerformanceTransactionsResponse, ProjectFindAllData, ProjectFindAllError, ProjectFindAllResponse, ReleaseCommitFindCommitsData, ReleaseCommitFindCommitsError, ReleaseCommitFindCommitsResponse, ReleaseFindAllData, ReleaseFindAllError, ReleaseFindAllResponse, ReleaseFindDeploysData, ReleaseFindDeploysError, ReleaseFindDeploysResponse, ReleaseFindHealthData, ReleaseFindHealthError, ReleaseFindHealthResponse, ReleaseFindIssuesData, ReleaseFindIssuesError, ReleaseFindIssuesResponse, ReleaseFindOneData, ReleaseFindOneError, ReleaseFindOneResponse, ReleaseFindVersionsData, ReleaseFindVersionsError, ReleaseFindVersionsResponse, ReleaseLookupData, ReleaseLookupError, ReleaseLookupResponse, ReleaseSeriesData, ReleaseSeriesError, ReleaseSeriesResponse, TraceFindAllData, TraceFindAllError, TraceFindAllResponse, TraceFindOneData, TraceFindOneError, TraceFindOneResponse, TraceSeriesData, TraceSeriesError, TraceSeriesResponse, WebhookFindAllData, WebhookFindAllError, WebhookFindAllResponse, WebhookFindDeliveriesData, WebhookFindDeliveriesError, WebhookFindDeliveriesResponse, WebhookFindOneData, WebhookFindOneError, WebhookFindOneResponse } from '../types.gen';
+import { alertRuleFindAll, alertRuleFindOne, apiTokenFindAll, auditLogFindEvent, auditLogFindEvents, codeMappingFindAll, environmentList, errorCommitFindSuspectCommit, errorFindAll, errorFindOccurrence, errorFindOne, errorFindSeries, errorReleaseFindReleases, errorSeries, errorStats, getAuthMethods, getOrganizationList, getSession, integrationFindAll, integrationProviders, integrationRepositories, integrationTeams, logFindAll, logSeries, mcpSettingsFind, mcpSettingsFindOrganizations, type Options, performanceBackendOverview, performanceDomain, performanceDomains, performanceFrontendOverview, performanceQueries, performanceQuery, performanceTransaction, performanceTransactions, projectFindAll, releaseCommitFindCommits, releaseFindAll, releaseFindDeploys, releaseFindHealth, releaseFindIssues, releaseFindOne, releaseFindVersions, releaseLookup, releaseSeries, replayFindAll, replayFindOne, traceFindAll, traceFindOne, traceSeries, webhookFindAll, webhookFindDeliveries, webhookFindOne } from '../sdk.gen';
+import type { AlertRuleFindAllData, AlertRuleFindAllError, AlertRuleFindAllResponse, AlertRuleFindOneData, AlertRuleFindOneError, AlertRuleFindOneResponse, ApiTokenFindAllData, ApiTokenFindAllError, ApiTokenFindAllResponse, AuditLogFindEventData, AuditLogFindEventError, AuditLogFindEventResponse, AuditLogFindEventsData, AuditLogFindEventsError, AuditLogFindEventsResponse, CodeMappingFindAllData, CodeMappingFindAllError, CodeMappingFindAllResponse, EnvironmentListData, EnvironmentListError, EnvironmentListResponse, ErrorCommitFindSuspectCommitData, ErrorCommitFindSuspectCommitError, ErrorCommitFindSuspectCommitResponse, ErrorFindAllData, ErrorFindAllError, ErrorFindAllResponse, ErrorFindOccurrenceData, ErrorFindOccurrenceError, ErrorFindOccurrenceResponse, ErrorFindOneData, ErrorFindOneError, ErrorFindOneResponse, ErrorFindSeriesData, ErrorFindSeriesError, ErrorFindSeriesResponse, ErrorReleaseFindReleasesData, ErrorReleaseFindReleasesError, ErrorReleaseFindReleasesResponse, ErrorSeriesData, ErrorSeriesError, ErrorSeriesResponse, ErrorStatsData, ErrorStatsError, ErrorStatsResponse, GetAuthMethodsData, GetAuthMethodsError, GetAuthMethodsResponse, GetOrganizationListData, GetOrganizationListError, GetOrganizationListResponse, GetSessionData, GetSessionError, GetSessionResponse, IntegrationFindAllData, IntegrationFindAllError, IntegrationFindAllResponse, IntegrationProvidersData, IntegrationProvidersError, IntegrationProvidersResponse, IntegrationRepositoriesData, IntegrationRepositoriesError, IntegrationRepositoriesResponse, IntegrationTeamsData, IntegrationTeamsError, IntegrationTeamsResponse, LogFindAllData, LogFindAllError, LogFindAllResponse, LogSeriesData, LogSeriesError, LogSeriesResponse, McpSettingsFindData, McpSettingsFindError, McpSettingsFindOrganizationsData, McpSettingsFindOrganizationsError, McpSettingsFindOrganizationsResponse, McpSettingsFindResponse, PerformanceBackendOverviewData, PerformanceBackendOverviewError, PerformanceBackendOverviewResponse, PerformanceDomainData, PerformanceDomainError, PerformanceDomainResponse, PerformanceDomainsData, PerformanceDomainsError, PerformanceDomainsResponse, PerformanceFrontendOverviewData, PerformanceFrontendOverviewError, PerformanceFrontendOverviewResponse, PerformanceQueriesData, PerformanceQueriesError, PerformanceQueriesResponse, PerformanceQueryData, PerformanceQueryError, PerformanceQueryResponse, PerformanceTransactionData, PerformanceTransactionError, PerformanceTransactionResponse, PerformanceTransactionsData, PerformanceTransactionsError, PerformanceTransactionsResponse, ProjectFindAllData, ProjectFindAllError, ProjectFindAllResponse, ReleaseCommitFindCommitsData, ReleaseCommitFindCommitsError, ReleaseCommitFindCommitsResponse, ReleaseFindAllData, ReleaseFindAllError, ReleaseFindAllResponse, ReleaseFindDeploysData, ReleaseFindDeploysError, ReleaseFindDeploysResponse, ReleaseFindHealthData, ReleaseFindHealthError, ReleaseFindHealthResponse, ReleaseFindIssuesData, ReleaseFindIssuesError, ReleaseFindIssuesResponse, ReleaseFindOneData, ReleaseFindOneError, ReleaseFindOneResponse, ReleaseFindVersionsData, ReleaseFindVersionsError, ReleaseFindVersionsResponse, ReleaseLookupData, ReleaseLookupError, ReleaseLookupResponse, ReleaseSeriesData, ReleaseSeriesError, ReleaseSeriesResponse, ReplayFindAllData, ReplayFindAllError, ReplayFindAllResponse, ReplayFindOneData, ReplayFindOneError, ReplayFindOneResponse, TraceFindAllData, TraceFindAllError, TraceFindAllResponse, TraceFindOneData, TraceFindOneError, TraceFindOneResponse, TraceSeriesData, TraceSeriesError, TraceSeriesResponse, WebhookFindAllData, WebhookFindAllError, WebhookFindAllResponse, WebhookFindDeliveriesData, WebhookFindDeliveriesError, WebhookFindDeliveriesResponse, WebhookFindOneData, WebhookFindOneError, WebhookFindOneResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -897,6 +897,63 @@ export const releaseFindVersionsOptions = (options?: Options<ReleaseFindVersions
         return data;
     },
     queryKey: releaseFindVersionsQueryKey(options)
+});
+
+export const replayFindAllQueryKey = (options: Options<ReplayFindAllData>) => createQueryKey('replayFindAll', options);
+
+export const replayFindAllOptions = (options: Options<ReplayFindAllData>) => queryOptions<ReplayFindAllResponse, ReplayFindAllError, ReplayFindAllResponse, ReturnType<typeof replayFindAllQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await replayFindAll({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: replayFindAllQueryKey(options)
+});
+
+export const replayFindAllInfiniteQueryKey = (options: Options<ReplayFindAllData>): QueryKey<Options<ReplayFindAllData>> => createQueryKey('replayFindAll', options, true);
+
+export const replayFindAllInfiniteOptions = (options: Options<ReplayFindAllData>) => {
+    const opts = infiniteQueryOptions<ReplayFindAllResponse, ReplayFindAllError, InfiniteData<ReplayFindAllResponse>, QueryKey<Options<ReplayFindAllData>>, string | Pick<QueryKey<Options<ReplayFindAllData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ReplayFindAllData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await replayFindAll({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: replayFindAllInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const replayFindOneQueryKey = (options: Options<ReplayFindOneData>) => createQueryKey('replayFindOne', options);
+
+export const replayFindOneOptions = (options: Options<ReplayFindOneData>) => queryOptions<ReplayFindOneResponse, ReplayFindOneError, ReplayFindOneResponse, ReturnType<typeof replayFindOneQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await replayFindOne({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: replayFindOneQueryKey(options)
 });
 
 export const traceFindAllQueryKey = (options: Options<TraceFindAllData>) => createQueryKey('traceFindAll', options);

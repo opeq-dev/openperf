@@ -24,7 +24,12 @@ export const registerRateLimit = async (app: NestFastifyApplication, environment
     timeWindow: environment.RATE_LIMIT_WINDOW_MS,
     store: class RedisRateLimitStore implements FastifyRateLimitStore {
       incr(...[key, callback, timeWindow]: Parameters<FastifyRateLimitStore["incr"]>) {
-        incrementRateLimit({ redis, key: `api:ratelimit:${key}`, windowMs: timeWindow }).then(
+        incrementRateLimit({
+          amount: 1,
+          redis,
+          key: `api:ratelimit:${key}`,
+          windowMs: timeWindow,
+        }).then(
           ({ count, ttlMs }) => callback(null, { current: count, ttl: ttlMs }),
           (error: unknown) => callback(error instanceof Error ? error : new Error(String(error))),
         );

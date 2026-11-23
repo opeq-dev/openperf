@@ -70,10 +70,10 @@ const buildContentSecurityPolicy = (nonce: string) => {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}'`,
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https:",
     "img-src 'self' data: blob: https:",
     `connect-src 'self' ${apiOrigin}`,
-    "font-src 'self'",
+    "font-src 'self' https: data:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

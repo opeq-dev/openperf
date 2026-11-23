@@ -8,6 +8,7 @@ import { ingestQueueOptions } from "@openperf/server/ingest";
 import { createIntegrations, scheduleIntegrationQueues } from "@openperf/server/integrations";
 import { configureLogging } from "@openperf/server/logging";
 import { createBoss, createDatabase, ensureQueues } from "@openperf/server/postgres";
+import { scheduleReplayQueues } from "@openperf/server/replays";
 import { createObjectStorage } from "@openperf/server/storage";
 import { scheduleWebhookQueues } from "@openperf/server/webhooks";
 
@@ -18,6 +19,7 @@ import {
   registerEmailWorkers,
   registerIntegrationWorkers,
   registerProjectWorkers,
+  registerReplayWorkers,
   registerWebhookWorkers,
 } from "./jobs";
 
@@ -31,6 +33,7 @@ const clickhouse = new ClickhouseConnection(getClickhouseConfig(environment));
 const cache = createCache({ namespace: "cache", redis: { url: environment.REDIS_CACHE_URL } });
 const boss = createBoss({ client, supervise: true });
 const integrations = createIntegrations({ env: environment });
+const storage = createObjectStorage(environment);
 let state: "running" | "starting" | "stopping" = "starting";
 
 await boss.start();
@@ -39,6 +42,7 @@ await Promise.all([
   scheduleWebhookQueues(boss),
   scheduleAuditQueues(boss),
   scheduleIntegrationQueues(boss),
+  scheduleReplayQueues(boss),
   ensureQueues({ boss, queues: { ...ingestQueueOptions, ...emailQueueOptions } }),
 ]);
 await Promise.all([
@@ -57,8 +61,9 @@ await Promise.all([
     cache: new ReadCache({ cache, clickhouse }),
     clickhouse,
     database,
-    storage: createObjectStorage(environment),
+    storage,
   }),
+  registerReplayWorkers({ boss, storage }),
   registerIntegrationWorkers({ boss, database, integrations, apiOrigin: environment.API_ORIGIN }),
   registerEmailWorkers({
     boss,

@@ -82,6 +82,7 @@ export {
   type MeterPart,
   type MeterPartsProps,
   type MeterRangeProps,
+  type MeterRingProps,
   type MeterScaleProps,
   type MeterShareProps,
   Metric,
@@ -114,6 +115,8 @@ export {
   type SidebarUserProps,
   Skeleton,
   type SkeletonProps,
+  Slider,
+  type SliderProps,
   Sparkline,
   type SparklineProps,
   Spinner,
@@ -169,7 +172,7 @@ export {
   type DialogConfirmContent,
   type DialogConfirmPayload,
 } from "./composed";
-export { useCopy } from "./hooks";
+export { useCopy, useElementSize } from "./hooks";
 export { type LineCurve } from "./libs/line";
 export {
   type Accent,

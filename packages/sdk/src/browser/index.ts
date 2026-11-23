@@ -15,6 +15,7 @@ export {
   type User,
 } from "../core";
 export { init } from "./init";
+export type { ReplayOptions } from "./libs/replay";
 export type {
   CapturedError,
   BrowserInitOptions as InitOptions,

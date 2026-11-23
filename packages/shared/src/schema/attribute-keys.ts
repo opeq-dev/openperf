@@ -37,6 +37,7 @@ export {
   ATTR_OS_VERSION,
   ATTR_RPC_METHOD,
   ATTR_RPC_SYSTEM_NAME,
+  ATTR_SESSION_ID,
   ATTR_URL_TEMPLATE,
   ATTR_USER_EMAIL,
   ATTR_USER_ID,
@@ -64,6 +65,8 @@ export const OPENPERF_ATTR = {
   cultureLocale: "culture.locale",
   cultureTimezone: "culture.timezone",
   cultureCalendar: "culture.calendar",
+  userAvatar: "openperf.user.avatar",
+  userUrl: "openperf.user.url",
 } as const;
 
 export const CACHE_ATTR = {

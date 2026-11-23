@@ -1,8 +1,7 @@
 import { ATTR_URL_QUERY } from "@openperf/shared/attributes";
+import { filterQuery, filterUrl } from "@openperf/shared/url-filter";
 
 import { URL_KEYS } from "./constants";
-import { filterQuery } from "./filter-query";
-import { filterUrl } from "./filter-url";
 
 export interface FilterUrlAttributesParams {
   attributes: Record<string, unknown>;

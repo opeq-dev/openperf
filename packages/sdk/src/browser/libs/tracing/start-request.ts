@@ -32,6 +32,7 @@ export const startRequest = ({
   method,
   url,
 }: StartRequestParams): TracedRequest => {
+  const startTimeMs = getNowMs();
   const span = client.createSpan({
     attributes: {
       [ATTR_HTTP_REQUEST_METHOD]: method,
@@ -41,7 +42,7 @@ export const startRequest = ({
     kind: "client",
     name: method,
     parent: client.getActiveSpan(),
-    startTimeMs: getNowMs(),
+    startTimeMs,
   });
   const done = client.startActivity(REQUEST_ACTIVITY_TIMEOUT_MS);
 
@@ -63,8 +64,11 @@ export const startRequest = ({
       client.addBreadcrumb({
         category,
         data: compactAttributes({
+          duration_ms: Math.max(0, Math.round(getNowMs() - startTimeMs)),
           method,
+          span_id: span.sampled ? span.spanId : undefined,
           status_code: status,
+          trace_id: span.sampled ? span.traceId : undefined,
           url: `${url.origin}${url.pathname}`,
         }),
         level: errorType ? "error" : "info",

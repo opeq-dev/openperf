@@ -70,6 +70,44 @@ describe("instrumentFetch", () => {
     expect(logErrors[0]?.breadcrumbs).toMatchObject([{ category: "fetch", level: "info" }]);
   });
 
+  it("should link the request breadcrumb to its span when the trace is sampled", async () => {
+    const { client, readExport } = createTestClient();
+    appFetch.mockResolvedValueOnce(new Response(null, { status: 200 }));
+    instrumentFetch({ client, tracePropagationTargets: [] });
+
+    await fetch("https://api.test/orders?page=2");
+    client.captureException(new Error("render failed"), { handled: true });
+    const { logErrors, spans } = await readExport();
+
+    const { duration_ms: durationMs, ...request } = logErrors[0]?.breadcrumbs[0]?.data ?? {};
+
+    expect(Number(durationMs)).toBeGreaterThanOrEqual(0);
+    expect(request).toEqual({
+      method: "GET",
+      span_id: spans[0]?.spanId,
+      status_code: "200",
+      trace_id: spans[0]?.traceId,
+      url: "https://api.test/orders",
+    });
+  });
+
+  it("should leave the trace out of the request breadcrumb when the trace is not sampled", async () => {
+    const { client, readExport } = createTestClient(0);
+    appFetch.mockResolvedValueOnce(new Response(null, { status: 200 }));
+    instrumentFetch({ client, tracePropagationTargets: [] });
+
+    await fetch("https://api.test/orders");
+    client.captureException(new Error("render failed"), { handled: true });
+    const { logErrors } = await readExport();
+
+    expect(Object.keys(logErrors[0]?.breadcrumbs[0]?.data ?? {}).toSorted()).toEqual([
+      "duration_ms",
+      "method",
+      "status_code",
+      "url",
+    ]);
+  });
+
   it("should resolve relative URLs against the document base URL", async () => {
     const { client, readExport } = createTestClient();
     const base = document.createElement("base");

@@ -7,6 +7,7 @@ import { Breadcrumbs } from "./Breadcrumbs";
 import { Navigator } from "./Navigator";
 import { Occurrences } from "./Occurrences";
 import { RelatedLogs } from "./RelatedLogs";
+import { RelatedReplay } from "./RelatedReplay";
 import { RelatedTrace } from "./RelatedTrace";
 import { StackTrace } from "./StackTrace";
 
@@ -45,6 +46,7 @@ export const ErrorOccurrence = ({ error, eventId, time }: ErrorOccurrenceProps) 
       {navigation.query.data?.occurrence && (
         <>
           <StackTrace error={error} occurrence={navigation.query.data.occurrence} />
+          <RelatedReplay occurrence={navigation.query.data.occurrence} />
           <Breadcrumbs occurrence={navigation.query.data.occurrence} />
           <RelatedTrace occurrence={navigation.query.data.occurrence} />
           <RelatedLogs occurrence={navigation.query.data.occurrence} />

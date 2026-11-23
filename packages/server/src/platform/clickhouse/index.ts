@@ -43,6 +43,7 @@ export {
   buildProjectFilter,
   buildReleaseRefFilter,
   buildRollupValues,
+  buildSessionTraceFilter,
   buildTimeBetween,
   countWindowMinutes,
   decodeCursor,

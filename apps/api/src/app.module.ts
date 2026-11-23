@@ -18,6 +18,7 @@ import { OrganizationModule } from "./features/organizations";
 import { PerformanceModule } from "./features/performance";
 import { ProjectModule } from "./features/projects";
 import { ReleaseModule } from "./features/releases";
+import { ReplayModule } from "./features/replays";
 import { SourceControlModule } from "./features/source-control";
 import { TraceModule } from "./features/traces";
 import { UserModule } from "./features/users";
@@ -33,6 +34,7 @@ import { WebhookModule } from "./features/webhooks";
     ErrorModule,
     EnvironmentModule,
     TraceModule,
+    ReplayModule,
     PerformanceModule,
     OrganizationModule,
     ProjectModule,

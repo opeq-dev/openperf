@@ -90,7 +90,14 @@ export interface StartSpanOptions {
 }
 
 export interface User {
+  /** The URL of the user's picture, shown next to their name. Only `http` and `https` are shown. */
+  avatar?: string;
   email?: string;
   id?: string;
   name?: string;
+  /**
+   * The URL of the user's page in your own product, such as an admin profile. Only `http` and
+   * `https` are linked.
+   */
+  url?: string;
 }

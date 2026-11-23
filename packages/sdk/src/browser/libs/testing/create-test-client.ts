@@ -19,6 +19,7 @@ export const createTestClient = (
       token: "opf_test",
       tracesSampleRate,
     },
+    sessionId: undefined,
   });
 
   return {

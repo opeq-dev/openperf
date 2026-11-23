@@ -24,6 +24,18 @@ export class LogController {
     private readonly scope: RequestScope,
   ) {}
 
+  private async buildFilter<Query extends LogQuery | LogSeriesQuery>(
+    request: AuthenticatedRequest,
+    query: Query,
+  ) {
+    return {
+      ...query,
+      session: query.sessionId
+        ? { id: query.sessionId, projectIds: await this.scope.projectIds(request) }
+        : undefined,
+    };
+  }
+
   @Get()
   @ApiResult(cursorPage(logEventSchema))
   async findAll(
@@ -33,7 +45,7 @@ export class LogController {
     return listLogs({
       context: this.telemetry,
       projectIds: await this.scope.projectIds(request, query.projectIds),
-      filter: query,
+      filter: await this.buildFilter(request, query),
       cursor: query.cursor,
       limit: query.limit,
     });
@@ -48,7 +60,7 @@ export class LogController {
     return readLogSeries({
       context: this.telemetry,
       projectIds: await this.scope.projectIds(request, query.projectIds),
-      filter: query,
+      filter: await this.buildFilter(request, query),
     });
   }
 }
