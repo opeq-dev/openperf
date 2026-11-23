@@ -1,0 +1,56 @@
+---
+title: Logs
+description: Search the log stream, filter by level and jump from a record to its trace.
+icon: logs
+---
+
+The **Logs** screen is the stream of log records your apps sent, newest first.
+
+<Screenshot
+  name="logs"
+  alt="Logs screen with the volume counters, the search bar, the log stream and the filters on the right"
+/>
+
+## Volume counters
+
+The cards count records in the selected time range and follow the filters you set.
+
+| Card           | What it counts                                |
+| -------------- | --------------------------------------------- |
+| **Log volume** | All records                                   |
+| **Error**      | Records with the **Error** or **Fatal** level |
+| **Warn**       | Records with the **Warn** level               |
+
+## Search and levels
+
+The right panel filters by **Project**, **Environment** and **Level**. The levels are **Trace**, **Debug**, **Info**, **Warn**, **Error** and **Fatal**.
+
+The search bar takes the same filters as text. Three fields are specific to logs:
+
+| Field       | Finds                                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `message:`  | Records whose message has every word of the search. A phrase in quotes must also appear in the message as written, in any letter case |
+| `severity:` | Records of the listed levels                                                                                                          |
+| `traceId:`  | Records of one trace                                                                                                                  |
+
+```text
+message:"payment failed" severity:error,fatal
+```
+
+See [Query syntax](/docs/reference/query-syntax) for the full syntax. The stream loads 100 records at a time and fetches more as you scroll.
+
+## Expand a record
+
+Click a row to expand it. The message is shown in full, followed by the fields of the record: `timestamp`, `environment`, `trace_id`, `span_id`, `scope`, then its resource and record attributes.
+
+| Button                 | Effect                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| **Open trace**         | Opens the [trace](/docs/explore/traces) at the span that wrote the record                  |
+| **Logs of this trace** | Filters the stream to that trace, from 15 minutes before the record to 15 minutes after it |
+| **Copy JSON**          | Copies the whole record                                                                    |
+
+## Jump to the trace
+
+**Open trace**, **Logs of this trace** and the link on the `trace_id` value appear when the record has a trace ID.
+
+It works from the other side too. The **Logs** block on a trace page and on an [error page](/docs/explore/error-details) has an **Open in Logs** link that opens this screen filtered to that trace.

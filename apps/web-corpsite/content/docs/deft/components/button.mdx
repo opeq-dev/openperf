@@ -1,0 +1,131 @@
+---
+title: Button
+description: Action button with five variants, four sizes, three shapes and automatic promise loading.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/button
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/button
+---
+
+<Example path="button/variants" />
+
+```tsx
+import { Button } from "@openperf/deft";
+
+<Button.Root onClick={save} variant="primary">
+  Save
+</Button.Root>;
+```
+
+## Variants
+
+| Variant   | Notes                                                                                                                 |
+| --------- | --------------------------------------------------------------------------------------------------------------------- |
+| `default` | Standard bordered button.                                                                                             |
+| `field`   | Raised contrast on inset surfaces such as [List](/docs/deft/components/list) or [Panel](/docs/deft/components/panel). |
+| `primary` | High-emphasis accent fill for the main action.                                                                        |
+| `ghost`   | Transparent until hovered, for secondary and icon actions.                                                            |
+| `danger`  | Destructive actions and confirmations.                                                                                |
+
+## Sizes
+
+<Example path="button/sizes" />
+
+| Size     | Height    | Icon size |
+| -------- | --------- | --------- |
+| `md`     | `28px`    | `16px`    |
+| `sm`     | `26px`    | `16px`    |
+| `xs`     | `22px`    | `14px`    |
+| `inline` | `inherit` | `1em`     |
+
+`inline` has no fixed height and inherits the surrounding text size.
+
+## Shapes
+
+<Example path="button/shapes" />
+
+| Shape    | Notes                                                           |
+| -------- | --------------------------------------------------------------- |
+| `rect`   | Default rounded rectangle.                                      |
+| `pill`   | Fully rounded ends.                                             |
+| `square` | Equal width and height for icon-only buttons; set `aria-label`. |
+
+## Loading
+
+<Example path="button/loading" />
+
+Returning a `Promise` from `onClick` enables loading automatically until it settles — preserving width, setting `aria-busy="true"` and blocking repeat clicks. An explicit `loading` prop overrides it:
+
+```tsx
+<Button.Root loading={save.isPending} onClick={() => save.mutate()} variant="primary">
+  Save
+</Button.Root>
+```
+
+## Composition
+
+### Icon and shortcut
+
+Tabler icons inherit size automatically; [Kbd](/docs/deft/components/kbd) adapts its contrast inside `default`, `field` and `primary`.
+
+```tsx
+import { Button, Kbd } from "@openperf/deft";
+import { IconPlus } from "@tabler/icons-react";
+
+<Button.Root variant="primary">
+  <IconPlus />
+  New rule
+  <Kbd.Root>N</Kbd.Root>
+</Button.Root>;
+```
+
+### Router link and triggers
+
+Pass a link to `render` (`type` is omitted automatically), or pass `<Button.Root />` into a Base UI trigger's `render` prop:
+
+```tsx
+<Button.Root render={<Link to="/settings" />} variant="ghost">
+  Settings
+</Button.Root>
+
+<Dialog.Trigger render={<Button.Root variant="primary" />}>
+  Create webhook
+</Dialog.Trigger>
+```
+
+## API
+
+<TypeTable
+  type={{
+    variant: {
+      type: '"default" | "field" | "primary" | "danger" | "ghost"',
+      default: '"default"',
+    },
+    size: {
+      type: '"inline" | "xs" | "sm" | "md"',
+      default: '"md"',
+    },
+    shape: {
+      type: '"rect" | "pill" | "square"',
+      default: '"rect"',
+    },
+    loading: {
+      type: "boolean",
+      description: "Overrides automatic promise loading.",
+    },
+    onClick: {
+      type: "(event: MouseEvent<HTMLButtonElement>) => unknown",
+      description: "Returning a Promise activates loading until settled.",
+    },
+    type: {
+      type: '"button" | "submit" | "reset"',
+      default: '"button"',
+      description: "Omitted when render is passed.",
+    },
+    render: {
+      type: "ReactElement | ((props, state) => ReactElement)",
+      description: "Replaces the underlying <button> element.",
+    },
+  }}
+/>

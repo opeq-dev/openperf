@@ -1,0 +1,134 @@
+---
+title: Load tests
+description: Send OTLP traces, logs and errors to api-ingest with k6 and check that every accepted row is stored, or read the dashboard API at a constant rate.
+---
+
+```sh
+bun run test:load steady --rate 50 --duration 30
+```
+
+The run needs [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) on the `PATH`.
+
+## What a run does
+
+1. Builds the production images of `api`, `api-ingest` and `worker-errors` and starts them with their stores, as the `openperf-load` compose project in `tools/load/compose.yaml`, on ports `15000`–`15432`.
+2. Inserts a project and takes its ingest key.
+3. Runs `tools/load/src/k6/ingest.ts`: two open-model scenarios, traces and logs, each at the given rate, and a third for errors when `--errors` is set. Every request is OTLP JSON with gzip, a fresh trace id and the run id in a resource attribute.
+4. Polls `/healthz` of `api-ingest` and `worker-errors` for the queue depth and lag, then waits until ClickHouse holds every accepted row of the run, for up to 60 seconds.
+5. Prints a table, writes it with the raw numbers and the service logs to `tools/load/.artifacts`, and removes the stack.
+
+## Scenarios
+
+| Scenario | Does                                                                                     | Exit code                 |
+| -------- | ---------------------------------------------------------------------------------------- | ------------------------- |
+| `steady` | Holds `--rate` for `--duration` seconds.                                                 | `1` on any problem.       |
+| `ramp`   | Doubles the rate from `--rate` up to `--max-rate`, stopping at the first problem step.   | `0`: it is a measurement. |
+| `api`    | Opens dashboard pages at `--rate` for `--duration` seconds. See [API reads](#api-reads). | `1` on any problem.       |
+
+## Options
+
+| Option       | Default | Meaning                                                              |
+| ------------ | ------- | -------------------------------------------------------------------- |
+| `--rate`     | `50`    | Requests per second for each signal, or pages per second.            |
+| `--max-rate` | `800`   | Highest rate a ramp may reach.                                       |
+| `--duration` | `30`    | Seconds per step.                                                    |
+| `--batch`    | `10`    | Spans per traces request and records per logs or errors request.     |
+| `--errors`   | `0`     | Error requests per second. A ramp doubles it together with `--rate`. |
+
+## Problems
+
+A step has a problem when any of these happens:
+
+- A request fails, or the service sheds one with `429` or `503`.
+- k6 drops an iteration.
+- The lag of the ingest queue or of the error intake passes 5 seconds.
+- A row is missing after the wait, or a row is stored twice.
+
+## Reading the numbers
+
+- The stack turns off the request and byte limits of `api-ingest`, so a ramp reaches the queue and the drainer, not the limiter. Body deduplication stays on: a k6 script that replays one body gets `200` for every request while only the first is stored.
+- k6 and the stack share the machine. Compare runs only on the same runner or laptop; the numbers are not the capacity of the service.
+- The request and byte limits are per project and per address: see `apps/web-corpsite/content/self-hosting/configuration.mdx`.
+
+## Errors
+
+```sh
+bun run test:load steady --rate 50 --errors 20
+```
+
+- An error request is a logs request whose records have the severity `ERROR` and `exception.type`, `exception.message` and an `exception.stacktrace` of 21 V8 frames.
+- The records take 50 kinds in turn, which differ in type, message and top frames, so a run fills 50 error groups.
+- Every record has its own trace id. Error deduplication keeps one error per trace and fingerprint, so none is dropped.
+- A record is stored twice: as a row of `logs` and, once `worker-errors` grouped it, as a row of `error_events`. The run counts both, and `Logs/s` includes the error records.
+
+## Browser-like requests
+
+```sh
+bun run test:load steady --rate 200 --errors 10 --batch 1
+```
+
+A browser SDK sends one to three rows per request. With `--batch 1` the cost of a request outweighs the cost of a row: authentication, the limiters, deduplication and the Redis round trips.
+
+## API reads
+
+```sh
+bun run test:load api --rate 20 --duration 30
+```
+
+The run starts the same stack, then:
+
+1. Seeds the project with [the seeder](/docs/development/seeder): 7 days at volume 3.
+2. Signs a user in through `/api/auth` and adds it to the project's organization. These endpoints take a session, not an API token.
+3. Sends one trace of 5,000 spans, the most the API returns, through `api-ingest` and waits until it is stored.
+4. Runs `tools/load/src/k6/api.ts`. Its `setup()` finds the project by the ingest key, then error groups, traces and the large trace through the list endpoints. Every iteration opens one page and sends its requests together.
+5. Prints the latency of every endpoint.
+
+| Page        | Share | Requests                                                                           |
+| ----------- | ----- | ---------------------------------------------------------------------------------- |
+| Errors      | 5/20  | `/errors`, `/errors/series`                                                        |
+| Error       | 4/20  | `/errors/:id`, `/errors/:id/occurrence`, `/errors/:id/stats`, `/errors/:id/series` |
+| Traces      | 4/20  | `/traces`                                                                          |
+| Trace       | 2/20  | `/traces/:traceId` of a listed trace                                               |
+| Large trace | 1/20  | `/traces/:traceId` of the 5,000-span trace                                         |
+| Logs        | 2/20  | `/logs`                                                                            |
+| Backend     | 2/20  | `/performance/backend/overview`                                                    |
+
+The run has a problem when an answer is not `200` or k6 drops an iteration. `429` is counted apart, as limited.
+
+- A page asks for 1 hour, 24 hours or 7 days. Half of the windows end now, so the read cache answers after the first request. The rest are moved back by up to a day and reach ClickHouse.
+- The stack turns off the rate limit of `api` with `RATE_LIMIT_ENABLED=false`.
+- The stack leaves out `config/clickhouse/local/users.d/openperf-limits.xml`, which allows 600 selects a minute and 16 queries at once.
+
+## Against running services
+
+In a worktree, where `docker compose` must not run, point the test at the dev services instead of starting a stack:
+
+| Variable                   | Value                                                               |
+| -------------------------- | ------------------------------------------------------------------- |
+| `LOAD_INGEST_URL`          | Origin of `api-ingest`. Its `/healthz` must trust the caller.       |
+| `LOAD_PROJECT_KEY`         | Ingest key of a project.                                            |
+| `LOAD_CLICKHOUSE_URL`      | ClickHouse HTTP origin.                                             |
+| `LOAD_CLICKHOUSE_DATABASE` | Database the service writes to.                                     |
+| `LOAD_CLICKHOUSE_USER`     | ClickHouse user.                                                    |
+| `LOAD_CLICKHOUSE_PASSWORD` | Its password.                                                       |
+| `LOAD_WORKER_ERRORS_URL`   | Origin of `worker-errors`. Optional: adds its intake to the report. |
+
+The first six are required once `LOAD_INGEST_URL` is set. The limits of that service apply: by default 10,000 requests a minute per project. With `--errors`, `worker-errors` must run, or the error rows are never stored.
+
+The `api` scenario also needs:
+
+| Variable               | Value                                                                |
+| ---------------------- | -------------------------------------------------------------------- |
+| `LOAD_API_URL`         | Origin of `api`.                                                     |
+| `LOAD_API_COOKIE`      | `Cookie` header of a signed-in member of the project's organization. |
+| `LOAD_ORGANIZATION_ID` | Id of that organization.                                             |
+
+- The run doesn't seed a running service. Seed the organization of the `LOAD_PROJECT_KEY` project first: `bun run seed --organization <id|slug>`.
+- The API allows 1,000 requests a second per address. Set `RATE_LIMIT_ENABLED=false` or raise `RATE_LIMIT_MAX` to go past it.
+- The local ClickHouse allows 600 selects a minute. Past it the API answers `500`, so keep `--rate` near 3.
+
+## CI
+
+`.github/workflows/load.yml` runs by hand from the Actions tab with the scenario and the options above. The table and the runner's CPU go to the run summary; the reports and service logs are uploaded as `load-results-<scenario>`.
+
+The scenario `all` runs `steady`, `ramp` and `api` as three jobs, each with its own stack on its own runner and the same options: `--rate` is requests per second in the first two and pages per second in `api`. A failed job doesn't stop the others.

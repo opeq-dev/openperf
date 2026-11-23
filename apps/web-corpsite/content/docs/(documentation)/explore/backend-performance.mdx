@@ -1,0 +1,82 @@
+---
+title: Backend performance
+description: Latency, failure rate, Apdex and throughput of server transactions, queries and outbound calls.
+icon: chart
+---
+
+**Performance → Backend** shows how fast your server transactions run, how often they fail and where their time goes. The **Project** filter lists your Node.js and Bun projects.
+
+<Screenshot
+  name="performance-backend"
+  alt="Backend overview with latency, failure rate, Apdex and throughput cards, Needs attention and Where server time goes"
+/>
+
+## Overview metrics
+
+| Metric           | How it is computed                                                                                                                 |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Latency p95**  | 95th percentile of transaction duration                                                                                            |
+| **Failure rate** | Share of transactions that ended with the error status                                                                             |
+| **Apdex**        | (satisfied + tolerating / 2) / all transactions. Satisfied: no error and up to 500 ms. Tolerating: no error and from 500 ms to 2 s |
+| **Throughput**   | Transactions per minute, shown as rpm                                                                                              |
+
+Each card compares the selected time range with the period of the same length right before it and gets a label.
+
+| Label        | When                                                                   |
+| ------------ | ---------------------------------------------------------------------- |
+| **Critical** | 1.5 times worse than before, failure rate above 1%, or Apdex below 0.7 |
+| **Degraded** | 1.05 times worse than before, or Apdex below 0.85                      |
+| **Improved** | 1.05 times better than before                                          |
+| **Normal**   | Everything else. **Throughput** is always **Normal**                   |
+
+## Needs attention
+
+This block lists up to five endpoints that changed against the previous period. An endpoint is compared when it has at least 20 calls in both periods.
+
+| Change      | Rule                                                         |
+| ----------- | ------------------------------------------------------------ |
+| **Failing** | Failure rate above 1% and at least 1 percentage point higher |
+| **Slower**  | p95 at least 1.25 times higher, by 20 ms or more             |
+| **Faster**  | p95 at least 1.25 times lower, by 20 ms or more              |
+
+## Where server time goes
+
+This block splits the time of the spans inside server transactions by span operation: the four largest operations and **Other**. The columns give the total **Time**, the change of the share against the previous period and the **Share of time**.
+
+Three more tables follow, each with the top five rows by total time and a **View all** link: **Biggest share of server time**, **Slowest database queries** and **Slowest outbound services**.
+
+## Transactions
+
+**Backend → Transactions** lists every endpoint with **Throughput**, the **p50 – p99** range, **p95** and **Failed**. Sort by **Endpoint**, **Throughput**, **p95** or **Failed**, and search with `transaction:`.
+
+<Screenshot
+  name="performance-transactions"
+  alt="Transactions list with throughput, latency range, p95 and failure rate for each endpoint"
+/>
+
+An endpoint page has **Latency p95**, **Throughput** and **Failure rate** cards (click one to open its chart), then **Where time goes**, **Queries and calls** and up to ten **Slowest traces**. **More actions → Create alert** opens a new [alert rule](/docs/respond/alerts).
+
+## Queries
+
+**Backend → Queries** groups database spans by statement.
+
+<Screenshot
+  name="performance-queries"
+  alt="Queries list with calls per transaction, average and p95 time, and N+1 badges"
+/>
+
+| Column           | Shows                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| **Throughput**   | Calls per minute                                                                     |
+| **Per call**     | Average number of runs per transaction. At 5 or more the query gets an **N+1** badge |
+| **Avg**, **p95** | Average and 95th percentile duration                                                 |
+| **Failed**       | Share of failed calls                                                                |
+| **Time spent**   | Share of the total query time                                                        |
+
+Search with `statement:`. A query page shows the statement, the endpoints it was **Found in** and **Samples** that open the trace.
+
+## Outbound
+
+**Backend → Outbound** groups outgoing HTTP calls by domain, with the same columns and a **5xx** share instead of **Per call**. Search with `domain:`. A domain page adds the called **Endpoints** and the shares of 4xx and 5xx responses.
+
+Both lists open sorted by **Time spent**. The search fields are listed in [Query syntax](/docs/reference/query-syntax).

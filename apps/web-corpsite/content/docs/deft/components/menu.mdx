@@ -1,0 +1,157 @@
+---
+title: Menu
+description: Action menu with icons, descriptions, checkbox and radio items, submenus and a danger tone.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/menu
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/menu
+---
+
+<Example path="menu/basic" />
+
+```tsx
+import { Button, Menu } from "@openperf/deft";
+
+<Menu.Root>
+  <Menu.Trigger render={<Button.Root />}>Project</Menu.Trigger>
+  <Menu.Content>
+    <Menu.Item>Rename</Menu.Item>
+    <Menu.Item tone="danger">Delete</Menu.Item>
+  </Menu.Content>
+</Menu.Root>;
+```
+
+## When to use
+
+| Need                                                     | Component                                  |
+| -------------------------------------------------------- | ------------------------------------------ |
+| Run a command, or flip a setting that applies right away | **Menu**                                   |
+| Pick a value for a form                                  | [Select](/docs/deft/components/select)     |
+| Pick a value from a list that needs a search field       | [Combobox](/docs/deft/components/combobox) |
+| Free-form content in a popup                             | [Popover](/docs/deft/components/popover)   |
+
+## Anatomy
+
+```tsx
+<Menu.Root>
+  <Menu.Trigger /> {/* unstyled — pass a Button through render */}
+  <Menu.Content>
+    {/* portal, positioner and popup in one part */}
+    <Menu.Group>
+      <Menu.GroupLabel />
+      <Menu.Item />
+      <Menu.CheckboxItem />
+    </Menu.Group>
+    <Menu.Separator />
+    <Menu.RadioGroup>
+      <Menu.RadioItem />
+    </Menu.RadioGroup>
+    <Menu.SubmenuRoot>
+      <Menu.SubmenuTrigger />
+      <Menu.Content /> {/* the submenu popup */}
+    </Menu.SubmenuRoot>
+    <Menu.Footer /> {/* row at the bottom, children spread to both ends */}
+  </Menu.Content>
+</Menu.Root>
+```
+
+Set `aria-label` on an icon-only trigger. Every other Base UI `Menu` export is available on `Menu` unchanged and unstyled.
+
+## Item content
+
+<Example path="menu/itemContent" />
+
+A Tabler icon placed before the label is sized to `14px` and tinted by the item.
+
+| Part                  | Content props                             | Right edge                | Click closes the menu |
+| --------------------- | ----------------------------------------- | ------------------------- | --------------------- |
+| `Menu.Item`           | `description`, `trailing`, `size`, `tone` | `trailing`                | Yes                   |
+| `Menu.CheckboxItem`   | `description`, `trailing`, `size`         | `trailing`                | No                    |
+| `Menu.RadioItem`      | `description`, `size`                     | Check mark while selected | No                    |
+| `Menu.SubmenuTrigger` | `description`                             | Chevron                   | No, opens the submenu |
+
+## Radio groups
+
+<Example path="menu/radioGroups" />
+
+`Menu.RadioGroup` holds one value (`value`, `defaultValue`, `onValueChange`). Put a `Menu.GroupLabel` inside the group to name it.
+
+## Composition
+
+### Links and dialogs
+
+Pass a router link to `render` on `Menu.Item` to navigate, or `Dialog.Trigger` to open a [Dialog](/docs/deft/components/dialog) or a [Confirm dialog](/docs/deft/composed/dialog-confirm).
+
+### Detached trigger
+
+When the trigger lives in another component, create a handle with `Menu.createHandle()` and pass it as `handle` to both `Menu.Root` and `Menu.Trigger`. Type the handle with `MenuHandle<Payload>`.
+
+## API
+
+### Menu.Root
+
+<TypeTable
+  type={{
+    modal: {
+      type: "boolean",
+      default: "true",
+      description:
+        "While open, the page does not scroll and elements outside ignore the pointer. Pass false to keep the page interactive, for example in list rows.",
+    },
+    handle: {
+      type: "MenuHandle<Payload>",
+      description: "Connects the menu to a detached Menu.Trigger.",
+    },
+  }}
+/>
+
+### Menu.Content
+
+The popup is at least `160px` wide. Set a fixed width through `className`.
+
+<TypeTable
+  type={{
+    align: { type: '"start" | "center" | "end"', default: '"start"' },
+    side: {
+      type: '"top" | "bottom" | "left" | "right" | "inline-end" | "inline-start"',
+      description: "Defaults to bottom for a menu and inline-end for a submenu.",
+    },
+    sideOffset: {
+      type: "number | OffsetFunction",
+      default: "4",
+      description: "Distance between the trigger and the popup, in pixels.",
+    },
+  }}
+/>
+
+### Menu.Item
+
+<TypeTable
+  type={{
+    description: { type: "ReactNode", description: "Muted second line under the label." },
+    trailing: {
+      type: "ReactNode",
+      description: "Content at the right edge, such as a count or a shortcut.",
+    },
+    size: {
+      type: '"sm" | "md"',
+      default: '"md"',
+      description: "Minimum height: 26px or 28px.",
+    },
+    tone: {
+      type: '"default" | "danger"',
+      default: '"default"',
+      description: "danger colors the label and the icon.",
+    },
+    closeOnClick: { type: "boolean", default: "true" },
+    render: {
+      type: "ReactElement | ((props, state) => ReactElement)",
+      description: "Replaces the underlying <div>.",
+    },
+  }}
+/>
+
+### Menu.CheckboxItem, Menu.RadioItem & Menu.SubmenuTrigger
+
+Each takes the content props listed under Item content, plus its Base UI props: `checked`, `defaultChecked` and `onCheckedChange` on `Menu.CheckboxItem`, a required `value` on `Menu.RadioItem`.

@@ -1,0 +1,140 @@
+---
+title: Toast
+description: Transient corner notification raised from anywhere in the code through a shared toastManager.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/toast
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/toast
+---
+
+<Example path="toast/basic" />
+
+```tsx
+import { Toast, toastManager } from "@openperf/deft";
+
+<Toast.Provider>{children}</Toast.Provider>;
+
+toastManager.add({ title: "Project created", description: "Checkout" });
+```
+
+Mount `Toast.Provider` once with the [root providers](/docs/deft/usage#mount-root-providers), inside the Lingui `I18nProvider` that the close button label needs. It renders the toast list itself. `toastManager` is a plain module export, not a hook, so it also works outside React.
+
+## When to use
+
+| Need                                                        | Component                                                                                      |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Confirm that an action finished or failed, without blocking | **Toast**                                                                                      |
+| Message that stays next to the content it is about          | [Callout](/docs/deft/components/callout)                                                       |
+| A decision the user has to make                             | [Dialog](/docs/deft/components/dialog) or [Confirm dialog](/docs/deft/composed/dialog-confirm) |
+
+## Types
+
+`type` picks the icon:
+
+| `type`        | Icon                                     |
+| ------------- | ---------------------------------------- |
+| not set       | Success check                            |
+| `"danger"`    | Alert circle                             |
+| `"warning"`   | Alert triangle                           |
+| `"loading"`   | [Spinner](/docs/deft/components/spinner) |
+| anything else | No icon                                  |
+
+```ts
+toastManager.add({
+  id: "project-save-error",
+  title: "Could not save the project",
+  description: "The name is already taken.",
+  type: "danger",
+});
+```
+
+Adding a toast with an `id` that is already on screen updates that toast and restarts its timer. Give repeated messages, such as error toasts, a stable `id` so they do not stack up copies.
+
+## Lifetime and stacking
+
+A toast closes after 5 seconds unless `timeout` is set. A `loading` toast stays until it is updated or closed.
+
+Toasts sit in the bottom right corner, `360px` wide at most. At most three are visible: older ones collapse behind the newest, and the stack expands on hover or focus. A swipe right or down dismisses a toast, and F6 moves focus to the toasts and pauses their timers.
+
+## Action
+
+`actionProps` adds one button after the text:
+
+```ts
+toastManager.add({
+  title: "Issue created",
+  actionProps: { children: "Open", onClick: openIssue },
+});
+```
+
+## API
+
+`Toast` also re-exports the Base UI parts of a single toast (`Toast.Root`, `Toast.Title`, `Toast.Close` and the rest), `Toast.useToastManager` and `Toast.createToastManager` unchanged. The provider already renders the parts.
+
+### Toast.Provider
+
+`toastManager` cannot be passed: the provider always uses the shared one.
+
+<TypeTable
+  type={{
+    timeout: {
+      type: "number",
+      default: "5000",
+      description: "Default lifetime of a toast in milliseconds.",
+    },
+    limit: {
+      type: "number",
+      default: "3",
+      description: "Number of toasts visible at once.",
+    },
+  }}
+/>
+
+### toastManager
+
+| Method                      | Description                                                      |
+| --------------------------- | ---------------------------------------------------------------- |
+| `add(options)`              | Shows a toast and returns its id.                                |
+| `update(id, options)`       | Changes a toast that is on screen.                               |
+| `close(id)`                 | Closes one toast, or all of them when called without an id.      |
+| `promise(promise, options)` | Shows a `loading` toast and updates it when the promise settles. |
+
+`promise` marks the settled states with the types `success` and `error`. Neither has an icon, so the toast loses the spinner and shows only text.
+
+Options of `add`:
+
+<TypeTable
+  type={{
+    title: {
+      type: "ReactNode",
+      description: "First line, in medium weight.",
+    },
+    description: {
+      type: "ReactNode",
+      description: "Second line, in muted text.",
+    },
+    type: {
+      type: "string",
+      description: "Picks the icon.",
+    },
+    timeout: {
+      type: "number",
+      description:
+        "Lifetime in milliseconds. 0 keeps the toast until it is closed. Defaults to the provider timeout.",
+    },
+    actionProps: {
+      type: 'ComponentPropsWithoutRef<"button">',
+      description: "Adds an action button with these props. Pass children and onClick.",
+    },
+    id: {
+      type: "string",
+      description: "Identifier to update or close the toast later. Generated when left out.",
+    },
+    priority: {
+      type: '"low" | "high"',
+      default: '"low"',
+      description: "high announces the toast to screen readers as an alert.",
+    },
+  }}
+/>

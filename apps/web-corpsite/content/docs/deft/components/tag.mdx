@@ -1,0 +1,48 @@
+---
+title: Tag
+description: Neutral, read-only label for one value from the data, with an optional muted key.
+links:
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/tag
+---
+
+<Example path="tag/basic" />
+
+```tsx
+import { Tag } from "@openperf/deft";
+
+<Tag.Root label="browser">Chrome 126</Tag.Root>;
+```
+
+## When to use
+
+| Need                                              | Component                                    |
+| ------------------------------------------------- | -------------------------------------------- |
+| A value from the data, optionally with its key    | **Tag**                                      |
+| Live status of an item                            | [Dot](/docs/deft/components/dot)             |
+| Fixed flag such as "Demo" or "Expired"            | [Badge](/docs/deft/components/badge)         |
+| Option the user switches on and off               | [Chip](/docs/deft/components/chip)           |
+| Long list of attributes with full keys and values | [Key value](/docs/deft/components/key-value) |
+
+## Content and overflow
+
+A tag is `22px` high and has no tones or pressed state. Tabler icons inside it are sized to `12px`, so the value can start with an icon.
+
+The value stays on one line. A tag never grows wider than its container, and a value that does not fit is clipped. To end it with an ellipsis, wrap the text in an element with the `truncate` class:
+
+```tsx
+<Tag.Root label="transaction">
+  <span className="truncate">GET /api/projects/:id</span>
+</Tag.Root>
+```
+
+## API
+
+<TypeTable
+  type={{
+    label: {
+      type: "ReactNode",
+      description: "Muted key shown before the value. Omit to show the value alone.",
+    },
+  }}
+/>

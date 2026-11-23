@@ -1,0 +1,67 @@
+---
+title: Action bar
+description: Floating bar with a selection count, bulk actions and a clear button for the selected rows of a list.
+links:
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/action-bar
+---
+
+<Example path="action-bar/basic" />
+
+```tsx
+import { ActionBar, Button } from "@openperf/deft";
+
+<ActionBar count={selected.size} onClear={clear}>
+  <Button.Root onClick={resolve} shape="pill" size="sm" variant="primary">
+    Resolve
+  </Button.Root>
+</ActionBar>;
+```
+
+## When to use
+
+| Need                                                                                                                    | Component                                      |
+| ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Actions on every selected row of a [Table](/docs/deft/components/table) or [Data table](/docs/deft/composed/data-table) | **Action bar**                                 |
+| Actions that are always available, with or without a selection                                                          | [Toolbar](/docs/deft/components/toolbar)       |
+| Actions on a single row                                                                                                 | [Menu](/docs/deft/components/menu) in that row |
+
+## Placement
+
+`ActionBar` is a single component with no `ActionBar.Root`. Render it after the list, inside the same scrolling container: it sticks `20px` above the bottom edge and centers itself.
+
+Keep one main action visible as a small `primary` pill [Button](/docs/deft/components/button) and put the rest in a [Menu](/docs/deft/components/menu) that opens upward with `side="top"`.
+
+## Visibility
+
+The bar renders nothing while `count` is `0`. When `count` drops to `0`, it keeps the last count and children on screen until the exit transition ends, then unmounts.
+
+While rows are selected, `Escape` calls `onClear` from anywhere on the page, unless another handler already called `preventDefault` on the key event.
+
+## API
+
+The count and both labels are Lingui messages, so the bar must render inside the [root providers](/docs/deft/usage#mount-root-providers).
+
+<TypeTable
+  type={{
+    count: {
+      type: "number",
+      required: true,
+      description: "Number of selected rows. The bar is hidden while it is 0.",
+    },
+    onClear: {
+      type: "() => void",
+      required: true,
+      description: "Called by the clear button and by Escape.",
+    },
+    children: {
+      type: "ReactNode",
+      description: "Actions shown between the count and the clear button.",
+    },
+    "aria-label": {
+      type: "string",
+      default: '"Bulk actions"',
+      description: "Name of the toolbar. The default is translated.",
+    },
+  }}
+/>

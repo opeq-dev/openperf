@@ -68,6 +68,12 @@ export {
 export { Metric, type MetricCardProps, type MetricTabProps } from "./metric";
 export { OtpInput, type OtpInputProps } from "./otp-input";
 export { Panel, type PanelProps } from "./panel";
+export {
+  buildParticleFigure,
+  type ParticleFigure,
+  Particles,
+  type ParticlesRootProps,
+} from "./particles";
 export { Popover, type PopoverContentProps } from "./popover";
 export {
   Property,

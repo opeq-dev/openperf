@@ -13,6 +13,7 @@ export {
   Breadcrumb,
   type BreadcrumbItemProps,
   type BreadcrumbRootProps,
+  buildParticleFigure,
   Button,
   type ButtonProps,
   Callout,
@@ -91,6 +92,9 @@ export {
   type OtpInputProps,
   Panel,
   type PanelProps,
+  type ParticleFigure,
+  Particles,
+  type ParticlesRootProps,
   partsRampClassNames,
   Popover,
   type PopoverContentProps,
@@ -171,6 +175,7 @@ export {
 } from "./composed";
 export { useCopy } from "./hooks";
 export { type LineCurve } from "./libs/line";
+export { PortalContainerContext } from "./libs/overlay";
 export {
   type Accent,
   accentIds,

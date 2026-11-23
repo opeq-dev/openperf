@@ -1,0 +1,12 @@
+{
+  "title": "Development",
+  "root": true,
+  "pages": [
+    "---Getting started---",
+    "...(start)",
+    "---Conventions---",
+    "...(conventions)",
+    "---App conventions---",
+    "...(apps)"
+  ]
+}

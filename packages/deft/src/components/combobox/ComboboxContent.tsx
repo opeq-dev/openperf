@@ -1,6 +1,11 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
+import { use } from "react";
 
-import { overlayPopupClassName, overlayPositionerClassName } from "../../libs/overlay";
+import {
+  overlayPopupClassName,
+  overlayPositionerClassName,
+  PortalContainerContext,
+} from "../../libs/overlay";
 import { cn, mergeClassName } from "../../libs/tailwind";
 
 export interface ComboboxContentProps extends BaseCombobox.Popup.Props {
@@ -8,7 +13,7 @@ export interface ComboboxContentProps extends BaseCombobox.Popup.Props {
 }
 
 export const ComboboxContent = ({ align = "start", className, ...props }: ComboboxContentProps) => (
-  <BaseCombobox.Portal>
+  <BaseCombobox.Portal container={use(PortalContainerContext)}>
     <BaseCombobox.Positioner align={align} className={overlayPositionerClassName} sideOffset={4}>
       <BaseCombobox.Popup
         {...props}

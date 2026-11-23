@@ -1,0 +1,87 @@
+---
+title: CLI
+description: Create releases and upload source maps with the openperf command.
+icon: terminal
+---
+
+The `openperf` CLI ships with `@openperf/sdk` and runs on Node.js 22.15 or later. Use it in CI to register releases and upload browser source maps.
+
+```bash
+npx openperf releases create [--ref <commit>]
+npx openperf sourcemaps upload <directory> [--url-prefix <prefix>]
+```
+
+## Configuration
+
+Every command needs four values. Pass them as environment variables (recommended in CI) or override any of them with a flag:
+
+| Flag                  | Environment variable  | Description                                                               |
+| --------------------- | --------------------- | ------------------------------------------------------------------------- |
+| `--url <url>`         | `OPENPERF_URL`        | Base URL of your OpenPerf API (e.g. `https://api.example.com`).           |
+| `--token <token>`     | `OPENPERF_AUTH_TOKEN` | Write-scoped [API token](/docs/automate/api-tokens) starting with `opt_`. |
+| `--project <id>`      | `OPENPERF_PROJECT`    | Project ID (the last segment of the project settings URL).                |
+| `--release <version>` | `OPENPERF_RELEASE`    | Release version. Up to 200 characters, no spaces or slashes.              |
+
+## Commands
+
+### `openperf releases create`
+
+Creates the release if it doesn't exist yet and links the project to it.
+
+```bash
+npx openperf releases create --ref "$(git rev-parse HEAD)"
+```
+
+<TypeTable
+  type={{
+    "--ref <commit>": {
+      type: "string",
+      description: "Commit SHA or ref the release was built from (up to 255 characters).",
+    },
+  }}
+/>
+
+- Idempotent: re-running keeps the release and updates its commit when `--ref` is provided.
+- Run once per project with the same `--release` to group multiple projects under one release.
+- Emits the `release.created` [webhook event](/docs/reference/webhook-events) the first time a project is attached.
+
+### `openperf sourcemaps upload`
+
+Scans a directory recursively and uploads every `.map` file for the release.
+
+```bash
+npx openperf sourcemaps upload dist --url-prefix "~/static"
+```
+
+<TypeTable
+  type={{
+    "<directory>": {
+      type: "path",
+      required: true,
+      description: "Build output directory to scan recursively. node_modules is skipped.",
+    },
+    "--url-prefix <prefix>": {
+      type: "string",
+      default: "~/",
+      description: "Public URL prefix where built files are served from. ~ matches any host.",
+    },
+  }}
+/>
+
+- Relative paths (without `.map`) are appended to the prefix: `assets/app.js.map` matches `~/assets/app.js`.
+- Re-uploading replaces the previous map for the same release.
+- Uploads are batched up to 500 files / 500 MB per request. Files over 50 MB are skipped and cause exit code `1`.
+
+## Global flags & exit codes
+
+- `-h`, `--help` — prints usage and exits `0`.
+- `-v`, `--version` — prints the installed `@openperf/sdk` version and exits `0`.
+- Exits `0` on success; exits `1` on missing/invalid settings, empty directory, skipped oversized map, or API error (`Error: <message>` on stderr).
+
+### Common API errors
+
+- `API_TOKEN_INVALID` — token is wrong, revoked or expired.
+- `API_TOKEN_NOT_ALLOWED` — token is read-only and cannot write.
+- `PROJECT_OUTSIDE_ORGANIZATION` — project ID does not belong to the token's organization.
+- `RELEASE_VERSION_CONFLICT` — version already belongs to another release.
+- `SOURCE_MAP_INVALID` — uploaded `.map` file is not a valid source map.

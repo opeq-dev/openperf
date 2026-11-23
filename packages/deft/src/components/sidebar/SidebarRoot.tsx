@@ -3,6 +3,7 @@ import { useMediaQuery } from "@base-ui/react/unstable-use-media-query";
 import { useLingui } from "@lingui/react/macro";
 import { type HTMLAttributes, use, useEffect } from "react";
 
+import { PortalContainerContext } from "../../libs/overlay";
 import { cn } from "../../libs/tailwind";
 import { SidebarContext } from "./SidebarContext";
 
@@ -34,7 +35,7 @@ export const SidebarRoot = ({ children, className, ...props }: HTMLAttributes<HT
         {children}
       </aside>
       <BaseDialog.Root onOpenChange={setOpen} open={open}>
-        <BaseDialog.Portal>
+        <BaseDialog.Portal container={use(PortalContainerContext)}>
           <BaseDialog.Backdrop
             className={cn(
               "fixed inset-0 z-40 bg-scrim transition-opacity duration-200",

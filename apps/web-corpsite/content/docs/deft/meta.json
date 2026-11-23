@@ -1,0 +1,15 @@
+{
+  "title": "Deft UI",
+  "root": true,
+  "pages": [
+    "index",
+    "usage",
+    "---Foundations---",
+    "...foundations",
+    "...components",
+    "---Composed---",
+    "...composed",
+    "---Hooks---",
+    "...hooks"
+  ]
+}

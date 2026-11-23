@@ -1,0 +1,204 @@
+---
+title: MCP tools
+description: Every tool of the OpenPerf MCP server, with its parameters and what it returns.
+icon: bot
+---
+
+The [MCP server](/docs/automate/mcp-server) registers up to eleven tools, all scoped to one organization.
+
+| Tool                                                      | Returns                                           | Changes data |
+| --------------------------------------------------------- | ------------------------------------------------- | ------------ |
+| [`list_projects`](#list_projects)                         | The projects of the organization.                 | No           |
+| [`list_error_groups`](#list_error_groups)                 | Error groups seen in a time range.                | No           |
+| [`get_error_group`](#get_error_group)                     | One error group with totals and a stack trace.    | No           |
+| [`list_error_events`](#list_error_events)                 | The occurrences of an error group.                | No           |
+| [`list_traces`](#list_traces)                             | Traces in a time range.                           | No           |
+| [`get_trace`](#get_trace)                                 | One trace with its spans, errors and logs.        | No           |
+| [`list_logs`](#list_logs)                                 | Log records in a time range.                      | No           |
+| [`list_releases`](#list_releases)                         | Releases created in a time range.                 | No           |
+| [`get_release`](#get_release)                             | One release with its health and new error groups. | No           |
+| [`update_error_group_status`](#update_error_group_status) | The updated error groups.                         | Yes          |
+| [`list_audit_events`](#list_audit_events)                 | The audit log of the organization.                | No           |
+
+## Shared behavior
+
+These rules apply to every tool that takes the parameter, except `list_audit_events`, where `from` and `to` have no defaults and no range limit.
+
+| Parameter     | Rule                                                                                                                                         |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projectIds`  | Up to 50 ids from `list_projects`. Leave it out to search every project. An id outside the organization fails the call.                      |
+| `from`, `to`  | ISO 8601 date-times. `to` defaults to now and `from` to 24 hours before `to`. `from` must precede `to`, and the range cannot exceed 90 days. |
+| `environment` | Up to 20 environment names, such as `production`.                                                                                            |
+| `cursor`      | The `nextCursor` of the previous page. `nextCursor` is `null` on the last page.                                                              |
+| `offset`      | Items to skip, from 0 to 10,000. The result has `total` with the number of matches.                                                          |
+
+Each result is one JSON object. Text values longer than 4,000 characters are cut and end with `… [truncated from N characters]`. A read result over 200 KB is refused.
+
+## list_projects
+
+Lists the projects of the organization, sorted by name. It takes no parameters.
+
+`data` holds one item per project with `id`, `name`, `slug`, `type` and `framework`.
+
+## list_error_groups
+
+Lists error groups seen in a time range, with counts, affected users and status.
+
+| Parameter     | Type       | Required | Description                                                                   |
+| ------------- | ---------- | -------- | ----------------------------------------------------------------------------- |
+| `projectIds`  | `string[]` | No       | Projects to search.                                                           |
+| `from`        | `string`   | No       | Start of the time range.                                                      |
+| `to`          | `string`   | No       | End of the time range.                                                        |
+| `message`     | `string`   | No       | Text to look for in the error type, message or culprit. Up to 500 characters. |
+| `environment` | `string[]` | No       | Only these environments.                                                      |
+| `release`     | `string[]` | No       | Release versions. Up to 20.                                                   |
+| `status`      | `string[]` | No       | Any of `unresolved`, `regressed`, `resolved`, `archived`, `ignored`.          |
+| `level`       | `string[]` | No       | Any of `warn`, `error`, `fatal`.                                              |
+| `platform`    | `string[]` | No       | Any of `server`, `browser`, `mobile`, `unknown`.                              |
+| `sort`        | `string`   | No       | `lastSeen`, `firstSeen`, `events` or `users`. Defaults to `lastSeen`.         |
+| `limit`       | `integer`  | No       | 1 to 100. Defaults to 25.                                                     |
+| `offset`      | `integer`  | No       | Defaults to 0.                                                                |
+
+`data` holds the groups and `total` the number of matches. A group has `id`, `projectId`, `fingerprint`, `type`, `message`, `culprit`, `level`, `platform`, `handled`, `status`, `statusChangedAt`, `firstSeenAt`, `lastSeenAt`, `count`, `users` and `environments`.
+
+```json
+{
+  "status": ["unresolved", "regressed"],
+  "environment": ["production"],
+  "sort": "events",
+  "limit": 10
+}
+```
+
+## get_error_group
+
+Returns one error group with its totals, environments and a sample occurrence.
+
+| Parameter | Type     | Required | Description                              |
+| --------- | -------- | -------- | ---------------------------------------- |
+| `id`      | `string` | Yes      | Error group id from `list_error_groups`. |
+
+The result has the group fields of `list_error_groups`. `sample` is one occurrence with its stack trace, or `null`.
+
+## list_error_events
+
+Lists the occurrences of an error group, newest first, with stack traces, attributes and trace ids.
+
+| Parameter | Type      | Required | Description                              |
+| --------- | --------- | -------- | ---------------------------------------- |
+| `id`      | `string`  | Yes      | Error group id from `list_error_groups`. |
+| `cursor`  | `string`  | No       | Cursor of the previous page.             |
+| `limit`   | `integer` | No       | 1 to 50. Defaults to 10.                 |
+
+`data` holds the occurrences and `nextCursor` the cursor of the next page. An occurrence has `id`, `timestamp`, `environment`, `type`, `message`, `stack`, `transaction`, `traceId`, `spanId`, `userId`, `attributes` and `resourceAttributes`, among others.
+
+## list_traces
+
+Lists traces in a time range with their root span, duration and status.
+
+| Parameter       | Type       | Required | Description                                                                  |
+| --------------- | ---------- | -------- | ---------------------------------------------------------------------------- |
+| `projectIds`    | `string[]` | No       | Projects to search.                                                          |
+| `from`          | `string`   | No       | Start of the time range.                                                     |
+| `to`            | `string`   | No       | End of the time range.                                                       |
+| `name`          | `string`   | No       | Text to look for in the transaction or root span name. Up to 500 characters. |
+| `environment`   | `string[]` | No       | Only these environments.                                                     |
+| `platform`      | `string[]` | No       | Any of `server`, `browser`, `mobile`, `unknown`.                             |
+| `minDurationMs` | `number`   | No       | Only traces that took at least this many milliseconds. 0 to 3,600,000.       |
+| `errorsOnly`    | `boolean`  | No       | Only traces with a failed span.                                              |
+| `limit`         | `integer`  | No       | 1 to 100. Defaults to 25.                                                    |
+| `cursor`        | `string`   | No       | Cursor of the previous page.                                                 |
+
+`data` holds the traces and `nextCursor` the cursor of the next page. A trace has `projectId`, `projectIds`, `traceId`, `transaction`, `rootName`, `rootOp`, `environment`, `platform`, `startTime`, `durationMs`, `status`, `spanCount` and `errorCount`.
+
+## get_trace
+
+Returns one trace with its spans, the errors raised in it and its logs.
+
+| Parameter    | Type      | Required | Description                                                   |
+| ------------ | --------- | -------- | ------------------------------------------------------------- |
+| `traceId`    | `string`  | Yes      | Trace id, up to 32 hex characters.                            |
+| `spanLimit`  | `integer` | No       | Spans to return, earliest first. 1 to 5,000. Defaults to 100. |
+| `logLimit`   | `integer` | No       | Logs to return, earliest first. 1 to 200. Defaults to 50.     |
+| `errorLimit` | `integer` | No       | Errors to return, earliest first. 1 to 500. Defaults to 20.   |
+
+The result has `traceId`, `projectIds`, `startTime`, `endTime`, `durationMs`, `spans`, `logs` and `errors`. `spanCount`, `logCount` and `errorCount` give the totals when the limits cut the lists.
+
+## list_logs
+
+Lists log records in a time range, newest first.
+
+| Parameter     | Type       | Required | Description                                                                              |
+| ------------- | ---------- | -------- | ---------------------------------------------------------------------------------------- |
+| `projectIds`  | `string[]` | No       | Projects to search.                                                                      |
+| `from`        | `string`   | No       | Start of the time range.                                                                 |
+| `to`          | `string`   | No       | End of the time range.                                                                   |
+| `message`     | `string`   | No       | Whole words to look for in the log message, matched in this order. Up to 500 characters. |
+| `environment` | `string[]` | No       | Only these environments.                                                                 |
+| `severity`    | `string[]` | No       | Any of `trace`, `debug`, `info`, `warn`, `error`, `fatal`.                               |
+| `traceId`     | `string`   | No       | Only logs written inside this trace.                                                     |
+| `cursor`      | `string`   | No       | Cursor of the previous page.                                                             |
+| `limit`       | `integer`  | No       | 1 to 200. Defaults to 50.                                                                |
+
+`data` holds the records and `nextCursor` the cursor of the next page. A record has `id`, `projectId`, `timestamp`, `severity`, `body`, `environment`, `platform`, `traceId`, `spanId`, `attributes` and `resourceAttributes`, among others.
+
+## list_releases
+
+Lists releases created in a time range, newest first.
+
+| Parameter     | Type       | Required | Description                                            |
+| ------------- | ---------- | -------- | ------------------------------------------------------ |
+| `projectIds`  | `string[]` | No       | Only releases of these projects.                       |
+| `from`        | `string`   | No       | Start of the time range.                               |
+| `to`          | `string`   | No       | End of the time range.                                 |
+| `version`     | `string`   | No       | Text to look for in the version. Up to 200 characters. |
+| `environment` | `string[]` | No       | Only releases deployed to these environments.          |
+| `limit`       | `integer`  | No       | 1 to 100. Defaults to 25.                              |
+| `offset`      | `integer`  | No       | Defaults to 0.                                         |
+
+`data` holds one item per release with `id`, `version` and `createdAt`. `total` is the number of matches.
+
+## get_release
+
+Returns one release with its health compared to the previous release and the error groups it introduced.
+
+| Parameter     | Type       | Required | Description                      |
+| ------------- | ---------- | -------- | -------------------------------- |
+| `id`          | `string`   | Yes      | Release id from `list_releases`. |
+| `environment` | `string[]` | No       | Only these environments.         |
+
+The result has `id`, `version`, `createdAt`, `health` and `newIssues`. `health.total` has a `status` of `pending`, `healthy`, `degraded` or `regressed` with the `current` and `previous` numbers, and `health.projects` has the same per project. `newIssues` holds up to 10 error groups and their `total`.
+
+## update_error_group_status
+
+Changes the status of error groups. The server lists this tool only when the token or the granted access allows changes.
+
+| Parameter | Type       | Required | Description                                                                                       |
+| --------- | ---------- | -------- | ------------------------------------------------------------------------------------------------- |
+| `ids`     | `string[]` | Yes      | 1 to 200 error group ids from `list_error_groups`.                                                |
+| `status`  | `string`   | Yes      | `unresolved` reopens a group, `resolved` marks it fixed, `ignored` mutes it, `archived` hides it. |
+
+`data` holds the updated groups and `notFoundIds` the ids that were not found. Each change is recorded in the audit log as `error_group.status_changed`.
+
+```json
+{
+  "ids": ["<error group id>"],
+  "status": "resolved"
+}
+```
+
+## list_audit_events
+
+Lists the audit log of the organization, newest first. The server lists this tool only for an organization owner who signed in.
+
+| Parameter | Type       | Required | Description                                          |
+| --------- | ---------- | -------- | ---------------------------------------------------- |
+| `from`    | `string`   | No       | Start of the time range, ISO 8601. No default.       |
+| `to`      | `string`   | No       | End of the time range, ISO 8601. No default.         |
+| `actorId` | `string`   | No       | Only entries by this user or API token id.           |
+| `action`  | `string[]` | No       | Actions such as `project.updated`.                   |
+| `source`  | `string[]` | No       | Any of `web`, `api`, `mcp`, `integration`, `system`. |
+| `cursor`  | `string`   | No       | Cursor of the previous page.                         |
+| `limit`   | `integer`  | No       | 1 to 200. Defaults to 50.                            |
+
+`data` holds the events and `nextCursor` the cursor of the next page. An event has `id`, `occurredAt`, `action`, `source`, `outcome`, `errorCode`, `actor`, `oauthClient`, `target`, `projectId`, `durationMs`, `ip`, `userAgent`, `requestId` and `details`. Events older than 90 days are not returned.

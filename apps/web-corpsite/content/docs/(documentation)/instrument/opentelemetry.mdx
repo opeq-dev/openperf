@@ -1,0 +1,143 @@
+---
+title: OpenTelemetry
+description: Send traces, logs and errors from any language to OpenPerf over OTLP.
+icon: radio-tower
+---
+
+OpenPerf accepts OTLP over HTTP, so an app in any language can send data with a standard OpenTelemetry SDK or the Collector. For the browser, Node.js and Bun, use the OpenPerf SDK from the [Quickstart](/docs) instead.
+
+## Configure the exporter
+
+Open the project under **Settings → Projects** and copy the **DSN** from the **Connection** section. In `https://opf_…@ingest.example.com`, the `opf_…` part is the project key and the rest is the ingest host.
+
+Set the standard OpenTelemetry variables before the app starts:
+
+```bash
+export OTEL_EXPORTER_OTLP_ENDPOINT="https://ingest.example.com"
+export OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer%20opf_…"
+export OTEL_EXPORTER_OTLP_PROTOCOL="http/protobuf"
+export OTEL_TRACES_EXPORTER="otlp"
+export OTEL_LOGS_EXPORTER="otlp"
+export OTEL_METRICS_EXPORTER="none"
+export OTEL_RESOURCE_ATTRIBUTES="service.version=1.4.0,deployment.environment.name=production"
+```
+
+- The exporter adds `/v1/traces` and `/v1/logs` to the endpoint. The **Endpoint** value in **Connection** already ends in `/v1`, so leave that part out here.
+- `%20` is the URL-encoded space after `Bearer`.
+- OpenPerf has no metrics endpoint, so the metrics exporter is off.
+- `service.version` becomes the [release](/docs/sdk/releases) and `deployment.environment.name` the [environment](/docs/sdk/environments).
+
+Then start the app with OpenTelemetry turned on:
+
+<Tabs items={["Python", "Java", "Go"]}>
+  <Tab value="Python">
+
+    ```bash
+    pip install opentelemetry-distro opentelemetry-exporter-otlp-proto-http
+    opentelemetry-bootstrap -a install
+
+    export OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true
+    opentelemetry-instrument python app.py
+    ```
+
+    The extra variable sends the records of the `logging` module.
+
+  </Tab>
+  <Tab value="Java">
+
+    Attach the OpenTelemetry Java agent:
+
+    ```bash
+    java -javaagent:./opentelemetry-javaagent.jar -jar app.jar
+    ```
+
+  </Tab>
+  <Tab value="Go">
+
+    The exporter reads the endpoint and headers from the variables above:
+
+    ```go
+    import (
+        "context"
+
+        "go.opentelemetry.io/otel"
+        "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
+        sdktrace "go.opentelemetry.io/otel/sdk/trace"
+    )
+
+    func setupTracing(ctx context.Context) (*sdktrace.TracerProvider, error) {
+        exporter, err := otlptracehttp.New(ctx)
+        if err != nil {
+            return nil, err
+        }
+
+        provider := sdktrace.NewTracerProvider(sdktrace.WithBatcher(exporter))
+        otel.SetTracerProvider(provider)
+
+        return provider, nil
+    }
+    ```
+
+    Call `provider.Shutdown(ctx)` before the process exits to send the last spans.
+
+  </Tab>
+</Tabs>
+
+Send a request to the app and open **Traces**.
+
+<Callout type="idea" title="Pick the Node.js type for a backend service">
+
+A project has one of three types: **JavaScript / Web**, **Node.js** or **Bun**. The **Backend** performance screens list only **Node.js** and **Bun** projects in their **Project** filter.
+
+</Callout>
+
+## Endpoints
+
+| Signal | Request                                     |
+| ------ | ------------------------------------------- |
+| Traces | `POST https://ingest.example.com/v1/traces` |
+| Logs   | `POST https://ingest.example.com/v1/logs`   |
+
+- **Body.** OTLP as `application/x-protobuf` or `application/json`, with optional `Content-Encoding: gzip`. gRPC is not accepted.
+- **Key.** Send `Authorization: Bearer opf_…`. If your exporter can't set headers, put the key in the signal URLs instead, for example `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="https://ingest.example.com/v1/traces?key=opf_…"`.
+- **Browsers.** If the project has **Allowed origins**, a request with an `Origin` header must come from one of them.
+
+## What OpenPerf does with the data
+
+### Spans
+
+OpenPerf stores every span and reads its semantic-convention attributes:
+
+- A root span, or a span of kind `SERVER` or `CONSUMER`, becomes a transaction in [Backend performance](/docs/explore/backend-performance). Its name is the HTTP method plus `http.route`, such as `GET /orders/:id`, or the span name without a route.
+- Client spans with `db.system.name` feed **Queries**, except cache systems such as Redis. Client spans with an HTTP method feed **Outbound**.
+- A span with the `ERROR` status counts as failed.
+- Literals in `db.query.text` are replaced with `?`, and values of sensitive URL query parameters with `FILTERED`.
+
+### Logs
+
+A log record keeps its body, severity, attributes and scope name. The severity comes from `severityNumber`, or from `severityText` when the number is missing. The trace and span IDs on the record link it to its trace.
+
+### Exceptions
+
+OpenPerf turns two things into an [error](/docs/explore/errors):
+
+- **A span event named `exception`.** This is what `recordException` in Java, `record_exception` in Python and `RecordError` in Go add to a span. The error gets the `error` level and links to the span and its trace.
+- **A log record with an `exception.type`, `exception.message` or `exception.stacktrace` attribute.** Its severity sets the level: `fatal`, `error`, or `warn` for anything lower. The record still shows up in **Logs**.
+
+Errors are grouped by type and the top frames of the stack trace. Set `openperf.error.fingerprint` to group them yourself. The same exception reported more than once in one trace is stored once.
+
+Stack traces are split into frames for JavaScript, Python, Ruby, Go, Java and PHP, picked by `telemetry.sdk.language`. In Go, pass `trace.WithStackTrace(true)` to `RecordError` to send one. The keys OpenPerf gives a meaning to are listed in [Attributes](/docs/reference/attributes).
+
+## Limits
+
+These are the default limits:
+
+| Limit        | Value                                                                     |
+| ------------ | ------------------------------------------------------------------------- |
+| Request body | 10 MB after decompression                                                 |
+| Requests     | 10,000 per minute for a project, and the same for one IP address          |
+| Timestamps   | Not older than 7 days and not more than 10 minutes ahead                  |
+| IDs          | A span needs a valid trace ID and span ID                                 |
+| Attributes   | 128 per span, log record or resource; values are cut at 32,768 characters |
+
+Spans and log records that break the timestamp or ID rules are dropped and counted in the `partialSuccess` field of the `200` response. A `429` or `503` response carries a `Retry-After` header in seconds. Retrying is safe: an identical body sent again within 15 minutes is not stored twice.

@@ -1,0 +1,49 @@
+---
+title: SDK
+description: Collect errors, traces, web vitals and logs from Browser, Node.js and Bun apps with @openperf/sdk.
+icon: code
+---
+
+`@openperf/sdk` is the official JavaScript and TypeScript SDK for OpenPerf. One package covers both browser apps (`@openperf/sdk/browser`) and Node.js 22.15+ / Bun services (`@openperf/sdk/node`), and includes the `openperf` CLI for releases and source maps.
+
+```npm
+npm i @openperf/sdk
+```
+
+<Tabs items={["Browser", "Node.js & Bun"]}>
+  <Tab value="Browser">
+
+    ```ts title="main.ts"
+    import { init } from "@openperf/sdk/browser";
+
+    init({ dsn: import.meta.env.VITE_OPENPERF_DSN });
+    ```
+
+  </Tab>
+  <Tab value="Node.js & Bun">
+
+    ```ts title="instrument.ts"
+    import { init } from "@openperf/sdk/node";
+
+    init({ dsn: process.env.OPENPERF_DSN });
+    ```
+
+  </Tab>
+</Tabs>
+
+Out of the box it captures unhandled errors, page loads, Web Vitals, HTTP requests, database queries, framework spans and structured logs (pino, bunyan).
+
+<Callout type="info" title="Full SDK documentation">
+
+Platform setup, custom spans, distributed tracing, sampling, releases, TypeScript API reference and CLI docs live in the dedicated **[SDK section](/docs/sdk)**.
+
+</Callout>
+
+<Cards>
+  <Card title="Open SDK docs" href="/docs/sdk" icon="code">
+    Browse all `@openperf/sdk` guides, platform setup and options.
+  </Card>
+  <Card title="SDK API" href="/docs/sdk/api" icon="terminal">
+    Every function, option and type exported by `@openperf/sdk`.
+  </Card>
+</Cards>

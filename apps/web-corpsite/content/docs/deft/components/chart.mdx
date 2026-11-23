@@ -1,0 +1,305 @@
+---
+title: Chart
+description: Composable time-series plot with columns, lines, areas, markers, ranges, thresholds and tooltips.
+links:
+  - label: d3-scale
+    href: https://d3js.org/d3-scale
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/chart
+---
+
+<Example path="chart/basic" />
+
+```tsx
+import { Chart } from "@openperf/deft";
+
+const series = [
+  { key: "a", label: "Series A", fill: "fill-chart-neutral", swatch: "bg-chart-neutral" },
+  { key: "b", label: "Series B", fill: "fill-chart-bar", swatch: "bg-chart-bar" },
+  { key: "c", label: "Series C", fill: "fill-chart-warning", swatch: "bg-chart-warning" },
+];
+
+const legend = series.map((item) => ({ className: item.swatch, key: item.key, label: item.label }));
+
+<>
+  <Chart.Legend items={legend} />
+  <Chart.Root
+    aria-label="Requests"
+    data={data}
+    formatTime={formatTime}
+    keys={series.map((item) => item.key)}
+    stacked
+  >
+    <Chart.Columns series={series.map((item) => ({ className: item.fill, key: item.key }))} />
+    <Chart.Tooltip formatTime={formatTime} series={legend} />
+  </Chart.Root>
+</>;
+```
+
+## When to use
+
+| Need                                                     | Component                                    |
+| -------------------------------------------------------- | -------------------------------------------- |
+| Time-series with axes, tooltip, markers or comparison    | **Chart**                                    |
+| Compact trend shape inside a card or table row (no axes) | [Sparkline](/docs/deft/components/sparkline) |
+| Single proportion, breakdown or percentile spread        | [Meter](/docs/deft/components/meter)         |
+| Overlapping spans on one timeline                        | [Waterfall](/docs/deft/components/waterfall) |
+
+## Anatomy
+
+```tsx
+<Chart.Legend />          {/* standalone — reads no chart context */}
+<Chart.Skeleton />        {/* drop-in placeholder matching height */}
+
+<Chart.Root>              {/* layers paint in JSX order */}
+  <Chart.Threshold />
+  <Chart.Area />          {/* or Chart.StackedArea / Chart.Columns */}
+  <Chart.Line />
+  <Chart.Marker />
+  <Chart.Range />
+  <Chart.Tooltip />       {/* keep last so it sits on top */}
+</Chart.Root>
+```
+
+Buckets are spaced evenly by index in `data`; `time` must be unique and ascending. Number formatting uses the active Lingui locale.
+
+## Layers & Examples
+
+### Lines
+
+`tail` repaints the trailing fraction (`0–1`) in the accent color; `dot` on tooltip series entries highlights the hovered point.
+
+<Example path="chart/lines" />
+
+### Period comparison
+
+Pair `Chart.Area` and `Chart.Line` for the current period with `tone="previous"` for the dashed baseline.
+
+<Example path="chart/comparison" />
+
+### Stacked area
+
+Set `stacked` on `Chart.Root` so the y scale covers the cumulative total. Series render bottom-to-top.
+
+<Example path="chart/stackedArea" />
+
+### Grouped columns
+
+Without `stacked`, `Chart.Columns` places series side by side per bucket. Use `partial` to fade an in-progress final bucket, or `getClassName` to highlight a selected one.
+
+<Example path="chart/groupedColumns" />
+
+### Markers
+
+Add top padding on `Chart.Root` when markers have labels so they don't clip above the plot.
+
+<Example path="chart/markers" />
+
+### Ranges
+
+Draws a span bar below the plot with a hover tooltip. Omit `to` to extend through the last bucket.
+
+<Example path="chart/ranges" />
+
+### Thresholds
+
+Fix `yDomain` when threshold values can exceed the data maximum so the reference line stays inside the plot.
+
+<Example path="chart/thresholds" />
+
+### Loading
+
+Match `Chart.Skeleton` `height` to `Chart.Root` to avoid layout shift.
+
+<Example path="chart/loading" />
+
+## API
+
+### Chart.Root
+
+Pass `aria-label` to name the chart. `Chart.Tooltip` supports keyboard navigation (`Tab`, arrows, `Home`/`End`, `Enter`/`Space`).
+
+<TypeTable
+  type={{
+    data: {
+      type: "ChartDatum[]",
+      required: true,
+      description: "{ time: number; [key: string]: number | null } in ascending order.",
+    },
+    keys: {
+      type: "string[]",
+      required: true,
+      description: "Data fields used to compute the y scale.",
+    },
+    height: {
+      type: "number",
+      default: "140",
+      description: "Plot height in pixels (min-height when fill is true).",
+    },
+    fill: {
+      type: "boolean",
+      default: "false",
+      description: "Expands to fill a flex parent.",
+    },
+    curve: {
+      type: '"linear" | "monotone"',
+      default: '"monotone"',
+    },
+    scale: {
+      type: '"linear" | "log"',
+      default: '"linear"',
+      description: "log requires positive values.",
+    },
+    stacked: {
+      type: "boolean",
+      default: "false",
+      description: "Scales y by the sum of keys and stacks Chart.Columns.",
+    },
+    yAxis: {
+      type: "boolean",
+      default: "true",
+    },
+    yDomain: {
+      type: "[number, number]",
+      description: "Fixed [min, max]; defaults to [0, rounded max].",
+    },
+    yTicks: {
+      type: "number[]",
+    },
+    formatTime: {
+      type: "(time: number) => ReactNode",
+      description: "Renders up to five x-axis labels; omit to hide.",
+    },
+    formatValue: {
+      type: "(value: number) => ReactNode",
+      description: "Defaults to locale compact notation.",
+    },
+  }}
+/>
+
+### Chart.Line
+
+<TypeTable
+  type={{
+    dataKey: { type: "string", required: true },
+    tone: {
+      type: '"danger" | "muted" | "previous" | "story" | "trend" | "warning"',
+      default: '"story"',
+    },
+    tail: {
+      type: "number",
+      default: "0",
+      description: "Fraction (0–1) from the end drawn in the accent color.",
+    },
+  }}
+/>
+
+### Chart.Area
+
+<TypeTable
+  type={{
+    dataKey: { type: "string", required: true },
+    tone: { type: '"danger" | "story" | "warning"', default: '"story"' },
+  }}
+/>
+
+### Chart.Columns
+
+<TypeTable
+  type={{
+    series: {
+      type: 'Omit<ChartSeries, "label">[]',
+      required: true,
+    },
+    partial: {
+      type: "boolean",
+      default: "false",
+      description: "Fades the last bucket.",
+    },
+    getClassName: {
+      type: "(index: number, key: string) => string | undefined",
+    },
+  }}
+/>
+
+### Chart.StackedArea
+
+<TypeTable
+  type={{
+    series: {
+      type: 'Omit<ChartSeries, "label">[]',
+      required: true,
+      description: "Bottom-to-top layers. Requires stacked on Chart.Root.",
+    },
+  }}
+/>
+
+### Chart.Marker
+
+<TypeTable
+  type={{
+    time: { type: "number", required: true },
+    label: { type: "ReactNode" },
+    icon: { type: "Icon", description: "Shown before label; requires label." },
+    align: {
+      type: '"center" | "start"',
+      default: '"start"',
+      description: "start places by timestamp; center snaps to the containing bucket.",
+    },
+    tone: { type: '"danger" | "story" | "warning"', default: '"story"' },
+  }}
+/>
+
+### Chart.Range
+
+<TypeTable
+  type={{
+    from: { type: "number", required: true },
+    to: { type: "number", description: "Runs to the last bucket when omitted." },
+    label: { type: "ReactNode", description: "Hover tooltip content." },
+    className: { type: "string", description: "Color class of the bar, such as bg-chart-ramp-1." },
+  }}
+/>
+
+### Chart.Threshold
+
+<TypeTable
+  type={{
+    value: { type: "number", required: true },
+    label: { type: "ReactNode" },
+    tone: { type: '"danger" | "warning"', default: '"warning"' },
+  }}
+/>
+
+### Chart.Tooltip
+
+<TypeTable
+  type={{
+    formatTime: { type: "(time: number) => ReactNode", required: true },
+    series: {
+      type: "ChartTooltipSeries[]",
+      required: true,
+      description: "ChartSeries plus optional dot, formatValue and note(datum).",
+    },
+    formatValue: { type: "(value: number) => ReactNode" },
+    onSelect: {
+      type: "(index: number) => void",
+      description: "Called on click, Enter or Space for the active bucket.",
+    },
+  }}
+/>
+
+### Chart.Legend & Chart.Skeleton
+
+<TypeTable
+  type={{
+    items: {
+      type: "ChartLegendItem[]",
+      required: true,
+      description: "Chart.Legend: ChartSeries plus optional value.",
+    },
+    height: { type: "number", default: "140", description: "Chart.Skeleton." },
+    timeLabels: { type: "boolean", default: "true", description: "Chart.Skeleton." },
+    yAxis: { type: "boolean", default: "true", description: "Chart.Skeleton." },
+  }}
+/>

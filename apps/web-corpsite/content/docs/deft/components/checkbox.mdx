@@ -1,0 +1,70 @@
+---
+title: Checkbox
+description: Checkbox in two sizes with a built-in check mark and an indeterminate dash for partial selections.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/checkbox
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/checkbox
+---
+
+<Example path="checkbox/basic" />
+
+```tsx
+import { Checkbox, Field } from "@openperf/deft";
+
+<Field.Root>
+  <Field.Label>
+    <Checkbox.Root defaultChecked name="digest" />
+    Send a weekly digest
+  </Field.Label>
+</Field.Root>;
+```
+
+## When to use
+
+| Need                                          | Component                                                                                                                                  |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pick any number of items from a list          | **Checkbox**                                                                                                                               |
+| Select table rows                             | Built into `Table.SelectCell` in [Table](/docs/deft/components/table) and `selection` in [Data table](/docs/deft/composed/data-table)      |
+| Setting that takes effect the moment it flips | [Switch](/docs/deft/components/switch)                                                                                                     |
+| Checkable item inside a popup                 | `Menu.CheckboxItem` in [Menu](/docs/deft/components/menu), or [Combobox](/docs/deft/components/combobox) items with `indicator="checkbox"` |
+
+## Label and state
+
+The checkbox has no label of its own: put it inside a `Field.Label` from [Field](/docs/deft/components/field) before the text, or set `aria-label` when there is no visible text. `disabled` on the checkbox or on the `Field.Root` around it dims it and blocks clicks.
+
+## Sizes
+
+<Example path="checkbox/sizes" />
+
+| Size | Box    | Mark   |
+| ---- | ------ | ------ |
+| `md` | `16px` | `12px` |
+| `sm` | `14px` | `10px` |
+
+## Indeterminate
+
+<Example path="checkbox/indeterminate" />
+
+`indeterminate` shows a dash instead of a check mark. Set it on a parent checkbox while only some of its items are selected, as the "select all" checkbox of [Data table](/docs/deft/composed/data-table) does.
+
+## API
+
+<TypeTable
+  type={{
+    size: { type: '"sm" | "md"', default: '"md"' },
+    checked: {
+      type: "boolean",
+      description: "Controlled state. Use defaultChecked to leave it uncontrolled.",
+    },
+    onCheckedChange: { type: "(checked: boolean, eventDetails) => void" },
+    indeterminate: {
+      type: "boolean",
+      default: "false",
+      description: "Shows the dash whatever the checked state is.",
+    },
+    disabled: { type: "boolean", default: "false" },
+    name: { type: "string", description: "Field name submitted with a form." },
+  }}
+/>

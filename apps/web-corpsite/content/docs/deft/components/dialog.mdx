@@ -1,0 +1,148 @@
+---
+title: Dialog
+description: Modal window with a fixed header and footer, a scrolling body, three widths and detached triggers.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/dialog
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/dialog
+---
+
+<Example path="dialog/basic" />
+
+```tsx
+import { Button, Dialog } from "@openperf/deft";
+
+<Dialog.Root>
+  <Dialog.Trigger render={<Button.Root />}>Rename</Dialog.Trigger>
+  <Dialog.Content>
+    <Dialog.Header>
+      <Dialog.Title>Rename project</Dialog.Title>
+    </Dialog.Header>
+    <Dialog.Footer>
+      <Dialog.Close render={<Button.Root variant="ghost" />}>Cancel</Dialog.Close>
+      <Button.Root variant="primary">Save</Button.Root>
+    </Dialog.Footer>
+  </Dialog.Content>
+</Dialog.Root>;
+```
+
+## When to use
+
+| Need                                                  | Component                                            |
+| ----------------------------------------------------- | ---------------------------------------------------- |
+| Short task or form that blocks the page               | **Dialog**                                           |
+| Confirm an action before it runs                      | [Confirm dialog](/docs/deft/composed/dialog-confirm) |
+| Longer supporting content in a full-height side panel | [Drawer](/docs/deft/components/drawer)               |
+| Small panel next to its trigger, page stays usable    | [Popover](/docs/deft/components/popover)             |
+| Hint on hover or focus                                | [Tooltip](/docs/deft/components/tooltip)             |
+| List of actions on a trigger                          | [Menu](/docs/deft/components/menu)                   |
+
+## Anatomy
+
+```tsx
+<Dialog.Root>
+  <Dialog.Trigger />
+  {/* portal, backdrop, popup and close button */}
+  <Dialog.Content>
+    <Dialog.Header>
+      <Dialog.Title />
+      <Dialog.Description />
+    </Dialog.Header>
+    <Dialog.Body /> {/* scrolls; header and footer stay in place */}
+    <Dialog.Footer>
+      <Dialog.Close />
+    </Dialog.Footer>
+  </Dialog.Content>
+</Dialog.Root>
+```
+
+Always render `Dialog.Title`: it names the dialog. `Dialog.Body` and `Dialog.Footer` are optional. `Dialog.Trigger` and `Dialog.Close` render a bare `<button>`, so pass a [Button](/docs/deft/components/button) through `render`.
+
+## Sizes
+
+| Size | Max width |
+| ---- | --------- |
+| `sm` | `400px`   |
+| `md` | `480px`   |
+| `lg` | `640px`   |
+
+The window keeps a `16px` margin on each side of a narrow screen, starts at 12% of the viewport height and grows to at most 76% of it.
+
+## Dismissal
+
+The dialog is modal: focus stays inside, the page does not scroll and ignores the pointer. Escape, a press outside and the built-in close button close it. Set `disablePointerDismissal` on `Dialog.Root` to ignore outside presses. With `showClose={false}`, keep a `Dialog.Close` in the footer.
+
+## Detached triggers
+
+Create a handle once with `Dialog.createHandle()`, in `useState` when it lives in a component, and pass it to the root and to triggers anywhere in the tree. A trigger can send a `payload`, which the root hands to its function child, so one dialog serves a whole list.
+
+```tsx
+const [handle] = useState(() => Dialog.createHandle<Project>());
+
+<>
+  {projects.map((project) => (
+    <Dialog.Trigger handle={handle} key={project.id} payload={project} render={<Button.Root />}>
+      {project.name}
+    </Dialog.Trigger>
+  ))}
+  <Dialog.Root handle={handle}>
+    {({ payload }) => (
+      <Dialog.Content size="sm">
+        <Dialog.Header>
+          <Dialog.Title>{payload?.name}</Dialog.Title>
+        </Dialog.Header>
+      </Dialog.Content>
+    )}
+  </Dialog.Root>
+</>;
+```
+
+The handle also drives the dialog from code, for example `handle.close()` after a successful submit.
+
+## API
+
+`Dialog.Root`, `Dialog.Trigger`, `Dialog.Close` and `Dialog.createHandle` are Base UI exports, unchanged. On the root, the props used most are `open`, `onOpenChange`, `handle` and `disablePointerDismissal`.
+
+### Dialog.Content
+
+The close button label is a Lingui message, so render the dialog under the [root providers](/docs/deft/usage#mount-root-providers).
+
+<TypeTable
+  type={{
+    size: {
+      type: '"sm" | "md" | "lg"',
+      default: '"md"',
+      description: "Maximum width: 400, 480 or 640px.",
+    },
+    showClose: {
+      type: "boolean",
+      default: "true",
+      description: "Shows the close button in the top right corner.",
+    },
+  }}
+/>
+
+### DialogHandle
+
+`DialogHandle<Payload = unknown>` types a handle passed through props. Its methods work only while a `Dialog.Root` with this handle is mounted.
+
+<TypeTable
+  type={{
+    open: {
+      type: "(triggerId: string | null) => void",
+      description:
+        "Opens the dialog. Pass the id of a trigger using this handle, or null for none.",
+    },
+    openWithPayload: {
+      type: "(payload: Payload) => void",
+      description: "Opens the dialog with a payload and no trigger.",
+    },
+    close: {
+      type: "() => void",
+    },
+    isOpen: {
+      type: "boolean",
+    },
+  }}
+/>

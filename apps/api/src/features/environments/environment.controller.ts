@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Put, Query, Req } from "@nestjs/common";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { z } from "zod";
 
 import {
@@ -20,6 +21,7 @@ import { EnvironmentService } from "./environment.service";
 import { environmentListResponse } from "./response";
 
 @ApiErrors()
+@ApiTags("Environments")
 @Access("read")
 @Controller("api/v1/environments")
 export class EnvironmentController {
@@ -29,6 +31,11 @@ export class EnvironmentController {
   ) {}
 
   @Get()
+  @ApiOperation({
+    summary: "List environments",
+    description:
+      "Returns the environments seen in telemetry for the selected projects and time range, along with the hidden list.",
+  })
   @ApiResult(environmentListResponse)
   async list(
     @Query({ schema: environmentListQueryDto }) query: EnvironmentListQuery,
@@ -47,6 +54,11 @@ export class EnvironmentController {
   @Access("write")
   @AllowApiToken(true)
   @Put("hidden")
+  @ApiOperation({
+    summary: "Set hidden environments",
+    description:
+      "Replaces the list of environments that are hidden from the Environment filter of the dashboard. Needs a token that can write.",
+  })
   @ApiResult(z.object({ hidden: z.array(z.string()) }))
   async setHidden(
     @Body({ schema: environmentsHiddenUpdateDto }) input: EnvironmentsHiddenUpdate,

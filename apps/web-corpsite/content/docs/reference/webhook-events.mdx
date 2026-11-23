@@ -1,0 +1,314 @@
+---
+title: Webhook events
+description: Every webhook event type, when it is sent and the fields of its payload.
+icon: webhook
+---
+
+Every [webhook](/docs/respond/webhooks) request carries one event as a JSON object; ignore fields that are not listed here.
+
+## Event types
+
+| Type                                   | Sent when                                                                   |
+| -------------------------------------- | --------------------------------------------------------------------------- |
+| [`error.created`](#errorcreated)       | An error appears in a project for the first time.                           |
+| [`error.regressed`](#errorregressed)   | A resolved error happens again.                                             |
+| [`release.created`](#releasecreated)   | A project is added to a release.                                            |
+| [`release.deployed`](#releasedeployed) | A deploy of a release is recorded.                                          |
+| [`alert.firing`](#alertfiring)         | An alert reports a new error, a regression, a spike or a crossed threshold. |
+| [`alert.resolved`](#alertresolved)     | A firing alert returns to normal.                                           |
+| [`webhook.test`](#webhooktest)         | You click **Send test** on a webhook.                                       |
+
+## Envelope
+
+All events share these top-level fields.
+
+| Field               | Type             | Description                                                                           |
+| ------------------- | ---------------- | ------------------------------------------------------------------------------------- |
+| `id`                | string           | Unique ID of the event. Equal to the `webhook-id` header and the same on every retry. |
+| `type`              | string           | The event type.                                                                       |
+| `createdAt`         | string           | When the event was created, ISO 8601 in UTC.                                          |
+| `organization.id`   | string           | ID of the organization.                                                               |
+| `organization.slug` | string           | Slug of the organization, as in dashboard URLs.                                       |
+| `project`           | object or `null` | The project the event belongs to. `null` only for `webhook.test`.                     |
+| `project.id`        | string           | ID of the project.                                                                    |
+| `project.name`      | string           | Name of the project.                                                                  |
+| `project.slug`      | string           | Slug of the project.                                                                  |
+| `data`              | object           | Fields of the event type, described below.                                            |
+
+## error.created
+
+Sent once for each new error, whether or not an alert watches the project.
+
+| Field                    | Type             | Description                                                                                        |
+| ------------------------ | ---------------- | -------------------------------------------------------------------------------------------------- |
+| `data.environments`      | string[]         | Environments of the events that created the error.                                                 |
+| `data.group.id`          | string           | ID of the error, as in the URL of its page.                                                        |
+| `data.group.type`        | string           | Error type, for example `TypeError`.                                                               |
+| `data.group.message`     | string           | Error message.                                                                                     |
+| `data.group.culprit`     | string or `null` | Where the error was thrown: the function and file of the first app frame, or the transaction name. |
+| `data.group.level`       | string           | `warn`, `error` or `fatal`.                                                                        |
+| `data.group.status`      | string           | Status of the error: `unresolved`, `regressed`, `resolved`, `archived` or `ignored`.               |
+| `data.group.firstSeenAt` | string           | When the error was first seen, ISO 8601 in UTC.                                                    |
+
+```json
+{
+  "id": "01JD3K8Q7V5M2X9C4T6B8N0RWE",
+  "type": "error.created",
+  "createdAt": "2026-11-20T09:14:03.512Z",
+  "organization": { "id": "b9Xk2mQ7Lw4Rt8Zy1Nc5Vd3Hs6Fj0PaG", "slug": "acme" },
+  "project": {
+    "id": "01JC8Y5T2H9W4E6R1A3S7D0FGK",
+    "name": "Storefront",
+    "slug": "storefront-7q2m4k"
+  },
+  "data": {
+    "environments": ["production"],
+    "group": {
+      "id": "01JD3K8Q6N1P4Z8X2V5C7B9MHT",
+      "type": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'total')",
+      "culprit": "renderCart (src/cart/Cart.tsx)",
+      "level": "error",
+      "status": "unresolved",
+      "firstSeenAt": "2026-11-20T09:14:01.870Z"
+    }
+  }
+}
+```
+
+## error.regressed
+
+Sent when an error with the **Resolved** status gets a new event; the fields are the same as in `error.created`.
+
+| Field               | Type     | Description                                             |
+| ------------------- | -------- | ------------------------------------------------------- |
+| `data.environments` | string[] | Environments of the events that brought the error back. |
+| `data.group`        | object   | The error, with the same fields as in `error.created`.  |
+
+```json
+{
+  "id": "01JD5V2A9K3F7H1M4P6S8X0BCN",
+  "type": "error.regressed",
+  "createdAt": "2026-11-21T16:40:22.104Z",
+  "organization": { "id": "b9Xk2mQ7Lw4Rt8Zy1Nc5Vd3Hs6Fj0PaG", "slug": "acme" },
+  "project": {
+    "id": "01JC8Y5T2H9W4E6R1A3S7D0FGK",
+    "name": "Storefront",
+    "slug": "storefront-7q2m4k"
+  },
+  "data": {
+    "environments": ["production"],
+    "group": {
+      "id": "01JD3K8Q6N1P4Z8X2V5C7B9MHT",
+      "type": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'total')",
+      "culprit": "renderCart (src/cart/Cart.tsx)",
+      "level": "error",
+      "status": "regressed",
+      "firstSeenAt": "2026-11-20T09:14:01.870Z"
+    }
+  }
+}
+```
+
+## release.created
+
+Sent the first time a project is added to a release, so a release with several projects sends one event per project.
+
+| Field                         | Type             | Description                                                                                                   |
+| ----------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| `data.release.id`             | string           | ID of the release.                                                                                            |
+| `data.release.version`        | string           | Version of the release.                                                                                       |
+| `data.release.projectVersion` | string           | Version of this project in the release. Equal to `version` unless the project was added with its own version. |
+| `data.release.ref`            | string or `null` | Commit the project was built from, when it was set.                                                           |
+| `data.release.url`            | string or `null` | Link saved on the release.                                                                                    |
+| `data.release.releasedAt`     | string or `null` | Release time saved on the release, ISO 8601 in UTC.                                                           |
+
+```json
+{
+  "id": "01JD6A4B9D3F7H1K5N8Q2S6VXZ",
+  "type": "release.created",
+  "createdAt": "2026-11-22T09:58:41.330Z",
+  "organization": { "id": "b9Xk2mQ7Lw4Rt8Zy1Nc5Vd3Hs6Fj0PaG", "slug": "acme" },
+  "project": {
+    "id": "01JC8Y5T2H9W4E6R1A3S7D0FGK",
+    "name": "Storefront",
+    "slug": "storefront-7q2m4k"
+  },
+  "data": {
+    "release": {
+      "id": "01JD6A4B8C2D5E7F9G1H3J6KMN",
+      "version": "2.4.0",
+      "projectVersion": "2.4.0",
+      "ref": "4f9d2c1a7b3e8f6052d1c9ab47e03f85b6a2d914",
+      "url": null,
+      "releasedAt": null
+    }
+  }
+}
+```
+
+## release.deployed
+
+Sent when a deploy is recorded for a release, once for each project in the deploy.
+
+| Field                     | Type             | Description                                                |
+| ------------------------- | ---------------- | ---------------------------------------------------------- |
+| `data.release`            | object           | The release, with the same fields as in `release.created`. |
+| `data.deploy.id`          | string           | ID of the deploy.                                          |
+| `data.deploy.environment` | string           | Environment the release was deployed to.                   |
+| `data.deploy.name`        | string or `null` | Name of the deploy.                                        |
+| `data.deploy.url`         | string or `null` | Link saved on the deploy.                                  |
+| `data.deploy.startedAt`   | string or `null` | When the deploy started, ISO 8601 in UTC.                  |
+| `data.deploy.finishedAt`  | string           | When the deploy finished, ISO 8601 in UTC.                 |
+
+```json
+{
+  "id": "01JD6B7N4R8T2W6Y0A3C5E9GJM",
+  "type": "release.deployed",
+  "createdAt": "2026-11-22T10:03:48.095Z",
+  "organization": { "id": "b9Xk2mQ7Lw4Rt8Zy1Nc5Vd3Hs6Fj0PaG", "slug": "acme" },
+  "project": {
+    "id": "01JC8Y5T2H9W4E6R1A3S7D0FGK",
+    "name": "Storefront",
+    "slug": "storefront-7q2m4k"
+  },
+  "data": {
+    "release": {
+      "id": "01JD6A4B8C2D5E7F9G1H3J6KMN",
+      "version": "2.4.0",
+      "projectVersion": "2.4.0",
+      "ref": "4f9d2c1a7b3e8f6052d1c9ab47e03f85b6a2d914",
+      "url": null,
+      "releasedAt": null
+    },
+    "deploy": {
+      "id": "01JD6B7N3Q5R8T2V4W6X9Y1ZAC",
+      "environment": "production",
+      "name": "deploy-482",
+      "url": "https://ci.example.com/runs/482",
+      "startedAt": "2026-11-22T10:01:12.000Z",
+      "finishedAt": "2026-11-22T10:03:47.000Z"
+    }
+  }
+}
+```
+
+## alert.firing
+
+Sent for every notification of an [alert](/docs/respond/alerts) except recoveries and tests.
+
+| Field                     | Type             | Description                                                                                                                                                              |
+| ------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data.event.id`           | string           | ID of the notification.                                                                                                                                                  |
+| `data.event.type`         | string           | `new` for a new error, `regressed` for a regression, `spike` for an error spike, `firing` for a crossed threshold.                                                       |
+| `data.rule.id`            | string           | ID of the alert, as in the URL of its page.                                                                                                                              |
+| `data.rule.name`          | string           | Name of the alert.                                                                                                                                                       |
+| `data.rule.kind`          | string           | `new_issue`, `regression`, `issue_spike`, `error_count`, `failure_rate` or `p95_latency`.                                                                                |
+| `data.rule.comparison`    | string or `null` | `above` or `below`. `null` for `new_issue`, `regression` and `issue_spike`.                                                                                              |
+| `data.rule.threshold`     | number or `null` | Threshold of the alert. `null` for `new_issue` and `regression`.                                                                                                         |
+| `data.rule.windowMinutes` | number or `null` | Window of the alert in minutes. `null` for `new_issue` and `regression`.                                                                                                 |
+| `data.environments`       | string[]         | For `new` and `regressed`, the environments of the error events. Otherwise the environments of the alert, where an empty array means all environments.                   |
+| `data.value`              | number or `null` | The measured value: events in the window for a spike, the error count, the failure rate in percent or the P95 latency in milliseconds. `null` for `new` and `regressed`. |
+| `data.group`              | object or `null` | The error the notification is about. `null` for `error_count`, `failure_rate` and `p95_latency`.                                                                         |
+| `data.group.id`           | string           | ID of the error, as in the URL of its page.                                                                                                                              |
+| `data.group.type`         | string           | Error type.                                                                                                                                                              |
+| `data.group.message`      | string           | Error message.                                                                                                                                                           |
+| `data.group.culprit`      | string or `null` | Where the error was thrown.                                                                                                                                              |
+| `data.group.level`        | string           | `warn`, `error` or `fatal`.                                                                                                                                              |
+| `data.group.status`       | string           | Status of the error.                                                                                                                                                     |
+| `data.group.fingerprint`  | string           | Grouping key of the error. Only for `spike` and its `resolved` event.                                                                                                    |
+
+```json
+{
+  "id": "01JD7C1E5G9J3M7P2R6T0V4X8Z",
+  "type": "alert.firing",
+  "createdAt": "2026-11-22T14:27:00.418Z",
+  "organization": { "id": "b9Xk2mQ7Lw4Rt8Zy1Nc5Vd3Hs6Fj0PaG", "slug": "acme" },
+  "project": {
+    "id": "01JC8Y5T2H9W4E6R1A3S7D0FGK",
+    "name": "Storefront",
+    "slug": "storefront-7q2m4k"
+  },
+  "data": {
+    "event": { "id": "01JD7C1E4F8H2K6N0Q3S7V1XZB", "type": "spike" },
+    "rule": {
+      "id": "01JB2M6R0T4W8Y3A7C1E5G9HKN",
+      "name": "Checkout error spike",
+      "kind": "issue_spike",
+      "comparison": null,
+      "threshold": 50,
+      "windowMinutes": 5
+    },
+    "environments": ["production"],
+    "value": 64,
+    "group": {
+      "id": "01JD3K8Q6N1P4Z8X2V5C7B9MHT",
+      "type": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'total')",
+      "culprit": "renderCart (src/cart/Cart.tsx)",
+      "level": "error",
+      "status": "unresolved",
+      "fingerprint": "5f2b8c1d9e4a7036"
+    }
+  }
+}
+```
+
+## alert.resolved
+
+Sent when a firing alert returns to normal and has **Notify on recovery** on; the fields are the same as in `alert.firing`.
+
+| Field             | Type             | Description                                                                                                                        |
+| ----------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `data.event.type` | string           | Always `resolved`.                                                                                                                 |
+| `data.value`      | number or `null` | The value at the time of recovery. `null` when there was nothing to measure: a spike that ended, or no transactions in the window. |
+| `data.group`      | object or `null` | The error whose spike ended. `null` for `error_count`, `failure_rate` and `p95_latency`.                                           |
+
+```json
+{
+  "id": "01JD8E2G6J0M4P8R3T7V1X5ZAC",
+  "type": "alert.resolved",
+  "createdAt": "2026-11-22T15:02:00.276Z",
+  "organization": { "id": "b9Xk2mQ7Lw4Rt8Zy1Nc5Vd3Hs6Fj0PaG", "slug": "acme" },
+  "project": {
+    "id": "01JC8Y5T2H9W4E6R1A3S7D0FGK",
+    "name": "Storefront",
+    "slug": "storefront-7q2m4k"
+  },
+  "data": {
+    "event": { "id": "01JD8E2G5H9K3N7Q1S4W8Y2ABD", "type": "resolved" },
+    "rule": {
+      "id": "01JB9P3S7V1X5Z2B6D0F4H8KMQ",
+      "name": "Slow checkout",
+      "kind": "p95_latency",
+      "comparison": "above",
+      "threshold": 800,
+      "windowMinutes": 5
+    },
+    "environments": [],
+    "value": 412.6,
+    "group": null
+  }
+}
+```
+
+## webhook.test
+
+Sent by **Send test** to one webhook, whatever its event switches are.
+
+| Field            | Type   | Description                             |
+| ---------------- | ------ | --------------------------------------- |
+| `project`        | `null` | A test event belongs to no project.     |
+| `data.webhookId` | string | ID of the webhook the test was sent to. |
+
+```json
+{
+  "id": "01JD9F3H7K1N5Q9S2V6X0Z4BDG",
+  "type": "webhook.test",
+  "createdAt": "2026-11-22T15:30:09.741Z",
+  "organization": { "id": "b9Xk2mQ7Lw4Rt8Zy1Nc5Vd3Hs6Fj0PaG", "slug": "acme" },
+  "project": null,
+  "data": { "webhookId": "01JD2G6J0M4P8R1T5W9Y3A7CEH" }
+}
+```

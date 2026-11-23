@@ -1,0 +1,156 @@
+---
+title: Attributes
+description: The attribute keys OpenPerf reads from telemetry and what each one drives.
+icon: tags
+---
+
+OpenPerf stores every attribute you send and gives a meaning to the keys below, most of them from the OpenTelemetry semantic conventions. A key in brackets is an older name, read when the main one is missing.
+
+## Resource
+
+These keys are read from the resource of spans, log records and errors.
+
+| Attribute                                                | What it drives                                                                                                                                                          |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `service.version`                                        | [Release](/docs/sdk/releases): release health, the **Release** filter on errors, the release shown on errors and traces, and the source maps applied to browser errors. |
+| `deployment.environment.name` (`deployment.environment`) | [Environment](/docs/sdk/environments). `default` when missing.                                                                                                          |
+| `telemetry.sdk.language`                                 | Platform: `webjs` means `browser`, anything else `server`. Also picks the stack trace parser: `nodejs`, `webjs`, `python`, `ruby`, `go`, `java` or `php`.               |
+| `openperf.source`                                        | Sets the platform directly: `server`, `browser`, `mobile` or `unknown`.                                                                                                 |
+| `vcs.ref.head.revision`                                  | Commit of a release created without a ref. Used for the commits of a release and the suspect commit of an error.                                                        |
+
+The platform decides where the data lands.
+
+| Platform  | Effect                                                                                                                                                            |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `server`  | Spans feed [Backend performance](/docs/explore/backend-performance).                                                                                              |
+| `browser` | Spans feed [Frontend performance](/docs/explore/frontend-performance). Errors get source maps, and the project's inbound filters for browser noise apply to them. |
+
+## Span operation
+
+Every span gets an operation, shown in traces and in the time breakdown of the performance screens. The first matching row applies.
+
+| Span                                                                                                           | Operation                                                                                                                                      |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Has `openperf.op`                                                                                              | The value of `openperf.op`                                                                                                                     |
+| Named `documentLoad`, on the browser platform                                                                  | `pageload`                                                                                                                                     |
+| Kind `SERVER` with `http.request.method` (`http.method`)                                                       | `http.server`                                                                                                                                  |
+| Kind `SERVER` without an HTTP method                                                                           | `rpc.server`                                                                                                                                   |
+| Kind `PRODUCER`                                                                                                | `queue.publish`                                                                                                                                |
+| Kind `CONSUMER`                                                                                                | `queue.process`                                                                                                                                |
+| Kind `CLIENT` with `gen_ai.operation.name`                                                                     | `ai.` followed by that value                                                                                                                   |
+| Kind `CLIENT` with `cache.hit`, or with `db.system.name` (`db.system`) set to `redis`, `memcached` or `valkey` | `cache.get`, `cache.put`, `cache.remove` or `cache`, by the command in `db.operation.name` (`db.operation`) or the first word of the span name |
+| Kind `CLIENT` with another `db.system.name` (`db.system`)                                                      | `db`                                                                                                                                           |
+| Kind `CLIENT` with `messaging.system`                                                                          | `queue.receive`                                                                                                                                |
+| Kind `CLIENT` with `rpc.system.name` (`rpc.system`)                                                            | `rpc`                                                                                                                                          |
+| Kind `CLIENT` with `http.request.method` (`http.method`)                                                       | `http.client`                                                                                                                                  |
+| Any other span                                                                                                 | `function`, or `browser` on the browser platform                                                                                               |
+
+## Transactions
+
+On the browser platform a transaction is a span with the `pageload` or `navigation` operation. On every other platform it is a root span or a span of kind `SERVER` or `CONSUMER`. Spans with the `web.vitals` or `browser.exception` operation are never transactions.
+
+| Attribute                             | What it drives                                                                                                                                       |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `http.route`                          | Name of a server transaction, with the HTTP method in front: `GET /orders/:id`. Without it the span name is used.                                    |
+| `http.request.method` (`http.method`) | HTTP method of the span and of the transaction name.                                                                                                 |
+| `openperf.transaction`                | Name of a browser transaction.                                                                                                                       |
+| `url.path`                            | Name of a browser transaction without `openperf.transaction`. Numbers, UUIDs and long hex strings in the path become `:id`.                          |
+| `url.full`                            | Name of a browser transaction without the two keys above, cut down to the path in the same way.                                                      |
+| `openperf.measurement.<name>`         | Numeric measurement of the span. `lcp`, `fcp`, `inp` and `ttfb` in milliseconds and `cls`, on `pageload` or `web.vitals` spans, feed the web vitals. |
+| `user.id`                             | User of the span. Counted in the **Users** numbers.                                                                                                  |
+
+A span with the `ERROR` status counts as failed.
+
+## Database and outbound calls
+
+Spans whose operation is `db` or starts with `db.` feed **Queries**. Spans with the `http.client` operation feed **Outbound**.
+
+| Attribute                                                                      | What it drives                                                                                        |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `db.system.name` (`db.system`)                                                 | Database system of the query.                                                                         |
+| `db.query.summary`                                                             | Text of the query.                                                                                    |
+| `db.query.text` (`db.statement`)                                               | Text of the query without `db.query.summary`.                                                         |
+| `db.operation.name` (`db.operation`) and `db.collection.name` (`db.sql.table`) | Text of the query when none of the keys above is set: `SELECT orders`.                                |
+| `server.address` (`net.peer.name`)                                             | Host of the database or of the outbound request. Falls back to the host in `url.full` (`http.url`).   |
+| `url.template`                                                                 | Path of an outbound request.                                                                          |
+| `url.full` (`http.url`)                                                        | Path of an outbound request without `url.template`. Numbers, UUIDs and long hex strings become `:id`. |
+| `url.path`                                                                     | Path of an outbound request without the two keys above.                                               |
+| `http.response.status_code` (`http.status_code`)                               | Status code of the request, from 100 to 599. Counted in the 4xx and 5xx rates.                        |
+
+## Errors
+
+These keys are read from an `exception` span event or from a log record.
+
+| Attribute                                               | What it drives                                                                                                    |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `exception.type`                                        | Error type. `Error` when missing. Cut at 256 characters.                                                          |
+| `exception.message`                                     | Error message. Falls back to the log body, or to the status message or name of the span. Cut at 8,192 characters. |
+| `exception.stacktrace`                                  | Stack trace. Its frames drive grouping, source maps and the suspect commit.                                       |
+| `openperf.error.fingerprint`                            | Groups all errors with the same value together, instead of grouping by type and stack.                            |
+| `openperf.error.handled`                                | Boolean. `false` marks the error as unhandled.                                                                    |
+| `openperf.error.id`                                     | ID of one thrown error. Errors with the same ID are stored once.                                                  |
+| `openperf.breadcrumbs`                                  | Breadcrumbs of the error, on log records only. The last 100 are kept.                                             |
+| `openperf.transaction`                                  | Transaction of an error sent as a log record.                                                                     |
+| `http.route` with `http.request.method` (`http.method`) | Transaction of a server error sent as a log record without `openperf.transaction`.                                |
+| `url.path`, then `url.full`                             | Transaction of a browser error sent as a log record without `openperf.transaction`.                               |
+
+A breadcrumb is a map with these keys.
+
+| Key         | Required | Description                                                              |
+| ----------- | -------- | ------------------------------------------------------------------------ |
+| `timestamp` | Yes      | ISO 8601 date and time in UTC, such as `2026-11-22T10:15:00Z`.           |
+| `category`  | Yes      | Kind of step, such as `ui.click`.                                        |
+| `message`   | No       | Text. Cut at 1,000 characters.                                           |
+| `level`     | No       | `trace`, `debug`, `info`, `warn`, `error` or `fatal`. `info` by default. |
+| `data`      | No       | Map of details.                                                          |
+
+## User and device
+
+These keys fill the tags of an error occurrence.
+
+| Attribute                                                                | What it drives                                                                                                                                      |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `user.id`                                                                | User of the error. Counted in the **Users** numbers.                                                                                                |
+| `user.name`                                                              | Label of the user tag.                                                                                                                              |
+| `user.email`                                                             | Label of the user tag without `user.name`.                                                                                                          |
+| `user_agent.original`                                                    | Parsed into the browser, OS and device keys below when they are missing. Taken from the `User-Agent` header of the request when the error has none. |
+| `client.address`                                                         | Taken from the IP address of the sender when the error has none.                                                                                    |
+| `browser.name` and `browser.version`                                     | Browser tag.                                                                                                                                        |
+| `os.name` and `os.version`                                               | OS tag.                                                                                                                                             |
+| `device.manufacturer`, `device.model.name` and `device.model.identifier` | Device tag.                                                                                                                                         |
+| `runtime.name` and `runtime.version`                                     | Runtime tag on server errors.                                                                                                                       |
+
+## Scrubbed values
+
+OpenPerf rewrites these values before it stores them.
+
+| Attribute                                          | Change                                                                                                                                                                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `db.query.text`, `db.statement`                    | Literals become `?`. Redis commands are kept as sent.                                                                                                                                                   |
+| `url.full`, `http.url`, `http.target`, `url.query` | Values of sensitive query parameters become `FILTERED`, and so do a user name and password in the URL. The **Query filter** setting of the [project](/docs/administer/projects) chooses the parameters. |
+
+## Set by the SDK
+
+The OpenPerf SDK writes these keys for you.
+
+| SDK call                                            | Attribute                                              |
+| --------------------------------------------------- | ------------------------------------------------------ |
+| `init({ release })`                                 | `service.version`                                      |
+| `init({ environment })`                             | `deployment.environment.name`                          |
+| `setUser({ id, email, name })`                      | `user.id`, `user.email`, `user.name`                   |
+| `setTag(key, value)`                                | The attribute named by `key`                           |
+| `startSpan({ op })`                                 | `openperf.op`                                          |
+| `captureException(error, { fingerprint, handled })` | `openperf.error.fingerprint`, `openperf.error.handled` |
+| `addBreadcrumb(breadcrumb)`                         | `openperf.breadcrumbs`                                 |
+
+## Limits
+
+These limits apply to the attributes of each span, log record, error and resource.
+
+| Limit        | Value                                              |
+| ------------ | -------------------------------------------------- |
+| Attributes   | 128                                                |
+| Key length   | 256 characters. Longer keys are dropped.           |
+| Value length | 32,768 characters. Longer values are cut.          |
+| Value type   | Stored as text. Lists and maps are stored as JSON. |
+| Empty values | Dropped.                                           |

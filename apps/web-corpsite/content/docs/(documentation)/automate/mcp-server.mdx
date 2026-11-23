@@ -1,0 +1,124 @@
+---
+title: MCP server
+description: Let an AI assistant read your errors, traces, logs and releases over MCP.
+icon: bot
+---
+
+The MCP server gives an AI assistant access to one organization: its projects, error groups, traces, logs and releases. The assistant can also change the status of error groups if you allow it.
+
+## Connect an assistant
+
+<Steps>
+  <Step>
+
+    ### Turn the server on
+
+    Open **Settings → API** and turn on **Enable MCP server**. The server is off until an owner or admin turns it on. The switch applies to one organization.
+
+  </Step>
+  <Step>
+
+    ### Add the server to the assistant
+
+    Two rows appear under the switch. **Server URL** is the address to give the assistant; it ends with `/mcp`. **Show instructions** opens a dialog with the setup for Claude, Codex and OpenCode, with your server URL filled in and the command that starts the sign-in.
+
+    The examples below use `https://mcp.example.com/mcp`. Replace it with your **Server URL**.
+
+    <Tabs items={["Claude", "Codex", "OpenCode"]}>
+      <Tab value="Claude">
+
+        ```bash
+        claude mcp add --transport http openperf https://mcp.example.com/mcp
+        claude mcp login openperf
+        ```
+
+        In Claude.ai, add the server URL under **Settings → Connectors** instead.
+
+      </Tab>
+      <Tab value="Codex">
+
+        ```bash
+        codex mcp add openperf --url https://mcp.example.com/mcp
+        codex mcp login openperf
+        ```
+
+      </Tab>
+      <Tab value="OpenCode">
+
+        ```json title="opencode.json"
+        {
+          "$schema": "https://opencode.ai/config.json",
+          "mcp": {
+            "openperf": { "type": "remote", "url": "https://mcp.example.com/mcp" }
+          }
+        }
+        ```
+
+        Then run `opencode mcp auth openperf` to sign in.
+
+      </Tab>
+    </Tabs>
+
+  </Step>
+  <Step>
+
+    ### Sign in and allow access
+
+    The assistant opens the browser. Sign in to OpenPerf, pick the organization on **Choose an organization**, then select **Allow**. The assistant only sees data from the organization you choose.
+
+    To check that it worked, ask the assistant to list your OpenPerf projects.
+
+  </Step>
+</Steps>
+
+## What the consent screen asks
+
+Any member of the organization can connect an assistant this way. Organizations with the server turned off are marked **MCP off** and cannot be chosen. The last screen lists what the assistant asked for:
+
+| Permission              | Meaning                                                                                                                            |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Read telemetry**      | Projects, errors, traces, logs and releases.                                                                                       |
+| **Change error status** | Resolve, archive, ignore or reopen errors. Marked **Write**.                                                                       |
+| **See your profile**    | Your name and email address.                                                                                                       |
+| **Stay connected**      | The assistant stays signed in and does not ask again. Access ends when the MCP server is turned off or you leave the organization. |
+
+Select **Deny** to stop the connection.
+
+## Connect with an API token
+
+Clients that cannot open a browser can send an [API token](/docs/automate/api-tokens) instead. Put it in the `Authorization` header as a Bearer token. For example, in a `.mcp.json` file for Claude Code:
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "openperf": {
+      "type": "http",
+      "url": "https://mcp.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer opt_your_token"
+      }
+    }
+  }
+}
+```
+
+A token acts as the organization, not as a person. Keep it out of files you commit.
+
+## What the assistant can change
+
+Ten of the eleven tools only read data. One writes: `update_error_group_status` sets error groups to unresolved, resolved, ignored or archived. The server lists it only when the assistant may make changes:
+
+- with sign-in, when you granted **Change error status**;
+- with an API token, unless the token is read only.
+
+`list_audit_events` is listed only when an organization owner signs in. See [MCP tools](/docs/reference/mcp-tools) for every tool and its parameters.
+
+## Limits
+
+- Every tool call is recorded in the [audit log](/docs/administer/security-and-audit-log) as `mcp.tool_called`, with the tool, the caller and the outcome. Status changes are recorded as `error_group.status_changed`.
+- A request for a project outside the organization fails.
+- Time ranges default to the last 24 hours and cannot exceed 90 days.
+- Text values longer than 4,000 characters are cut. A result over 200 KB is refused; lower the limits, shorten the time range or add filters.
+- Requests are rate limited per token or signed-in user and per client address. Over the limit the server answers `429` with a `Retry-After` header.
+- Turning **Enable MCP server** off blocks every request with `403` and the code `MCP_DISABLED`, for tokens and for signed-in assistants.
+- An assistant connected by sign-in loses access when that person leaves the organization or is removed from it.

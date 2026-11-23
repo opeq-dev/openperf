@@ -1,0 +1,121 @@
+---
+title: Quickstart
+description: Create a project, add the SDK and see your first error in the dashboard.
+icon: rocket
+---
+
+This guide connects a Browser, Node.js (22.15+) or Bun app using [`@openperf/sdk`](/docs/sdk). For full platform guides, API reference and CLI docs, switch to the **[SDK](/docs/sdk)** tab. Apps in other languages send telemetry over [OpenTelemetry](/docs/instrument/opentelemetry).
+
+<Steps>
+  <Step>
+
+    ### Create a project
+
+    The first time you sign in, OpenPerf asks you to create an organization and then your first project. Later you add projects under **Settings → Projects → New project**.
+
+    Enter a **Project name** and pick the **Type**: **JavaScript / Web**, **Node.js** or **Bun**. The type says where the telemetry comes from and can't be changed later.
+
+    After **Create project** you land on the project's settings. Copy the **DSN** from the **Connection** section. It looks like `https://opf_…@ingest.example.com` and tells the SDK where to send data.
+
+  </Step>
+  <Step>
+
+    ### Install the SDK
+
+    ```npm
+    npm i @openperf/sdk
+    ```
+
+  </Step>
+  <Step>
+
+    ### Start it before your app
+
+    <Tabs items={["Browser", "Node.js", "Bun"]}>
+      <Tab value="Browser">
+
+        Call `init` once, as early as possible in your entry file:
+
+        ```ts title="main.ts"
+        import { init } from "@openperf/sdk/browser";
+
+        init({ dsn: import.meta.env.VITE_OPENPERF_DSN });
+        ```
+
+      </Tab>
+      <Tab value="Node.js">
+
+        Put `init` in its own file:
+
+        ```js title="instrument.mjs"
+        import { init } from "@openperf/sdk/node";
+
+        init({ dsn: process.env.OPENPERF_DSN });
+        ```
+
+        Load that file with `--import`:
+
+        ```bash
+        node --import ./instrument.mjs app.mjs
+        ```
+
+      </Tab>
+      <Tab value="Bun">
+
+        Put `init` in its own file. Bun uses the same entry point as Node.js:
+
+        ```ts title="instrument.ts"
+        import { init } from "@openperf/sdk/node";
+
+        init({ dsn: process.env.OPENPERF_DSN });
+        ```
+
+        Load that file with `--preload`:
+
+        ```bash
+        bun --preload ./instrument.ts app.ts
+        ```
+
+      </Tab>
+    </Tabs>
+
+    Without a DSN `init` does nothing, so the same code runs safely in local builds.
+
+  </Step>
+  <Step>
+
+    ### Send a test error
+
+    Report an error from your code. Import `captureException` from the entry point you used for `init`:
+
+    ```ts
+    import { captureException } from "@openperf/sdk/browser";
+
+    captureException(new Error("OpenPerf test"));
+    ```
+
+  </Step>
+  <Step>
+
+    ### Open the dashboard
+
+    The error appears under **Errors**. Open it to see the stack trace, the trace it happened in and the logs around it.
+
+  </Step>
+</Steps>
+
+## Next steps
+
+Everything for `@openperf/sdk` — platform setup, custom spans, distributed tracing, sampling, API reference and CLI — lives in the **[SDK documentation](/docs/sdk)**.
+
+<Cards className="grid-cols-3">
+  <Card title="SDK docs" href="/docs/sdk" icon="code">
+    Full guides, TypeScript API reference and CLI for `@openperf/sdk`.
+  </Card>
+  <Card title="Releases & source maps" href="/docs/sdk/releases" icon="tag">
+    Track release health and get readable browser stack traces.
+  </Card>
+  <Card title="Alerts" href="/docs/respond/alerts" icon="bell">
+    Get notified when errors spike or transactions slow down.
+  </Card>
+</Cards>

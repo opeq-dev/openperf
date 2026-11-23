@@ -1,0 +1,58 @@
+---
+title: Dot
+description: Status indicator with a colored dot in seven tones and an optional label.
+links:
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/dot
+---
+
+<Example path="dot/basic" />
+
+```tsx
+import { Dot } from "@openperf/deft";
+
+<Dot.Root tone="success">Enabled</Dot.Root>;
+```
+
+## When to use
+
+| Need                                               | Component                            |
+| -------------------------------------------------- | ------------------------------------ |
+| Status the system reports and that changes in time | **Dot**                              |
+| Fixed flag on an item, such as "Demo" or "Expired" | [Badge](/docs/deft/components/badge) |
+| Value from the data                                | [Tag](/docs/deft/components/tag)     |
+| Option the user switches on and off                | [Chip](/docs/deft/components/chip)   |
+
+## Tones
+
+| Tone                                  | Label color |
+| ------------------------------------- | ----------- |
+| `fatal`, `error`, `warning`, `accent` | Tone color  |
+| `info`, `success`                     | Secondary   |
+| `debug`                               | Muted       |
+
+Only problem tones and `accent` color the label, so normal states stay quiet in a table. The dot is `6px` at every size.
+
+## Without a label
+
+```tsx
+<Dot.Root aria-label="Failed" tone="error" />
+```
+
+A dot with `aria-label` and no children is announced as an image. Without either it is silent, so always label a bare dot.
+
+## API
+
+<TypeTable
+  type={{
+    tone: {
+      type: '"fatal" | "error" | "warning" | "info" | "success" | "debug" | "accent"',
+      default: '"info"',
+    },
+    size: {
+      type: '"sm" | "md"',
+      default: '"md"',
+      description: "Text size of the label.",
+    },
+  }}
+/>

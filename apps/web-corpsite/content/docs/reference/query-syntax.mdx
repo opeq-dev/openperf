@@ -1,0 +1,93 @@
+---
+title: Query syntax
+description: The filter language of the search bars on the dashboard list screens.
+icon: search
+---
+
+The search bar above each list takes filters written as `key:value` terms.
+
+## Terms
+
+A query is a list of terms separated by spaces, and a row must match all of them.
+
+| Form        | Meaning                                                        | Example                       |
+| ----------- | -------------------------------------------------------------- | ----------------------------- |
+| `key:value` | The field matches the value                                    | `level:fatal`                 |
+| `key:a,b`   | The field matches any of the listed values. List fields only   | `status:unresolved,regressed` |
+| `key:"a b"` | Quotes keep spaces, commas, colons and quotes inside one value | `message:"card declined"`     |
+| `key:`      | An empty value removes the filter                              | `status:`                     |
+
+```text
+status:unresolved,regressed level:fatal message:"card declined"
+```
+
+## Rules
+
+A query is applied 250 ms after you stop typing or when you press <kbd>Enter</kbd>, and only when every term is valid.
+
+| Rule                    | Detail                                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Keys                    | Not case-sensitive. A key may contain letters, digits, `_`, `.` and `-`                                               |
+| List values             | Values of a fixed list are not case-sensitive: `level:Fatal` equals `level:fatal`                                     |
+| Text values             | A text field takes everything after the first colon as one value, commas included. Quote the value when it has spaces |
+| Escapes                 | Inside quotes, write `\"` for a quote and `\\` for a backslash. An unclosed quote runs to the end of the query        |
+| Repeated key            | Not valid. Put all values into one term: `level:error,fatal`                                                          |
+| Word without a key      | Not valid. Write `message:timeout`, not `timeout`                                                                     |
+| Unknown key             | Not valid                                                                                                             |
+| Unknown value           | Not valid in a fixed list. Environment and release accept any value                                                   |
+| Query that is not valid | Not applied. The list keeps the filters applied before it                                                             |
+| Reset button            | Clears every filter and the time range, and restores the default query of the screen                                  |
+
+## Fields
+
+Each screen accepts its own fields, and the project filter is set in the right panel only.
+
+| Screen                   | Field         | Type | Matches                                                                                                    |
+| ------------------------ | ------------- | ---- | ---------------------------------------------------------------------------------------------------------- |
+| Errors                   | `message`     | Text | Error type, message or top app frame that contains the text                                                |
+| Errors                   | `environment` | List | Environment names                                                                                          |
+| Errors                   | `release`     | List | Release versions                                                                                           |
+| Errors                   | `status`      | List | `unresolved`, `regressed`, `resolved`, `archived`, `ignored`                                               |
+| Errors                   | `level`       | List | `warn`, `error`, `fatal`                                                                                   |
+| Errors                   | `handled`     | List | `handled`, `unhandled`                                                                                     |
+| Traces                   | `name`        | Text | Transaction or root span name that contains the text                                                       |
+| Traces                   | `environment` | List | Environment names                                                                                          |
+| Traces                   | `platform`    | List | `server`, `browser`, `mobile`, `unknown`                                                                   |
+| Logs                     | `message`     | Text | Messages that have every word of the text. A phrase with spaces or punctuation must also appear as written |
+| Logs                     | `environment` | List | Environment names                                                                                          |
+| Logs                     | `severity`    | List | `trace`, `debug`, `info`, `warn`, `error`, `fatal`                                                         |
+| Logs                     | `traceId`     | Text | The exact trace ID                                                                                         |
+| Transactions, Page loads | `transaction` | Text | Transaction name that contains the text                                                                    |
+| Transactions, Page loads | `environment` | List | Environment names                                                                                          |
+| Queries                  | `statement`   | Text | Statement that contains the text                                                                           |
+| Queries                  | `environment` | List | Environment names                                                                                          |
+| Outbound                 | `domain`      | Text | Domain that contains the text                                                                              |
+| Outbound                 | `environment` | List | Environment names                                                                                          |
+| Releases                 | `version`     | Text | Version that contains the text                                                                             |
+| Releases                 | `environment` | List | Environments the release was deployed to                                                                   |
+
+## Defaults and limits
+
+The values below are fixed by the dashboard and the API.
+
+| Item                           | Value                                       |
+| ------------------------------ | ------------------------------------------- |
+| Letter case in text fields     | Ignored where a field matches by "contains" |
+| Default query on Errors        | `status:unresolved,regressed`               |
+| Errors without a `status` term | Errors of every status are listed           |
+| Longest text value             | 500 characters                              |
+| Longest `traceId` value        | 32 characters                               |
+
+## Examples
+
+Each query below is valid on the screen named in its row.
+
+| Screen   | Query                                           | Finds                                              |
+| -------- | ----------------------------------------------- | -------------------------------------------------- |
+| Errors   | `status:resolved,archived release:1.4.0`        | Resolved and archived errors seen in release 1.4.0 |
+| Errors   | `handled:unhandled environment:production`      | Unhandled errors in production                     |
+| Traces   | `name:checkout platform:browser`                | Browser traces whose name contains "checkout"      |
+| Logs     | `message:"payment failed" severity:error,fatal` | Error and fatal logs with that phrase              |
+| Logs     | `traceId:4bf92f3577b34da6a3ce929d0e0e4736`      | Logs of one trace                                  |
+| Queries  | `statement:public.orders`                       | Queries that mention `public.orders`               |
+| Releases | `version:6.150`                                 | Releases whose version contains "6.150"            |

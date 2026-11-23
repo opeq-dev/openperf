@@ -1,0 +1,96 @@
+---
+title: Input
+description: Single-line text field with two variants and an icon, prefix and trailing content inside its border.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/input
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/input
+---
+
+<Example path="input/basic" />
+
+```tsx
+import { Input } from "@openperf/deft";
+
+<Input.Root aria-label="Project name" name="name" placeholder="My project" />;
+```
+
+Wrap the input in a [Field](/docs/deft/components/field) for a visible label; without one, set `aria-label`.
+
+## When to use
+
+| Need                        | Component                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------ |
+| One line of free text       | **Input**                                                                            |
+| Several lines               | [Textarea](/docs/deft/components/textarea)                                           |
+| One-time code               | [OTP input](/docs/deft/components/otp-input)                                         |
+| A choice from known options | [Select](/docs/deft/components/select) or [Combobox](/docs/deft/components/combobox) |
+
+## Variants
+
+<Example path="input/variants" />
+
+| Variant   | Notes                                                                          |
+| --------- | ------------------------------------------------------------------------------ |
+| `default` | Dialogs and standalone forms.                                                  |
+| `field`   | Inset surfaces, such as settings rows in a [List](/docs/deft/components/list). |
+
+[Button](/docs/deft/components/button), the [Select](/docs/deft/components/select) trigger and [Textarea](/docs/deft/components/textarea) have the same two variants, so the controls in one row can match.
+
+## Icon and trailing content
+
+<Example path="input/leadingTrailing" />
+
+`icon` takes a Tabler icon component and draws it at `16px` before the value. `extra` renders any node after the value: a unit, a copy button, a clear button.
+
+## Prefix
+
+<Example path="input/prefix" />
+
+`prefix` is fixed muted text before the value and is not part of the value.
+
+## Search
+
+<Example path="input/search" />
+
+With `type="search"` the browser's own clear button is hidden; add a reset button through `extra` if you need one.
+
+## Layout and states
+
+The input is `28px` tall and takes the full width of its container. `className` goes to the wrapper, which is where you set the width, while native props and `ref` go to the `<input>`. A click anywhere inside the border, including the icon and the prefix, focuses the input.
+
+Inside an invalid [Field](/docs/deft/components/field) the input shows a danger ring; a disabled input dims the whole control. The input gets a generated `id` unless you pass one, for example to target it from a label outside a field.
+
+## API
+
+<TypeTable
+  type={{
+    variant: {
+      type: '"default" | "field"',
+      default: '"default"',
+    },
+    font: {
+      type: '"sans" | "mono"',
+      default: '"sans"',
+      description:
+        "Font of the value and the prefix. Use mono for tokens, keys and other code-like values.",
+    },
+    icon: {
+      type: "Icon",
+      description: "Tabler icon component shown before the value.",
+    },
+    prefix: {
+      type: "ReactNode",
+      description: "Fixed text before the value. Replaces the native prefix attribute.",
+    },
+    extra: {
+      type: "ReactNode",
+      description: "Content after the value, inside the border.",
+    },
+    render: {
+      type: "ReactElement | ((props, state) => ReactElement)",
+      description: "Replaces the underlying <input>. Combobox.Search uses it.",
+    },
+  }}
+/>

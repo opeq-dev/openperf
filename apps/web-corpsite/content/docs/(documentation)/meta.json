@@ -1,0 +1,17 @@
+{
+  "title": "Docs",
+  "root": true,
+  "pages": [
+    "...(start)",
+    "---Instrument---",
+    "...instrument",
+    "---Explore---",
+    "...explore",
+    "---Respond---",
+    "...respond",
+    "---Automate---",
+    "...automate",
+    "---Administer---",
+    "...administer"
+  ]
+}

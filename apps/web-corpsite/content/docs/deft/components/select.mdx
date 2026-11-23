@@ -1,0 +1,113 @@
+---
+title: Select
+description: Single-value picker with a button-styled trigger, grouped options and optional media per option.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/select
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/select
+---
+
+<Example path="select/basic" />
+
+```tsx
+import { Select } from "@openperf/deft";
+
+<Select.Root defaultValue="member" items={roles}>
+  <Select.Trigger aria-label="Role" />
+  <Select.Content>
+    {roles.map((role) => (
+      <Select.Item key={role.value} value={role.value}>
+        {role.label}
+      </Select.Item>
+    ))}
+  </Select.Content>
+</Select.Root>;
+```
+
+## When to use
+
+| Need                                               | Component                                  |
+| -------------------------------------------------- | ------------------------------------------ |
+| One value from a handful of known options          | **Select**                                 |
+| List long enough to need search, or several values | [Combobox](/docs/deft/components/combobox) |
+| List of commands                                   | [Menu](/docs/deft/components/menu)         |
+| On/off choice                                      | [Switch](/docs/deft/components/switch)     |
+
+## Anatomy
+
+```tsx
+<Select.Root>
+  <Select.Trigger /> {/* renders the value and the chevron itself */}
+  {/* portal, positioner, popup and list in one */}
+  <Select.Content>
+    <Select.Group>
+      <Select.GroupLabel />
+      <Select.Item /> {/* check mark when selected */}
+    </Select.Group>
+    <Select.Separator />
+    <Select.Item />
+  </Select.Content>
+</Select.Root>
+```
+
+Pass `items` (`{ value, label }[]`) to `Select.Root`: without it the trigger shows the raw value instead of the label. The remaining Base UI parts (`Select.Value`, `Select.Icon`, `Select.Positioner`, `Select.Popup` and the rest) are re-exported unstyled; `Select.Trigger`, `Select.Content` and `Select.Item` already render the ones they need.
+
+## Trigger and popup
+
+The trigger takes `size` and `variant` of [Button](/docs/deft/components/button) and is as wide as its content; a value or an item label that does not fit is cut with an ellipsis. The popup opens `4px` from the trigger without overlapping it, is at least as wide as the trigger and scrolls when the list is taller than the space available.
+
+Name the trigger with `aria-label`, or give it an `id` and point `htmlFor` of the `Field.Label` in a [Field](/docs/deft/components/field) at it.
+
+## Media
+
+<Example path="select/media" />
+
+`media` puts a decorative element before the label on `Select.Item` and on `Select.Trigger`. The trigger does not copy the media of the selected item: derive it from the current value. `media` and `icon` are hidden from assistive technology, so the label alone has to tell options apart.
+
+## Inline
+
+<Example path="select/inline" />
+
+`size="inline"` with `variant="ghost"` sets the trigger inside a sentence at the font size of the text around it.
+
+## API
+
+`Select.Root` is Base UI `Select.Root`, unchanged: `items`, `value`, `defaultValue`, `onValueChange`, `disabled` and `name`.
+
+### Select.Trigger
+
+<TypeTable
+  type={{
+    size: { type: '"inline" | "xs" | "sm" | "md"', default: '"md"' },
+    variant: {
+      type: '"default" | "field" | "primary" | "danger" | "ghost"',
+      default: '"default"',
+      description: "Use field on an inset surface.",
+    },
+    placeholder: { type: "ReactNode", description: "Shown while no value is selected." },
+    media: { type: "ReactNode", description: "Decorative element before the value." },
+    children: { type: "ReactNode", description: "Content before the value, such as an icon." },
+  }}
+/>
+
+### Select.Content
+
+The remaining props go to Base UI `Select.Popup`.
+
+<TypeTable
+  type={{
+    align: { type: '"start" | "center" | "end"', default: '"start"' },
+  }}
+/>
+
+### Select.Item
+
+<TypeTable
+  type={{
+    value: { type: "any", description: "Value the item selects." },
+    icon: { type: "Icon", description: "Tabler icon component shown before the label." },
+    media: { type: "ReactNode", description: "Decorative element before the label." },
+    disabled: { type: "boolean" },
+  }}
+/>

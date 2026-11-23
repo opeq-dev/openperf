@@ -1,0 +1,80 @@
+---
+title: Local development
+description: Run the stores in Docker and the services from the repository.
+---
+
+The stores run in Docker. Every service runs from the repository, in its own terminal.
+
+<Steps>
+  <Step>
+
+    ### Copy the environment files
+
+    ```bash
+    for app in api api-ingest mcp worker-errors worker-jobs web; do cp apps/$app/.env.example apps/$app/.env; done
+    ```
+
+    Set `BETTER_AUTH_SECRET` in `apps/api/.env` to at least 32 characters: `openssl rand -hex 32`. Leave optional variables out rather than empty: `KEY=` fails validation. Every variable is in `apps/web-corpsite/content/self-hosting/configuration.mdx`.
+
+  </Step>
+  <Step>
+
+    ### Start the stores
+
+    ```bash
+    docker compose up -d
+    ```
+
+    | Store            | Port   |
+    | ---------------- | ------ |
+    | PostgreSQL       | `5432` |
+    | ClickHouse       | `8123` |
+    | Valkey for state | `6379` |
+    | Valkey for cache | `6380` |
+    | RustFS           | `9000` |
+
+    All of them listen on `127.0.0.1` only. A root `.env` overrides ports and credentials.
+
+  </Step>
+  <Step>
+
+    ### Install and migrate
+
+    ```bash
+    bun install
+    bun run --cwd apps/api db:migrate
+    bun run --cwd apps/api-ingest db:migrate
+    ```
+
+  </Step>
+  <Step>
+
+    ### Start the services
+
+    Run `bun run dev:api-ingest`, `dev:api`, `dev:worker-errors`, `dev:worker-jobs` and `dev:web`, plus `dev:mcp` for AI assistants.
+
+    | Service      | URL                                 |
+    | ------------ | ----------------------------------- |
+    | `web`        | `https://openperf.localhost`        |
+    | `api`        | `https://api.openperf.localhost`    |
+    | `api-ingest` | `https://ingest.openperf.localhost` |
+    | `mcp`        | `https://mcp.openperf.localhost`    |
+
+  </Step>
+</Steps>
+
+## Hostnames
+
+Services run behind [portless](https://github.com/vercel-labs/portless).
+
+- The first run asks for `sudo` once to bind port 443 and trust its certificate.
+- Node processes outside portless that call these URLs need `NODE_EXTRA_CA_CERTS=~/.portless/ca.pem`.
+- `PORTLESS=0` runs a service on its own port. Then point the origins in its `.env` at `http://localhost` and remove `BETTER_AUTH_COOKIE_DOMAIN`.
+
+## Other commands
+
+| Command                                  | Does                                                                                                 |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `bun run seed --organization <id\|slug>` | Fills an organization with demo telemetry. See [Demo telemetry](/docs/development/seeder).           |
+| `bun run dev:web-corpsite`               | Serves this site on `http://localhost:4300`, outside portless.                                       |
+| `bun run wt:setup`                       | Prepares a linked worktree instead of `docker compose`. See [Worktrees](/docs/development/worktree). |

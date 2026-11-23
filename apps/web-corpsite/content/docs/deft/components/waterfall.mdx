@@ -1,0 +1,236 @@
+---
+title: Waterfall
+description: Tree of spans drawn as bars on a shared timeline, with expandable rows, markers and keyboard navigation.
+links:
+  - label: d3-scale
+    href: https://d3js.org/d3-scale
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/waterfall
+---
+
+<Example path="waterfall/basic" />
+
+```tsx
+import { Waterfall } from "@openperf/deft";
+
+<Waterfall.Root aria-label="Spans" duration={120}>
+  <Waterfall.Ruler />
+  <Waterfall.Row duration={120} name="GET /checkout" start={0} tone="root" />
+  <Waterfall.Row depth={1} duration={30} label="30 ms" name="db.query" start={10} />
+</Waterfall.Root>;
+```
+
+## When to use
+
+| Need                                               | Component                            |
+| -------------------------------------------------- | ------------------------------------ |
+| Items with a start and a duration inside one total | **Waterfall**                        |
+| How a total splits into consecutive segments       | **Waterfall.Summary** on its own     |
+| Values over time                                   | [Chart](/docs/deft/components/chart) |
+| Rows without a timeline                            | [Table](/docs/deft/components/table) |
+
+## Anatomy
+
+```tsx
+<Waterfall.Summary />          {/* standalone — needs no Waterfall.Root */}
+
+<Waterfall.Root duration={120}>
+  <Waterfall.Ruler />          {/* tick labels above the timeline */}
+  <Waterfall.Row />            {/* rows are siblings; depth indents the name */}
+  <Waterfall.Row depth={1} />
+  <Waterfall.Details />        {/* inset panel under the row above */}
+</Waterfall.Root>
+```
+
+Rows are flat siblings: nesting is only the `depth` number. Waterfall keeps no expand or selection state, so render the rows that are visible and set `expanded` and `selected` from your own state.
+
+## Time scale
+
+Every `start`, row `duration` and marker `at` is a number in the unit of the root `duration`, measured from the start of the timeline. A root `duration` below 1 is treated as 1, so pass durations in a unit where the total is at least 1, such as milliseconds.
+
+The ruler labels its ticks as milliseconds unless `formatDuration` is passed. The name column is `nameWidth` pixels wide and never more than 60% of the component.
+
+## Expandable rows
+
+<Example path="waterfall/expandableRows" />
+
+Give `expanded` to every row that has children: the row then shows a toggle and calls `onToggle`. Filter out the descendants of collapsed rows yourself.
+
+One row at a time is in the tab order. Arrow Up and Arrow Down move focus between visible rows, Arrow Right expands a collapsed row, Arrow Left collapses an expanded one, and Enter or Space selects. The toggle is not in the tab order.
+
+## Details
+
+<Example path="waterfall/details" />
+
+Select a row to open its details. Render `Waterfall.Details` right after the selected row and pass the same `depth`, so the panel lines up with the name.
+
+## Markers
+
+<Example path="waterfall/markers" />
+
+| `kind`  | Shape                         |
+| ------- | ----------------------------- |
+| `log`   | Muted dot                     |
+| `error` | Diamond in the critical color |
+
+`at` is measured from the start of the whole timeline, not from the start of the row.
+
+## Critical path
+
+<Example path="waterfall/criticalPath" />
+
+Set `tone="path"` on the rows that are on the path and `dimmed` on the rest. Dimmed rows keep their place and fade back.
+
+## Summary
+
+<Example path="waterfall/summary" />
+
+One bar split into segments in proportion to their durations. `errorAt` is measured against the sum of the segment durations.
+
+## Flat density
+
+<Example path="waterfall/flatDensity" />
+
+| Density | Row height | Indent step | Rows without `expanded`       |
+| ------- | ---------- | ----------- | ----------------------------- |
+| `tree`  | `28px`     | `14px`      | Reserve the space of a toggle |
+| `flat`  | `26px`     | `16px`      | Reserve nothing               |
+
+## API
+
+### Waterfall.Root
+
+Set `aria-label` to name the tree.
+
+<TypeTable
+  type={{
+    duration: {
+      type: "number",
+      required: true,
+      description:
+        "Length of the whole timeline. A total below 1 is treated as 1, so use a unit where it is at least 1 (milliseconds).",
+    },
+    density: {
+      type: '"flat" | "tree"',
+      default: '"tree"',
+    },
+    nameWidth: {
+      type: "number",
+      default: "300",
+      description: "Width of the name column in pixels, capped at 60% of the component.",
+    },
+  }}
+/>
+
+### Waterfall.Ruler
+
+The number of ticks follows the width of the timeline.
+
+<TypeTable
+  type={{
+    formatDuration: {
+      type: "(milliseconds: number) => ReactNode",
+      description: "Formats a tick. Defaults to milliseconds in the active locale.",
+    },
+  }}
+/>
+
+### Waterfall.Row
+
+Takes only these props. A row scrolls into view when it becomes `selected`. Bars and markers carry no text, so put what matters in `name` and `label`.
+
+<TypeTable
+  type={{
+    name: {
+      type: "ReactNode",
+      required: true,
+      description: "Name of the span. Truncated when it does not fit.",
+    },
+    start: {
+      type: "number",
+      required: true,
+      description: "Offset of the bar from the start of the timeline.",
+    },
+    duration: {
+      type: "number",
+      required: true,
+      description: "Length of the bar.",
+    },
+    depth: {
+      type: "number",
+      default: "0",
+      description: "Nesting level, starting at 0. Indents the name.",
+    },
+    tone: {
+      type: '"root" | "child" | "path" | "failing"',
+      default: '"child"',
+      description: "Color of the bar. failing also colors the name.",
+    },
+    dimmed: {
+      type: "boolean",
+      default: "false",
+      description: "Fades the name and the bar.",
+    },
+    label: {
+      type: "ReactNode",
+      description:
+        "Text next to the bar, usually the duration. Hidden when there is less than 64px of room for it.",
+    },
+    leading: {
+      type: "ReactNode",
+      description: "Content between the toggle and the name, for example an avatar.",
+    },
+    markers: {
+      type: "WaterfallMarker[]",
+      description:
+        '{ id: string; at: number; kind: "error" | "log" } points on the timeline of the row. id is unique within the row.',
+    },
+    expanded: {
+      type: "boolean",
+      description: "Shows a toggle in the given state. Leave it out for rows without children.",
+    },
+    onToggle: {
+      type: "() => void",
+      description: "Called when the user presses the toggle or uses Arrow Left and Arrow Right.",
+    },
+    selected: {
+      type: "boolean",
+      default: "false",
+      description: "Highlights the row.",
+    },
+    onSelect: {
+      type: "() => void",
+      description: "Called on click and on Enter or Space.",
+    },
+  }}
+/>
+
+### Waterfall.Details
+
+<TypeTable
+  type={{
+    depth: {
+      type: "number",
+      default: "0",
+      description: "Nesting level of the row above, to indent the panel by the same amount.",
+    },
+  }}
+/>
+
+### Waterfall.Summary
+
+<TypeTable
+  type={{
+    segments: {
+      type: "WaterfallSummarySegment[]",
+      required: true,
+      description:
+        "{ id: string; duration: number; className?: string } from left to right, with unique ids. className is the background class of the block and defaults to bg-chart-trend.",
+    },
+    errorAt: {
+      type: "number",
+      description:
+        "Puts an error marker at this offset, measured against the sum of the segment durations.",
+    },
+  }}
+/>

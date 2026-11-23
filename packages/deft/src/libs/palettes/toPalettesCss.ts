@@ -18,12 +18,12 @@ const toSchemeDeclarations = (schemes: PaletteSchemes) =>
 export const toPalettesCss = ({ accentPalettes, base, palettes }: ToPalettesCssParams) =>
   [
     toRule(
-      [":root", "[data-theme]", "[data-palette]", "[data-accent]"],
+      [":root", ":host", "[data-theme]", "[data-palette]", "[data-accent]"],
       paletteTokenNames.map(
         (name) => `--${name}: light-dark(var(--light-${name}), var(--dark-${name}))`,
       ),
     ),
-    toRule([":root"], toSchemeDeclarations(base)),
+    toRule([":root", ":host"], toSchemeDeclarations(base)),
     ...Object.entries(palettes).map(([id, schemes]) =>
       toRule([`[data-palette="${id}"]`], toSchemeDeclarations(schemes)),
     ),
