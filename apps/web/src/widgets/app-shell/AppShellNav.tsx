@@ -11,6 +11,7 @@ import {
   IconRocket,
   IconRoute,
   IconServer,
+  IconVideo,
   type TablerIcon,
 } from "@tabler/icons-react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -47,6 +48,7 @@ const navigation: NavigationSection[] = [
       },
       { to: "/$organizationSlug/traces", label: msg`Traces`, icon: IconRoute },
       { to: "/$organizationSlug/logs", label: msg`Logs`, icon: IconListDetails },
+      { to: "/$organizationSlug/replays", label: msg`Replays`, icon: IconVideo },
     ],
   },
   {

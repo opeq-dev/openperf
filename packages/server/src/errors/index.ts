@@ -7,6 +7,7 @@ export {
   errorOccurrenceNavigationSchema,
   errorOccurrenceSummarySchema,
   listErrorEvents,
+  listSessionErrors,
   listTraceErrors,
   readErrorEventSeries,
   readErrorOccurrence,

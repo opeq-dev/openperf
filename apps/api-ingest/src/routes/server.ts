@@ -9,6 +9,7 @@ import { preflight } from "../http/preflight";
 import type { IngestDeduplicator } from "../idempotency/ingest-deduplicator";
 import type { IngestService } from "../ingest/ingest.service";
 import { otlpRoute, type RouteDeps } from "./otlp-route";
+import { replayRoute, type ReplayRouteDeps } from "./replay-route";
 
 interface ServerDeps extends HealthChecks {
   deduplicator: IngestDeduplicator;
@@ -16,7 +17,9 @@ interface ServerDeps extends HealthChecks {
   ipLimiter: RateLimiter;
   limiter: RateLimiter;
   pipeline: Pick<IngestPipeline, "stats">;
+  replayLimiter: RateLimiter;
   resolveKey: ProjectKeyResolver;
+  storage: ReplayRouteDeps["storage"];
 }
 
 export const createServer = (deps: ServerDeps) => {
@@ -39,6 +42,15 @@ export const createServer = (deps: ServerDeps) => {
         routes: {
           "/v1/logs": { POST: otlpRoute(routes, "logs"), OPTIONS: preflight },
           "/v1/traces": { POST: otlpRoute(routes, "traces"), OPTIONS: preflight },
+          "/v1/replays": {
+            POST: replayRoute({
+              ...routes,
+              ingest: deps.ingest,
+              replayLimiter: deps.replayLimiter,
+              storage: deps.storage,
+            }),
+            OPTIONS: preflight,
+          },
         },
         isTrustedProxy: routes.isTrustedProxy,
         level: "debug",

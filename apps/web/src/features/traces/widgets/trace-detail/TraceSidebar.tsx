@@ -20,6 +20,7 @@ import { useOrganization } from "@/providers/organization-provider";
 import { useDateTimeOptions } from "@/providers/preferences-provider";
 
 import { TraceSidebarActivity } from "./TraceSidebarActivity";
+import { TraceSidebarReplay } from "./TraceSidebarReplay";
 
 interface TraceSidebarProps {
   root: Span | undefined;
@@ -96,6 +97,7 @@ export const TraceSidebar = ({ root, trace }: TraceSidebarProps) => {
       </Property.Section>
 
       <TraceSidebarActivity trace={trace} />
+      {root && <TraceSidebarReplay root={root} trace={trace} />}
     </>
   );
 };

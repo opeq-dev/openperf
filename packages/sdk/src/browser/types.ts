@@ -1,6 +1,23 @@
 import type { Attributes, BreadcrumbRecord, InitOptions } from "../core";
+import type { ReplayOptions } from "./libs/replay";
 
 export interface BrowserInitOptions extends ErrorCaptureOptions, InitOptions {
+  /** What session replays hide. Text, inputs and media are hidden unless turned off here. */
+  replay?: ReplayOptions;
+  /**
+   * Share of sessions that record a replay only once an error happens, from `0` to `1`. Such a
+   * replay starts up to two minutes before the error.
+   *
+   * @default 0
+   */
+  replaysOnErrorSampleRate?: number;
+  /**
+   * Share of sessions recorded as a replay from their first page, from `0` to `1`. A session ends
+   * after 30 minutes without activity or after an hour.
+   *
+   * @default 0
+   */
+  replaysSessionSampleRate?: number;
   /**
    * URLs whose requests get a `traceparent` header. A string matches a URL that contains it, a
    * `RegExp` a URL it matches. Without it, only same-origin requests get one.

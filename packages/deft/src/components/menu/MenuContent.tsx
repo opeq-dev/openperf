@@ -30,7 +30,14 @@ export const MenuContent = ({
     >
       <BaseMenu.Popup
         {...props}
-        className={mergeClassName(cn(overlayPopupClassName, "min-w-40"), className)}
+        className={mergeClassName(
+          cn(
+            overlayPopupClassName,
+            "min-w-40 overflow-y-auto overscroll-contain",
+            "max-h-(--available-height)",
+          ),
+          className,
+        )}
         data-slot="menu-content"
       />
     </BaseMenu.Positioner>

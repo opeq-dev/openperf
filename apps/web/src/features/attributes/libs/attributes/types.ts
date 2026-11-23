@@ -13,6 +13,7 @@ export interface AttributeContextItemOptions {
 }
 
 export interface AttributeContextPreview {
+  avatar?: string;
   brand?: string;
   email?: string;
   family?: string;

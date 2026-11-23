@@ -1087,6 +1087,104 @@ export const zReleaseHealth = z.object({
     projects: z.array(zReleaseProjectHealth)
 });
 
+export const zReplayError = z.object({
+    id: z.string(),
+    projectId: z.string(),
+    fingerprint: z.string(),
+    timestamp: z.iso.datetime(),
+    environment: z.string(),
+    platform: z.enum([
+        'server',
+        'browser',
+        'mobile',
+        'unknown'
+    ]),
+    level: z.enum([
+        'warn',
+        'error',
+        'fatal'
+    ]),
+    handled: z.boolean().nullable(),
+    type: z.string(),
+    message: z.string(),
+    culprit: z.string().nullable(),
+    stack: z.string().nullable(),
+    rawStack: z.string().nullable(),
+    transaction: z.string().nullable(),
+    traceId: z.string().nullable(),
+    spanId: z.string().nullable(),
+    userId: z.string().nullable(),
+    attributes: z.record(z.string(), z.string()),
+    resourceAttributes: z.record(z.string(), z.string()),
+    groupId: z.string().nullable()
+});
+
+export const zReplayDetail = z.object({
+    projectId: z.string(),
+    sessionId: z.string(),
+    startedAt: z.iso.datetime(),
+    endedAt: z.iso.datetime(),
+    durationMs: z.number(),
+    activeMs: z.number(),
+    clickCount: z.int().gte(-9007199254740991).lte(9007199254740991),
+    errorCount: z.int().gte(-9007199254740991).lte(9007199254740991),
+    segmentCount: z.int().gte(-9007199254740991).lte(9007199254740991),
+    url: z.string(),
+    environment: z.string(),
+    release: z.string(),
+    browserName: z.string(),
+    browserVersion: z.string(),
+    osName: z.string(),
+    viewport: z.object({
+        width: z.int().gte(-9007199254740991).lte(9007199254740991),
+        height: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    user: z.object({
+        id: z.string(),
+        name: z.string(),
+        email: z.string(),
+        avatar: z.string(),
+        url: z.string()
+    }).nullable(),
+    errors: z.array(zReplayError),
+    logs: z.array(zLogEvent),
+    segments: z.array(z.object({
+        segment: z.int().gte(-9007199254740991).lte(9007199254740991),
+        startedAt: z.iso.datetime(),
+        endedAt: z.iso.datetime(),
+        sizeBytes: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }))
+});
+
+export const zReplaySummary = z.object({
+    projectId: z.string(),
+    sessionId: z.string(),
+    startedAt: z.iso.datetime(),
+    endedAt: z.iso.datetime(),
+    durationMs: z.number(),
+    activeMs: z.number(),
+    clickCount: z.int().gte(-9007199254740991).lte(9007199254740991),
+    errorCount: z.int().gte(-9007199254740991).lte(9007199254740991),
+    segmentCount: z.int().gte(-9007199254740991).lte(9007199254740991),
+    url: z.string(),
+    environment: z.string(),
+    release: z.string(),
+    browserName: z.string(),
+    browserVersion: z.string(),
+    osName: z.string(),
+    viewport: z.object({
+        width: z.int().gte(-9007199254740991).lte(9007199254740991),
+        height: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    user: z.object({
+        id: z.string(),
+        name: z.string(),
+        email: z.string(),
+        avatar: z.string(),
+        url: z.string()
+    }).nullable()
+});
+
 export const zRepositorySummary = z.object({
     id: z.string(),
     integrationId: z.string(),
@@ -1931,6 +2029,7 @@ export const zLogFindAllQuery = z.object({
     projectIds: z.array(z.string()).optional(),
     message: z.string().max(500).optional(),
     environment: z.array(z.string()).optional(),
+    sessionId: z.string().min(1).max(32).optional(),
     severity: z.array(zSeverity).optional(),
     traceId: z.string().min(1).max(32).optional(),
     cursor: z.string().optional(),
@@ -1948,6 +2047,7 @@ export const zLogSeriesQuery = z.object({
     projectIds: z.array(z.string()).optional(),
     message: z.string().max(500).optional(),
     environment: z.array(z.string()).optional(),
+    sessionId: z.string().min(1).max(32).optional(),
     severity: z.array(zSeverity).optional(),
     traceId: z.string().min(1).max(32).optional(),
     buckets: z.int().gte(10).lte(400).optional().default(60)
@@ -2237,6 +2337,28 @@ export const zReleaseFindVersionsQuery = z.object({
 });
 
 export const zReleaseFindVersionsResponse = z.array(z.string());
+
+export const zReplayFindAllQuery = z.object({
+    from: z.iso.datetime(),
+    to: z.iso.datetime(),
+    projectIds: z.array(z.string()).optional(),
+    environment: z.array(z.string()).optional(),
+    search: z.string().max(500).optional(),
+    outcome: z.array(z.enum(['errors', 'clean'])).optional(),
+    cursor: z.string().optional(),
+    limit: z.int().gte(1).lte(200).optional().default(50)
+});
+
+export const zReplayFindAllResponse = z.object({
+    data: z.array(zReplaySummary),
+    nextCursor: z.string().nullable()
+});
+
+export const zReplayFindOnePath = z.object({
+    sessionId: z.string().regex(/^[0-9a-f]{32}$/)
+});
+
+export const zReplayFindOneResponse = zReplayDetail;
 
 export const zTraceFindAllQuery = z.object({
     from: z.iso.datetime(),

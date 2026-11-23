@@ -1,5 +1,5 @@
 export { bucketsQuery } from "./buckets-query";
-export { searchText, sortOrderSchema, stringList } from "./constants";
+export { searchText, sortOrderSchema, stringList, telemetryIdFilter } from "./constants";
 export { idParamDto } from "./id-param.dto";
 export { type ProjectScopeQuery, projectScopeQueryDto } from "./project-scope-query.dto";
 export { queryArray } from "./query-array";

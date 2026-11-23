@@ -21,6 +21,7 @@ describe("buildLogCounts", () => {
   it.each([
     { name: "a search", filter: { message: "timeout" } },
     { name: "a trace", filter: { traceId: "t1" } },
+    { name: "a session", filter: { session: { id: "s1", projectIds: ["p1"] } } },
     { name: "an error group", filter: { errorGroup: { projectId: "p1", fingerprint: "f1" } } },
   ])("should count raw logs when filtering by $name", ({ filter }) => {
     expect(build(HOUR_SECONDS, filter).sql).toContain("FROM logs WHERE");

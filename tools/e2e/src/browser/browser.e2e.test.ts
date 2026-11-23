@@ -1,9 +1,10 @@
 import { type Browser, chromium } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vite-plus/test";
+import { z } from "zod";
 
-import { createTraceparent } from "../libs/api";
+import { createTraceparent, fetchApi } from "../libs/api";
 import { collectExportedSpans, hidePage, openBrowserApp } from "../libs/browser";
-import { waitForError, waitForTrace } from "../libs/telemetry";
+import { waitForError, waitForReplay, waitForTrace } from "../libs/telemetry";
 import { NODE_APP_URL, POLL_OPTIONS } from "../testing/constants";
 
 describe("browser app", () => {
@@ -79,5 +80,36 @@ describe("browser app", () => {
 
     expect(error).toMatchObject({ handled: false, projectId: inject("e2e").projects.browser.id });
     expect(error.stack).toContain("src/main.ts");
+  });
+
+  it("should record a session replay that counts the error thrown during it", async () => {
+    const context = await browser.newContext();
+    const id = crypto.randomUUID();
+    const page = await openBrowserApp({ context, id, replay: true });
+    await page.click("h1");
+    await page.click("#throw");
+    await hidePage(page);
+    const session = z
+      .object({ id: z.string() })
+      .parse(
+        JSON.parse(await page.evaluate(() => sessionStorage.getItem("openperf.session") ?? "")),
+      );
+    const sessionId = session.id;
+
+    const replay = await waitForReplay(sessionId, (candidate) => candidate.errorCount > 0);
+    const segments = await fetchApi({
+      path: `/api/v1/replays/${sessionId}/segments?from=0&to=${replay.segmentCount - 1}`,
+      session: inject("e2e"),
+    });
+    await context.close();
+
+    expect(replay).toMatchObject({
+      environment: "e2e",
+      projectId: inject("e2e").projects.browser.id,
+      release: inject("e2e").release,
+    });
+    expect(replay.url).toContain(`id=${id}`);
+    expect(segments.status).toBe(200);
+    expect((await segments.arrayBuffer()).byteLength).toBeGreaterThan(4);
   });
 });

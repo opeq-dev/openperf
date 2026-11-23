@@ -950,6 +950,99 @@ export type ReleaseStats = {
 
 export type ReleaseStatus = 'pending' | 'healthy' | 'degraded' | 'regressed';
 
+export type ReplayDetail = {
+    projectId: string;
+    sessionId: string;
+    startedAt: string;
+    endedAt: string;
+    durationMs: number;
+    activeMs: number;
+    clickCount: number;
+    errorCount: number;
+    segmentCount: number;
+    url: string;
+    environment: string;
+    release: string;
+    browserName: string;
+    browserVersion: string;
+    osName: string;
+    viewport: {
+        width: number;
+        height: number;
+    };
+    user: {
+        id: string;
+        name: string;
+        email: string;
+        avatar: string;
+        url: string;
+    } | null;
+    errors: Array<ReplayError>;
+    logs: Array<LogEvent>;
+    segments: Array<{
+        segment: number;
+        startedAt: string;
+        endedAt: string;
+        sizeBytes: number;
+    }>;
+};
+
+export type ReplayError = {
+    id: string;
+    projectId: string;
+    fingerprint: string;
+    timestamp: string;
+    environment: string;
+    platform: 'server' | 'browser' | 'mobile' | 'unknown';
+    level: 'warn' | 'error' | 'fatal';
+    handled: boolean | null;
+    type: string;
+    message: string;
+    culprit: string | null;
+    stack: string | null;
+    rawStack: string | null;
+    transaction: string | null;
+    traceId: string | null;
+    spanId: string | null;
+    userId: string | null;
+    attributes: {
+        [key: string]: string;
+    };
+    resourceAttributes: {
+        [key: string]: string;
+    };
+    groupId: string | null;
+};
+
+export type ReplaySummary = {
+    projectId: string;
+    sessionId: string;
+    startedAt: string;
+    endedAt: string;
+    durationMs: number;
+    activeMs: number;
+    clickCount: number;
+    errorCount: number;
+    segmentCount: number;
+    url: string;
+    environment: string;
+    release: string;
+    browserName: string;
+    browserVersion: string;
+    osName: string;
+    viewport: {
+        width: number;
+        height: number;
+    };
+    user: {
+        id: string;
+        name: string;
+        email: string;
+        avatar: string;
+        url: string;
+    } | null;
+};
+
 export type RepositoryCommits = {
     repository: RepositorySummary;
     totalCommits: number;
@@ -3110,6 +3203,7 @@ export type LogFindAllData = {
         projectIds?: Array<string>;
         message?: string;
         environment?: Array<string>;
+        sessionId?: string;
         severity?: Array<Severity>;
         traceId?: string;
         cursor?: string;
@@ -3165,6 +3259,7 @@ export type LogSeriesData = {
         projectIds?: Array<string>;
         message?: string;
         environment?: Array<string>;
+        sessionId?: string;
         severity?: Array<Severity>;
         traceId?: string;
         buckets?: number;
@@ -4663,6 +4758,104 @@ export type ReleaseFindVersionsResponses = {
 };
 
 export type ReleaseFindVersionsResponse = ReleaseFindVersionsResponses[keyof ReleaseFindVersionsResponses];
+
+export type ReplayFindAllData = {
+    body?: never;
+    path?: never;
+    query: {
+        from: string;
+        to: string;
+        projectIds?: Array<string>;
+        environment?: Array<string>;
+        search?: string;
+        outcome?: Array<'errors' | 'clean'>;
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/api/v1/replays';
+};
+
+export type ReplayFindAllErrors = {
+    /**
+     * Validation or request error
+     */
+    400: ErrorResponse;
+    /**
+     * Not authenticated
+     */
+    401: ErrorResponse;
+    /**
+     * Access denied
+     */
+    403: ErrorResponse;
+    /**
+     * Resource not found
+     */
+    404: ErrorResponse;
+    /**
+     * Rate limited or overloaded
+     */
+    429: ErrorResponse;
+    /**
+     * Internal server error
+     */
+    500: ErrorResponse;
+};
+
+export type ReplayFindAllError = ReplayFindAllErrors[keyof ReplayFindAllErrors];
+
+export type ReplayFindAllResponses = {
+    200: {
+        data: Array<ReplaySummary>;
+        nextCursor: string | null;
+    };
+};
+
+export type ReplayFindAllResponse = ReplayFindAllResponses[keyof ReplayFindAllResponses];
+
+export type ReplayFindOneData = {
+    body?: never;
+    path: {
+        sessionId: string;
+    };
+    query?: never;
+    url: '/api/v1/replays/{sessionId}';
+};
+
+export type ReplayFindOneErrors = {
+    /**
+     * Validation or request error
+     */
+    400: ErrorResponse;
+    /**
+     * Not authenticated
+     */
+    401: ErrorResponse;
+    /**
+     * Access denied
+     */
+    403: ErrorResponse;
+    /**
+     * Resource not found
+     */
+    404: ErrorResponse;
+    /**
+     * Rate limited or overloaded
+     */
+    429: ErrorResponse;
+    /**
+     * Internal server error
+     */
+    500: ErrorResponse;
+};
+
+export type ReplayFindOneError = ReplayFindOneErrors[keyof ReplayFindOneErrors];
+
+export type ReplayFindOneResponses = {
+    200: ReplayDetail;
+};
+
+export type ReplayFindOneResponse = ReplayFindOneResponses[keyof ReplayFindOneResponses];
 
 export type TraceFindAllData = {
     body?: never;

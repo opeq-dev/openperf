@@ -51,6 +51,7 @@ export const apiErrorMessages: Record<ApiErrorCode, MessageDescriptor> = {
   RELEASE_NOT_FOUND: msg`Release not found`,
   RELEASE_PROJECT_NOT_FOUND: msg`This project is not part of the release`,
   RELEASE_VERSION_CONFLICT: msg`This project version already belongs to another release`,
+  REPLAY_NOT_FOUND: msg`Replay not found`,
   REPOSITORY_NOT_FOUND: msg`Repository not found`,
   SOURCE_MAP_DUPLICATE_UPLOAD: msg`The same source map file was uploaded twice`,
   SOURCE_MAP_FILES_REQUIRED: msg`Attach at least one .map file`,

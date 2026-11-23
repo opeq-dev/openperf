@@ -3,6 +3,8 @@ export interface Shot {
   follow?: string;
   name: string;
   path: string;
+  scrollToBottom?: boolean;
+  search?: string;
 }
 
 interface ShotClip {

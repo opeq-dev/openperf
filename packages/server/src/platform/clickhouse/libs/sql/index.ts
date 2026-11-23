@@ -7,6 +7,7 @@ export { buildOrderBy } from "./build-order-by";
 export { buildProjectFilter } from "./build-project-filter";
 export { buildReleaseRefFilter } from "./build-release-ref-filter";
 export { buildRollupValues } from "./build-rollup-values";
+export { buildSessionTraceFilter } from "./build-session-trace-filter";
 export { buildTimeBetween } from "./build-time-between";
 export { countWindowMinutes } from "./count-window-minutes";
 export { decodeCursor } from "./decode-cursor";

@@ -74,6 +74,8 @@ The browser SDK reports errors, page loads, navigations, web vitals and HTTP req
 | Requests    | A span for every `fetch` and `XMLHttpRequest` call to an HTTP or HTTPS URL, with the method, URL and status. A status of 400 or higher and a network failure mark the span as failed. An aborted request does not.                                                   |
 | Breadcrumbs | Clicks, `console.log`, `console.warn`, `console.error`, route changes and requests. The last 100 are attached to uncaught errors and to errors reported with `captureException`.                                                                                     |
 
+[Session replays](/docs/sdk/session-replay) are off until you set a replay sample rate.
+
 Requests to your own origin also get a `traceparent` header, so a backend that runs the SDK continues the same trace. See [Distributed tracing](/docs/sdk/distributed-tracing) for other origins.
 
 ## How data is sent

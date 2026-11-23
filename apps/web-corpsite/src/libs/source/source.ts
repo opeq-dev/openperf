@@ -6,7 +6,7 @@ import { resolveIcon } from "@/libs/icons";
 import { openapi } from "@/libs/openapi";
 
 const API_GROUPS = [
-  { title: "Telemetry", folders: ["errors", "traces", "logs", "performance"] },
+  { title: "Telemetry", folders: ["errors", "traces", "logs", "replays", "performance"] },
   {
     title: "Releases & builds",
     folders: ["releases", "release-health", "source-maps", "code-mappings"],

@@ -16,5 +16,6 @@ export const logsQuery = definePageQuery({
       labels: severityLabels,
     }),
     createTextField({ name: "traceId", label: msg`Trace ID`, placeholder: msg`Trace ID…` }),
+    createTextField({ name: "sessionId", label: msg`Session ID`, placeholder: msg`Session ID…` }),
   ],
 });

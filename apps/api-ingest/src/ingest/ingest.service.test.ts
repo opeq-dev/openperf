@@ -5,6 +5,7 @@ import {
 } from "@openperf/server/ingest";
 import { logger, withLogContext } from "@openperf/server/logging";
 import { recordLogs } from "@openperf/server/logging/testing";
+import { REPLAY_SEGMENTS_TABLE } from "@openperf/server/replays";
 import { inboundFilters } from "@openperf/shared";
 import { ATTR_CLIENT_ADDRESS } from "@openperf/shared/attributes";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -306,4 +307,40 @@ describe("IngestService", () => {
       expect(readLogs().at(-1)).toMatchObject({ noiseErrors: 1 });
     },
   );
+
+  it("should store a replay segment and queue its row in the replay table", async () => {
+    const pipeline = createPipeline();
+    const write = vi.fn<(key: string, payload: Uint8Array) => Promise<number>>(() => {
+      return Promise.resolve(0);
+    });
+    const header = {
+      activeMs: 1500,
+      clicks: 2,
+      endedAt: Date.now() - 1000,
+      errors: 0,
+      segment: 0,
+      sessionId: "a".repeat(32),
+      startedAt: Date.now() - 6000,
+      url: "https://shop.test/cart",
+      viewport: { height: 900, width: 1440 },
+    };
+
+    await createService(pipeline).ingestReplay({
+      body: new Uint8Array(
+        Buffer.concat([
+          Buffer.from(`${JSON.stringify(header)}\n`),
+          Bun.gzipSync(JSON.stringify([{ type: 4 }])),
+        ]),
+      ),
+      context,
+      filteredQueryParams: null,
+      projectId: "project-1",
+      storage: { write },
+    });
+
+    expect(write).toHaveBeenCalledOnce();
+    expect(rowsOf(pipeline, REPLAY_SEGMENTS_TABLE)).toEqual([
+      expect.objectContaining({ project_id: "project-1", session_id: "a".repeat(32), segment: 0 }),
+    ]);
+  });
 });

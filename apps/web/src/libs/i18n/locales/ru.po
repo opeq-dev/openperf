@@ -37,6 +37,11 @@ msgstr "{0, plural, one {# вызов} few {# вызова} many {# вызово
 msgid "{0, plural, one {# channel connected} other {# channels connected}}"
 msgstr "{0, plural, one {# канал подключен} few {# канала подключено} many {# каналов подключено} other {# канала подключено}}"
 
+#. placeholder {0}: replay.clickCount
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
+msgid "{0, plural, one {# click} other {# clicks}}"
+msgstr "{0, plural, one {# клик} few {# клика} many {# кликов} other {# клика}}"
+
 #. placeholder {0}: merged.total
 #: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
 msgid "{0, plural, one {# commit} other {# commits}}"
@@ -187,6 +192,11 @@ msgstr "{0} сможет:"
 msgid "{0} will only see data from the organization you choose."
 msgstr "{0} увидит данные только той организации, которую вы выберете."
 
+#. placeholder {0}: formatDuration(inactiveMs, i18n)
+#: src/features/replays/components/ReplaySettingsMenu.tsx
+msgid "{0} without activity"
+msgstr "{0} без активности"
+
 #. placeholder {0}: delta.text
 #: src/features/errors/widgets/error-sidebar/ErrorSidebarActivity.tsx
 msgid "{0}<0> vs previous period</0>"
@@ -221,6 +231,10 @@ msgstr "{count, plural, one {# ошибка решена} few {# ошибки р
 msgid "{count, plural, one {# new error} other {# new errors}}"
 msgstr "{count, plural, one {# новая ошибка} few {# новые ошибки} many {# новых ошибок} other {# новых ошибки}}"
 
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
+msgid "{errorCount, plural, one {# error} other {# errors}}"
+msgstr "{errorCount, plural, one {# ошибка} few {# ошибки} many {# ошибок} other {# ошибки}}"
+
 #: src/features/releases/libs/formatAdoptionBucket.ts
 msgid "{hours} after release"
 msgstr "{hours} после релиза"
@@ -244,6 +258,10 @@ msgstr "{minimum, plural, one {Добавьте не менее # элемент
 #: src/libs/i18n/getZodIssueMessage.ts
 msgid "{minimum, plural, one {Enter at least # character} other {Enter at least # characters}}"
 msgstr "{minimum, plural, one {Введите не менее # символа} few {Введите не менее # символов} many {Введите не менее # символов} other {Введите не менее # символа}}"
+
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
+msgid "{pages, plural, one {# page} other {# pages}}"
+msgstr "{pages, plural, one {# страница} few {# страницы} many {# страниц} other {# страницы}}"
 
 #: src/features/performance/libs/formatMetricChange.ts
 msgid "{points} pp"
@@ -396,8 +414,14 @@ msgstr "Действие"
 msgid "Active"
 msgstr "Активен"
 
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
+msgid "Active {active} of the time"
+msgstr "Активен {active} времени"
+
 #: src/features/errors/widgets/error-sidebar/ErrorSidebarActivity.tsx
 #: src/features/performance/widgets/transaction-detail/TransactionActivity.tsx
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
+#: src/features/replays/widgets/replay-list/createReplayColumns.tsx
 #: src/features/traces/widgets/trace-detail/TraceSidebarActivity.tsx
 msgid "Activity"
 msgstr "Активность"
@@ -528,6 +552,10 @@ msgstr "Алерты больше не отправляются в этот ка
 msgid "Alerts stop posting to this chat, and it's removed from every alert."
 msgstr "Алерты перестанут приходить в этот чат, и он будет удален из всех алертов."
 
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+msgid "All"
+msgstr "Все"
+
 #: src/features/audit-log/widgets/audit-log/AuditLogFilters.tsx
 msgid "All actions"
 msgstr "Все действия"
@@ -609,6 +637,10 @@ msgstr "Владелец или администратор может пригл
 #: src/features/errors/widgets/error-occurrence/StackTrace.tsx
 msgid "anonymous"
 msgstr "анонимная функция"
+
+#: src/features/replays/components/ReplayUser.tsx
+msgid "Anonymous"
+msgstr "Аноним"
 
 #: src/features/source-control/widgets/settings/CodeMappingListItem.tsx
 msgid "Any path"
@@ -805,6 +837,10 @@ msgstr "Отменить приглашение"
 #: src/features/settings/widgets/members/InvitationsSection.tsx
 msgid "Cancel the invitation for {0}?"
 msgstr "Отменить приглашение для {0}?"
+
+#: src/features/replays/components/ReplayRequestCells.tsx
+msgid "Canceled"
+msgstr "Отменён"
 
 #. placeholder {0}: item.title
 #: src/features/errors/widgets/error-occurrence/StackTrace.tsx
@@ -1041,6 +1077,10 @@ msgstr "Подключил {0} <0/>"
 msgid "Connection"
 msgstr "Подключение"
 
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+msgid "Console"
+msgstr "Консоль"
+
 #: src/features/auth/widgets/sign-in/SignInCodeForm.tsx
 #: src/features/settings/widgets/profile/ChangeEmailDialog.tsx
 msgid "Continue"
@@ -1085,6 +1125,7 @@ msgstr "Скопировать JSON"
 #: src/features/errors/components/error-menu/ErrorMenu.tsx
 #: src/features/performance/widgets/detail/DetailToolbar.tsx
 #: src/features/releases/widgets/release-actions/ReleaseActionsMenu.tsx
+#: src/features/replays/widgets/replay-detail/ReplayToolbar.tsx
 #: src/features/traces/widgets/trace-detail/TraceMenu.tsx
 #: src/libs/hotkeys/constants.ts
 msgid "Copy link"
@@ -1097,6 +1138,10 @@ msgstr "Скопировать название"
 #: src/features/releases/widgets/release-actions/ReleaseActionsMenu.tsx
 msgid "Copy release ID"
 msgstr "Копировать ID релиза"
+
+#: src/features/replays/widgets/replay-detail/ReplayToolbar.tsx
+msgid "Copy session ID"
+msgstr "Копировать ID сессии"
 
 #: src/features/traces/widgets/trace-detail/TraceMenu.tsx
 msgid "Copy span ID"
@@ -1260,6 +1305,10 @@ msgstr "Не удалось загрузить релиз"
 #: src/features/releases/widgets/release-detail/ReleaseHealth.tsx
 msgid "Could not load release health."
 msgstr "Не удалось загрузить состояние релиза."
+
+#: src/features/replays/pages/ReplayPageFallback.tsx
+msgid "Could not load replay"
+msgstr "Не удалось загрузить реплей"
 
 #. placeholder {0}: getErrorMessage(teams.error, i18n)
 #: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
@@ -1633,6 +1682,10 @@ msgstr "Детальные страницы"
 msgid "Details"
 msgstr "Подробности"
 
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
+msgid "Device"
+msgstr "Устройство"
+
 #: src/features/alerts/widgets/rule-detail/AlertRuleActions.tsx
 #: src/features/settings/widgets/webhooks/WebhookActions.tsx
 msgid "Disable"
@@ -1709,12 +1762,15 @@ msgstr "Отбрасывать всё, что страница отправля�
 #: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
 #: src/features/performance/widgets/dependency-detail/createSampleColumns.tsx
 #: src/features/releases/widgets/release-detail/createDeployColumns.tsx
+#: src/features/replays/widgets/replay-list/createReplayColumns.tsx
 #: src/features/traces/widgets/trace-detail/SpanDetails.tsx
 #: src/features/traces/widgets/trace-list/createTraceColumns.tsx
 msgid "Duration"
 msgstr "Длительность"
 
+#. placeholder {0}: formatDuration(replay.durationMs, i18n)
 #. placeholder {0}: formatDuration(trace.durationMs, i18n)
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
 #: src/features/traces/widgets/trace-detail/TraceSidebar.tsx
 msgid "Duration {0}"
 msgstr "Длительность {0}"
@@ -1913,6 +1969,9 @@ msgstr "ошибок"
 #: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
 #: src/features/releases/widgets/release-detail/ReleaseCharts.tsx
 #: src/features/releases/widgets/release-detail/ReleaseSeriesChart.tsx
+#: src/features/replays/api/replaysQuery.ts
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+#: src/features/replays/widgets/replay-list/createReplayColumns.tsx
 #: src/features/traces/widgets/trace-detail/TraceErrors.tsx
 #: src/libs/hotkeys/constants.ts
 #: src/widgets/app-shell/AppShellNav.tsx
@@ -1949,9 +2008,14 @@ msgid "events"
 msgstr "событий"
 
 #: src/features/errors/widgets/error-list-table/createErrorListColumns.tsx
+#: src/features/replays/components/ReplayEventsMenu.tsx
 #: src/features/settings/widgets/webhooks/WebhookEventsSection.tsx
 msgid "Events"
 msgstr "События"
+
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+msgid "Events show up here as the replay plays."
+msgstr "События появляются здесь по ходу воспроизведения."
 
 #: src/features/errors/libs/buildIssueDraft.ts
 msgid "Events: {count} · first seen {firstSeenAt} · last seen {lastSeenAt}"
@@ -1968,6 +2032,10 @@ msgstr "Все страницы укладываются в целевые зн�
 #: src/libs/api/apiErrorMessages.ts
 msgid "Every project must be part of the release"
 msgstr "Все проекты должны входить в релиз"
+
+#: src/features/replays/components/ReplayControls.tsx
+msgid "Exit full screen"
+msgstr "Выйти из полноэкранного режима"
 
 #: ../../packages/deft/src/components/table/TableExpandableRow.tsx
 msgid "Expand row"
@@ -1992,6 +2060,7 @@ msgstr "Истекает <0/>"
 #: src/features/performance/widgets/perf-list/createTransactionColumns.tsx
 #: src/features/releases/widgets/release-detail/createProjectHealthColumns.tsx
 #: src/features/releases/widgets/release-list/createReleaseColumns.tsx
+#: src/features/replays/components/ReplayRequestCells.tsx
 #: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
 msgid "Failed"
 msgstr "Ошибка"
@@ -2112,6 +2181,10 @@ msgstr "Фронтенд"
 #: src/features/settings/widgets/profile/ProfileSection.tsx
 msgid "Full name"
 msgstr "Полное имя"
+
+#: src/features/replays/components/ReplayControls.tsx
+msgid "Full screen"
+msgstr "На весь экран"
 
 #: src/features/settings/pages/SettingsOrganizationPage.tsx
 #: src/features/settings/widgets/project/ProjectGeneralSection.tsx
@@ -2542,6 +2615,7 @@ msgstr "Linear"
 #: src/features/errors/widgets/error-header/ErrorToolbar.tsx
 #: src/features/performance/widgets/detail/DetailToolbar.tsx
 #: src/features/releases/widgets/release-detail/ReleaseToolbar.tsx
+#: src/features/replays/widgets/replay-detail/ReplayToolbar.tsx
 #: src/features/traces/widgets/trace-detail/TraceToolbar.tsx
 msgid "Link copied"
 msgstr "Ссылка скопирована"
@@ -2577,6 +2651,7 @@ msgstr "Логотип загружен"
 #: src/features/errors/widgets/error-occurrence/RelatedLogs.tsx
 #: src/features/logs/pages/LogsPage.tsx
 #: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
 #: src/features/traces/widgets/trace-detail/TraceLogs.tsx
 #: src/widgets/app-shell/AppShellNav.tsx
 msgid "Logs"
@@ -2650,6 +2725,7 @@ msgstr "Понедельник"
 #: src/features/errors/components/error-list-action-bar/ErrorListActionBar.tsx
 #: src/features/errors/widgets/error-header/ErrorToolbar.tsx
 #: src/features/performance/widgets/detail/DetailToolbar.tsx
+#: src/features/replays/widgets/replay-detail/ReplayToolbar.tsx
 #: src/features/traces/widgets/trace-detail/TraceMenu.tsx
 msgid "More actions"
 msgstr "Другие действия"
@@ -2864,6 +2940,10 @@ msgstr "В этом релизе нет ошибок"
 msgid "No errors match these filters"
 msgstr "Нет ошибок, подходящих под эти фильтры"
 
+#: src/features/replays/components/ReplaySettingsMenu.tsx
+msgid "No idle periods in this replay"
+msgstr "В этой записи нет простоев"
+
 #: src/features/errors/pages/ErrorsPage.tsx
 msgid "No ignored errors match these filters"
 msgstr "Нет проигнорированных ошибок, подходящих под эти фильтры"
@@ -2924,6 +3004,10 @@ msgstr "Нет релизов, подходящих под эти фильтры
 #: src/features/errors/api/errorsQuery.ts
 msgid "No releases yet"
 msgstr "Релизов пока нет"
+
+#: src/features/replays/widgets/replay-list/ReplayListTable.tsx
+msgid "No replays match these filters"
+msgstr "Нет реплеев, подходящих под эти фильтры"
 
 #: src/features/source-control/widgets/settings/CodeRepositoriesSection.tsx
 msgid "No repositories"
@@ -3104,6 +3188,7 @@ msgid "Open error"
 msgstr "Открыть ошибку"
 
 #: src/features/errors/widgets/error-occurrence/RelatedLogs.tsx
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
 #: src/features/traces/widgets/trace-detail/TraceLogs.tsx
 msgid "Open in Logs"
 msgstr "Открыть в логах"
@@ -3120,9 +3205,21 @@ msgstr "Открыть в журнале аудита"
 msgid "Open in Traces"
 msgstr "Открыть в трейсах"
 
+#: src/features/replays/components/ReplayTimelineRow.tsx
+msgid "Open issue"
+msgstr "Открыть ошибку"
+
 #: ../../packages/deft/src/components/sidebar/SidebarTrigger.tsx
 msgid "Open navigation"
 msgstr "Открыть навигацию"
+
+#: src/features/replays/components/ReplayUserCard.tsx
+msgid "Open profile"
+msgstr "Открыть профиль"
+
+#: src/features/errors/widgets/error-occurrence/RelatedReplay.tsx
+msgid "Open session"
+msgstr "Открыть сессию"
 
 #: src/features/alerts/widgets/channels/DeepLinkConnectDialog.tsx
 msgid "Open the link, pick the chat that should get alerts and add the bot. This window closes once the chat is connected."
@@ -3132,8 +3229,10 @@ msgstr "Откройте ссылку, выберите чат для алерт
 msgid "Open the webhook docs"
 msgstr "Открыть документацию по вебхукам"
 
+#: src/features/errors/widgets/error-occurrence/BreadcrumbRequestCell.tsx
 #: src/features/errors/widgets/error-occurrence/RelatedTrace.tsx
 #: src/features/logs/widgets/log-list/LogRowPanel.tsx
+#: src/features/replays/components/ReplayTraceLink.tsx
 msgid "Open trace"
 msgstr "Открыть трейс"
 
@@ -3242,6 +3341,7 @@ msgstr "Задержка P95 ниже {latency} за {window}"
 
 #: src/features/performance/pages/TransactionsPage.tsx
 #: src/features/performance/widgets/overview/createPageColumns.tsx
+#: src/features/replays/widgets/replay-list/createReplayColumns.tsx
 msgid "Page"
 msgstr "Страница"
 
@@ -3289,9 +3389,17 @@ msgstr "Вставьте, чтобы поделиться страницей."
 msgid "Paste it to share this release."
 msgstr "Вставьте ее, чтобы поделиться этим релизом."
 
+#: src/features/replays/widgets/replay-detail/ReplayToolbar.tsx
+msgid "Paste it to share this replay."
+msgstr "Вставьте ее, чтобы поделиться этим реплеем."
+
 #: src/features/traces/widgets/trace-detail/TraceToolbar.tsx
 msgid "Paste it to share this trace."
 msgstr "Вставьте ее, чтобы поделиться этим трейсом."
+
+#: src/features/replays/components/ReplayControls.tsx
+msgid "Pause"
+msgstr "Пауза"
 
 #: src/features/settings/widgets/webhooks/WebhookDeliveryDialog.tsx
 msgid "Payload"
@@ -3342,6 +3450,14 @@ msgstr "Розовый"
 msgid "Platform"
 msgstr "Платформа"
 
+#: src/features/replays/components/ReplayControls.tsx
+msgid "Play"
+msgstr "Воспроизвести"
+
+#: src/features/replays/components/ReplaySettingsMenu.tsx
+msgid "Playback settings"
+msgstr "Настройки воспроизведения"
+
 #: src/features/settings/components/SettingsImagePicker.tsx
 #: src/features/settings/widgets/organization/OrganizationDetailsSection.tsx
 #: src/features/settings/widgets/profile/ProfileSection.tsx
@@ -3381,6 +3497,7 @@ msgstr "Профиль сохранен"
 #: src/features/errors/widgets/error-sidebar/ErrorSidebarProject.tsx
 #: src/features/releases/widgets/release-detail/createProjectHealthColumns.tsx
 #: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
 #: src/features/settings/widgets/project/NewProjectForm.tsx
 #: src/features/source-control/widgets/settings/CodeMappingDialog.tsx
 #: src/libs/columns/createProjectColumn.tsx
@@ -3591,6 +3708,27 @@ msgstr "Удаляет проект вместе с демо-данными."
 msgid "Reopen"
 msgstr "Открыть снова"
 
+#: src/features/errors/widgets/error-occurrence/RelatedReplay.tsx
+#: src/features/traces/widgets/trace-detail/TraceSidebarReplay.tsx
+msgid "Replay"
+msgstr "Реплей"
+
+#: src/features/replays/pages/ReplayPageFallback.tsx
+#: src/libs/api/apiErrorMessages.ts
+msgid "Replay not found"
+msgstr "Реплей не найден"
+
+#: src/features/replays/pages/ReplayPageFallback.tsx
+#: src/features/replays/pages/ReplaysPage.tsx
+#: src/features/replays/widgets/replay-detail/ReplayHeader.tsx
+#: src/widgets/app-shell/AppShellNav.tsx
+msgid "Replays"
+msgstr "Реплеи"
+
+#: src/features/replays/pages/ReplayPageFallback.tsx
+msgid "Replays are kept for 30 days."
+msgstr "Реплеи хранятся 30 дней."
+
 #: src/features/source-control/widgets/settings/CodeRepositoriesSection.tsx
 msgid "Repositories"
 msgstr "Репозитории"
@@ -3615,6 +3753,10 @@ msgstr "Логи запросов и воркеров, связанные со �
 #: src/features/route-errors/components/StandaloneErrorPage.tsx
 msgid "Request ID"
 msgstr "ID запроса"
+
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+msgid "Requests"
+msgstr "Запросы"
 
 #: src/features/settings/hooks/useApiTokenRevoke.ts
 msgid "Requests that use it are rejected from now on."
@@ -3728,6 +3870,7 @@ msgid "Score"
 msgstr "Оценка"
 
 #: ../../packages/deft/src/components/combobox/ComboboxSearch.tsx
+#: src/features/replays/api/replaysQuery.ts
 msgid "Search"
 msgstr "Поиск"
 
@@ -3738,6 +3881,10 @@ msgstr "Поиск по транзакции или корневому спан�
 #: src/features/errors/api/errorsQuery.ts
 msgid "Search by type or message…"
 msgstr "Поиск по типу или сообщению…"
+
+#: src/features/replays/api/replaysQuery.ts
+msgid "Search by user, page or release…"
+msgstr "Поиск по пользователю, странице или релизу…"
 
 #: src/features/releases/api/releasesQuery.ts
 msgid "Search by version…"
@@ -3766,6 +3913,10 @@ msgstr "Уведомления о безопасности"
 #: src/features/authorizations/pages/AuthorizationConsentPage.tsx
 msgid "See your profile"
 msgstr "Видеть ваш профиль"
+
+#: src/features/replays/components/ReplayScrubber.tsx
+msgid "Seek"
+msgstr "Перемотка"
 
 #: src/widgets/page-filters/FilterCheckList.tsx
 msgid "Select all"
@@ -3847,6 +3998,18 @@ msgstr "URL сервера"
 #: src/features/settings/pages/SettingsIntegrationsPage.tsx
 msgid "Services connected to this organization."
 msgstr "Сервисы, подключённые к этой организации."
+
+#: src/features/logs/api/logsQuery.ts
+msgid "Session ID"
+msgstr "ID сессии"
+
+#: src/features/replays/widgets/replay-detail/ReplayToolbar.tsx
+msgid "Session ID copied"
+msgstr "ID сессии скопирован"
+
+#: src/features/logs/api/logsQuery.ts
+msgid "Session ID…"
+msgstr "ID сессии…"
 
 #: src/features/settings/hooks/useSessionRevoke.ts
 msgid "Session revoked"
@@ -3994,6 +4157,10 @@ msgstr "Секрет подписи"
 msgid "Skip for now"
 msgstr "Пропустить"
 
+#: src/features/replays/components/ReplaySettingsMenu.tsx
+msgid "Skip inactivity"
+msgstr "Пропускать простой"
+
 #: src/features/integrations/constants.ts
 msgid "Slack"
 msgstr "Slack"
@@ -4052,6 +4219,10 @@ msgstr "ID спана скопирован"
 msgid "Spans"
 msgstr "Спаны"
 
+#: src/features/replays/components/ReplaySettingsMenu.tsx
+msgid "Speed"
+msgstr "Скорость"
+
 #: src/features/source-control/hooks/useCodeMappingRemove.ts
 msgid "Stack frames under it no longer link to source."
 msgstr "Фреймы стека по этому пути больше не ведут к исходникам."
@@ -4076,6 +4247,11 @@ msgstr "Стектрейс"
 msgid "Start"
 msgstr "Начало"
 
+#: src/features/replays/widgets/replay-list/createReplayColumns.tsx
+msgid "Started"
+msgstr "Начало"
+
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
 #: src/features/traces/widgets/trace-detail/TraceSidebar.tsx
 msgid "Started {startedAt}"
 msgstr "Начат {startedAt}"
@@ -4501,6 +4677,10 @@ msgstr "Этот релиз не принес новых ошибок"
 msgid "This request was blocked for security reasons"
 msgstr "Запрос заблокирован по соображениям безопасности"
 
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+msgid "This session recorded no events."
+msgstr "В этой сессии нет записанных событий."
+
 #: src/libs/auth/authErrorMessages.ts
 msgid "This slug is already taken"
 msgstr "Этот slug уже занят"
@@ -4568,6 +4748,7 @@ msgstr "Пропускная способность"
 #: src/features/performance/widgets/dependency-detail/createSampleColumns.tsx
 #: src/features/performance/widgets/dependency-detail/DependencyMetrics.tsx
 #: src/features/performance/widgets/overview/createOpShareColumns.tsx
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
 #: src/features/traces/widgets/trace-detail/createTraceErrorColumns.tsx
 #: src/features/traces/widgets/trace-detail/TraceSidebar.tsx
 #: src/features/traces/widgets/trace-list/createTraceColumns.tsx
@@ -4588,6 +4769,10 @@ msgstr "Затраченное время"
 #: src/features/settings/widgets/preferences/PreferencesRegionSection.tsx
 msgid "Time zone"
 msgstr "Часовой пояс"
+
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+msgid "Timeline"
+msgstr "Таймлайн"
 
 #: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
 msgid "Title"
@@ -4768,6 +4953,11 @@ msgstr "Используйте строчные буквы, цифры и деф
 msgid "Used <0/>"
 msgstr "Использован <0/>"
 
+#: src/features/replays/widgets/replay-detail/ReplaySidebar.tsx
+#: src/features/replays/widgets/replay-list/createReplayColumns.tsx
+msgid "User"
+msgstr "Пользователь"
+
 #: src/features/audit-log/widgets/audit-event/AuditEventSection.tsx
 msgid "User agent"
 msgstr "User agent"
@@ -4851,6 +5041,14 @@ msgstr "Предупреждение"
 #: src/features/errors/widgets/error-sidebar/ErrorSidebarProperties.tsx
 msgid "Warning"
 msgstr "Предупреждение"
+
+#: src/features/errors/widgets/error-occurrence/RelatedReplay.tsx
+msgid "Watch from 10 seconds before"
+msgstr "Смотреть за 10 секунд до ошибки"
+
+#: src/features/traces/widgets/trace-detail/TraceSidebarReplay.tsx
+msgid "Watch this session"
+msgstr "Смотреть эту сессию"
 
 #: src/features/route-errors/pages/RouteErrorPage.tsx
 msgid "We couldn't load this page. Try again in a moment. If it keeps happening, contact your admin."
@@ -4951,6 +5149,10 @@ msgstr "Расширьте диапазон времени или уберите
 msgid "Widen the time range or clear the filters."
 msgstr "Расширьте период или сбросьте фильтры."
 
+#: src/features/replays/widgets/replay-list/ReplayListTable.tsx
+msgid "Widen the time range, or set a replay sample rate in the browser SDK."
+msgstr "Расширьте диапазон времени или задайте долю записи реплеев в браузерном SDK."
+
 #: src/features/errors/widgets/error-list-table/ErrorListTable.tsx
 msgid "Widen the time range, pick another status, or clear some search conditions."
 msgstr "Расширьте диапазон времени, выберите другой статус или уберите часть условий поиска."
@@ -4959,9 +5161,14 @@ msgstr "Расширьте диапазон времени, выберите д�
 msgid "Window"
 msgstr "Окно"
 
+#: src/features/replays/api/replaysQuery.ts
 #: src/features/traces/widgets/trace-list/TraceVolume.tsx
 msgid "With errors"
 msgstr "С ошибками"
+
+#: src/features/replays/api/replaysQuery.ts
+msgid "Without errors"
+msgstr "Без ошибок"
 
 #: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
 #: src/features/issues/widgets/settings/IssueProviderSettings.tsx

@@ -30,7 +30,8 @@ Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/d
 | `alert-cleanup`           | Nightly, drops alert events older than `ALERT_EVENT_RETENTION_DAYS`.                     |
 | `webhook-deliver`         | Sends one signed [webhook](/docs/respond/webhooks). Needs `INTEGRATIONS_ENCRYPTION_KEY`. |
 | `webhook-cleanup`         | Nightly, drops webhook deliveries older than 30 days.                                    |
-| `project-cleanup`         | Deletes a removed project's source maps and ClickHouse rows.                             |
+| `project-cleanup`         | Deletes a removed project's source maps, replays and ClickHouse rows.                    |
+| `replay-cleanup`          | Nightly, deletes replay segments older than 30 days from object storage.                 |
 | `demo-project-seed`       | Fills a new demo project with three days of sample telemetry.                            |
 | `repository-sync`         | Lists a code integration's repositories after it connects.                               |
 | `webhook-registration`    | On start, registers the integrations' inbound webhooks, such as Telegram's.              |

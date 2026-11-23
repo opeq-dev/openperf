@@ -12,13 +12,14 @@ interface RateLimiterParams {
 export class RateLimiter {
   constructor(private readonly params: RateLimiterParams) {}
 
-  async consume(key: string): Promise<null | number> {
+  async consume(key: string, amount = 1): Promise<null | number> {
     if (this.params.limit === 0) {
       return null;
     }
 
     try {
       const { count, ttlMs } = await incrementRateLimit({
+        amount,
         redis: this.params.redis,
         key: `${this.params.prefix}:${key}`,
         windowMs: this.params.windowMs,

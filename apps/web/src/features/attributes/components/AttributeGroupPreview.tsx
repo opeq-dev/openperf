@@ -1,8 +1,6 @@
-import { Avatar } from "@openperf/deft";
 import { IconCode, IconDeviceDesktop, IconWorld } from "@tabler/icons-react";
 import { createElement } from "react";
 
-import { useUserAttributeAvatar } from "../hooks";
 import {
   type AttributeContextPreview,
   type AttributePreviewKind,
@@ -14,25 +12,11 @@ import {
   osIcons,
   runtimeIcons,
 } from "../libs";
+import { UserAvatar } from "./UserAvatar";
 
 interface AttributeGroupPreviewProps {
   preview: AttributeContextPreview;
 }
-
-interface UserAvatarProps {
-  preview: AttributeContextPreview;
-}
-
-const UserAvatar = ({ preview }: UserAvatarProps) => {
-  const avatar = useUserAttributeAvatar({ email: preview.email, name: preview.text });
-  return (
-    <Avatar.Root alt="" size="xs" src={avatar?.src}>
-      {avatar?.fallbackSrc && (
-        <img alt="" className="size-full" referrerPolicy="no-referrer" src={avatar.fallbackSrc} />
-      )}
-    </Avatar.Root>
-  );
-};
 
 const previewIcons: Partial<
   Record<AttributePreviewKind, (preview: AttributeContextPreview) => BrandIcon>
@@ -49,7 +33,9 @@ export const AttributeGroupPreview = ({ preview }: AttributeGroupPreviewProps) =
 
   return (
     <>
-      {preview.kind === "user" && <UserAvatar preview={preview} />}
+      {preview.kind === "user" && (
+        <UserAvatar avatar={preview.avatar} email={preview.email} name={preview.text} size="xs" />
+      )}
       {icon && createElement(icon, { className: "size-3.5 shrink-0 text-icon" })}
       <span className="min-w-0 truncate">{preview.text}</span>
     </>

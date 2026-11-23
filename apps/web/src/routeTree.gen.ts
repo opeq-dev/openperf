@@ -35,6 +35,8 @@ import { Route as OrganizationSlugAppErrorsIdRouteImport } from './routes/$organ
 import { Route as OrganizationSlugAppPerformanceIndexRouteImport } from './routes/$organizationSlug/_app/performance/index'
 import { Route as OrganizationSlugAppReleasesIndexRouteImport } from './routes/$organizationSlug/_app/releases/index'
 import { Route as OrganizationSlugAppReleasesIdRouteImport } from './routes/$organizationSlug/_app/releases/$id'
+import { Route as OrganizationSlugAppReplaysIndexRouteImport } from './routes/$organizationSlug/_app/replays/index'
+import { Route as OrganizationSlugAppReplaysSessionIdRouteImport } from './routes/$organizationSlug/_app/replays/$sessionId'
 import { Route as OrganizationSlugAppTracesIndexRouteImport } from './routes/$organizationSlug/_app/traces/index'
 import { Route as OrganizationSlugAppTracesTraceIdRouteImport } from './routes/$organizationSlug/_app/traces/$traceId'
 import { Route as OrganizationSlugSettingsAccountIndexRouteImport } from './routes/$organizationSlug/settings/account/index'
@@ -203,6 +205,18 @@ const OrganizationSlugAppReleasesIdRoute =
   OrganizationSlugAppReleasesIdRouteImport.update({
     id: '/releases/$id',
     path: '/releases/$id',
+    getParentRoute: () => OrganizationSlugAppRoute,
+  } as any)
+const OrganizationSlugAppReplaysIndexRoute =
+  OrganizationSlugAppReplaysIndexRouteImport.update({
+    id: '/replays/',
+    path: '/replays/',
+    getParentRoute: () => OrganizationSlugAppRoute,
+  } as any)
+const OrganizationSlugAppReplaysSessionIdRoute =
+  OrganizationSlugAppReplaysSessionIdRouteImport.update({
+    id: '/replays/$sessionId',
+    path: '/replays/$sessionId',
     getParentRoute: () => OrganizationSlugAppRoute,
   } as any)
 const OrganizationSlugAppTracesIndexRoute =
@@ -423,6 +437,7 @@ export interface FileRoutesByFullPath {
   '/oauth/sign-in/': typeof OauthSignInIndexRoute
   '/$organizationSlug/errors/$id': typeof OrganizationSlugAppErrorsIdRoute
   '/$organizationSlug/releases/$id': typeof OrganizationSlugAppReleasesIdRoute
+  '/$organizationSlug/replays/$sessionId': typeof OrganizationSlugAppReplaysSessionIdRoute
   '/$organizationSlug/traces/$traceId': typeof OrganizationSlugAppTracesTraceIdRoute
   '/$organizationSlug/settings/account/preferences': typeof OrganizationSlugSettingsAccountPreferencesRoute
   '/$organizationSlug/settings/account/profile': typeof OrganizationSlugSettingsAccountProfileRoute
@@ -433,6 +448,7 @@ export interface FileRoutesByFullPath {
   '/$organizationSlug/errors/': typeof OrganizationSlugAppErrorsIndexRoute
   '/$organizationSlug/performance/': typeof OrganizationSlugAppPerformanceIndexRoute
   '/$organizationSlug/releases/': typeof OrganizationSlugAppReleasesIndexRoute
+  '/$organizationSlug/replays/': typeof OrganizationSlugAppReplaysIndexRoute
   '/$organizationSlug/traces/': typeof OrganizationSlugAppTracesIndexRoute
   '/$organizationSlug/settings/account/': typeof OrganizationSlugSettingsAccountIndexRoute
   '/$organizationSlug/performance/backend/domain': typeof OrganizationSlugAppPerformanceBackendDomainRoute
@@ -478,6 +494,7 @@ export interface FileRoutesByTo {
   '/oauth/sign-in': typeof OauthSignInIndexRoute
   '/$organizationSlug/errors/$id': typeof OrganizationSlugAppErrorsIdRoute
   '/$organizationSlug/releases/$id': typeof OrganizationSlugAppReleasesIdRoute
+  '/$organizationSlug/replays/$sessionId': typeof OrganizationSlugAppReplaysSessionIdRoute
   '/$organizationSlug/traces/$traceId': typeof OrganizationSlugAppTracesTraceIdRoute
   '/$organizationSlug/settings/account/preferences': typeof OrganizationSlugSettingsAccountPreferencesRoute
   '/$organizationSlug/settings/account/profile': typeof OrganizationSlugSettingsAccountProfileRoute
@@ -488,6 +505,7 @@ export interface FileRoutesByTo {
   '/$organizationSlug/errors': typeof OrganizationSlugAppErrorsIndexRoute
   '/$organizationSlug/performance': typeof OrganizationSlugAppPerformanceIndexRoute
   '/$organizationSlug/releases': typeof OrganizationSlugAppReleasesIndexRoute
+  '/$organizationSlug/replays': typeof OrganizationSlugAppReplaysIndexRoute
   '/$organizationSlug/traces': typeof OrganizationSlugAppTracesIndexRoute
   '/$organizationSlug/settings/account': typeof OrganizationSlugSettingsAccountIndexRoute
   '/$organizationSlug/performance/backend/domain': typeof OrganizationSlugAppPerformanceBackendDomainRoute
@@ -539,6 +557,7 @@ export interface FileRoutesById {
   '/oauth/sign-in/': typeof OauthSignInIndexRoute
   '/$organizationSlug/_app/errors/$id': typeof OrganizationSlugAppErrorsIdRoute
   '/$organizationSlug/_app/releases/$id': typeof OrganizationSlugAppReleasesIdRoute
+  '/$organizationSlug/_app/replays/$sessionId': typeof OrganizationSlugAppReplaysSessionIdRoute
   '/$organizationSlug/_app/traces/$traceId': typeof OrganizationSlugAppTracesTraceIdRoute
   '/$organizationSlug/settings/account/preferences': typeof OrganizationSlugSettingsAccountPreferencesRoute
   '/$organizationSlug/settings/account/profile': typeof OrganizationSlugSettingsAccountProfileRoute
@@ -549,6 +568,7 @@ export interface FileRoutesById {
   '/$organizationSlug/_app/errors/': typeof OrganizationSlugAppErrorsIndexRoute
   '/$organizationSlug/_app/performance/': typeof OrganizationSlugAppPerformanceIndexRoute
   '/$organizationSlug/_app/releases/': typeof OrganizationSlugAppReleasesIndexRoute
+  '/$organizationSlug/_app/replays/': typeof OrganizationSlugAppReplaysIndexRoute
   '/$organizationSlug/_app/traces/': typeof OrganizationSlugAppTracesIndexRoute
   '/$organizationSlug/settings/account/': typeof OrganizationSlugSettingsAccountIndexRoute
   '/$organizationSlug/_app/performance/backend/domain': typeof OrganizationSlugAppPerformanceBackendDomainRoute
@@ -600,6 +620,7 @@ export interface FileRouteTypes {
     | '/oauth/sign-in/'
     | '/$organizationSlug/errors/$id'
     | '/$organizationSlug/releases/$id'
+    | '/$organizationSlug/replays/$sessionId'
     | '/$organizationSlug/traces/$traceId'
     | '/$organizationSlug/settings/account/preferences'
     | '/$organizationSlug/settings/account/profile'
@@ -610,6 +631,7 @@ export interface FileRouteTypes {
     | '/$organizationSlug/errors/'
     | '/$organizationSlug/performance/'
     | '/$organizationSlug/releases/'
+    | '/$organizationSlug/replays/'
     | '/$organizationSlug/traces/'
     | '/$organizationSlug/settings/account/'
     | '/$organizationSlug/performance/backend/domain'
@@ -655,6 +677,7 @@ export interface FileRouteTypes {
     | '/oauth/sign-in'
     | '/$organizationSlug/errors/$id'
     | '/$organizationSlug/releases/$id'
+    | '/$organizationSlug/replays/$sessionId'
     | '/$organizationSlug/traces/$traceId'
     | '/$organizationSlug/settings/account/preferences'
     | '/$organizationSlug/settings/account/profile'
@@ -665,6 +688,7 @@ export interface FileRouteTypes {
     | '/$organizationSlug/errors'
     | '/$organizationSlug/performance'
     | '/$organizationSlug/releases'
+    | '/$organizationSlug/replays'
     | '/$organizationSlug/traces'
     | '/$organizationSlug/settings/account'
     | '/$organizationSlug/performance/backend/domain'
@@ -715,6 +739,7 @@ export interface FileRouteTypes {
     | '/oauth/sign-in/'
     | '/$organizationSlug/_app/errors/$id'
     | '/$organizationSlug/_app/releases/$id'
+    | '/$organizationSlug/_app/replays/$sessionId'
     | '/$organizationSlug/_app/traces/$traceId'
     | '/$organizationSlug/settings/account/preferences'
     | '/$organizationSlug/settings/account/profile'
@@ -725,6 +750,7 @@ export interface FileRouteTypes {
     | '/$organizationSlug/_app/errors/'
     | '/$organizationSlug/_app/performance/'
     | '/$organizationSlug/_app/releases/'
+    | '/$organizationSlug/_app/replays/'
     | '/$organizationSlug/_app/traces/'
     | '/$organizationSlug/settings/account/'
     | '/$organizationSlug/_app/performance/backend/domain'
@@ -947,6 +973,20 @@ declare module '@tanstack/react-router' {
       path: '/releases/$id'
       fullPath: '/$organizationSlug/releases/$id'
       preLoaderRoute: typeof OrganizationSlugAppReleasesIdRouteImport
+      parentRoute: typeof OrganizationSlugAppRoute
+    }
+    '/$organizationSlug/_app/replays/': {
+      id: '/$organizationSlug/_app/replays/'
+      path: '/replays'
+      fullPath: '/$organizationSlug/replays/'
+      preLoaderRoute: typeof OrganizationSlugAppReplaysIndexRouteImport
+      parentRoute: typeof OrganizationSlugAppRoute
+    }
+    '/$organizationSlug/_app/replays/$sessionId': {
+      id: '/$organizationSlug/_app/replays/$sessionId'
+      path: '/replays/$sessionId'
+      fullPath: '/$organizationSlug/replays/$sessionId'
+      preLoaderRoute: typeof OrganizationSlugAppReplaysSessionIdRouteImport
       parentRoute: typeof OrganizationSlugAppRoute
     }
     '/$organizationSlug/_app/traces/': {
@@ -1255,10 +1295,12 @@ interface OrganizationSlugAppRouteChildren {
   OrganizationSlugAppIndexRoute: typeof OrganizationSlugAppIndexRoute
   OrganizationSlugAppErrorsIdRoute: typeof OrganizationSlugAppErrorsIdRoute
   OrganizationSlugAppReleasesIdRoute: typeof OrganizationSlugAppReleasesIdRoute
+  OrganizationSlugAppReplaysSessionIdRoute: typeof OrganizationSlugAppReplaysSessionIdRoute
   OrganizationSlugAppTracesTraceIdRoute: typeof OrganizationSlugAppTracesTraceIdRoute
   OrganizationSlugAppErrorsIndexRoute: typeof OrganizationSlugAppErrorsIndexRoute
   OrganizationSlugAppPerformanceIndexRoute: typeof OrganizationSlugAppPerformanceIndexRoute
   OrganizationSlugAppReleasesIndexRoute: typeof OrganizationSlugAppReleasesIndexRoute
+  OrganizationSlugAppReplaysIndexRoute: typeof OrganizationSlugAppReplaysIndexRoute
   OrganizationSlugAppTracesIndexRoute: typeof OrganizationSlugAppTracesIndexRoute
   OrganizationSlugAppPerformanceBackendDomainRoute: typeof OrganizationSlugAppPerformanceBackendDomainRoute
   OrganizationSlugAppPerformanceBackendOutboundRoute: typeof OrganizationSlugAppPerformanceBackendOutboundRoute
@@ -1277,11 +1319,14 @@ const OrganizationSlugAppRouteChildren: OrganizationSlugAppRouteChildren = {
   OrganizationSlugAppIndexRoute: OrganizationSlugAppIndexRoute,
   OrganizationSlugAppErrorsIdRoute: OrganizationSlugAppErrorsIdRoute,
   OrganizationSlugAppReleasesIdRoute: OrganizationSlugAppReleasesIdRoute,
+  OrganizationSlugAppReplaysSessionIdRoute:
+    OrganizationSlugAppReplaysSessionIdRoute,
   OrganizationSlugAppTracesTraceIdRoute: OrganizationSlugAppTracesTraceIdRoute,
   OrganizationSlugAppErrorsIndexRoute: OrganizationSlugAppErrorsIndexRoute,
   OrganizationSlugAppPerformanceIndexRoute:
     OrganizationSlugAppPerformanceIndexRoute,
   OrganizationSlugAppReleasesIndexRoute: OrganizationSlugAppReleasesIndexRoute,
+  OrganizationSlugAppReplaysIndexRoute: OrganizationSlugAppReplaysIndexRoute,
   OrganizationSlugAppTracesIndexRoute: OrganizationSlugAppTracesIndexRoute,
   OrganizationSlugAppPerformanceBackendDomainRoute:
     OrganizationSlugAppPerformanceBackendDomainRoute,

@@ -5,7 +5,8 @@ import { MAX_BREADCRUMBS } from "./constants";
 export class Scope {
   private breadcrumbs: BreadcrumbRecord[] = [];
   private tags: Attributes = {};
-  private user: Attributes = {};
+  private user: null | User = null;
+  private userAttributes: Attributes = {};
 
   addBreadcrumb({ category, data = {}, level = "info", message }: Breadcrumb): void {
     this.breadcrumbs = [
@@ -25,15 +26,20 @@ export class Scope {
     scope.breadcrumbs = this.breadcrumbs;
     scope.tags = this.tags;
     scope.user = this.user;
+    scope.userAttributes = this.userAttributes;
     return scope;
   }
 
   getAttributes(): Attributes {
-    return { ...this.tags, ...this.user };
+    return { ...this.tags, ...this.userAttributes };
   }
 
   getBreadcrumbs(): BreadcrumbRecord[] {
     return this.breadcrumbs;
+  }
+
+  getUser(): null | User {
+    return this.user;
   }
 
   setTag(key: string, value: Primitive): void {
@@ -41,6 +47,7 @@ export class Scope {
   }
 
   setUser(user: null | User): void {
-    this.user = user ? toUserAttributes(user) : {};
+    this.user = user;
+    this.userAttributes = user ? toUserAttributes(user) : {};
   }
 }

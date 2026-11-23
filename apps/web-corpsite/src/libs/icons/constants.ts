@@ -41,6 +41,7 @@ import {
   IconTicket,
   IconTimeline,
   IconTypography,
+  IconVideo,
   IconWebhook,
 } from "@tabler/icons-react";
 
@@ -85,6 +86,7 @@ export const ICONS: Record<string, Icon> = {
   ticket: IconTicket,
   timeline: IconTimeline,
   typography: IconTypography,
+  video: IconVideo,
   vitals: IconActivityHeartbeat,
   webhook: IconWebhook,
 };

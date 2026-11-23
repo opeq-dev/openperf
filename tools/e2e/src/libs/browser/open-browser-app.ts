@@ -7,9 +7,10 @@ import { toDsn } from "../api";
 interface OpenBrowserAppParams {
   context: BrowserContext;
   id: string;
+  replay?: boolean;
 }
 
-export const openBrowserApp = async ({ context, id }: OpenBrowserAppParams) => {
+export const openBrowserApp = async ({ context, id, replay = false }: OpenBrowserAppParams) => {
   const { projects, release } = inject("e2e");
   const page = await context.newPage();
   const query = new URLSearchParams({
@@ -17,6 +18,7 @@ export const openBrowserApp = async ({ context, id }: OpenBrowserAppParams) => {
     release,
     backend: NODE_APP_URL,
     id,
+    replay: replay ? "1" : "0",
   });
   await page.goto(`${BROWSER_APP_URL}/?${query}`);
 

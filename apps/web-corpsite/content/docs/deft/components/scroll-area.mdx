@@ -33,6 +33,12 @@ Cap the height with a `max-h-*` class on `ScrollArea.Root`: the area grows with 
 
 The thumb overlays the content, so leave right padding on it as the snippet does.
 
+## Stick to bottom
+
+<Example path="scroll-area/stickToBottom" />
+
+For a list that grows at its end, such as a console or a log, `stickToBottom` keeps the newest row in view. Once the reader scrolls up, the area stays where they left it until they scroll back to the bottom.
+
 ## API
 
 `className` and the remaining props go to Base UI `ScrollArea.Root`.
@@ -43,6 +49,12 @@ The thumb overlays the content, so leave right padding on it as the snippet does
       type: "boolean",
       default: "true",
       description: "Fades the top and bottom edges while there is more to scroll.",
+    },
+    stickToBottom: {
+      type: "boolean",
+      default: "false",
+      description:
+        "Keeps the view at the bottom as the content grows, unless the reader scrolled up.",
     },
   }}
 />

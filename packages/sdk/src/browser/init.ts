@@ -3,6 +3,8 @@ import { recordClicks, recordConsole, recordNavigations } from "./libs/breadcrum
 import { BrowserClient } from "./libs/client";
 import { instrumentErrors, raiseStackTraceLimit } from "./libs/errors";
 import { HistoryObserver } from "./libs/history";
+import { readSampleRate, startReplay } from "./libs/replay";
+import { resolveSession, touchSession } from "./libs/session";
 import {
   instrumentFetch,
   instrumentXhr,
@@ -14,11 +16,11 @@ import type { BrowserInitOptions } from "./types";
 
 /**
  * Starts OpenPerf in the browser: errors, page loads, navigations, web vitals, `fetch` and
- * `XMLHttpRequest` spans, and breadcrumbs. Call it once, as early as possible. Does nothing
- * without a DSN.
+ * `XMLHttpRequest` spans, breadcrumbs and, when a replay sample rate is set, session replays. Call
+ * it once, as early as possible. Does nothing without a DSN.
  *
  * @throws {TypeError} When the DSN is invalid.
- * @throws {RangeError} When `tracesSampleRate` is outside `0`–`1`.
+ * @throws {RangeError} When a sample rate is outside `0`–`1`.
  */
 export const init = (options: BrowserInitOptions = {}): void => {
   if (getClient()) {
@@ -31,10 +33,24 @@ export const init = (options: BrowserInitOptions = {}): void => {
     return;
   }
 
+  const onErrorSampleRate = readSampleRate({
+    name: "replaysOnErrorSampleRate",
+    value: options.replaysOnErrorSampleRate,
+  });
+  const sessionSampleRate = readSampleRate({
+    name: "replaysSessionSampleRate",
+    value: options.replaysSessionSampleRate,
+  });
+  const session =
+    onErrorSampleRate > 0 || sessionSampleRate > 0
+      ? resolveSession({ nowMs: Date.now(), onErrorSampleRate, sessionSampleRate })
+      : null;
+  const recorded = session && session.mode !== "off" ? session : null;
   const client = new BrowserClient({
     fetch: globalThis.fetch.bind(globalThis),
     errorCapture: options,
     options: resolved,
+    sessionId: recorded?.id,
   });
   const history = new HistoryObserver();
   setClient(client);
@@ -49,10 +65,19 @@ export const init = (options: BrowserInitOptions = {}): void => {
   recordConsole(client);
   recordNavigations({ client, history });
 
+  if (recorded) {
+    startReplay({ client, options: options.replay ?? {}, session: recorded });
+  }
+
+  const leavePage = () => {
+    client.flushOnPageHide();
+    touchSession(Date.now());
+  };
+
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
-      client.flushOnPageHide();
+      leavePage();
     }
   });
-  addEventListener("pagehide", () => client.flushOnPageHide());
+  addEventListener("pagehide", leavePage);
 };

@@ -23,6 +23,7 @@
     "./performance": "./src/performance/index.ts",
     "./postgres": "./src/platform/postgres/index.ts",
     "./releases": "./src/releases/index.ts",
+    "./replays": "./src/replays/index.ts",
     "./storage": "./src/platform/storage/index.ts",
     "./testing": "./src/testing/index.ts",
     "./traces": "./src/traces/index.ts",

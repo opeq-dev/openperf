@@ -9,6 +9,7 @@ export {
   searchText,
   sortOrderSchema,
   stringList,
+  telemetryIdFilter,
   timeRangeSchema,
   windowQueryDto,
 } from "./query";

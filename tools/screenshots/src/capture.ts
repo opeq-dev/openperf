@@ -43,10 +43,17 @@ await SCHEMES.reduce(async (previousScheme, scheme) => {
         .locator(`a[href*="${environment.organization}${shot.follow}"]:not([href$="/new"])`)
         .first();
       await link.waitFor();
-      await page.goto(`${environment.origin}${await link.getAttribute("href")}`);
+      await page.goto(
+        `${environment.origin}${await link.getAttribute("href")}${shot.search ?? ""}`,
+      );
     }
 
     await page.waitForTimeout(SETTLE_MS);
+
+    if (shot.scrollToBottom) {
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    }
+
     await sharp(await page.screenshot(shot.clip ? { clip: shot.clip } : {}))
       .resize({ width: OUTPUT_WIDTH })
       .webp({ quality: 82 })

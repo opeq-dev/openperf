@@ -14,8 +14,15 @@ import {
   type RequestContext,
   type Span,
 } from "@openperf/server/otlp";
+import {
+  REPLAY_SEGMENTS_TABLE,
+  type ReplaySegment,
+  serializeReplaySegment,
+  storeReplaySegment,
+} from "@openperf/server/replays";
 import { serializeSpan } from "@openperf/server/traces";
 import type { InboundFilter } from "@openperf/shared";
+import type { S3Client } from "bun";
 
 import type { ErrorDeduplicator } from "../idempotency/error-deduplicator";
 
@@ -45,9 +52,18 @@ interface PersistParams {
   spans: NormalizedSpan[];
 }
 
+interface ReplayPayload {
+  body: Uint8Array<ArrayBuffer>;
+  context: RequestContext;
+  filteredQueryParams: null | readonly string[];
+  projectId: string;
+  storage: Pick<S3Client, "write">;
+}
+
 export class IngestService {
   private readonly logs: TableHandle<LogEvent>;
   private readonly errors: TableHandle<ErrorEvent>;
+  private readonly replaySegments: TableHandle<ReplaySegment>;
   private readonly spans: TableHandle<Span>;
 
   constructor(private readonly params: IngestServiceParams) {
@@ -56,6 +72,7 @@ export class IngestService {
       ERROR_INTAKE_TABLE,
       (error: ErrorEvent) => error,
     );
+    this.replaySegments = params.pipeline.register(REPLAY_SEGMENTS_TABLE, serializeReplaySegment);
     this.spans = params.pipeline.register("spans", serializeSpan);
   }
 
@@ -109,6 +126,17 @@ export class IngestService {
     await this.persist({ projectId, context, logs, errors, spans: [] });
 
     return { rejectedLogRecords };
+  }
+
+  async ingestReplay({ projectId, ...segment }: ReplayPayload) {
+    await this.params.pipeline.append({
+      projectId,
+      batches: [
+        this.replaySegments.batch([
+          await storeReplaySegment({ ...segment, nowMs: Date.now(), projectId }),
+        ]),
+      ],
+    });
   }
 
   async ingestTraces({
