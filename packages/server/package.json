@@ -43,7 +43,7 @@
     "@openperf/shared": "workspace:*",
     "@openperf/stacktrace": "workspace:*",
     "@opentelemetry/api": "catalog:",
-    "dbmate": "2.36.0",
+    "dbmate": "2.38.2",
     "drizzle-orm": "catalog:",
     "ipaddr.js": "2.5.0",
     "lru-cache": "11.5.3",
