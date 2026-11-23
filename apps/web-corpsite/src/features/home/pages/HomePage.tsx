@@ -26,30 +26,27 @@ export const HomePage = () => (
         )}
       />
 
+      <div
+        aria-hidden={true}
+        className="pointer-events-none absolute inset-x-0 -top-14 -z-10 flex justify-center overflow-hidden"
+      >
+        <Logo.Particles
+          className={cn(
+            "h-60 w-full max-w-4xl text-fd-primary opacity-35",
+            "sm:h-72",
+            "dark:opacity-42",
+            "mask-[linear-gradient(to_bottom,black_45%,transparent_100%)]",
+          )}
+        />
+      </div>
+
       <section
         className={cn(
-          "relative mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 pt-16 pb-20",
-          "md:pt-24",
+          "relative mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 pt-24 pb-20",
+          "sm:pt-32",
           "md:pb-24",
         )}
       >
-        <div
-          aria-hidden={true}
-          className={cn(
-            "pointer-events-none absolute inset-x-0 top-4 -z-10 flex justify-center overflow-hidden",
-            "md:top-8",
-          )}
-        >
-          <Logo.Particles
-            className={cn(
-              "h-80 w-full max-w-5xl text-fd-primary opacity-18",
-              "sm:h-96",
-              "dark:opacity-22",
-              "mask-[radial-gradient(ellipse_75%_80%_at_50%_45%,black_30%,transparent_85%)]",
-            )}
-          />
-        </div>
-
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border bg-fd-card px-3 py-1 font-mono text-xs text-fd-muted-foreground">
             <span className="size-1.5 rounded-full bg-fd-primary" />
