@@ -40,7 +40,7 @@
     "eslint-plugin-lingui": "0.16.0",
     "eslint-plugin-perfectionist": "5.12.1",
     "happy-dom": "catalog:",
-    "jscpd": "5.4.1",
+    "jscpd": "5.4.3",
     "knip": "6.41.0",
     "oxlint-tailwindcss": "1.16.0",
     "portless": "0.16.0",
