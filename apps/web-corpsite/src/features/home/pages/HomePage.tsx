@@ -1,3 +1,4 @@
+import { Logo } from "@openperf/deft";
 import { IconArrowRight, IconBrandGithub } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
@@ -18,7 +19,7 @@ export const HomePage = () => (
   <SiteLayout>
     <div className="relative flex flex-1 flex-col overflow-x-clip">
       <div
-        aria-hidden="true"
+        aria-hidden={true}
         className={cn(
           "pointer-events-none absolute inset-x-0 -top-14 -z-10 h-150",
           "bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,color-mix(in_srgb,var(--color-fd-primary)_14%,transparent),transparent_75%)]",
@@ -27,11 +28,28 @@ export const HomePage = () => (
 
       <section
         className={cn(
-          "mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 pt-16 pb-20",
+          "relative mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 pt-16 pb-20",
           "md:pt-24",
           "md:pb-24",
         )}
       >
+        <div
+          aria-hidden={true}
+          className={cn(
+            "pointer-events-none absolute inset-x-0 top-4 -z-10 flex justify-center overflow-hidden",
+            "md:top-8",
+          )}
+        >
+          <Logo.Particles
+            className={cn(
+              "h-80 w-full max-w-5xl text-fd-primary opacity-18",
+              "sm:h-96",
+              "dark:opacity-22",
+              "mask-[radial-gradient(ellipse_75%_80%_at_50%_45%,black_30%,transparent_85%)]",
+            )}
+          />
+        </div>
+
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border bg-fd-card px-3 py-1 font-mono text-xs text-fd-muted-foreground">
             <span className="size-1.5 rounded-full bg-fd-primary" />

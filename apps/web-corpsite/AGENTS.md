@@ -5,7 +5,6 @@
 - Top-level root tabs are ordered in `content/docs/meta.json`: `Docs`, `SDK`, `Self-hosting`, `Deft UI`, `API`, `Development`.
 - Use flat, non-collapsible sidebar sections (`---Section---` + `...folder`) in narrative docs (`Docs`, `SDK`, `Self-hosting`, `Deft UI`). Use collapsible tag folders grouped under non-collapsible headings in `API` (`src/libs/source/source.ts`).
 - Do not add card-only section index pages inside `Docs`; link directly to content pages.
-- Do not add decorative page-level particle animations.
 
 ## Generated Docs
 
