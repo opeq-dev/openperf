@@ -2,44 +2,56 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
 
-import { APP_NAME } from "@/constants";
+import { APP_NAME, DOCS_ROUTE, LOADER_STALE_TIME } from "@/constants";
 import { DocsPage } from "@/features/docs/pages";
 import { docs } from "@/libs/collections";
 import { getPageSection, source } from "@/libs/source";
 
-const loadPage = createServerFn({ method: "GET" })
+const loadApiPage = createServerFn({ method: "GET" })
   .validator((slugs: string[]) => slugs)
   .middleware([staticFunctionMiddleware])
-  .handler(async ({ data }) => {
+  .handler(({ data }) => {
     const page = source.getPage(data);
+
+    if (page?.type !== "openapi") {
+      throw notFound();
+    }
+
+    return {
+      type: "openapi" as const,
+      title: page.data.title,
+      description: page.data.description,
+      section: getPageSection(page.url),
+      props: page.data.getOpenAPIPageProps(),
+    };
+  });
+
+export const Route = createFileRoute("/docs/_layout/$")({
+  component: DocsPage,
+  loader: async ({ params, parentMatchPromise }) => {
+    const slugs = params._splat?.split("/").filter(Boolean) ?? [];
+    const entry = (await parentMatchPromise).loaderData?.pages[[DOCS_ROUTE, ...slugs].join("/")];
+
+    if (!entry) {
+      return loadApiPage({ data: slugs });
+    }
+
+    const page = docs.getPage(entry.path);
 
     if (!page) {
       throw notFound();
     }
 
-    const shared = {
-      title: page.data.title,
-      description: page.data.description,
-      section: getPageSection(page.url),
-      pageTree: await source.serializePageTree(source.getPageTree()),
+    await page.preload();
+
+    return {
+      type: "docs" as const,
+      title: page.title,
+      description: page.description,
+      ...entry,
     };
-
-    return page.type === "openapi"
-      ? { ...shared, type: "openapi" as const, props: page.data.getOpenAPIPageProps() }
-      : { ...shared, type: "docs" as const, path: page.path };
-  });
-
-export const Route = createFileRoute("/docs/$")({
-  component: DocsPage,
-  loader: async ({ params }) => {
-    const data = await loadPage({ data: params._splat?.split("/") ?? [] });
-
-    if (data.type === "docs") {
-      await docs.getPage(data.path)?.preload();
-    }
-
-    return data;
   },
+  staleTime: LOADER_STALE_TIME,
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [

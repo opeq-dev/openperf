@@ -15,10 +15,11 @@ import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as Char123Char125DotmdRouteImport } from './routes/{$}[.]md'
 import { Route as ApiSearchDotjsonRouteImport } from './routes/api/search[.]json'
-import { Route as DocsSplatRouteImport } from './routes/docs/$'
+import { Route as DocsLayoutRouteImport } from './routes/docs/_layout'
 import { Route as DocsChar123Char125DotmdRouteImport } from './routes/docs/{$}[.]md'
 import { Route as DocsChar123Char125DottxtRouteImport } from './routes/docs/{$}[.]txt'
 import { Route as PreviewSplatRouteImport } from './routes/preview/$'
+import { Route as DocsLayoutSplatRouteImport } from './routes/docs/_layout/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -50,9 +51,9 @@ const ApiSearchDotjsonRoute = ApiSearchDotjsonRouteImport.update({
   path: '/api/search.json',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DocsSplatRoute = DocsSplatRouteImport.update({
-  id: '/docs/$',
-  path: '/docs/$',
+const DocsLayoutRoute = DocsLayoutRouteImport.update({
+  id: '/docs/_layout',
+  path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsChar123Char125DotmdRoute = DocsChar123Char125DotmdRouteImport.update({
@@ -71,6 +72,11 @@ const PreviewSplatRoute = PreviewSplatRouteImport.update({
   path: '/preview/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocsLayoutSplatRoute = DocsLayoutSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => DocsLayoutRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -79,10 +85,11 @@ export interface FileRoutesByFullPath {
   '/llms.txt': typeof LlmsDottxtRoute
   '/{$}.md': typeof Char123Char125DotmdRoute
   '/api/search.json': typeof ApiSearchDotjsonRoute
-  '/docs/$': typeof DocsSplatRoute
+  '/docs': typeof DocsLayoutRouteWithChildren
   '/docs/{$}.md': typeof DocsChar123Char125DotmdRoute
   '/docs/{$}.txt': typeof DocsChar123Char125DottxtRoute
   '/preview/$': typeof PreviewSplatRoute
+  '/docs/$': typeof DocsLayoutSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -91,10 +98,11 @@ export interface FileRoutesByTo {
   '/llms.txt': typeof LlmsDottxtRoute
   '/{$}.md': typeof Char123Char125DotmdRoute
   '/api/search.json': typeof ApiSearchDotjsonRoute
-  '/docs/$': typeof DocsSplatRoute
+  '/docs': typeof DocsLayoutRouteWithChildren
   '/docs/{$}.md': typeof DocsChar123Char125DotmdRoute
   '/docs/{$}.txt': typeof DocsChar123Char125DottxtRoute
   '/preview/$': typeof PreviewSplatRoute
+  '/docs/$': typeof DocsLayoutSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -104,10 +112,11 @@ export interface FileRoutesById {
   '/llms.txt': typeof LlmsDottxtRoute
   '/{$}.md': typeof Char123Char125DotmdRoute
   '/api/search.json': typeof ApiSearchDotjsonRoute
-  '/docs/$': typeof DocsSplatRoute
+  '/docs/_layout': typeof DocsLayoutRouteWithChildren
   '/docs/{$}.md': typeof DocsChar123Char125DotmdRoute
   '/docs/{$}.txt': typeof DocsChar123Char125DottxtRoute
   '/preview/$': typeof PreviewSplatRoute
+  '/docs/_layout/$': typeof DocsLayoutSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -118,10 +127,11 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/{$}.md'
     | '/api/search.json'
-    | '/docs/$'
+    | '/docs'
     | '/docs/{$}.md'
     | '/docs/{$}.txt'
     | '/preview/$'
+    | '/docs/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -130,10 +140,11 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/{$}.md'
     | '/api/search.json'
-    | '/docs/$'
+    | '/docs'
     | '/docs/{$}.md'
     | '/docs/{$}.txt'
     | '/preview/$'
+    | '/docs/$'
   id:
     | '__root__'
     | '/'
@@ -142,10 +153,11 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/{$}.md'
     | '/api/search.json'
-    | '/docs/$'
+    | '/docs/_layout'
     | '/docs/{$}.md'
     | '/docs/{$}.txt'
     | '/preview/$'
+    | '/docs/_layout/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -155,7 +167,7 @@ export interface RootRouteChildren {
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   Char123Char125DotmdRoute: typeof Char123Char125DotmdRoute
   ApiSearchDotjsonRoute: typeof ApiSearchDotjsonRoute
-  DocsSplatRoute: typeof DocsSplatRoute
+  DocsLayoutRoute: typeof DocsLayoutRouteWithChildren
   DocsChar123Char125DotmdRoute: typeof DocsChar123Char125DotmdRoute
   DocsChar123Char125DottxtRoute: typeof DocsChar123Char125DottxtRoute
   PreviewSplatRoute: typeof PreviewSplatRoute
@@ -205,11 +217,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSearchDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/docs/$': {
-      id: '/docs/$'
-      path: '/docs/$'
-      fullPath: '/docs/$'
-      preLoaderRoute: typeof DocsSplatRouteImport
+    '/docs/_layout': {
+      id: '/docs/_layout'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof DocsLayoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs/{$}.md': {
@@ -233,8 +245,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/docs/_layout/$': {
+      id: '/docs/_layout/$'
+      path: '/$'
+      fullPath: '/docs/$'
+      preLoaderRoute: typeof DocsLayoutSplatRouteImport
+      parentRoute: typeof DocsLayoutRoute
+    }
   }
 }
+
+interface DocsLayoutRouteChildren {
+  DocsLayoutSplatRoute: typeof DocsLayoutSplatRoute
+}
+
+const DocsLayoutRouteChildren: DocsLayoutRouteChildren = {
+  DocsLayoutSplatRoute: DocsLayoutSplatRoute,
+}
+
+const DocsLayoutRouteWithChildren = DocsLayoutRoute._addFileChildren(
+  DocsLayoutRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -243,7 +274,7 @@ const rootRouteChildren: RootRouteChildren = {
   LlmsDottxtRoute: LlmsDottxtRoute,
   Char123Char125DotmdRoute: Char123Char125DotmdRoute,
   ApiSearchDotjsonRoute: ApiSearchDotjsonRoute,
-  DocsSplatRoute: DocsSplatRoute,
+  DocsLayoutRoute: DocsLayoutRouteWithChildren,
   DocsChar123Char125DotmdRoute: DocsChar123Char125DotmdRoute,
   DocsChar123Char125DottxtRoute: DocsChar123Char125DottxtRoute,
   PreviewSplatRoute: PreviewSplatRoute,
