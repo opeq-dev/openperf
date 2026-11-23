@@ -17,13 +17,17 @@ export const Screenshot = ({ alt, name }: ScreenshotProps) => (
   >
     <ImageZoom
       alt={alt}
-      className={cn("w-full rounded-lg border shadow-lg", "dark:hidden")}
+      className={cn("h-auto w-full rounded-lg border shadow-lg", "dark:hidden")}
+      height={1125}
       src={`/screenshots/${name}-light.webp`}
+      width={1800}
     />
     <ImageZoom
       alt={alt}
-      className={cn("hidden w-full rounded-lg border shadow-lg", "dark:block")}
+      className={cn("hidden h-auto w-full rounded-lg border shadow-lg", "dark:block")}
+      height={1125}
       src={`/screenshots/${name}-dark.webp`}
+      width={1800}
     />
   </figure>
 );
