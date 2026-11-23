@@ -20,7 +20,7 @@ export const HomePage = () => (
       <div
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-x-0 top-0 -z-10 h-136",
+          "pointer-events-none absolute inset-x-0 -top-14 -z-10 h-150",
           "bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,color-mix(in_srgb,var(--color-fd-primary)_14%,transparent),transparent_75%)]",
         )}
       />
