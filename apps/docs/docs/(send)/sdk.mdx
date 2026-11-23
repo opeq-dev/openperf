@@ -93,6 +93,7 @@ After `init`, the SDK collects these on its own.
 - **Web vitals**: LCP, INP, CLS, FCP and TTFB.
 - **Requests**: a span for every `fetch` and `XMLHttpRequest`.
 - **Breadcrumbs**: clicks, console messages and navigations, attached to the errors that follow them.
+- **Session replays**: only with a replay sample rate. See [Session replays](/replays).
 
 :::note
 In a single-page app, LCP, INP and CLS are measured for each route in Chromium 151 and later. Other browsers report them for the page that was loaded first.
@@ -130,14 +131,14 @@ await startSpan({ name: "charge card", op: "payment" }, async (span) => {
 captureException(error, { fingerprint: "payment-declined" });
 ```
 
-| Function                            | What it does                                                                                                                 |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `captureException(error, context?)` | Reports an error you caught. `fingerprint` puts all errors with the same value into one [group](/errors#grouping).           |
-| `setUser(user)`                     | Adds `id`, `email` and `name` to later errors and spans. `null` clears it.                                                   |
-| `setTag(key, value)`                | Adds a string, number or boolean attribute to later errors and spans.                                                        |
-| `addBreadcrumb(breadcrumb)`         | Records a step with a `category`, `message`, `level` and `data`. An error carries the last 100.                              |
-| `startSpan(options, callback)`      | Runs `callback` in a span with a `name` and an optional `op` and `attributes`. A thrown error or a rejection fails the span. |
-| `flush()`                           | Sends everything queued.                                                                                                     |
+| Function                            | What it does                                                                                                                             |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `captureException(error, context?)` | Reports an error you caught. `fingerprint` puts all errors with the same value into one [group](/errors#grouping).                       |
+| `setUser(user)`                     | Adds `id`, `email` and `name` to later errors and spans. `avatar` and `url` show on [replays](/replays#find-a-replay). `null` clears it. |
+| `setTag(key, value)`                | Adds a string, number or boolean attribute to later errors and spans.                                                                    |
+| `addBreadcrumb(breadcrumb)`         | Records a step with a `category`, `message`, `level` and `data`. An error carries the last 100.                                          |
+| `startSpan(options, callback)`      | Runs `callback` in a span with a `name` and an optional `op` and `attributes`. A thrown error or a rejection fails the span.             |
+| `flush()`                           | Sends everything queued.                                                                                                                 |
 
 On a server, `setUser`, `setTag` and `addBreadcrumb` called inside a request apply to that request only. Outside a request, and in the browser, they apply to everything after the call.
 
@@ -179,16 +180,19 @@ OpenPerf also drops common browser noise on its side. See [Inbound filters](/pro
 
 ## Options
 
-| Option                    | Runtime      | Default                | Description                                                                  |
-| ------------------------- | ------------ | ---------------------- | ---------------------------------------------------------------------------- |
-| `dsn`                     | All          | `OPENPERF_DSN`         | The project DSN. Without it, `init` does nothing.                            |
-| `environment`             | All          | `OPENPERF_ENVIRONMENT` | Such as `production` or `staging`. Data without one goes to `default`.       |
-| `release`                 | All          | `OPENPERF_RELEASE`     | The [release](/releases) version. Needed for source maps and release health. |
-| `serviceName`             | All          | `OTEL_SERVICE_NAME`    | The service shown on traces, logs and errors.                                |
-| `tracesSampleRate`        | All          | `1`                    | Share of traces to send, from `0` to `1`.                                    |
-| `tracePropagationTargets` | Browser      | Same origin            | URLs that get a `traceparent` header.                                        |
-| `captureLogs`             | Node.js, Bun | `true`                 | Send pino, winston and bunyan logs.                                          |
-| `instrumentations`        | Node.js, Bun | `[]`                   | More OpenTelemetry instrumentations to register.                             |
+| Option                     | Runtime      | Default                | Description                                                                  |
+| -------------------------- | ------------ | ---------------------- | ---------------------------------------------------------------------------- |
+| `dsn`                      | All          | `OPENPERF_DSN`         | The project DSN. Without it, `init` does nothing.                            |
+| `environment`              | All          | `OPENPERF_ENVIRONMENT` | Such as `production` or `staging`. Data without one goes to `default`.       |
+| `release`                  | All          | `OPENPERF_RELEASE`     | The [release](/releases) version. Needed for source maps and release health. |
+| `serviceName`              | All          | `OTEL_SERVICE_NAME`    | The service shown on traces, logs and errors.                                |
+| `tracesSampleRate`         | All          | `1`                    | Share of traces to send, from `0` to `1`.                                    |
+| `tracePropagationTargets`  | Browser      | Same origin            | URLs that get a `traceparent` header.                                        |
+| `replaysSessionSampleRate` | Browser      | `0`                    | Share of sessions recorded as a [replay](/replays) from the first page.      |
+| `replaysOnErrorSampleRate` | Browser      | `0`                    | Share of other sessions recorded once an error happens.                      |
+| `replay`                   | Browser      | Everything hidden      | What replays [hide](/replays#privacy).                                       |
+| `captureLogs`              | Node.js, Bun | `true`                 | Send pino, winston and bunyan logs.                                          |
+| `instrumentations`         | Node.js, Bun | `[]`                   | More OpenTelemetry instrumentations to register.                             |
 
 Environment variables are read on Node.js and Bun only. An option passed to `init` wins over its variable.
 

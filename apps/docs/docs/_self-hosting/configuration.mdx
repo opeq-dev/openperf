@@ -10,7 +10,7 @@ A service validates its environment at start and refuses to boot on an invalid v
 | [PostgreSQL](#postgresql)                  |  ✓  |     ✓      |  ✓  |       ✓       |      ✓      |
 | [ClickHouse](#clickhouse)                  |  ✓  |     ✓      |  ✓  |       ✓       |      ✓      |
 | [Redis](#redis)                            |  ✓  |     ✓      |  ✓  |       ✓       |             |
-| [Object storage](#object-storage)          |  ✓  |            |     |       ✓       |      ✓      |
+| [Object storage](#object-storage)          |  ✓  |     ✓      |     |       ✓       |      ✓      |
 | [Ingest queue](#ingest-queue)              |     |     ✓      |     |       ✓       |             |
 | [Proxies](#proxies)                        |  ✓  |     ✓      |  ✓  |               |             |
 | [Integrations](/self-hosting/integrations) |  ✓  |            |     |               |      ✓      |
@@ -48,7 +48,7 @@ A service validates its environment at start and refuses to boot on an invalid v
 
 ## Object storage
 
-An S3-compatible bucket for source maps, logos and avatars. Without `STORAGE_S3_BUCKET` uploads are refused, browser stacks stay minified and project cleanup skips the bucket.
+An S3-compatible bucket for source maps, session replays, logos and avatars. Without `STORAGE_S3_BUCKET` uploads are refused, browser stacks stay minified, api-ingest refuses replays and project cleanup skips the bucket.
 
 | Variable                       | Description                                           |
 | ------------------------------ | ----------------------------------------------------- |

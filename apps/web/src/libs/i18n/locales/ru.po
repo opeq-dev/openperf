@@ -552,6 +552,10 @@ msgstr "Алерты больше не отправляются в этот ка
 msgid "Alerts stop posting to this chat, and it's removed from every alert."
 msgstr "Алерты перестанут приходить в этот чат, и он будет удален из всех алертов."
 
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+msgid "All"
+msgstr "Все"
+
 #: src/features/audit-log/widgets/audit-log/AuditLogFilters.tsx
 msgid "All actions"
 msgstr "Все действия"
@@ -834,7 +838,7 @@ msgstr "Отменить приглашение"
 msgid "Cancel the invitation for {0}?"
 msgstr "Отменить приглашение для {0}?"
 
-#: src/features/replays/widgets/replay-detail/ReplayRequests.tsx
+#: src/features/replays/components/ReplayRequestCells.tsx
 msgid "Canceled"
 msgstr "Отменён"
 
@@ -1073,7 +1077,7 @@ msgstr "Подключил {0} <0/>"
 msgid "Connection"
 msgstr "Подключение"
 
-#: src/features/replays/widgets/replay-detail/ReplayConsole.tsx
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
 msgid "Console"
 msgstr "Консоль"
 
@@ -1966,7 +1970,7 @@ msgstr "ошибок"
 #: src/features/releases/widgets/release-detail/ReleaseCharts.tsx
 #: src/features/releases/widgets/release-detail/ReleaseSeriesChart.tsx
 #: src/features/replays/api/replaysQuery.ts
-#: src/features/replays/widgets/replay-detail/ReplayErrors.tsx
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
 #: src/features/replays/widgets/replay-list/createReplayColumns.tsx
 #: src/features/traces/widgets/trace-detail/TraceErrors.tsx
 #: src/libs/hotkeys/constants.ts
@@ -2008,6 +2012,10 @@ msgstr "событий"
 #: src/features/settings/widgets/webhooks/WebhookEventsSection.tsx
 msgid "Events"
 msgstr "События"
+
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+msgid "Events show up here as the replay plays."
+msgstr "События появляются здесь по ходу воспроизведения."
 
 #: src/features/errors/libs/buildIssueDraft.ts
 msgid "Events: {count} · first seen {firstSeenAt} · last seen {lastSeenAt}"
@@ -2052,7 +2060,7 @@ msgstr "Истекает <0/>"
 #: src/features/performance/widgets/perf-list/createTransactionColumns.tsx
 #: src/features/releases/widgets/release-detail/createProjectHealthColumns.tsx
 #: src/features/releases/widgets/release-list/createReleaseColumns.tsx
-#: src/features/replays/widgets/replay-detail/ReplayRequests.tsx
+#: src/features/replays/components/ReplayRequestCells.tsx
 #: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
 msgid "Failed"
 msgstr "Ошибка"
@@ -2643,7 +2651,7 @@ msgstr "Логотип загружен"
 #: src/features/errors/widgets/error-occurrence/RelatedLogs.tsx
 #: src/features/logs/pages/LogsPage.tsx
 #: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
-#: src/features/replays/widgets/replay-detail/ReplayLogs.tsx
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
 #: src/features/traces/widgets/trace-detail/TraceLogs.tsx
 #: src/widgets/app-shell/AppShellNav.tsx
 msgid "Logs"
@@ -3180,7 +3188,7 @@ msgid "Open error"
 msgstr "Открыть ошибку"
 
 #: src/features/errors/widgets/error-occurrence/RelatedLogs.tsx
-#: src/features/replays/widgets/replay-detail/ReplayLogs.tsx
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
 #: src/features/traces/widgets/trace-detail/TraceLogs.tsx
 msgid "Open in Logs"
 msgstr "Открыть в логах"
@@ -3197,7 +3205,7 @@ msgstr "Открыть в журнале аудита"
 msgid "Open in Traces"
 msgstr "Открыть в трейсах"
 
-#: src/features/replays/widgets/replay-detail/ReplayErrors.tsx
+#: src/features/replays/components/ReplayTimelineRow.tsx
 msgid "Open issue"
 msgstr "Открыть ошибку"
 
@@ -3224,7 +3232,7 @@ msgstr "Открыть документацию по вебхукам"
 #: src/features/errors/widgets/error-occurrence/BreadcrumbRequestCell.tsx
 #: src/features/errors/widgets/error-occurrence/RelatedTrace.tsx
 #: src/features/logs/widgets/log-list/LogRowPanel.tsx
-#: src/features/replays/widgets/replay-detail/ReplayRequests.tsx
+#: src/features/replays/components/ReplayTraceLink.tsx
 msgid "Open trace"
 msgstr "Открыть трейс"
 
@@ -3746,7 +3754,7 @@ msgstr "Логи запросов и воркеров, связанные со �
 msgid "Request ID"
 msgstr "ID запроса"
 
-#: src/features/replays/widgets/replay-detail/ReplayRequests.tsx
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
 msgid "Requests"
 msgstr "Запросы"
 
@@ -4669,6 +4677,10 @@ msgstr "Этот релиз не принес новых ошибок"
 msgid "This request was blocked for security reasons"
 msgstr "Запрос заблокирован по соображениям безопасности"
 
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+msgid "This session recorded no events."
+msgstr "В этой сессии нет записанных событий."
+
 #: src/libs/auth/authErrorMessages.ts
 msgid "This slug is already taken"
 msgstr "Этот slug уже занят"
@@ -4757,6 +4769,10 @@ msgstr "Затраченное время"
 #: src/features/settings/widgets/preferences/PreferencesRegionSection.tsx
 msgid "Time zone"
 msgstr "Часовой пояс"
+
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+msgid "Timeline"
+msgstr "Таймлайн"
 
 #: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
 msgid "Title"

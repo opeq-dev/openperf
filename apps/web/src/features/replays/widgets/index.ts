@@ -1,11 +1,8 @@
 export {
-  ReplayConsole,
-  ReplayErrors,
   ReplayHeader,
-  ReplayLogs,
   ReplayPlayer,
-  ReplayRequests,
   ReplaySidebar,
+  ReplayTimeline,
   ReplayToolbar,
 } from "./replay-detail";
 export { ReplayListTable } from "./replay-list";

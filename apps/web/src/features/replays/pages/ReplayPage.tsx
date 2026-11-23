@@ -5,16 +5,14 @@ import { useRef } from "react";
 import { PageLayout } from "@/components/page-layout";
 import { replayFindOneOptions } from "@/libs/api";
 
+import { ERROR_LEAD_MS } from "../constants";
 import { useReplayer, useReplayEvents, useReplayPlayer } from "../hooks";
-import { mergeErrorMarks } from "../libs";
+import { buildReplayEntries, mergeErrorMarks } from "../libs";
 import {
-  ReplayConsole,
-  ReplayErrors,
   ReplayHeader,
-  ReplayLogs,
   ReplayPlayer,
-  ReplayRequests,
   ReplaySidebar,
+  ReplayTimeline,
   ReplayToolbar,
 } from "../widgets";
 
@@ -39,11 +37,18 @@ export const ReplayPage = () => {
     startMs,
   });
   const marks = mergeErrorMarks({ marks: recording.data?.marks ?? [], replay });
+  const entries = buildReplayEntries({ marks, replay });
+  const firstError = entries.find((entry) => entry.kind === "error");
 
   return (
     <PageLayout
       aside={
         <ReplaySidebar
+          onSelectErrors={
+            firstError && replayer
+              ? () => player.seek(Math.max(0, firstError.offsetMs - ERROR_LEAD_MS))
+              : undefined
+          }
           pages={marks.filter((mark) => mark.kind === "navigation").length}
           replay={replay}
         />
@@ -61,11 +66,14 @@ export const ReplayPage = () => {
         replay={replay}
         rootRef={rootRef}
         viewport={viewport}
-      />
-      <ReplayErrors marks={marks} onSelect={player.seek} replay={replay} />
-      <ReplayRequests marks={marks} onSelect={player.seek} />
-      <ReplayConsole marks={marks} onSelect={player.seek} />
-      <ReplayLogs replay={replay} />
+      >
+        <ReplayTimeline
+          currentMs={player.currentMs}
+          entries={entries}
+          onSelect={player.seek}
+          replay={replay}
+        />
+      </ReplayPlayer>
     </PageLayout>
   );
 };

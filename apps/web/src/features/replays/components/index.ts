@@ -1,7 +1,10 @@
 export { ReplayControls } from "./ReplayControls";
 export { ReplayEventsMenu } from "./ReplayEventsMenu";
+export { ReplayRequestCells } from "./ReplayRequestCells";
 export { ReplayScrubber } from "./ReplayScrubber";
 export { ReplaySettingsMenu } from "./ReplaySettingsMenu";
 export { ReplayStage } from "./ReplayStage";
+export { ReplayTimelineRow } from "./ReplayTimelineRow";
+export { ReplayTraceLink } from "./ReplayTraceLink";
 export { ReplayUser } from "./ReplayUser";
 export { ReplayUserCard } from "./ReplayUserCard";

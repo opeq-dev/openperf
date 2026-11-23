@@ -9,6 +9,12 @@ description: A vertical scroll container with a thin scrollbar and faded edges.
 - The scrollbar is thin and shows while the pointer is over the area or while it scrolls.
 - An edge fades out only while there is more content past it, so the fade tells the reader the list goes on.
 
+## Stick to bottom
+
+<Component path="scroll-area/stickToBottom" />
+
+For a list that grows at the end, such as a console or a log, `stickToBottom` keeps the newest line in view. Once the reader scrolls up, the area stays where they left it until they scroll back to the bottom.
+
 ## API
 
 <TypeTable
@@ -17,6 +23,12 @@ description: A vertical scroll container with a thin scrollbar and faded edges.
       type: "boolean",
       default: "true",
       description: "Fade the top and bottom edges while there is content past them.",
+    },
+    stickToBottom: {
+      type: "boolean",
+      default: "false",
+      description:
+        "Keep the view at the bottom as the content grows, unless the reader scrolled up.",
     },
   }}
 />

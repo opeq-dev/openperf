@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { useElementSize } from "@openperf/deft";
 import { IconWorld } from "@tabler/icons-react";
-import { type Ref, useRef } from "react";
+import { type ReactNode, type Ref, useRef } from "react";
 
 import type { ReplaySummary } from "@/libs/api";
 import { cn } from "@/libs/tailwind";
@@ -17,6 +17,7 @@ import { useFullscreen, type useReplayPlayer } from "../../hooks";
 import { formatViewport, getPagePath, type ReplayMark, type ReplayPeriod } from "../../libs";
 
 interface ReplayPlayerProps {
+  children: ReactNode;
   durationMs: number;
   inactive: readonly ReplayPeriod[];
   marks: readonly ReplayMark[];
@@ -29,6 +30,7 @@ interface ReplayPlayerProps {
 }
 
 export const ReplayPlayer = ({
+  children,
   durationMs,
   inactive,
   marks,
@@ -110,6 +112,7 @@ export const ReplayPlayer = ({
             />
           </ReplayControls>
         </div>
+        {children}
       </div>
     </section>
   );

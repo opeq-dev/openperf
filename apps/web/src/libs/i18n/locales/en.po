@@ -552,6 +552,10 @@ msgstr "Alerts no longer post to this channel."
 msgid "Alerts stop posting to this chat, and it's removed from every alert."
 msgstr "Alerts stop posting to this chat, and it's removed from every alert."
 
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+msgid "All"
+msgstr "All"
+
 #: src/features/audit-log/widgets/audit-log/AuditLogFilters.tsx
 msgid "All actions"
 msgstr "All actions"
@@ -834,7 +838,7 @@ msgstr "Cancel invitation"
 msgid "Cancel the invitation for {0}?"
 msgstr "Cancel the invitation for {0}?"
 
-#: src/features/replays/widgets/replay-detail/ReplayRequests.tsx
+#: src/features/replays/components/ReplayRequestCells.tsx
 msgid "Canceled"
 msgstr "Canceled"
 
@@ -1073,7 +1077,7 @@ msgstr "Connected by {0} <0/>"
 msgid "Connection"
 msgstr "Connection"
 
-#: src/features/replays/widgets/replay-detail/ReplayConsole.tsx
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
 msgid "Console"
 msgstr "Console"
 
@@ -1966,7 +1970,7 @@ msgstr "errors"
 #: src/features/releases/widgets/release-detail/ReleaseCharts.tsx
 #: src/features/releases/widgets/release-detail/ReleaseSeriesChart.tsx
 #: src/features/replays/api/replaysQuery.ts
-#: src/features/replays/widgets/replay-detail/ReplayErrors.tsx
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
 #: src/features/replays/widgets/replay-list/createReplayColumns.tsx
 #: src/features/traces/widgets/trace-detail/TraceErrors.tsx
 #: src/libs/hotkeys/constants.ts
@@ -2008,6 +2012,10 @@ msgstr "events"
 #: src/features/settings/widgets/webhooks/WebhookEventsSection.tsx
 msgid "Events"
 msgstr "Events"
+
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+msgid "Events show up here as the replay plays."
+msgstr "Events show up here as the replay plays."
 
 #: src/features/errors/libs/buildIssueDraft.ts
 msgid "Events: {count} · first seen {firstSeenAt} · last seen {lastSeenAt}"
@@ -2052,7 +2060,7 @@ msgstr "Expires <0/>"
 #: src/features/performance/widgets/perf-list/createTransactionColumns.tsx
 #: src/features/releases/widgets/release-detail/createProjectHealthColumns.tsx
 #: src/features/releases/widgets/release-list/createReleaseColumns.tsx
-#: src/features/replays/widgets/replay-detail/ReplayRequests.tsx
+#: src/features/replays/components/ReplayRequestCells.tsx
 #: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
 msgid "Failed"
 msgstr "Failed"
@@ -2643,7 +2651,7 @@ msgstr "Logo uploaded"
 #: src/features/errors/widgets/error-occurrence/RelatedLogs.tsx
 #: src/features/logs/pages/LogsPage.tsx
 #: src/features/projects/widgets/demo-project/DemoProjectDialog.tsx
-#: src/features/replays/widgets/replay-detail/ReplayLogs.tsx
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
 #: src/features/traces/widgets/trace-detail/TraceLogs.tsx
 #: src/widgets/app-shell/AppShellNav.tsx
 msgid "Logs"
@@ -3180,7 +3188,7 @@ msgid "Open error"
 msgstr "Open error"
 
 #: src/features/errors/widgets/error-occurrence/RelatedLogs.tsx
-#: src/features/replays/widgets/replay-detail/ReplayLogs.tsx
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
 #: src/features/traces/widgets/trace-detail/TraceLogs.tsx
 msgid "Open in Logs"
 msgstr "Open in Logs"
@@ -3197,7 +3205,7 @@ msgstr "Open in the audit log"
 msgid "Open in Traces"
 msgstr "Open in Traces"
 
-#: src/features/replays/widgets/replay-detail/ReplayErrors.tsx
+#: src/features/replays/components/ReplayTimelineRow.tsx
 msgid "Open issue"
 msgstr "Open issue"
 
@@ -3224,7 +3232,7 @@ msgstr "Open the webhook docs"
 #: src/features/errors/widgets/error-occurrence/BreadcrumbRequestCell.tsx
 #: src/features/errors/widgets/error-occurrence/RelatedTrace.tsx
 #: src/features/logs/widgets/log-list/LogRowPanel.tsx
-#: src/features/replays/widgets/replay-detail/ReplayRequests.tsx
+#: src/features/replays/components/ReplayTraceLink.tsx
 msgid "Open trace"
 msgstr "Open trace"
 
@@ -3746,7 +3754,7 @@ msgstr "Request and worker logs linked to their spans"
 msgid "Request ID"
 msgstr "Request ID"
 
-#: src/features/replays/widgets/replay-detail/ReplayRequests.tsx
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
 msgid "Requests"
 msgstr "Requests"
 
@@ -4669,6 +4677,10 @@ msgstr "This release introduced no new errors"
 msgid "This request was blocked for security reasons"
 msgstr "This request was blocked for security reasons"
 
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+msgid "This session recorded no events."
+msgstr "This session recorded no events."
+
 #: src/libs/auth/authErrorMessages.ts
 msgid "This slug is already taken"
 msgstr "This slug is already taken"
@@ -4757,6 +4769,10 @@ msgstr "Time spent"
 #: src/features/settings/widgets/preferences/PreferencesRegionSection.tsx
 msgid "Time zone"
 msgstr "Time zone"
+
+#: src/features/replays/widgets/replay-detail/ReplayTimeline.tsx
+msgid "Timeline"
+msgstr "Timeline"
 
 #: src/features/errors/components/error-issue-create-dialog/CreateIssueDialog.tsx
 msgid "Title"

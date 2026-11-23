@@ -4,5 +4,5 @@ export default defineMeta({
   title: "Dashboard",
   display: "flat",
   order: 3,
-  pages: ["errors", "performance", "traces-and-logs", "alerts"],
+  pages: ["errors", "performance", "traces-and-logs", "replays", "alerts"],
 });

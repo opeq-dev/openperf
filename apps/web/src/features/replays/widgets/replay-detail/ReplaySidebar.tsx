@@ -25,11 +25,12 @@ import { ReplayUserCard } from "../../components";
 import { formatViewport } from "../../libs";
 
 interface ReplaySidebarProps {
+  onSelectErrors: (() => void) | undefined;
   pages: number;
   replay: Omit<ReplayDetail, "logs" | "segments">;
 }
 
-export const ReplaySidebar = ({ pages, replay }: ReplaySidebarProps) => {
+export const ReplaySidebar = ({ onSelectErrors, pages, replay }: ReplaySidebarProps) => {
   const { i18n, t } = useLingui();
   const dateTime = useDateTimeOptions();
   const project = useOrganization().projects.find((item) => item.id === replay.projectId);
@@ -56,15 +57,14 @@ export const ReplaySidebar = ({ pages, replay }: ReplaySidebarProps) => {
       )}
 
       <Property.Section heading={t`Activity`}>
-        {errorCount > 0 ? (
-          <Property.Link
-            icon={<IconBug className="text-danger" />}
-            render={<a aria-label={errors} href="#replay-errors" />}
-          >
+        {onSelectErrors ? (
+          <Property.Link icon={<IconBug className="text-danger" />} onClick={onSelectErrors}>
             {errors}
           </Property.Link>
         ) : (
-          <Property.Root icon={<IconBug />}>{errors}</Property.Root>
+          <Property.Root icon={<IconBug className={errorCount > 0 ? "text-danger" : undefined} />}>
+            {errors}
+          </Property.Root>
         )}
         <Property.Root icon={<IconPointer />}>
           {t`${plural(replay.clickCount, { one: "# click", other: "# clicks" })}`}
