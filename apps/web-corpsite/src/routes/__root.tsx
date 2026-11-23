@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, Scripts, useLocation } from "@tanstack/react-router";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 
+import { SearchDialog } from "@/components/search-dialog";
 import { APP_NAME, DOCS_ROUTE, PREVIEW_ROUTE } from "@/constants";
 import { NotFoundPage } from "@/features/route-errors/pages";
 
@@ -34,7 +35,7 @@ const RootComponent = () => {
         <HeadContent />
       </head>
       <body className="flex min-h-screen flex-col">
-        <RootProvider>
+        <RootProvider search={{ SearchDialog }}>
           <Outlet />
         </RootProvider>
         <Scripts />

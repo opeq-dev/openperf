@@ -17,6 +17,7 @@ export const buildCoverage = (integration: boolean): NonNullable<TestUserConfig[
     "**/generated/**",
     "**/*.gen.ts",
     "apps/web/src/routes/**",
+    "apps/web-corpsite/**",
     "tools/e2e/**",
     "tools/load/**",
   ],

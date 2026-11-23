@@ -3,13 +3,13 @@ title: mcp
 description: The MCP server for AI assistants. Port 4500. Optional.
 ---
 
-Serves the [Model Context Protocol](https://modelcontextprotocol.io) over streamable HTTP at `/mcp`, without sessions. To connect an assistant, see [MCP](/docs/automate/mcp-server).
+Serves the [Model Context Protocol](https://modelcontextprotocol.io) over streamable HTTP at `/mcp`, without sessions. To connect an assistant, see [MCP server](/docs/automate/mcp-server).
 
-- The bearer token is an API token (`opt_…`) or an OAuth access token issued by [api](/self-hosting/services/api#oauth-for-mcp) for `MCP_ORIGIN/mcp`. Anything else answers 401.
+- The bearer token is an API token (`opt_…`) or an OAuth access token issued by [`api`](/docs/self-hosting/services/api#oauth-for-mcp) for `MCP_ORIGIN/mcp`. Anything else answers 401.
 - Each organization turns the server on in **Settings → API**. Until then it answers 403.
 - Past `MCP_RATE_LIMIT_PER_MINUTE` requests per client address, counted before the token is checked, or per token or user, it answers 429.
 
-Reads [PostgreSQL](/self-hosting/configuration#postgresql), [ClickHouse](/self-hosting/configuration#clickhouse), [Redis](/self-hosting/configuration#redis), [proxies](/self-hosting/configuration#proxies) and [logging](/self-hosting/configuration#logging). All variables below are optional.
+Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/docs/self-hosting/configuration#clickhouse), [Redis](/docs/self-hosting/configuration#redis), [proxies](/docs/self-hosting/configuration#proxies) and [logging](/docs/self-hosting/configuration#logging). All variables below are optional.
 
 | Variable                    | Default                 | Description                                                                                          |
 | --------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------- |

@@ -15,7 +15,6 @@ const docsLlms = llms(source, {
 });
 
 export const serveLlms = async (request: Request) => {
-  return (
-    (await docsLlms.serve(new URL(request.url).pathname)) ?? new Response(null, { status: 404 })
-  );
+  const pathname = new URL(request.url).pathname.replace(/\/+$/u, "");
+  return (await docsLlms.serve(pathname)) ?? new Response(null, { status: 404 });
 };

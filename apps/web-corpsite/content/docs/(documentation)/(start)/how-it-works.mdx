@@ -41,6 +41,17 @@ Telemetry can carry an **environment**, such as `production` or `staging`, and a
 - [Environments](/docs/sdk/environments)
 - [Releases & source maps](/docs/sdk/releases)
 
+## Filtering
+
+Every list screen accepts space-separated `key:value` terms in its search bar (all terms must match, keys cannot be repeated):
+
+| Form        | Meaning                                      | Example                       |
+| ----------- | -------------------------------------------- | ----------------------------- |
+| `key:value` | Match one value                              | `level:fatal`                 |
+| `key:a,b`   | Match any listed value (list fields only)    | `status:unresolved,regressed` |
+| `key:"a b"` | Keep spaces, commas or colons inside a value | `message:"card declined"`     |
+| `key:`      | Remove that filter                           | `status:`                     |
+
 ## Two ways to send data
 
 - **[`@openperf/sdk`](/docs/sdk)** for Browser, Node.js and Bun apps. Start with the [Quickstart](/docs).

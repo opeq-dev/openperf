@@ -22,7 +22,7 @@ description: Health checks, logs, queues, scaling and retention.
 
 ## Logs
 
-Each service writes [pino](https://getpino.io) JSON to stdout, one record per line. [`LOG_LEVEL`](/self-hosting/configuration#logging) sets the lowest level. Records carry no service name: take it from the container.
+Each service writes [pino](https://getpino.io) JSON to stdout, one record per line. [`LOG_LEVEL`](/docs/self-hosting/configuration#logging) sets the lowest level. Records carry no service name: take it from the container.
 
 ```json
 {

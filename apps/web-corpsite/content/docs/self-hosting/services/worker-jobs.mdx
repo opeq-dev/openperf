@@ -5,7 +5,7 @@ description: Runs alerts, webhooks, emails and cleanup jobs. Port 4200 serves he
 
 The only service that runs scheduled jobs.
 
-Reads [PostgreSQL](/self-hosting/configuration#postgresql), [ClickHouse](/self-hosting/configuration#clickhouse), [object storage](/self-hosting/configuration#object-storage), [integrations](/self-hosting/integrations) except Linear, [email](/self-hosting/configuration#email), [logging](/self-hosting/configuration#logging) and the [cache Redis](/self-hosting/configuration#redis), where it drops cached reads of a demo project once it is filled. It needs no state Redis.
+Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/docs/self-hosting/configuration#clickhouse), [object storage](/docs/self-hosting/configuration#object-storage), [integrations](/docs/self-hosting/integrations) except Linear, [email](/docs/self-hosting/configuration#email), [logging](/docs/self-hosting/configuration#logging) and the [cache Redis](/docs/self-hosting/configuration#redis), where it drops cached reads of a demo project once it is filled. It needs no state Redis.
 
 | Variable                       | Required | Default       | Description                                                 |
 | ------------------------------ | :------: | ------------- | ----------------------------------------------------------- |

@@ -3,9 +3,9 @@ title: api-ingest
 description: The OTLP intake. Port 4100.
 ---
 
-Accepts OTLP over HTTP at `/v1/logs` and `/v1/traces`, as protobuf or JSON, optionally gzipped. The project key comes from `Authorization: Bearer <key>` or the `key` query parameter. Logs and spans are queued in Redis and drained into ClickHouse; errors are queued for [worker-errors](/self-hosting/services/worker-errors).
+Accepts OTLP over HTTP at `/v1/logs` and `/v1/traces`, as protobuf or JSON, optionally gzipped. The project key comes from `Authorization: Bearer <key>` or the `key` query parameter. Logs and spans are queued in Redis and drained into ClickHouse; errors are queued for [`worker-errors`](/docs/self-hosting/services/worker-errors).
 
-Reads [PostgreSQL](/self-hosting/configuration#postgresql), [ClickHouse](/self-hosting/configuration#clickhouse), [Redis](/self-hosting/configuration#redis), the [ingest queue](/self-hosting/configuration#ingest-queue), [proxies](/self-hosting/configuration#proxies) and [logging](/self-hosting/configuration#logging). All variables below are optional.
+Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/docs/self-hosting/configuration#clickhouse), [Redis](/docs/self-hosting/configuration#redis), the [ingest queue](/docs/self-hosting/configuration#ingest-queue), [proxies](/docs/self-hosting/configuration#proxies) and [logging](/docs/self-hosting/configuration#logging). All variables below are optional.
 
 | Variable                          | Default    | Description                                                                                |
 | --------------------------------- | ---------- | ------------------------------------------------------------------------------------------ |
@@ -27,7 +27,7 @@ Reads [PostgreSQL](/self-hosting/configuration#postgresql), [ClickHouse](/self-h
 | 403    | The `Origin` is not in the project's allowed origins.                                                                                                                                                                                                  |
 | 413    | Body over `OTLP_MAX_BODY_BYTES`, or rows over `INGEST_REQUEST_MAX_BYTES` once decoded.                                                                                                                                                                 |
 | 415    | Unsupported content type or encoding.                                                                                                                                                                                                                  |
-| 429    | A rate limit by address, counted before the key is checked, or by project, a project over `INGEST_PROJECT_BYTES_PER_MINUTE`, or a full [queue](/self-hosting/operations#queues). `Retry-After` says when to retry.                                     |
+| 429    | A rate limit by address, counted before the key is checked, or by project, a project over `INGEST_PROJECT_BYTES_PER_MINUTE`, or a full [queue](/docs/self-hosting/operations#queues). `Retry-After` says when to retry.                                |
 | 503    | Redis is unreachable. `Retry-After: 5`.                                                                                                                                                                                                                |
 
 A request is queued whole or not at all, except for its rejected items: a span or log record dated more than 7 days back or 10 minutes ahead of the server clock is dropped, and so is a span without an id. An error sent twice within the idempotency window, such as both as a span event and a log, is stored once.

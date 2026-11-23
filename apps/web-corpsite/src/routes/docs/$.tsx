@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
 
 import { APP_NAME } from "@/constants";
 import { DocsPage } from "@/features/docs/pages";
@@ -8,6 +9,7 @@ import { getPageSection, source } from "@/libs/source";
 
 const loadPage = createServerFn({ method: "GET" })
   .validator((slugs: string[]) => slugs)
+  .middleware([staticFunctionMiddleware])
   .handler(async ({ data }) => {
     const page = source.getPage(data);
 

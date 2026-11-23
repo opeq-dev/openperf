@@ -14,7 +14,7 @@ The stores run in Docker. Every service runs from the repository, in its own ter
     for app in api api-ingest mcp worker-errors worker-jobs web; do cp apps/$app/.env.example apps/$app/.env; done
     ```
 
-    Set `BETTER_AUTH_SECRET` in `apps/api/.env` to at least 32 characters: `openssl rand -hex 32`. Leave optional variables out rather than empty: `KEY=` fails validation. Every variable is in `apps/web-corpsite/content/self-hosting/configuration.mdx`.
+    Set `BETTER_AUTH_SECRET` in `apps/api/.env` to at least 32 characters: `openssl rand -hex 32`. Leave optional variables out rather than empty: `KEY=` fails validation. Every variable is in [Configuration](/docs/self-hosting/configuration).
 
   </Step>
   <Step>

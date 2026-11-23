@@ -3,7 +3,7 @@ title: api
 description: The dashboard API and auth. Port 4000.
 ---
 
-Reads [PostgreSQL](/self-hosting/configuration#postgresql), [ClickHouse](/self-hosting/configuration#clickhouse), [Redis](/self-hosting/configuration#redis), [object storage](/self-hosting/configuration#object-storage), [proxies](/self-hosting/configuration#proxies), [integrations](/self-hosting/integrations) and [logging](/self-hosting/configuration#logging).
+Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/docs/self-hosting/configuration#clickhouse), [Redis](/docs/self-hosting/configuration#redis), [object storage](/docs/self-hosting/configuration#object-storage), [proxies](/docs/self-hosting/configuration#proxies), [integrations](/docs/self-hosting/integrations) and [logging](/docs/self-hosting/configuration#logging).
 
 | Variable                              | Required | Default                 | Description                                                                                    |
 | ------------------------------------- | :------: | ----------------------- | ---------------------------------------------------------------------------------------------- |
@@ -21,7 +21,7 @@ Reads [PostgreSQL](/self-hosting/configuration#postgresql), [ClickHouse](/self-h
 
 ## Sign-in
 
-People sign in with a passkey or an [email](/self-hosting/configuration#email) code. A GitHub or Google button appears when both of its variables are set. Accounts with the same verified email are linked.
+People sign in with a passkey or an [email](/docs/self-hosting/configuration#email) code. A GitHub or Google button appears when both of its variables are set. Accounts with the same verified email are linked.
 
 | Variable                    | Description                                                                      |
 | --------------------------- | -------------------------------------------------------------------------------- |
@@ -34,8 +34,8 @@ Passkeys are bound to the host of `APP_DASHBOARD_ORIGIN`. Changing that host bre
 
 ## OAuth for mcp
 
-`api` is the OAuth server that [mcp](/self-hosting/services/mcp) trusts. It sends users to the dashboard's `/oauth` pages to sign in and consent, and serves its signing keys at `/api/auth/jwks`. Set the same `MCP_ORIGIN` in `api` and `mcp`.
+`api` is the OAuth server that [`mcp`](/docs/self-hosting/services/mcp) trusts. It sends users to the dashboard's `/oauth` pages to sign in and consent, and serves its signing keys at `/api/auth/jwks`. Set the same `MCP_ORIGIN` in `api` and `mcp`.
 
 ## Background jobs
 
-`api` queues work for [worker-jobs](/self-hosting/services/worker-jobs). Without it, project cleanup, the first repository sync, emails and alert test notifications never run.
+`api` queues work for [`worker-jobs`](/docs/self-hosting/services/worker-jobs). Without it, project cleanup, the first repository sync, emails and alert test notifications never run.

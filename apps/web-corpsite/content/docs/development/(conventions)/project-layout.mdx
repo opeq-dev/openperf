@@ -57,7 +57,7 @@ Ask in order; the first yes decides.
 ## Other rules
 
 - `@openperf/deft` publishes only its `index.ts`. A primitive the apps need goes to Deft with a Deft UI page and an example; a composite bound to app data stays in the app.
-- A change to a service, port, environment variable or deploy step updates its page in `apps/web-corpsite/content/self-hosting` in the same change. The folder is not published for now.
+- A change to a service, port, environment variable or deploy step updates its page in `apps/web-corpsite/content/docs/self-hosting` in the same change.
 - `@openperf/stacktrace` has no dependencies and imports no workspace package, so it can move to its own repository. Each format lives in `src/formats/<name>` and is listed in `stack-formats.ts`; a new case is a file in `src/fixtures` captured from the runtime. The SDK imports `/javascript`, which holds only the JavaScript format.
 - `@openperf/sdk` is the only package built with `vp pack`. Its entry points are `/node`, for Node.js and Bun, and `/browser`, plus the `openperf` bin; `src/core`, `src/server` and `src/bun` stay internal. OpenTelemetry versions are pinned in the root `catalog`.
 - Every third-party package bundled into the SDK `dist` is listed in `deps.onlyBundle` in `packages/sdk/vite.config.ts`, and its license is in `packages/sdk/THIRD_PARTY_LICENSES.md`, which ships to npm. The build fails on an unlisted package. After adding, removing or bumping an SDK dependency, run the `/update-sdk-licenses` Claude Code skill (`.claude/skills/update-sdk-licenses`); without Claude, build the SDK and run its `generate.sh` from the repository root.

@@ -126,18 +126,30 @@ OpenPerf turns two things into an [error](/docs/explore/errors):
 
 Errors are grouped by type and the top frames of the stack trace. Set `openperf.error.fingerprint` to group them yourself. The same exception reported more than once in one trace is stored once.
 
-Stack traces are split into frames for JavaScript, Python, Ruby, Go, Java and PHP, picked by `telemetry.sdk.language`. In Go, pass `trace.WithStackTrace(true)` to `RecordError` to send one. The keys OpenPerf gives a meaning to are listed in [Attributes](/docs/reference/attributes).
+Stack traces are split into frames for JavaScript, Python, Ruby, Go, Java and PHP, picked by `telemetry.sdk.language`. In Go, pass `trace.WithStackTrace(true)` to `RecordError` to send one.
+
+### Key attributes
+
+OpenPerf stores every attribute you send and uses standard OpenTelemetry semantic conventions (plus `openperf.*` overrides) to populate the dashboard:
+
+| Scope     | Attributes                                                                                                                                                         | Drives                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Resource  | `service.version`, `deployment.environment.name`, `telemetry.sdk.language`, `openperf.source`, `vcs.ref.head.revision`                                             | Release, environment, platform (`server`/`browser`), parser and ref                           |
+| Spans     | `openperf.op`, `http.route`, `http.request.method`, `http.response.status_code`, `openperf.transaction`, `url.path`, `url.full`, `openperf.measurement.<name>`     | Operation, transaction name, status rates and Web Vitals (`lcp`, `fcp`, `inp`, `ttfb`, `cls`) |
+| DB & HTTP | `db.system.name`, `db.query.summary`, `db.query.text`, `db.operation.name`, `db.collection.name`, `server.address`, `url.template`                                 | **Queries** and **Outbound** views (SQL literals are scrubbed to `?`)                         |
+| Errors    | `exception.type`, `exception.message`, `exception.stacktrace`, `openperf.error.fingerprint`, `openperf.error.handled`, `openperf.error.id`, `openperf.breadcrumbs` | Grouping, deduplication, handled state and breadcrumbs (last 100)                             |
+| User      | `user.id`, `user.name`, `user.email`, `user_agent.original`, `client.address`, `browser.*`, `os.*`, `device.*`, `runtime.*`                                        | Affected user counts and error occurrence tags                                                |
 
 ## Limits
 
 These are the default limits:
 
-| Limit        | Value                                                                     |
-| ------------ | ------------------------------------------------------------------------- |
-| Request body | 10 MB after decompression                                                 |
-| Requests     | 10,000 per minute for a project, and the same for one IP address          |
-| Timestamps   | Not older than 7 days and not more than 10 minutes ahead                  |
-| IDs          | A span needs a valid trace ID and span ID                                 |
-| Attributes   | 128 per span, log record or resource; values are cut at 32,768 characters |
+| Limit        | Value                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------ |
+| Request body | 10 MB after decompression                                                                  |
+| Requests     | 10,000 per minute for a project, and the same for one IP address                           |
+| Timestamps   | Not older than 7 days and not more than 10 minutes ahead                                   |
+| IDs          | A span needs a valid trace ID and span ID                                                  |
+| Attributes   | 128 per span, log record or resource; keys over 256 chars are dropped, values cut at 32 KB |
 
 Spans and log records that break the timestamp or ID rules are dropped and counted in the `partialSuccess` field of the `200` response. A `429` or `503` response carries a `Retry-After` header in seconds. Retrying is safe: an identical body sent again within 15 minutes is not stored twice.

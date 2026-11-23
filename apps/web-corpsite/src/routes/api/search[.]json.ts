@@ -5,10 +5,10 @@ import { source } from "@/libs/source";
 
 const server = createFromSource(source, { language: "english" });
 
-export const Route = createFileRoute("/api/search")({
+export const Route = createFileRoute("/api/search.json")({
   server: {
     handlers: {
-      GET: async ({ request }) => server.GET(request),
+      GET: async () => server.staticGET(),
     },
   },
 });

@@ -26,16 +26,15 @@ On the webhook page, the **Events** section has a switch for each event type. At
   alt="Webhook page with the endpoint URL, the signing secret, the event switches and recent deliveries"
 />
 
-| Event              | Sent when                                             |
-| ------------------ | ----------------------------------------------------- |
-| `error.created`    | An error appears for the first time.                  |
-| `error.regressed`  | A resolved error comes back.                          |
-| `release.created`  | A release is added to the project for the first time. |
-| `release.deployed` | A release is deployed to an environment.              |
-| `alert.firing`     | An alert sends a notification other than a recovery.  |
-| `alert.resolved`   | A firing alert is back to normal.                     |
-
-The payload of each event is described in [Webhook events](/docs/reference/webhook-events).
+| Event              | Sent when                                             | `data` fields                                                                                  |
+| ------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `error.created`    | An error appears for the first time.                  | `environments`, `group` (`id`, `type`, `message`, `culprit`, `level`, `status`, `firstSeenAt`) |
+| `error.regressed`  | A resolved error comes back.                          | Same as `error.created` (`group.status` is `regressed`)                                        |
+| `release.created`  | A release is added to the project for the first time. | `release` (`id`, `version`, `projectVersion`, `ref`, `url`, `releasedAt`)                      |
+| `release.deployed` | A release is deployed to an environment.              | `release`, `deploy` (`id`, `environment`, `name`, `url`, `startedAt`, `finishedAt`)            |
+| `alert.firing`     | An alert sends a notification other than a recovery.  | `event` (`id`, `type`), `rule`, `environments`, `value`, `group`                               |
+| `alert.resolved`   | A firing alert is back to normal.                     | Same as `alert.firing` (`event.type` is `resolved`)                                            |
+| `webhook.test`     | You click **Send test** (always delivered).           | `webhookId` (`project` is `null`)                                                              |
 
 On the same page you can edit the **Endpoint URL**, pause the webhook with **Disable** and remove it with **Delete webhook** under **Danger zone**.
 

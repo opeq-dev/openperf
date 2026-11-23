@@ -104,14 +104,25 @@ Clients that cannot open a browser can send an [API token](/docs/automate/api-to
 
 A token acts as the organization, not as a person. Keep it out of files you commit.
 
-## What the assistant can change
+## Tools
 
-Ten of the eleven tools only read data. One writes: `update_error_group_status` sets error groups to unresolved, resolved, ignored or archived. The server lists it only when the assistant may make changes:
+The server registers up to eleven tools, all scoped to one organization. Read tools share optional `projectIds` (up to 50), `from` / `to` (ISO 8601, default last 24 hours, max 90 days), `environment` (up to 20), and `cursor` or `offset` pagination.
 
-- with sign-in, when you granted **Change error status**;
-- with an API token, unless the token is read only.
+| Tool                        | Key parameters                                                            | Returns                                      |
+| --------------------------- | ------------------------------------------------------------------------- | -------------------------------------------- |
+| `list_projects`             | —                                                                         | Projects of the organization                 |
+| `list_error_groups`         | `message`, `release`, `status`, `level`, `platform`, `sort`, `limit`      | Error groups with counts and status          |
+| `get_error_group`           | `id` (required)                                                           | One error group with totals and sample stack |
+| `list_error_events`         | `id` (required), `cursor`, `limit`                                        | Occurrences of an error group, newest first  |
+| `list_traces`               | `name`, `platform`, `minDurationMs`, `errorsOnly`, `cursor`, `limit`      | Traces with root span, duration and status   |
+| `get_trace`                 | `traceId` (required), `spanLimit`, `logLimit`, `errorLimit`               | One trace with its spans, errors and logs    |
+| `list_logs`                 | `message`, `severity`, `traceId`, `cursor`, `limit`                       | Log records, newest first                    |
+| `list_releases`             | `version`, `limit`, `offset`                                              | Releases created in the time range           |
+| `get_release`               | `id` (required), `environment`                                            | Release health and newly introduced errors   |
+| `update_error_group_status` | `ids` (1–200), `status` (`unresolved`, `resolved`, `ignored`, `archived`) | Updated groups (requires write access)       |
+| `list_audit_events`         | `from`, `to`, `actorId`, `action`, `source`, `cursor`, `limit`            | Audit log up to 90 days (signed-in owner)    |
 
-`list_audit_events` is listed only when an organization owner signs in. See [MCP tools](/docs/reference/mcp-tools) for every tool and its parameters.
+`update_error_group_status` is listed only when the assistant may make changes — with **Change error status** on sign-in, or with a non-read-only API token. `list_audit_events` is listed only when an organization owner signs in.
 
 ## Limits
 

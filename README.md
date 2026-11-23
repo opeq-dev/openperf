@@ -60,7 +60,7 @@ Run the stores with `docker compose up -d`, then every service from its own term
 `bun run dev:api-ingest`, `dev:api`, `dev:worker-errors`, `dev:worker-jobs` and `dev:web`.
 
 The full guide lives in [Local development](<apps/web-corpsite/content/docs/development/(start)/local-development.mdx>),
-and every environment variable in [Configuration](apps/web-corpsite/content/self-hosting/configuration.mdx). To browse
+and every environment variable in [Configuration](apps/web-corpsite/content/docs/self-hosting/configuration.mdx). To browse
 the docs site, run `bun run dev:web-corpsite` and open http://localhost:4300.
 
 The stores run from the main checkout only. In a linked worktree, run `bun run wt:setup` instead

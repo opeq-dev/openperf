@@ -43,7 +43,7 @@ npx openperf releases create --ref "$(git rev-parse HEAD)"
 
 - Idempotent: re-running keeps the release and updates its commit when `--ref` is provided.
 - Run once per project with the same `--release` to group multiple projects under one release.
-- Emits the `release.created` [webhook event](/docs/reference/webhook-events) the first time a project is attached.
+- Emits the `release.created` [webhook event](/docs/respond/webhooks#choose-events) the first time a project is attached.
 
 ### `openperf sourcemaps upload`
 

@@ -48,7 +48,7 @@ A step has a problem when any of these happens:
 
 - The stack turns off the request and byte limits of `api-ingest`, so a ramp reaches the queue and the drainer, not the limiter. Body deduplication stays on: a k6 script that replays one body gets `200` for every request while only the first is stored.
 - k6 and the stack share the machine. Compare runs only on the same runner or laptop; the numbers are not the capacity of the service.
-- The request and byte limits are per project and per address: see `apps/web-corpsite/content/self-hosting/configuration.mdx`.
+- The request and byte limits are per project and per address: see [Configuration](/docs/self-hosting/configuration).
 
 ## Errors
 

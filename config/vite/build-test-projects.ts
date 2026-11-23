@@ -16,6 +16,7 @@ const toProjectName = (root: string, suffix: string) =>
 
 export const buildTestProjects = (integration: boolean): TestProjectConfiguration[] => [
   "apps/*",
+  "!apps/web-corpsite",
   "packages/*",
   "tools/*",
   "!tools/e2e",

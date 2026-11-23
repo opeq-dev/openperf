@@ -1,5 +1,0 @@
-{
-  "title": "Reference",
-  "root": true,
-  "pages": ["mcp-tools", "webhook-events", "attributes", "query-syntax"]
-}
