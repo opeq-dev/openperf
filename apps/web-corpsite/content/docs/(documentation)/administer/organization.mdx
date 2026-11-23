@@ -1,0 +1,46 @@
+---
+title: Organization
+description: Manage organization settings, invite members and understand roles.
+icon: building
+---
+
+An organization holds your projects and team. Manage it under **Settings → General** and **Settings → Members**.
+
+## Organization
+
+Owners and admins can edit the organization profile in **Settings → General**:
+
+- **Logo**: PNG, JPG or WebP, up to 5 MB.
+- **Name**: up to 80 characters.
+- **Slug**: unique lowercase letters, digits and dashes, up to 48 characters (`invite`, `oauth`, `onboarding`, `organizations`, `sign-in` are reserved). Changing the slug changes dashboard URLs.
+
+Use **New organization** to create another organization (up to 10 per user).
+
+## Roles
+
+| Action                                                 | Member | Admin              | Owner |
+| ------------------------------------------------------ | ------ | ------------------ | ----- |
+| View errors, traces, logs, performance and releases    | Yes    | Yes                | Yes   |
+| Change error status                                    | Yes    | Yes                | Yes   |
+| Create, edit and delete projects                       | No     | Yes                | Yes   |
+| Manage alerts, integrations, environments and releases | No     | Yes                | Yes   |
+| Create and revoke API tokens, toggle the MCP server    | No     | Yes                | Yes   |
+| Edit organization name, slug and logo                  | No     | Yes                | Yes   |
+| Invite and remove members, change roles                | No     | Yes, except owners | Yes   |
+| Manage webhooks and read the audit log                 | No     | No                 | Yes   |
+| Delete the organization                                | No     | No                 | Yes   |
+
+Admins cannot invite, promote, demote or remove owners.
+
+## Members
+
+- **Invite**: open **Settings → Members → Invite**, enter an email and pick a role (defaults to **Member**). Invitations expire after 48 hours and work only for that email.
+- **Role & removal**: change a member's role inline or choose **Remove from organization** from the row menu. Removal revokes access immediately.
+- **Activity**: owners can open the [audit log](/docs/administer/security-and-audit-log) filtered to any member from the row's history button.
+
+## Leave or delete
+
+Both actions live in **Settings → General → Danger zone**:
+
+- **Leave organization**: removes you from the organization. The sole owner must promote another owner before leaving.
+- **Delete organization** (owners only): permanently deletes the organization, its projects, DSNs, releases, tokens and audit log. DSNs stop accepting telemetry immediately.

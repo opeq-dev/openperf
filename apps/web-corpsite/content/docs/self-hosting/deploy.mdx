@@ -1,0 +1,427 @@
+---
+title: Deploy
+description: Deploy OpenPerf with Docker Compose, run migrations and put a TLS reverse proxy in front.
+---
+
+This guide deploys the full stack on one Linux host with Docker Compose v2 and a TLS reverse proxy. Each service has its own `Dockerfile` in the repository, so the same images also run in Kubernetes, Nomad or ECS.
+
+## Prerequisites
+
+- A host with Docker and Docker Compose v2. ClickHouse 26.10+ requires AVX2 on x86_64 hosts (arm64 is supported).
+- At least 4 GB RAM for a small deployment (ClickHouse, PostgreSQL, two Valkey instances and the services). Size the state Redis separately for outage buffering — see [Sizing the state Redis](/docs/self-hosting/operations#sizing-the-state-redis).
+- DNS records pointing at your reverse proxy for the public origins:
+  - `openperf.example.com` — dashboard (`web`, port `3000`)
+  - `api.openperf.example.com` — API and auth (`api`, port `4000`)
+  - `ingest.openperf.example.com` — OTLP intake (`api-ingest`, port `4100`)
+  - `mcp.openperf.example.com` — MCP server (`mcp`, port `4500`, optional)
+- At least one sign-in method for production: [Resend](/docs/self-hosting/configuration#email) for email codes, or [GitHub / Google OAuth](/docs/self-hosting/services/api#sign-in).
+
+Sibling subdomains under the same parent domain (`.example.com`) let the dashboard and API share session cookies via `BETTER_AUTH_COOKIE_DOMAIN`.
+
+<Steps>
+  <Step>
+
+    ### Clone the repository
+
+    ```bash
+    git clone https://github.com/opeq-dev/openperf.git
+    cd openperf
+    ```
+
+    The repository holds the service Dockerfiles (`apps/*/Dockerfile`) and ClickHouse tuning files (`config/clickhouse/`).
+
+  </Step>
+  <Step>
+
+    ### Create `.env.production`
+
+    Generate the two secrets first:
+
+    ```bash
+    openssl rand -hex 32     # BETTER_AUTH_SECRET
+    openssl rand -base64 32  # INTEGRATIONS_ENCRYPTION_KEY
+    ```
+
+    Save the shared values in `.env.production` next to your Compose file. Replace every placeholder domain, secret and password:
+
+    ```dotenv title=".env.production"
+    APP_DASHBOARD_ORIGIN=https://openperf.example.com
+    API_ORIGIN=https://api.openperf.example.com
+    INGEST_ORIGIN=https://ingest.openperf.example.com
+    MCP_ORIGIN=https://mcp.openperf.example.com
+    BETTER_AUTH_COOKIE_DOMAIN=.example.com
+    TRUSTED_PROXIES=loopback,uniquelocal
+
+    BETTER_AUTH_SECRET=replace-with-openssl-rand-hex-32
+    INTEGRATIONS_ENCRYPTION_KEY=replace-with-openssl-rand-base64-32
+
+    POSTGRES_PASSWORD=replace-with-strong-password
+    CLICKHOUSE_PASSWORD=replace-with-strong-password
+    STORAGE_S3_ACCESS_KEY_ID=openperf
+    STORAGE_S3_SECRET_ACCESS_KEY=replace-with-strong-secret
+
+    RESEND_API_KEY=re_replace_me
+    EMAIL_FROM=OpenPerf <alerts@example.com>
+    ```
+
+    Leave optional variables out rather than empty (`KEY=` fails validation). To use GitHub or Google sign-in instead of email codes, add the OAuth variables from [`api`](/docs/self-hosting/services/api#sign-in).
+
+  </Step>
+  <Step>
+
+    ### Create `compose.production.yml`
+
+    This file runs the stores, applies PostgreSQL and ClickHouse migrations on startup, builds all services from the repository and binds ports to `127.0.0.1` so only your reverse proxy exposes HTTPS:
+
+    ```yaml title="compose.production.yml"
+    name: openperf
+
+    x-common-env: &common-env
+      NODE_ENV: production
+      DATABASE_URL: postgresql://openperf:${POSTGRES_PASSWORD}@postgres:5432/openperf
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_USER: openperf
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_DATABASE: openperf
+      REDIS_STATE_URL: redis://redis:6379
+      REDIS_CACHE_URL: redis://redis-cache:6379
+      STORAGE_S3_ENDPOINT: http://rustfs:9000
+      STORAGE_S3_BUCKET: openperf
+      STORAGE_S3_REGION: us-east-1
+      STORAGE_S3_ACCESS_KEY_ID: ${STORAGE_S3_ACCESS_KEY_ID}
+      STORAGE_S3_SECRET_ACCESS_KEY: ${STORAGE_S3_SECRET_ACCESS_KEY}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES}
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        environment:
+          POSTGRES_DB: openperf
+          POSTGRES_USER: openperf
+          POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+        healthcheck:
+          test: ["CMD-SHELL", "pg_isready -U openperf"]
+          interval: 5s
+          timeout: 3s
+          retries: 20
+        volumes:
+          - postgres-data:/var/lib/postgresql
+        restart: unless-stopped
+
+      clickhouse:
+        image: clickhouse/clickhouse-server:26.10-alpine
+        environment:
+          CLICKHOUSE_DB: openperf
+          CLICKHOUSE_USER: openperf
+          CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+        healthcheck:
+          test: ["CMD-SHELL", "wget -qO- 'http://127.0.0.1:8123/ping' | grep -q 'Ok.'"]
+          interval: 5s
+          timeout: 3s
+          retries: 20
+        volumes:
+          - clickhouse-data:/var/lib/clickhouse
+          - ./config/clickhouse/common/config.d/openperf-system-logs.xml:/etc/clickhouse-server/config.d/openperf-system-logs.xml:ro
+          - ./config/clickhouse/common/config.d/openperf-memory.xml:/etc/clickhouse-server/config.d/openperf-memory.xml:ro
+          - ./config/clickhouse/common/users.d/openperf-profilers.xml:/etc/clickhouse-server/users.d/openperf-profilers.xml:ro
+          - ./config/clickhouse/server/config.d/openperf-server.xml:/etc/clickhouse-server/config.d/openperf-server.xml:ro
+        restart: unless-stopped
+
+      redis:
+        image: valkey/valkey:9-alpine
+        command:
+          [
+            "valkey-server",
+            "--appendonly",
+            "yes",
+            "--maxmemory",
+            "1gb",
+            "--maxmemory-policy",
+            "noeviction",
+          ]
+        healthcheck:
+          test: ["CMD", "valkey-cli", "ping"]
+          interval: 5s
+          timeout: 3s
+          retries: 20
+        volumes:
+          - redis-data:/data
+        restart: unless-stopped
+
+      redis-cache:
+        image: valkey/valkey:9-alpine
+        command: ["valkey-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lfu"]
+        healthcheck:
+          test: ["CMD", "valkey-cli", "ping"]
+          interval: 5s
+          timeout: 3s
+          retries: 20
+        restart: unless-stopped
+
+      rustfs:
+        image: rustfs/rustfs:1.0.6
+        environment:
+          RUSTFS_ACCESS_KEY: ${STORAGE_S3_ACCESS_KEY_ID}
+          RUSTFS_SECRET_KEY: ${STORAGE_S3_SECRET_ACCESS_KEY}
+        healthcheck:
+          test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+          interval: 5s
+          timeout: 3s
+          retries: 20
+        volumes:
+          - rustfs-data:/data
+        restart: unless-stopped
+
+      rustfs-bucket:
+        image: amazon/aws-cli:2.41.1
+        depends_on:
+          rustfs:
+            condition: service_healthy
+        environment:
+          AWS_ACCESS_KEY_ID: ${STORAGE_S3_ACCESS_KEY_ID}
+          AWS_SECRET_ACCESS_KEY: ${STORAGE_S3_SECRET_ACCESS_KEY}
+          AWS_DEFAULT_REGION: us-east-1
+        entrypoint:
+          - sh
+          - -c
+          - >-
+            aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket openperf ||
+            aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket openperf
+        restart: "no"
+
+      api:
+        build: { context: ., dockerfile: apps/api/Dockerfile }
+        command: ["sh", "-c", "bun dist/db/migrate.js && exec bun dist/main.js"]
+        environment:
+          <<: *common-env
+          PORT: "4000"
+          API_ORIGIN: ${API_ORIGIN}
+          APP_DASHBOARD_ORIGIN: ${APP_DASHBOARD_ORIGIN}
+          MCP_ORIGIN: ${MCP_ORIGIN}
+          BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+          BETTER_AUTH_COOKIE_DOMAIN: ${BETTER_AUTH_COOKIE_DOMAIN}
+          INTEGRATIONS_ENCRYPTION_KEY: ${INTEGRATIONS_ENCRYPTION_KEY}
+        ports: ["127.0.0.1:4000:4000"]
+        healthcheck:
+          test:
+            [
+              "CMD",
+              "bun",
+              "-e",
+              "const r = await fetch('http://127.0.0.1:4000/health/ready'); process.exit(r.ok ? 0 : 1)",
+            ]
+          interval: 10s
+          timeout: 3s
+          retries: 20
+        depends_on:
+          postgres: { condition: service_healthy }
+          clickhouse: { condition: service_healthy }
+          redis: { condition: service_healthy }
+          redis-cache: { condition: service_healthy }
+          rustfs-bucket: { condition: service_completed_successfully }
+        restart: unless-stopped
+
+      api-ingest:
+        build: { context: ., dockerfile: apps/api-ingest/Dockerfile }
+        command: ["sh", "-c", "bun dist/db/migrate.js && exec bun dist/main.js"]
+        environment:
+          <<: *common-env
+          PORT: "4100"
+        ports: ["127.0.0.1:4100:4100"]
+        healthcheck:
+          test:
+            [
+              "CMD",
+              "bun",
+              "-e",
+              "const r = await fetch('http://127.0.0.1:4100/healthz'); process.exit(r.ok ? 0 : 1)",
+            ]
+          interval: 10s
+          timeout: 3s
+          retries: 20
+        depends_on:
+          api: { condition: service_healthy }
+        restart: unless-stopped
+
+      worker-errors:
+        build: { context: ., dockerfile: apps/worker-errors/Dockerfile }
+        environment:
+          <<: *common-env
+          PORT: "4400"
+        healthcheck:
+          test:
+            [
+              "CMD",
+              "bun",
+              "-e",
+              "const r = await fetch('http://127.0.0.1:4400/healthz'); process.exit(r.ok ? 0 : 1)",
+            ]
+          interval: 10s
+          timeout: 3s
+          retries: 20
+        depends_on:
+          api-ingest: { condition: service_healthy }
+        restart: unless-stopped
+
+      worker-jobs:
+        build: { context: ., dockerfile: apps/worker-jobs/Dockerfile }
+        environment:
+          <<: *common-env
+          PORT: "4200"
+          API_ORIGIN: ${API_ORIGIN}
+          APP_DASHBOARD_ORIGIN: ${APP_DASHBOARD_ORIGIN}
+          INTEGRATIONS_ENCRYPTION_KEY: ${INTEGRATIONS_ENCRYPTION_KEY}
+          RESEND_API_KEY: ${RESEND_API_KEY}
+          EMAIL_FROM: ${EMAIL_FROM}
+        healthcheck:
+          test:
+            [
+              "CMD",
+              "bun",
+              "-e",
+              "const r = await fetch('http://127.0.0.1:4200/healthz'); process.exit(r.ok ? 0 : 1)",
+            ]
+          interval: 10s
+          timeout: 3s
+          retries: 20
+        depends_on:
+          api-ingest: { condition: service_healthy }
+        restart: unless-stopped
+
+      web:
+        build: { context: ., dockerfile: apps/web/Dockerfile }
+        environment:
+          NODE_ENV: production
+          PORT: "3000"
+          APP_DASHBOARD_ORIGIN: ${APP_DASHBOARD_ORIGIN}
+          API_ORIGIN: http://api:4000
+          PUBLIC_API_ORIGIN: ${API_ORIGIN}
+          INGEST_ORIGIN: ${INGEST_ORIGIN}
+          MCP_ORIGIN: ${MCP_ORIGIN}
+        ports: ["127.0.0.1:3000:3000"]
+        healthcheck:
+          test:
+            [
+              "CMD",
+              "bun",
+              "-e",
+              "const r = await fetch('http://127.0.0.1:3000/health/live'); process.exit(r.ok ? 0 : 1)",
+            ]
+          interval: 10s
+          timeout: 3s
+          retries: 20
+        depends_on:
+          api: { condition: service_healthy }
+        restart: unless-stopped
+
+      mcp:
+        build: { context: ., dockerfile: apps/mcp/Dockerfile }
+        environment:
+          <<: *common-env
+          PORT: "4500"
+          API_ORIGIN: ${API_ORIGIN}
+          MCP_ORIGIN: ${MCP_ORIGIN}
+        ports: ["127.0.0.1:4500:4500"]
+        healthcheck:
+          test:
+            [
+              "CMD",
+              "bun",
+              "-e",
+              "const r = await fetch('http://127.0.0.1:4500/healthz'); process.exit(r.ok ? 0 : 1)",
+            ]
+          interval: 10s
+          timeout: 3s
+          retries: 20
+        depends_on:
+          api-ingest: { condition: service_healthy }
+        restart: unless-stopped
+
+    volumes:
+      postgres-data:
+      clickhouse-data:
+      redis-data:
+      rustfs-data:
+    ```
+
+    Notice `web` sets `API_ORIGIN` to the internal address `http://api:4000` for server-side rendering and `PUBLIC_API_ORIGIN` to the public HTTPS URL for the browser and CSP header.
+
+    To use external AWS S3, Cloudflare R2 or MinIO instead of RustFS, remove `rustfs` and `rustfs-bucket` and point `STORAGE_S3_*` at your bucket.
+
+  </Step>
+  <Step>
+
+    ### Start the stack
+
+    ```bash
+    docker compose --env-file .env.production -f compose.production.yml up -d --build
+    ```
+
+    Verify every service is healthy:
+
+    ```bash
+    docker compose -f compose.production.yml ps
+    ```
+
+  </Step>
+  <Step>
+
+    ### Configure a TLS reverse proxy
+
+    Put a reverse proxy with HTTPS in front of the bound loopback ports. With [Caddy](https://caddyserver.com):
+
+    ```text title="Caddyfile"
+    openperf.example.com {
+      reverse_proxy 127.0.0.1:3000
+    }
+
+    api.openperf.example.com {
+      reverse_proxy 127.0.0.1:4000
+    }
+
+    ingest.openperf.example.com {
+      request_body {
+        max_size 12MB
+      }
+      reverse_proxy 127.0.0.1:4100
+    }
+
+    mcp.openperf.example.com {
+      reverse_proxy 127.0.0.1:4500
+    }
+    ```
+
+    - Keep the security headers `web` sends (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`).
+    - Match the proxy body limit on `ingest` to at least `OTLP_MAX_BODY_BYTES` (default 10 MB).
+    - Set `TRUSTED_PROXIES` to include every proxy hop in front of `api`, `api-ingest` and `mcp` so client IPs and rate limits work per caller.
+
+  </Step>
+  <Step>
+
+    ### Sign in and create your first project
+
+    Open `https://openperf.example.com`, sign in, create an organization and add a project. Copy the project DSN from **Settings → Projects → Connection** and continue with the [Quickstart](/docs).
+
+  </Step>
+</Steps>
+
+## Upgrading
+
+Pull the new commit or tag, rebuild the images and restart the stack:
+
+```bash
+git pull
+docker compose --env-file .env.production -f compose.production.yml up -d --build
+```
+
+- `api` runs PostgreSQL migrations (`bun dist/db/migrate.js`) before starting.
+- `api-ingest` runs ClickHouse migrations (`bun dist/db/migrate.js`) before starting.
+- In Kubernetes or multi-replica deployments, run both migration commands as one-off pre-upgrade jobs instead of inside every container's entrypoint.
+
+## Backups and secrets
+
+- **PostgreSQL** holds accounts, projects, alert rules, integrations and error groups. Back it up regularly with `pg_dump`.
+- **ClickHouse** holds spans, logs and error events (180-day default TTL). Snapshot `clickhouse-data` or use ClickHouse backups.
+- **Object storage** holds uploaded source maps, logos and avatars. Enable bucket backups or replication if you need historical symbolication.
+- **Never rotate** `BETTER_AUTH_SECRET` (signs every user out) or `INTEGRATIONS_ENCRYPTION_KEY` (breaks all stored integrations and webhooks).
+- Passkeys are bound to the host of `APP_DASHBOARD_ORIGIN` — changing that hostname invalidates existing passkeys.

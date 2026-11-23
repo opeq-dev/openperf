@@ -6,6 +6,8 @@ import { overrides, rules } from "./config/oxlint";
 import {
   buildCoverage,
   buildTestProjects,
+  corpsiteStylesheet,
+  deftPreviewFiles,
   deftStylesheet,
   generatedFiles,
   stylesheet,
@@ -40,7 +42,11 @@ export default defineConfig({
     sortTailwindcss: { stylesheet },
     overrides: [
       {
-        files: ["packages/deft/**", "apps/docs/**"],
+        files: ["apps/web-corpsite/**"],
+        options: { sortTailwindcss: { stylesheet: corpsiteStylesheet } },
+      },
+      {
+        files: ["packages/deft/**", ...deftPreviewFiles],
         options: { sortTailwindcss: { stylesheet: deftStylesheet } },
       },
     ],
@@ -60,7 +66,8 @@ export default defineConfig({
       tailwindcss: {
         entryPoint: [
           { files: "packages/deft/**", use: deftStylesheet },
-          { files: "apps/docs/**", use: deftStylesheet },
+          ...deftPreviewFiles.map((files) => ({ files, use: deftStylesheet })),
+          { files: "apps/web-corpsite/**", use: corpsiteStylesheet },
           { files: "**", use: stylesheet },
         ],
       },

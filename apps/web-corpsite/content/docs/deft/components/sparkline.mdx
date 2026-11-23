@@ -1,0 +1,77 @@
+---
+title: Sparkline
+description: Trend line without axes for cards and table rows, with an optional area fill, accent tail and dashed last segment.
+links:
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/sparkline
+---
+
+<Example path="sparkline/basic" />
+
+```tsx
+import { Sparkline } from "@openperf/deft";
+
+<Sparkline.Root values={[2, 4, 3, 6, 5, 8, 12]} />;
+```
+
+## When to use
+
+| Need                                                       | Component                            |
+| ---------------------------------------------------------- | ------------------------------------ |
+| Shape of one series next to its number, in a card or a row | **Sparkline**                        |
+| Exact values, time labels, a tooltip or several series     | [Chart](/docs/deft/components/chart) |
+| Single proportion, breakdown or percentile spread          | [Meter](/docs/deft/components/meter) |
+
+Sparkline is hidden from assistive technology: always show the value as text next to it, for example in a [Stat](/docs/deft/components/stat) or a [Metric](/docs/deft/components/metric).
+
+## Scale
+
+The line is scaled from `0` to the largest value, or to `1` when every value is below `1`, so series with different ranges are not comparable by height. A `null` entry is skipped and the line joins the points around it.
+
+## Sizes
+
+<Example path="sparkline/fill" />
+
+| Size    | Width           | Height        |
+| ------- | --------------- | ------------- |
+| `sm`    | `64px`          | `16px`        |
+| `fill`  | Container width | `28px`        |
+| `cover` | Parent width    | Parent height |
+
+The drawing stretches to its box without keeping the aspect ratio; the line stays `1.5px` thick. `tail` repaints the trailing fraction (`0–1`) of the line in the accent color.
+
+## Area
+
+<Example path="sparkline/area" />
+
+`area` fills the space under the line at 12% opacity. Combine it with `size="cover"` for the `backdrop` of a [Metric](/docs/deft/components/metric) card.
+
+## API
+
+<TypeTable
+  type={{
+    values: {
+      type: "(null | number)[]",
+      required: true,
+      description: "Points of the line, left to right.",
+    },
+    size: { type: '"sm" | "fill" | "cover"', default: '"sm"' },
+    tone: { type: '"trend" | "muted" | "story" | "warning" | "danger"', default: '"trend"' },
+    curve: {
+      type: '"linear" | "monotone"',
+      default: '"monotone"',
+      description: "Exported as LineCurve, shared with Chart.",
+    },
+    area: { type: "boolean", default: "false" },
+    tail: {
+      type: "number",
+      default: "0",
+      description: "Fraction (0–1) from the end drawn in the accent color.",
+    },
+    partial: {
+      type: "boolean",
+      default: "false",
+      description: "Draws the last segment dashed, for a last value that is still changing.",
+    },
+  }}
+/>

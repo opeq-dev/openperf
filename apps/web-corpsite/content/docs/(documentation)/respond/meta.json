@@ -1,0 +1,13 @@
+{
+  "title": "Respond",
+  "pages": [
+    "alerts",
+    "notifications",
+    "slack",
+    "discord",
+    "telegram",
+    "github",
+    "linear",
+    "webhooks"
+  ]
+}

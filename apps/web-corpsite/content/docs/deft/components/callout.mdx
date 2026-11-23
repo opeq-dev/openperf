@@ -1,0 +1,53 @@
+---
+title: Callout
+description: Tinted inline message in three tones that stays next to the content it is about.
+links:
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/callout
+---
+
+<Example path="callout/basic" />
+
+```tsx
+import { Callout } from "@openperf/deft";
+
+<Callout.Root tone="warning">
+  <Callout.Title>No data in the selected range</Callout.Title>
+  Showing the previously selected range.
+</Callout.Root>;
+```
+
+## When to use
+
+| Need                                                             | Component                                             |
+| ---------------------------------------------------------------- | ----------------------------------------------------- |
+| Message that stays next to its content for as long as it is true | **Callout**                                           |
+| Result of an action the user just took                           | [Toast](/docs/deft/components/toast)                  |
+| Nothing to show at all                                           | [Empty](/docs/deft/components/empty)                  |
+| Message about one form control                                   | `Field.Error` in [Field](/docs/deft/components/field) |
+
+## Tones
+
+| Tone      | Use                                                                                          |
+| --------- | -------------------------------------------------------------------------------------------- |
+| `neutral` | Default.                                                                                     |
+| `warning` | The page shows something other than what was asked for, such as a fallback range.            |
+| `danger`  | A failure tied to the content, such as a section that could not load. Announced as an alert. |
+
+The tone colors the background and the title. `Callout.Title` is optional: a short message can be the only child, and each direct child starts on its own line.
+
+Callout has no icon and no close button. To let the user dismiss it, stop rendering it from your own state.
+
+## API
+
+### Callout.Root
+
+<TypeTable
+  type={{
+    tone: { type: '"neutral" | "warning" | "danger"', default: '"neutral"' },
+    role: {
+      type: "AriaRole",
+      description: 'Defaults to "alert" for the danger tone and to none otherwise.',
+    },
+  }}
+/>

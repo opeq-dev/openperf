@@ -1,4 +1,5 @@
 import { Controller, Get, Query, Req } from "@nestjs/common";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { type OffsetPage, ReadCache } from "@openperf/server/clickhouse";
 import {
   type BackendOverview,
@@ -51,6 +52,7 @@ import {
 } from "./dto";
 
 @ApiErrors()
+@ApiTags("Performance")
 @Access("read")
 @Controller("api/v1/performance")
 export class PerformanceController {
@@ -60,6 +62,11 @@ export class PerformanceController {
   ) {}
 
   @Get("backend/overview")
+  @ApiOperation({
+    summary: "Get backend performance overview",
+    description:
+      "Returns throughput, latency percentiles, error rate and Apdex trends for backend projects.",
+  })
   @ApiResult(backendOverviewSchema)
   async backendOverview(
     @Query({ schema: overviewQueryDto }) query: OverviewQuery,
@@ -70,6 +77,10 @@ export class PerformanceController {
   }
 
   @Get("frontend/overview")
+  @ApiOperation({
+    summary: "Get frontend performance overview",
+    description: "Returns Web Vitals and page-load performance metrics for frontend projects.",
+  })
   @ApiResult(frontendOverviewSchema)
   async frontendOverview(
     @Query({ schema: overviewQueryDto }) query: OverviewQuery,
@@ -80,6 +91,11 @@ export class PerformanceController {
   }
 
   @Get("transactions")
+  @ApiOperation({
+    summary: "List transactions",
+    description:
+      "Returns a paginated list of transaction groups with throughput, latency and failure metrics.",
+  })
   @ApiResult(offsetPage(transactionListItemSchema))
   async transactions(
     @Query({ schema: transactionListQueryDto }) query: TransactionListQuery,
@@ -93,6 +109,11 @@ export class PerformanceController {
   }
 
   @Get("transaction")
+  @ApiOperation({
+    summary: "Get transaction details",
+    description:
+      "Returns latency distributions, time series, span breakdowns and sample traces for one transaction.",
+  })
   @ApiResult(transactionDetailSchema)
   async transaction(
     @Query({ schema: transactionDetailQueryDto }) query: TransactionDetailQuery,
@@ -109,6 +130,11 @@ export class PerformanceController {
   }
 
   @Get("queries")
+  @ApiOperation({
+    summary: "List database queries",
+    description:
+      "Returns a paginated list of normalized database queries ranked by duration or call volume.",
+  })
   @ApiResult(offsetPage(queryGroupSchema))
   async queries(
     @Query({ schema: queryListQueryDto }) query: QueryListQuery,
@@ -119,6 +145,11 @@ export class PerformanceController {
   }
 
   @Get("query")
+  @ApiOperation({
+    summary: "Get database query details",
+    description:
+      "Returns latency trends, calling transactions and sample executions for one database query.",
+  })
   @ApiResult(queryDetailSchema)
   async query(
     @Query({ schema: queryDetailQueryDto }) query: QueryDetailQuery,
@@ -135,6 +166,10 @@ export class PerformanceController {
   }
 
   @Get("domains")
+  @ApiOperation({
+    summary: "List outbound HTTP domains",
+    description: "Returns a paginated list of external HTTP domains called by your services.",
+  })
   @ApiResult(offsetPage(domainGroupSchema))
   async domains(
     @Query({ schema: domainListQueryDto }) query: DomainListQuery,
@@ -145,6 +180,10 @@ export class PerformanceController {
   }
 
   @Get("domain")
+  @ApiOperation({
+    summary: "Get outbound HTTP domain details",
+    description: "Returns latency trends, endpoints and error rates for one external HTTP domain.",
+  })
   @ApiResult(domainDetailSchema)
   async domain(
     @Query({ schema: domainDetailQueryDto }) query: DomainDetailQuery,

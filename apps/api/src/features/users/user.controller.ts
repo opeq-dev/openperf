@@ -1,5 +1,5 @@
 import { Controller, Delete, Get, Param, Put, Req, Res } from "@nestjs/common";
-import { ApiBody, ApiConsumes, ApiExcludeEndpoint } from "@nestjs/swagger";
+import { ApiBody, ApiConsumes, ApiExcludeEndpoint, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { FastifyReply } from "fastify";
 import { z } from "zod";
 
@@ -11,12 +11,17 @@ import { userAvatarResponse } from "./response";
 import { UserService } from "./user.service";
 
 @ApiErrors()
+@ApiTags("Users")
 @Access("authenticated")
 @Controller("api/v1/users")
 export class UserController {
   constructor(private readonly users: UserService) {}
 
   @Put("me/avatar")
+  @ApiOperation({
+    summary: "Upload user avatar",
+    description: "Uploads and replaces the signed-in user's avatar image as `multipart/form-data`.",
+  })
   @ApiConsumes("multipart/form-data")
   @ApiBody({
     schema: {
@@ -34,6 +39,10 @@ export class UserController {
   }
 
   @Delete("me/avatar")
+  @ApiOperation({
+    summary: "Remove user avatar",
+    description: "Deletes the signed-in user's custom avatar image.",
+  })
   @ApiResult(userAvatarResponse)
   async removeAvatar(@Req() request: AuthenticatedRequest) {
     return this.users.removeAvatar(getSessionUser(request).id);

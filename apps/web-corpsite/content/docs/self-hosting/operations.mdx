@@ -1,0 +1,97 @@
+---
+title: Operations
+description: Health checks, logs, queues, scaling and retention.
+---
+
+## Health
+
+| Service         | Readiness             | Ready when                    | Liveness       |
+| --------------- | --------------------- | ----------------------------- | -------------- |
+| `api`           | `/health/ready`       | PostgreSQL and ClickHouse     | `/health/live` |
+| `api-ingest`    | `/healthz`            | Redis                         | `/health/live` |
+| `mcp`           | `/healthz`            | PostgreSQL, ClickHouse, Redis | `/health/live` |
+| `worker-errors` | `/healthz` on `:4400` | PostgreSQL and Redis          | `/health/live` |
+| `worker-jobs`   | `/healthz` on `:4200` | PostgreSQL                    | `/health/live` |
+| `web`           | —                     | —                             | `/health/live` |
+
+`api-ingest` stays ready while PostgreSQL or ClickHouse is down: the queue holds telemetry until ClickHouse returns, and cached project keys keep accepting requests. `/healthz` still reports both.
+
+`/healthz` of `api-ingest` and `worker-errors` also reports the queue: pending, retrying, in-flight and dead entries, the bytes the dead letters hold, the lag of the oldest entry, how long draining has been paused, the rows and bytes written since start, and the used and maximum memory of the state Redis.
+
+`api-ingest` and `mcp` answer `/healthz` in full only to a caller whose address is in `TRUSTED_PROXIES`. Any other caller gets the status code and `status`, without the dependencies or the queue.
+
+## Logs
+
+Each service writes [pino](https://getpino.io) JSON to stdout, one record per line. [`LOG_LEVEL`](/docs/self-hosting/configuration#logging) sets the lowest level. Records carry no service name: take it from the container.
+
+```json
+{
+  "level": "info",
+  "time": "2026-11-05T14:02:15.871Z",
+  "requestId": "01JC9X4M2T8Q6R0B5N7V3W1YZK",
+  "organizationId": "…",
+  "userId": "…",
+  "module": "http",
+  "method": "POST",
+  "path": "/api/v1/alert-rules",
+  "status": 201,
+  "durationMs": 18,
+  "msg": "POST /api/v1/alert-rules 201"
+}
+```
+
+- **Fields.** `level`, `time` and `msg` are always set. `module` names the component. A failure carries `err` with `type`, `message` and `stack`, including its causes.
+- **Requests.** `api`, `api-ingest` and `mcp` write one record per request when it ends. `api-ingest` and `mcp` write the route template as `route` instead of `path`. Health probes and preflights are not logged. `api-ingest` writes successful intake requests at `debug`.
+- **Errors.** A 5xx is logged once at `error` with its `err`. So is a failed background job, with its `queue` and `jobId`.
+- **Request IDs.** Each request gets an ID, logged as `requestId`. A service keeps an incoming `x-request-id` instead only from one of the `TRUSTED_PROXIES`, and only when it holds 1 to 64 letters, digits, `_` or `-`. `api` returns it in error responses.
+- **Redaction.** Records hold no headers, query strings or bodies. The `params` of a failed SQL query and the `detail` of a database error are written as `[REDACTED]`.
+
+## Queues
+
+Telemetry waits in the state Redis, in `ingest:queue:<table>` lists, until it's inserted into ClickHouse. A batch inserted twice is deduplicated.
+
+| Failure            | What happens                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ClickHouse down    | Draining of the failing table pauses with a growing backoff; other tables keep draining. Intake accepts until a queue reaches `INGEST_QUEUE_LIMIT`, then answers 429.                                                                                                                                                                                                                                            |
+| Rejected batch     | Retried with a growing backoff, then moved to `ingest:dead:<table>` after `INGEST_DEAD_LETTER_AFTER_MS`. A batch that keeps failing while other batches reach the same table counts as rejected.                                                                                                                                                                                                                 |
+| Redis full         | Intake answers 429 once the state Redis holds `INGEST_MEMORY_LIMIT_RATIO` of its `maxmemory`, before Redis itself refuses writes. Dead letters of one table stop at `INGEST_DEAD_LETTER_MEMORY_RATIO`; past it, rejected batches stay queued.                                                                                                                                                                    |
+| One project floods | Intake answers that project 429 once its rows queued in the current minute reach `INGEST_PROJECT_BYTES_PER_MINUTE`, while other projects keep sending. The minute is a fixed window, so around its boundary a project can queue up to twice the quota. It caps the rate, not the project's share of the queue: during a long ClickHouse outage the queue still reaches `INGEST_MEMORY_LIMIT_RATIO` for everyone. |
+
+Run the state Redis with `maxmemory` and `maxmemory-policy noeviction`. `api-ingest` and `worker-errors` log an error at start when it can evict keys, which loses queued telemetry, and a warning when it has no `maxmemory`, which leaves intake nothing to stop at.
+
+### Sizing the state Redis
+
+Nearly all of its memory is the queue that builds up while ClickHouse is down. Size `maxmemory` for the outage you want intake to ride out without a 429:
+
+```text
+maxmemory ≈ row bytes per second × outage seconds / 0.7
+```
+
+`0.7` leaves room for the dead letters and keeps the queue under the default `INGEST_MEMORY_LIMIT_RATIO`. Read the row rate from `writtenBytes` in `/healthz`, two readings apart. Until there is traffic, estimate it from these row sizes, measured on a typical Kubernetes service: about 2.2 KB per span, 1.3 KB per log record and 6 KB per error. Rows are about five times the size of the protobuf body.
+
+| Traffic, whole installation                                | Row rate | 15 minutes of queue | `maxmemory` |
+| ---------------------------------------------------------- | -------- | ------------------- | ----------- |
+| 500 spans, 200 log records and 2 errors per second         | 1.4 MB/s | 1.2 GB              | 2 GB        |
+| 5,000 spans, 2,000 log records and 20 errors per second    | 14 MB/s  | 12 GB               | 18 GB       |
+| 20,000 spans, 10,000 log records and 100 errors per second | 58 MB/s  | 52 GB               | 74 GB       |
+
+- **Host memory.** Rewriting the append-only file forks Redis, and pages written meanwhile are copied. Give the host 1.5 to 2 times `maxmemory` for Redis alone.
+- **Disk.** Keep at least twice `maxmemory` free for the append-only file.
+- **Catching up.** A queue built up during an outage drains only as fast as ClickHouse takes it on top of live traffic, and holds its memory until then.
+
+Background jobs live in PostgreSQL, in the `pgboss` schema, and survive restarts.
+
+## Scaling
+
+| Service         | Scale with                    | Notes                                                                     |
+| --------------- | ----------------------------- | ------------------------------------------------------------------------- |
+| `api-ingest`    | Incoming telemetry            | Each instance also drains logs and spans.                                 |
+| `worker-errors` | Error volume                  | Each instance keeps its own source map cache of `SOURCE_MAP_CACHE_BYTES`. |
+| `worker-jobs`   | Alert rules and notifications | One or two instances. Concurrency settings apply per instance.            |
+| `api`, `web`    | Dashboard users               | Stateless.                                                                |
+
+## Retention
+
+Each ClickHouse table sets its retention as a `TTL`: 180 days for logs, spans and error events. Change it with a new `ALTER TABLE … MODIFY TTL` migration. Fired alert events are kept for `ALERT_EVENT_RETENTION_DAYS`.
+
+Deleting a project removes its ClickHouse rows and its source maps through a `project-cleanup` job.

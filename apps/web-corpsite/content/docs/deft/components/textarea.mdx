@@ -1,0 +1,54 @@
+---
+title: Textarea
+description: Multi-line text field with vertical resize, two surface variants and Field validation state.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/field
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/textarea
+---
+
+<Example path="textarea/basic" />
+
+```tsx
+import { Textarea } from "@openperf/deft";
+
+<Textarea.Root aria-label="Description" name="description" />;
+```
+
+## Sizing
+
+The textarea fills the width of its container, is at least `80px` tall and resizes vertically only. Raise the minimum height through `className`, for example `className="min-h-40"`.
+
+## Variants
+
+`variant` and `font` work as on [Input](/docs/deft/components/input): `field` is for an inset surface, and `mono` is for code-like text. Unlike Input, the textarea has no `icon`, `prefix` or `extra`.
+
+## In a field
+
+Inside a [Field](/docs/deft/components/field) the textarea reads the field state and shows a danger ring while the field is invalid. `Field.Label` names it; without one, set `aria-label`.
+
+```tsx
+import { Field, Textarea } from "@openperf/deft";
+
+<Field.Root>
+  <Field.Label>Description</Field.Label>
+  <Textarea.Root maxLength={2000} name="description" />
+</Field.Root>;
+```
+
+## API
+
+<TypeTable
+  type={{
+    variant: {
+      type: '"default" | "field"',
+      default: '"default"',
+      description: "Use field on an inset surface.",
+    },
+    font: {
+      type: '"mono" | "sans"',
+      default: '"sans"',
+    },
+  }}
+/>

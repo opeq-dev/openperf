@@ -1,0 +1,12 @@
+{
+  "title": "Explore",
+  "pages": [
+    "errors",
+    "error-details",
+    "traces",
+    "logs",
+    "backend-performance",
+    "frontend-performance",
+    "releases"
+  ]
+}

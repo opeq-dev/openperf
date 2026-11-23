@@ -11,6 +11,7 @@ import {
   Req,
 } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { TelemetryContext } from "@openperf/server/clickhouse";
 import {
   countSeriesSchema,
@@ -60,6 +61,7 @@ import {
 } from "./response";
 
 @ApiErrors()
+@ApiTags("Errors")
 @Access("read")
 @Controller("api/v1/errors")
 export class ErrorController {
@@ -76,6 +78,11 @@ export class ErrorController {
   }
 
   @Get()
+  @ApiOperation({
+    summary: "List errors",
+    description:
+      "Returns a paginated list of error groups matching the active filters and time range.",
+  })
   @ApiResult(offsetPage(errorGroupSchema))
   async findAll(
     @Query({ schema: errorsQueryDto }) query: ErrorsQuery,
@@ -98,6 +105,11 @@ export class ErrorController {
   }
 
   @Get("series")
+  @ApiOperation({
+    summary: "Get error event series",
+    description:
+      "Returns error event counts over time in buckets for the selected projects and filters.",
+  })
   @ApiResult(errorEventSeriesSchema)
   async findSeries(
     @Query({ schema: errorEventSeriesQueryDto }) query: ErrorEventSeriesQuery,
@@ -121,6 +133,11 @@ export class ErrorController {
   }
 
   @Get(":id/occurrence")
+  @ApiOperation({
+    summary: "Get an error occurrence",
+    description:
+      "Returns a single error event occurrence for a group with navigation cursors to adjacent events.",
+  })
   @ApiResult(errorOccurrenceNavigationSchema)
   async findOccurrence(
     @Param("id") id: string,
@@ -142,6 +159,11 @@ export class ErrorController {
   }
 
   @Get(":id/stats")
+  @ApiOperation({
+    summary: "Get error stats",
+    description:
+      "Returns event count, affected users and tag breakdowns for an error group within a time window.",
+  })
   @ApiResult(errorWindowStatsSchema)
   async stats(
     @Param("id") id: string,
@@ -160,6 +182,10 @@ export class ErrorController {
   }
 
   @Get(":id/series")
+  @ApiOperation({
+    summary: "Get error time series",
+    description: "Returns bucketed event counts over time for one error group.",
+  })
   @ApiResult(countSeriesSchema)
   async series(
     @Param("id") id: string,
@@ -179,6 +205,10 @@ export class ErrorController {
   }
 
   @Get(":id")
+  @ApiOperation({
+    summary: "Get an error",
+    description: "Returns one error group with its summary facts and linked external issue.",
+  })
   @ApiResult(errorGroupDetailResponse)
   async findOne(@Param("id") id: string, @Req() request: AuthenticatedRequest) {
     const group = await this.findGroup(request, id);
@@ -198,6 +228,11 @@ export class ErrorController {
 
   @Access("write")
   @Post(":id/issue")
+  @ApiOperation({
+    summary: "Create a linked issue",
+    description:
+      "Creates an issue in a connected tracker integration and links it to the error group.",
+  })
   @ApiResult(errorGroupIssueResponse, 201)
   async createIssue(
     @Param("id") id: string,
@@ -213,12 +248,22 @@ export class ErrorController {
 
   @Access("write")
   @Delete(":id/issue")
+  @ApiOperation({
+    summary: "Unlink an issue",
+    description:
+      "Removes the external issue link from an error group without deleting the remote issue.",
+  })
   @ApiResult(z.object({ id: z.string() }))
   async removeIssue(@Param("id") id: string, @Req() request: AuthenticatedRequest) {
     return this.issues.remove((await this.findGroup(request, id)).id);
   }
 
   @Patch("status")
+  @ApiOperation({
+    summary: "Update error status",
+    description:
+      "Updates the triage status (unresolved, resolved, ignored) for one or more error groups.",
+  })
   @ApiResult(z.array(errorGroupTriageSchema))
   async updateStatus(
     @Body({ schema: errorStatusUpdateDto }) input: ErrorStatusUpdate,

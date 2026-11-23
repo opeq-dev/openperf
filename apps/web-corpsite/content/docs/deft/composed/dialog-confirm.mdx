@@ -1,0 +1,152 @@
+---
+title: Confirm dialog
+description: Ready-made confirmation dialog opened with a payload, with a pending state and optional typed confirmation.
+links:
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/composed/dialog-confirm
+---
+
+<Example path="dialog-confirm/basic" />
+
+```tsx
+import { Button, Dialog, DialogConfirm, type DialogConfirmPayload } from "@openperf/deft";
+
+const handle = Dialog.createHandle<DialogConfirmPayload>();
+
+<>
+  <Dialog.Trigger
+    handle={handle}
+    payload={{
+      title: "Revoke this token?",
+      description: "Requests that use it start to fail right away.",
+      confirmLabel: "Revoke",
+      confirmVariant: "danger",
+      onConfirm: () => revoke.mutate(id, { onSuccess: () => handle.close() }),
+    }}
+    render={<Button.Root variant="danger" />}
+  >
+    Revoke
+  </Dialog.Trigger>
+  <DialogConfirm handle={handle} pending={revoke.isPending} />
+</>;
+```
+
+## When to use
+
+| Need                                                        | Component                              |
+| ----------------------------------------------------------- | -------------------------------------- |
+| Confirm an action that removes something or is hard to undo | **Confirm dialog**                     |
+| Dialog with a form or any other custom content              | [Dialog](/docs/deft/components/dialog) |
+| Panel that slides in from the edge of the screen            | [Drawer](/docs/deft/components/drawer) |
+
+## Opening
+
+The dialog has no `open` prop. It is driven by a handle from `Dialog.createHandle<DialogConfirmPayload>()`; create it once, in a module constant or a `useState` initializer.
+
+| Way to open                       | Use                                                                                             |
+| --------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `Dialog.Trigger` with `handle`    | Any number of triggers share one handle, each with its own `payload`: one dialog serves a list. |
+| `handle.openWithPayload(payload)` | From an event handler when there is no trigger element, such as a bulk action.                  |
+
+## Closing and pending
+
+`onConfirm` only runs your callback: the dialog does not close itself, so it stays open while a request runs and after it fails. Call `handle.close()` when the action succeeds.
+
+While `pending` is set, the confirm button shows a spinner, Cancel is disabled, and `Escape` or a press outside no longer closes the dialog; `handle.close()` still does.
+
+The dialog has no close button in the corner: Cancel, `Escape` and a press outside are the ways out.
+
+## Typed confirmation
+
+<Example path="dialog-confirm/expected" />
+
+With `expected: "acme"` the dialog adds a text field labeled "Type acme to confirm" and disables the confirm button until the typed text, once trimmed, matches exactly, including letter case. `Enter` in the field confirms once it matches.
+
+## Extra content
+
+A function passed as `children` receives the current payload and renders above the typed confirmation field. Extend the payload type when it needs extra data:
+
+```tsx
+import { DialogConfirm, type DialogConfirmPayload, type DialogHandle } from "@openperf/deft";
+
+interface DeleteProjectsPayload extends DialogConfirmPayload {
+  names: string[];
+}
+
+interface DeleteProjectsDialogProps {
+  handle: DialogHandle<DeleteProjectsPayload>;
+  pending: boolean;
+}
+
+export const DeleteProjectsDialog = ({ handle, pending }: DeleteProjectsDialogProps) => (
+  <DialogConfirm handle={handle} pending={pending}>
+    {(payload) => (
+      <ul>
+        {payload?.names.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ul>
+    )}
+  </DialogConfirm>
+);
+```
+
+## API
+
+### DialogConfirm
+
+Generic over the payload type, which must extend `DialogConfirmPayload`. The default labels are Lingui messages, so the dialog must render inside the [root providers](/docs/deft/usage#mount-root-providers).
+
+<TypeTable
+  type={{
+    handle: {
+      type: "DialogHandle<Payload>",
+      required: true,
+      description: "Handle that opens the dialog and carries the payload.",
+    },
+    pending: {
+      type: "boolean",
+      default: "false",
+      description: "Shows a spinner on the confirm button, disables Cancel and blocks dismissal.",
+    },
+    children: {
+      type: "(payload: Payload | undefined) => ReactNode",
+      description: "Extra content for the dialog body.",
+    },
+  }}
+/>
+
+### DialogConfirmPayload
+
+The payload of the handle and of each trigger. `DialogConfirmContent` is the same type without `onConfirm`, for a component that supplies the callback itself.
+
+<TypeTable
+  type={{
+    title: { type: "ReactNode", required: true },
+    onConfirm: {
+      type: "() => void",
+      required: true,
+      description: "Called when the user confirms. Does not close the dialog.",
+    },
+    description: { type: "ReactNode", description: "Text under the title." },
+    confirmLabel: {
+      type: "ReactNode",
+      default: '"Confirm"',
+      description: "The default is translated.",
+    },
+    confirmVariant: {
+      type: '"default" | "field" | "primary" | "danger" | "ghost"',
+      default: '"primary"',
+      description: "Button variant of the confirm button.",
+    },
+    cancelLabel: {
+      type: "ReactNode",
+      default: '"Cancel"',
+      description: "The default is translated.",
+    },
+    expected: {
+      type: "string",
+      description: "Text the user must type before the confirm button is enabled.",
+    },
+  }}
+/>

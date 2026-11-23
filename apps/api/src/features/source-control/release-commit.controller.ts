@@ -1,4 +1,5 @@
 import { Controller, Get, Param, Query, Req } from "@nestjs/common";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 
 import { Access, type AuthenticatedRequest, getActor } from "../../common/auth";
 import { ApiErrors, ApiResult } from "../../common/http";
@@ -8,6 +9,7 @@ import { ReleaseCommitService } from "./release-commit.service";
 import { releaseCommitsResponse } from "./response";
 
 @ApiErrors()
+@ApiTags("Releases")
 @Access("read")
 @Controller("api/v1/releases")
 export class ReleaseCommitController {
@@ -17,6 +19,10 @@ export class ReleaseCommitController {
   ) {}
 
   @Get(":id/commits")
+  @ApiOperation({
+    summary: "List release commits",
+    description: "Returns the commits included in a release for a project.",
+  })
   @ApiResult(releaseCommitsResponse)
   async findCommits(
     @Param("id") id: string,

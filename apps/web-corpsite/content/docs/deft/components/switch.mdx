@@ -1,0 +1,38 @@
+---
+title: Switch
+description: On/off toggle for a setting that takes effect immediately, in a single 32 × 18px size.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/switch
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/switch
+---
+
+<Example path="switch/basic" />
+
+```tsx
+import { Field, Switch } from "@openperf/deft";
+
+<Field.Root>
+  <Field.Label>
+    <Switch.Root checked={enabled} onCheckedChange={setEnabled} />
+    Weekly digest
+  </Field.Label>
+</Field.Root>;
+```
+
+## When to use
+
+| Need                                                       | Component                                  |
+| ---------------------------------------------------------- | ------------------------------------------ |
+| Setting that applies as soon as it changes, no save button | **Switch**                                 |
+| Selecting items in a list or rows in a table               | [Checkbox](/docs/deft/components/checkbox) |
+| Choice between more than two options                       | [Select](/docs/deft/components/select)     |
+
+## Label
+
+The switch has no label of its own. Inside a `Field.Label` from [Field](/docs/deft/components/field), a click on the text toggles it. In a settings list, `List.Field` from [List](/docs/deft/components/list) supplies the label: pass the same value as `id` on the switch and `htmlFor` on the field. With no visible text, set `aria-label`.
+
+## API
+
+`Switch.Root` declares no props of its own. The Base UI `Switch.Root` props used most are `checked`, `defaultChecked`, `onCheckedChange`, `disabled`, `readOnly`, `required`, `name` and `value`.

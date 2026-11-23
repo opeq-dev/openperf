@@ -1,0 +1,83 @@
+---
+title: Standalone
+description: Full-page layout with one centered card for sign-in, onboarding and error screens outside the Shell.
+links:
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/standalone
+---
+
+<Example path="standalone/basic" wide height={328} />
+
+```tsx
+import { Standalone } from "@openperf/deft";
+
+<Standalone.Root>
+  <Standalone.Panel>
+    <Standalone.Header>
+      <Standalone.Logo />
+    </Standalone.Header>
+    <Standalone.Body>
+      <Standalone.Heading title="Create your first project" />
+    </Standalone.Body>
+  </Standalone.Panel>
+</Standalone.Root>;
+```
+
+## When to use
+
+| Need                                                                        | Component                            |
+| --------------------------------------------------------------------------- | ------------------------------------ |
+| Screen without navigation: sign-in, onboarding, invitation, full-page error | **Standalone**                       |
+| Screen with a [Sidebar](/docs/deft/components/sidebar)                      | [Shell](/docs/deft/components/shell) |
+| Card inside a page of the shell                                             | [Panel](/docs/deft/components/panel) |
+| Page inside the shell that failed to load                                   | [Empty](/docs/deft/components/empty) |
+
+## Anatomy
+
+```tsx
+<Standalone.Root>
+  <Backdrop.Root /> {/* optional */}
+  <Standalone.Corner /> {/* pinned to the top right of the page */}
+  {/* Panel with 24px padding */}
+  <Standalone.Panel>
+    <Standalone.Header>
+      <Standalone.Logo />
+    </Standalone.Header>
+    <Standalone.Body>
+      <Standalone.Heading />
+      {content}
+    </Standalone.Body>
+  </Standalone.Panel>
+</Standalone.Root>
+```
+
+`Standalone.Root` is at least as tall as the viewport and centers its children in one column at most `420px` wide. Everything rendered next to the panel joins that column — `Logo.Particles` from [Logo](/docs/deft/components/logo) above the card, for example — except `Standalone.Corner`.
+
+## Error page
+
+<Example path="standalone/error" wide height={392} />
+
+`code` prints a large status code above the title. It is hidden from assistive technology, so say what went wrong in `title` and `description`.
+
+## Steps and connected apps
+
+<Example path="standalone/stepsAndConnectedApps" wide height={351} />
+
+Put a [Step progress](/docs/deft/components/step-progress) between the header and the body to show the position in a flow of several pages. In the header, `Avatar.Bridge` from [Avatar](/docs/deft/components/avatar) links the logo of another app to `Standalone.Logo`.
+
+## API
+
+`Standalone.Panel` accepts the props of `Panel.Root` in [Panel](/docs/deft/components/panel), and `Standalone.Logo` takes no props.
+
+### Standalone.Heading
+
+The title is the `<h1>` of the page: render one heading per page.
+
+<TypeTable
+  type={{
+    title: { type: "ReactNode", required: true },
+    description: { type: "ReactNode", description: "Muted text under the title." },
+    code: { type: "string", description: "Large code above the title, such as an HTTP status." },
+    align: { type: '"center" | "start"', default: '"start"' },
+  }}
+/>

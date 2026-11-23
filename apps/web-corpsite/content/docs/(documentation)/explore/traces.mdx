@@ -1,0 +1,75 @@
+---
+title: Traces
+description: Browse traces and read one in the waterfall with its spans, errors and logs.
+icon: timeline
+---
+
+A trace is one request or page load, recorded as a tree of spans. The **Traces** screen lists them, and the trace page shows where the time went.
+
+<Screenshot
+  name="traces"
+  alt="Traces screen with the volume counters, the search bar, the trace list and the filters on the right"
+/>
+
+## Counters
+
+| Card             | What it counts                                           |
+| ---------------- | -------------------------------------------------------- |
+| **Trace volume** | Traces that started in the selected time range           |
+| **With errors**  | Traces that have at least one span with the error status |
+| **Failure rate** | **With errors** divided by **Trace volume**              |
+
+## Search and filters
+
+Traces are listed newest first. A trace's status is **Error** if any span failed; otherwise it uses the root span's status (**OK** or **Unset**).
+
+The right panel filters by **Project**, **Environment** and **Platform**. In the search bar, `name:` matches the transaction or root span name:
+
+```text
+name:checkout platform:server
+```
+
+## The trace page
+
+Click a row to open the trace. The title is its transaction name.
+
+<Screenshot
+  name="trace-details"
+  alt="Trace page with the projects bar, the span waterfall and the properties panel"
+/>
+
+### Projects bar
+
+The bar at the top splits the trace duration between the project of the root span and the projects it calls. The legend gives the time of each project. A red diamond marks the first error. To get browser and server spans into one trace, see [Distributed tracing](/docs/sdk/distributed-tracing).
+
+### Waterfall
+
+Each row is a span: its name, the project it came from, a bar on the time axis and the duration. Child spans are nested, and the arrow next to a parent folds them. Failed spans are red. On a bar, a diamond marks an error and a dot marks a log.
+
+Click a span to open its details under the row. <kbd>J</kbd> and <kbd>K</kbd> move to the next and previous span, <kbd>Esc</kbd> closes the details.
+
+| Field         | Meaning                                        |
+| ------------- | ---------------------------------------------- |
+| **Duration**  | Length of the span                             |
+| **Start**     | Offset from the start of the trace             |
+| **Self time** | Duration minus the time covered by child spans |
+| **Status**    | **OK**, **Error** or **Unset**                 |
+
+The details also show the error raised in the span, with an **Open error** link, and all span attributes. The page loads up to 5,000 spans of a trace.
+
+### Properties panel
+
+| Section        | Shows                                   |
+| -------------- | --------------------------------------- |
+| **Properties** | Root operation, environment and release |
+| **Project**    | The project and its platform            |
+| **Time**       | **Started**, **Ended** and **Duration** |
+| **Activity**   | The number of spans, errors and logs    |
+
+### Errors and logs
+
+Under the waterfall, **Errors** lists the error events of the trace. Click one to open [Error details](/docs/explore/error-details). **Logs** shows the first ten logs, and **Open in Logs** opens all of them in [Logs](/docs/explore/logs).
+
+## Share a trace
+
+The **More actions** menu has **Copy link**, **Copy trace ID** and, with a span open, **Copy span ID**. The link keeps the open span.

@@ -1,0 +1,55 @@
+---
+title: Chip
+description: Compact toggle button that switches one option on and off and keeps its own pressed state.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/toggle
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/chip
+---
+
+<Example path="chip/basic" />
+
+```tsx
+import { Chip } from "@openperf/deft";
+
+<Chip.Root onPressedChange={setUnresolved} pressed={unresolved}>
+  Unresolved
+</Chip.Root>;
+```
+
+## When to use
+
+| Need                                                      | Component                                                                                                  |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Combinable options that apply as soon as they are pressed | **Chip**                                                                                                   |
+| Static label that cannot be pressed                       | [Badge](/docs/deft/components/badge), [Tag](/docs/deft/components/tag) or [Dot](/docs/deft/components/dot) |
+| Exactly one view out of several                           | [Tabs](/docs/deft/components/tabs)                                                                         |
+| Setting inside a form or a settings list                  | [Switch](/docs/deft/components/switch) or [Checkbox](/docs/deft/components/checkbox)                       |
+| One-off action                                            | [Button](/docs/deft/components/button)                                                                     |
+
+## State
+
+Each chip keeps its own state: pressing one does not release the others. Leave it uncontrolled with `defaultPressed`, or control it with `pressed` and `onPressedChange`. A pressed chip is drawn in the inverse colors.
+
+| Property | Value                                |
+| -------- | ------------------------------------ |
+| Height   | `24px`                               |
+| Label    | One line, never wraps.               |
+| Icon     | Tabler icons are sized to `12px`.    |
+| Disabled | Dimmed, with pointer events blocked. |
+
+## API
+
+<TypeTable
+  type={{
+    pressed: { type: "boolean", description: "Controlled state." },
+    defaultPressed: {
+      type: "boolean",
+      default: "false",
+      description: "Initial state when uncontrolled.",
+    },
+    onPressedChange: { type: "(pressed: boolean, eventDetails) => void" },
+    disabled: { type: "boolean", default: "false" },
+  }}
+/>

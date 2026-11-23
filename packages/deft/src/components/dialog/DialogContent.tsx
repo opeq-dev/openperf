@@ -1,8 +1,10 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { useLingui } from "@lingui/react/macro";
 import { IconX } from "@tabler/icons-react";
+import { use } from "react";
 import { type VariantProps } from "tailwind-variants";
 
+import { PortalContainerContext } from "../../libs/overlay";
 import { cn, mergeClassName, tv } from "../../libs/tailwind";
 import { Button } from "../button";
 
@@ -45,7 +47,7 @@ export const DialogContent = ({
   const { t } = useLingui();
 
   return (
-    <BaseDialog.Portal>
+    <BaseDialog.Portal container={use(PortalContainerContext)}>
       <BaseDialog.Backdrop
         className={cn(
           "fixed inset-0 z-50 bg-scrim transition-opacity duration-150",

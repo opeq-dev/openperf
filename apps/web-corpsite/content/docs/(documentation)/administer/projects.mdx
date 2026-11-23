@@ -1,0 +1,42 @@
+---
+title: Projects
+description: Create a project, copy its DSN and configure allowed origins and inbound filters.
+icon: folder
+---
+
+A project represents one application or service with its own DSN. Manage projects in **Settings → Projects**. Owners and admins can create, edit and delete projects; members can view settings and copy the DSN.
+
+## Create a project
+
+Select **New project** and set:
+
+- **Name**: up to 80 characters.
+- **Type**: **JavaScript / Web**, **Node.js** or **Bun** (cannot be changed later).
+- **Framework** _(optional)_: e.g. **Next.js**, **React**, **Express**, **NestJS**.
+
+After creation, copy the **DSN** (for [`@openperf/sdk`](/docs/sdk)) or **Endpoint** (for [OpenTelemetry](/docs/instrument/opentelemetry)) from the **Connection** section.
+
+## Allowed origins
+
+Under **General → Allowed origins**, list up to 20 browser origins (one per line) permitted to send telemetry. Leave empty to accept any origin.
+
+Requests with an `Origin` header not on the list are rejected with `403`. Server requests without an `Origin` header are always accepted.
+
+## Inbound filters
+
+Inbound filters drop or scrub noisy data on ingest before storage. All three noise filters are enabled by default:
+
+| Filter                  | Effect                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| **Browser extensions**  | Drops browser errors originating inside browser extensions.                          |
+| **Known browser noise** | Drops known extension and in-app browser noise messages.                             |
+| **Web crawlers**        | Drops telemetry sent while a crawler loads a page.                                   |
+| **Query filter**        | Replaces matching URL query parameter values with `FILTERED` before storing the URL. |
+
+**Query filter** supports two modes: **Recommended** (masks credential-like keys such as `token`, `password`, `api_key`, `session`, `code`) and **Custom** (up to 50 parameter names, one per line).
+
+To sample or filter telemetry before it leaves your app, see [Sampling](/docs/sdk/sampling).
+
+## Delete a project
+
+Open **Danger zone → Delete** in project settings and type the project name to confirm. The DSN stops accepting telemetry immediately, error groups and release links are deleted, and stored telemetry expires with retention.

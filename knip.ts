@@ -35,10 +35,8 @@ export default {
       ],
       ignoreDependencies: ["@tanstack/history"],
     },
-    "apps/docs": {
-      entry: ["blume.config.ts", "lingui.config.ts", "examples/**/*.tsx", "docs/**/meta.ts"],
-      includeEntryExports: false,
-      ignoreDependencies: ["@fontsource-variable/manrope"],
+    "apps/web-corpsite": {
+      entry: ["lingui.config.ts"],
     },
     "packages/deft": {
       entry: ["src/**/*.test.tsx"],

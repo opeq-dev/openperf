@@ -1,6 +1,11 @@
 import { Menu as BaseMenu } from "@base-ui/react/menu";
+import { use } from "react";
 
-import { overlayPopupClassName, overlayPositionerClassName } from "../../libs/overlay";
+import {
+  overlayPopupClassName,
+  overlayPositionerClassName,
+  PortalContainerContext,
+} from "../../libs/overlay";
 import { cn, mergeClassName } from "../../libs/tailwind";
 
 export interface MenuContentProps extends BaseMenu.Popup.Props {
@@ -16,7 +21,7 @@ export const MenuContent = ({
   sideOffset = 4,
   ...props
 }: MenuContentProps) => (
-  <BaseMenu.Portal>
+  <BaseMenu.Portal container={use(PortalContainerContext)}>
     <BaseMenu.Positioner
       align={align}
       className={overlayPositionerClassName}

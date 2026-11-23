@@ -1,0 +1,47 @@
+---
+title: Badge
+description: Short static label in four tones that flags a trait or a notable state of the item next to it.
+links:
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/badge
+---
+
+<Example path="badge/basic" />
+
+```tsx
+import { Badge } from "@openperf/deft";
+
+<Badge.Root tone="danger">Expired</Badge.Root>;
+```
+
+## When to use
+
+| Need                                                                  | Component                          |
+| --------------------------------------------------------------------- | ---------------------------------- |
+| Fixed word that sets an item apart: "You", "Demo", "Read only", "N+1" | **Badge**                          |
+| Live state of an item: severity, health, enabled or disabled          | [Dot](/docs/deft/components/dot)   |
+| Value taken from the data, such as an environment or a browser        | [Tag](/docs/deft/components/tag)   |
+| Option the user switches on and off                                   | [Chip](/docs/deft/components/chip) |
+
+## Tones
+
+| Tone      | Use                                                                   |
+| --------- | --------------------------------------------------------------------- |
+| `neutral` | Default. Traits such as "You" or "Demo".                              |
+| `accent`  | Accent-tinted highlight.                                              |
+| `warning` | Things to look at, such as "N+1" or a write scope.                    |
+| `danger`  | Things that are wrong, such as an expired token or a failed delivery. |
+
+The badge is `18px` tall, stays on one line and does not shrink, so keep the label to one or two words. An icon can sit next to the text; children are spaced `4px` apart.
+
+## API
+
+<TypeTable
+  type={{
+    tone: { type: '"neutral" | "accent" | "warning" | "danger"', default: '"neutral"' },
+    render: {
+      type: "ReactElement | ((props, state) => ReactElement)",
+      description: "Replaces the underlying <span> element.",
+    },
+  }}
+/>

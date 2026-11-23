@@ -1,0 +1,28 @@
+@import "@openperf/deft/styles.css";
+@source "../../examples";
+@source "../features/deft/components";
+
+@layer base {
+  [data-deft-preview-root] {
+    color: var(--fg-default);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  [data-deft-preview-root]:not([data-palette]) {
+    background-color: var(--bg-default);
+    padding: 16px;
+  }
+
+  [data-deft-portal-root] {
+    color: var(--fg-default);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 18px;
+  }
+}
+
+[data-deft-preview-root][data-palette] > .bg-default {
+  background-color: transparent;
+}

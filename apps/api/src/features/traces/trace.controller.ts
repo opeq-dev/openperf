@@ -1,5 +1,6 @@
 import { Controller, Get, Inject, Param, Query, Req } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { TelemetryContext } from "@openperf/server/clickhouse";
 import { TRACE_ERROR_LIMIT } from "@openperf/server/errors";
 import type { Database } from "@openperf/server/postgres";
@@ -25,6 +26,7 @@ import { RequestScope } from "../organizations";
 import { type TraceQuery, traceQueryDto, type TraceSeriesQuery, traceSeriesQueryDto } from "./dto";
 
 @ApiErrors()
+@ApiTags("Traces")
 @Access("read")
 @Controller("api/v1/traces")
 export class TraceController {
@@ -44,6 +46,11 @@ export class TraceController {
   }
 
   @Get()
+  @ApiOperation({
+    summary: "List traces",
+    description:
+      "Returns a cursor-paginated list of traces matching the selected projects, filters and time range.",
+  })
   @ApiResult(cursorPage(traceSummarySchema))
   async findAll(
     @Query({ schema: traceQueryDto }) query: TraceQuery,
@@ -59,6 +66,10 @@ export class TraceController {
   }
 
   @Get("series")
+  @ApiOperation({
+    summary: "Get trace time series",
+    description: "Returns bucketed trace volume and latency percentiles over time.",
+  })
   @ApiResult(traceSeriesSchema)
   async series(
     @Query({ schema: traceSeriesQueryDto }) query: TraceSeriesQuery,
@@ -72,6 +83,10 @@ export class TraceController {
   }
 
   @Get(":traceId")
+  @ApiOperation({
+    summary: "Get a trace",
+    description: "Returns a trace with its spans, correlated logs and correlated errors.",
+  })
   @ApiResult(traceDetailSchema)
   async findOne(
     @Param("traceId", { schema: traceIdSchema }) traceId: string,

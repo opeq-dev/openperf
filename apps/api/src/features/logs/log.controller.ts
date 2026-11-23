@@ -1,4 +1,5 @@
 import { Controller, Get, Inject, Query, Req } from "@nestjs/common";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { TelemetryContext } from "@openperf/server/clickhouse";
 import {
   listLogs,
@@ -16,6 +17,7 @@ import { RequestScope } from "../organizations";
 import { type LogQuery, logQueryDto, type LogSeriesQuery, logSeriesQueryDto } from "./dto";
 
 @ApiErrors()
+@ApiTags("Logs")
 @Access("read")
 @Controller("api/v1/logs")
 export class LogController {
@@ -25,6 +27,11 @@ export class LogController {
   ) {}
 
   @Get()
+  @ApiOperation({
+    summary: "List logs",
+    description:
+      "Returns a cursor-paginated list of log events matching the selected projects, filters and time range.",
+  })
   @ApiResult(cursorPage(logEventSchema))
   async findAll(
     @Query({ schema: logQueryDto }) query: LogQuery,
@@ -40,6 +47,10 @@ export class LogController {
   }
 
   @Get("series")
+  @ApiOperation({
+    summary: "Get log time series",
+    description: "Returns bucketed log volume over time by severity level.",
+  })
   @ApiResult(logSeriesSchema)
   async series(
     @Query({ schema: logSeriesQueryDto }) query: LogSeriesQuery,

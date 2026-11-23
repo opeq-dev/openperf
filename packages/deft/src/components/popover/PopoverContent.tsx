@@ -1,6 +1,11 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
+import { use } from "react";
 
-import { overlayPopupClassName, overlayPositionerClassName } from "../../libs/overlay";
+import {
+  overlayPopupClassName,
+  overlayPositionerClassName,
+  PortalContainerContext,
+} from "../../libs/overlay";
 import { cn } from "../../libs/tailwind";
 
 export interface PopoverContentProps extends BasePopover.Popup.Props {
@@ -14,7 +19,7 @@ export const PopoverContent = ({
   side,
   ...props
 }: PopoverContentProps) => (
-  <BasePopover.Portal>
+  <BasePopover.Portal container={use(PortalContainerContext)}>
     <BasePopover.Positioner
       align={align}
       className={overlayPositionerClassName}

@@ -1,5 +1,5 @@
 import { Controller, Param, Post, Query, Req } from "@nestjs/common";
-import { ApiBody, ApiConsumes } from "@nestjs/swagger";
+import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { SOURCE_MAP_UPLOAD_MAX_BYTES } from "@openperf/shared/source-maps";
 import { z } from "zod";
 
@@ -13,6 +13,7 @@ import { sourceMapResponse } from "./response";
 import { SourceMapService } from "./source-map.service";
 
 @ApiErrors()
+@ApiTags("Source maps")
 @Access("write")
 @AllowApiToken(true)
 @Controller("api/v1/projects/:projectId/releases/:version/source-maps")
@@ -23,6 +24,11 @@ export class SourceMapController {
   ) {}
 
   @Post()
+  @ApiOperation({
+    summary: "Upload source maps",
+    description:
+      "Uploads source map files for one release of a project as `multipart/form-data`. `urlPrefix` says where the built files are served from. The `openperf sourcemaps upload` command calls this endpoint. Needs a token that can write.",
+  })
   @ApiConsumes("multipart/form-data")
   @ApiBody({
     schema: {

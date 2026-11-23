@@ -1,0 +1,40 @@
+---
+title: Spinner
+description: Rotating loader icon for a wait of unknown length that takes the current text color.
+links:
+  - label: Tabler Icons
+    href: https://tabler.io/icons
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/spinner
+---
+
+<Example path="spinner/basic" />
+
+```tsx
+import { Spinner } from "@openperf/deft";
+
+<Spinner.Root />;
+```
+
+## When to use
+
+| Need                                                      | Component                                                   |
+| --------------------------------------------------------- | ----------------------------------------------------------- |
+| Shape of the result is unknown, or one small item is busy | **Spinner**                                                 |
+| Known layout is loading                                   | [Skeleton](/docs/deft/components/skeleton)                  |
+| Busy button                                               | `loading` on [Button](/docs/deft/components/button)         |
+| Notification about a running task                         | [Toast](/docs/deft/components/toast) with `type: "loading"` |
+
+## Size and color
+
+The spinner is `16px` and takes the current text color. Override either with `className`: a `size-*` class for the size, a `text-*` class for the color.
+
+```tsx
+<Spinner.Root className="size-8 text-accent" />
+```
+
+It is announced as a localized "Loading", so it needs no label of its own.
+
+## API
+
+`Spinner.Root` declares no props of its own: `SpinnerProps` extends the Tabler `IconProps`, and every prop goes to the icon.
