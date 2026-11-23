@@ -25,37 +25,7 @@ init({
 });
 ```
 
-| Option                     | Records                                                                                        |
-| -------------------------- | ---------------------------------------------------------------------------------------------- |
-| `replaysSessionSampleRate` | This share of sessions, from the first page on                                                 |
-| `replaysOnErrorSampleRate` | This share of the other sessions, once an error happens: up to two minutes before it and after |
-
-A session lives in one browser tab and carries over page loads in it. It ends after 30 minutes without activity or after an hour, and the next page starts a new one.
-
-## Privacy
-
-By default a replay hides everything a user could type or read: every text and every input value turn into asterisks, and images, video, audio, canvas and SVG become empty boxes of the same size. Hiding happens in the browser, so hidden content never leaves it. Page URLs also pass the project's **Query filter**, see [Inbound filters](/docs/administer/projects#inbound-filters).
-
-To show more of the page, pass the `replay` option:
-
-```ts
-init({
-  dsn: import.meta.env.VITE_OPENPERF_DSN,
-  replaysSessionSampleRate: 0.1,
-  replay: {
-    maskAllText: false,
-    mask: [".customer-name"],
-    block: ["#card-form"],
-  },
-});
-```
-
-<auto-type-table
-  path="../../../../../../packages/sdk/src/browser/libs/replay/types.ts"
-  name="ReplayOptions"
-/>
-
-With `maskAllText: false`, elements marked `data-openperf-mask` stay hidden, and `data-openperf-block` always becomes an empty box.
+By default a replay hides all text, input values and media, in the browser, before anything is sent. [Session replay](/docs/sdk/session-replay) in the SDK docs covers the sample rates, what stays hidden and how to show more.
 
 ## Find a session
 
@@ -102,6 +72,4 @@ When an error happened in a recorded session, its [error page](/docs/explore/err
 
 ## Retention and limits
 
-Replays are kept for 30 days. Deleting a project deletes its replays.
-
-A project can send up to 256 MiB of replay data a minute. A session that goes over it stops recording; what it sent before stays. A self-hosted instance needs [object storage](/docs/self-hosting/configuration#object-storage) for replays.
+Replays are kept for 30 days. Deleting a project deletes its replays. A self-hosted instance needs [object storage](/docs/self-hosting/configuration#object-storage) for replays.

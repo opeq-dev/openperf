@@ -38,6 +38,18 @@ init({
       type: "(error: CapturedError) => CapturedError | null",
       description: "Browser. Changes or drops an error before it is sent.",
     },
+    replaysSessionSampleRate: {
+      type: "number",
+      default: "0",
+      description:
+        "Browser. Share of sessions recorded as a replay from the first page, from 0 to 1.",
+    },
+    replaysOnErrorSampleRate: {
+      type: "number",
+      default: "0",
+      description:
+        "Browser. Share of the other sessions recorded once an error happens, from 0 to 1.",
+    },
     captureLogs: {
       type: "boolean",
       default: "true",
@@ -53,6 +65,10 @@ init({
 - Uncaught errors and errors reported with `captureException` are always sent, also from traces that were not sampled. An error that is only recorded on a span, such as one thrown inside a `startSpan` callback, is dropped with the unsampled span. Logs are not sampled either.
 - In the browser, web vitals travel with the page load trace. A lower rate means fewer web vitals samples.
 - A server follows the decision of the caller when a request carries a `traceparent` header. Its own rate applies to traces that start on the server. See [Distributed tracing](/docs/sdk/distributed-tracing).
+
+## Sample replays
+
+Replays are off by default. `replaysSessionSampleRate` and `replaysOnErrorSampleRate` pick the sessions to record, independently of `tracesSampleRate`. See [Session replay](/docs/sdk/session-replay).
 
 ## Drop errors in the browser
 
