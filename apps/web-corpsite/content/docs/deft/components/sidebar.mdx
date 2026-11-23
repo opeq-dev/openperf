@@ -1,0 +1,136 @@
+---
+title: Sidebar
+description: Navigation column with sections, nested items, a header and a footer that becomes a drawer below 900px.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/dialog
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/sidebar
+---
+
+<Example path="sidebar/basic" wide height={608} />
+
+```tsx
+import { Sidebar } from "@openperf/deft";
+
+<Sidebar.Provider>
+  <Sidebar.Trigger />
+  <Sidebar.Root>
+    <Sidebar.Content>
+      <Sidebar.Item active={true} href="/errors">
+        Errors
+      </Sidebar.Item>
+      <Sidebar.Item href="/traces">Traces</Sidebar.Item>
+    </Sidebar.Content>
+  </Sidebar.Root>
+</Sidebar.Provider>;
+```
+
+## When to use
+
+| Need                              | Component                                      |
+| --------------------------------- | ---------------------------------------------- |
+| Top-level destinations of the app | **Sidebar**                                    |
+| Views inside one page             | [Tabs](/docs/deft/components/tabs)             |
+| Path to the current page          | [Breadcrumb](/docs/deft/components/breadcrumb) |
+| List of actions opened on demand  | [Menu](/docs/deft/components/menu)             |
+
+## Anatomy
+
+```tsx
+<Sidebar.Provider>
+  <Sidebar.Trigger /> {/* shown below 900px */}
+  <Sidebar.Root>
+    <Sidebar.Header>
+      <Sidebar.Pill /> {/* switcher button */}
+    </Sidebar.Header>
+    {/* scrolls */}
+    <Sidebar.Content>
+      <Sidebar.Section>
+        <Sidebar.Caption />
+        <Sidebar.Item />
+      </Sidebar.Section>
+    </Sidebar.Content>
+    {/* pinned to the bottom */}
+    <Sidebar.Footer>
+      <Sidebar.Item />
+      <Sidebar.User />
+    </Sidebar.Footer>
+  </Sidebar.Root>
+</Sidebar.Provider>
+```
+
+`Sidebar.Provider` holds the drawer state that `Sidebar.Root` and `Sidebar.Trigger` share. `Shell.Root` already includes one: inside a [Shell](/docs/deft/components/shell), leave it out and put `Sidebar.Trigger` in the page header, or render `Shell.Bar`. A `Sidebar.Section` without a `Sidebar.Caption` gets extra space above it instead.
+
+## Drawer
+
+| Viewport  | Behaviour                                                                                                       |
+| --------- | --------------------------------------------------------------------------------------------------------------- |
+| `≥ 900px` | Sticky column `232px` wide and as tall as the viewport. `Sidebar.Trigger` is hidden.                            |
+| `< 900px` | The column is hidden. `Sidebar.Trigger` opens the same children in a modal drawer that slides in from the left. |
+
+The drawer closes when an item is clicked, on `Escape`, on a press outside it, and when the viewport grows past `900px`. An `onClick` passed to `Sidebar.Trigger` runs before the drawer opens; call `event.preventDefault()` in it to keep the drawer closed.
+
+## Items
+
+`Sidebar.Item` is a link `28px` tall whose label is cut with an ellipsis. Pass `render` to use a router link, a button or the trigger of another component:
+
+```tsx
+<Sidebar.Item icon={IconSettings} render={<Link to="/settings" />} trailing={12}>
+  Settings
+</Sidebar.Item>
+```
+
+| Current page          | Behaviour                                                                               |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `active`              | You decide, for example from the pathname so an item stays selected on its child pages. |
+| `aria-current="page"` | The link decides. Ignored once `active` is passed, even as `false`.                     |
+
+`icon` takes a Tabler icon component, not an element, and is hidden from assistive technology. `trailing` holds a count, a chevron or a [Kbd](/docs/deft/components/kbd) hint.
+
+## Header and footer
+
+<Example path="sidebar/headerAndFooter" wide height={608} />
+
+`Sidebar.Pill` and `Sidebar.User` add a selector icon after their content and are built as triggers of a [Menu](/docs/deft/components/menu): a workspace switcher in the header, the user menu in the footer.
+
+## Nested items
+
+<Example path="sidebar/nested" wide height={608} />
+
+`level` indents an item by one or two steps; set `parent` on the item above them to keep it in the default text color. Sidebar does not expand or collapse anything: render only the children that should be visible.
+
+## API
+
+`Sidebar.Root` sets a localized `aria-label` "Navigation" unless you pass one. `Sidebar.Trigger` accepts the props of [Button](/docs/deft/components/button) and defaults to `variant="ghost"`, `shape="square"` and a localized `aria-label` "Open navigation".
+
+### Sidebar.Item
+
+<TypeTable
+  type={{
+    active: {
+      type: "boolean",
+      description: 'Marks the current page. When omitted, aria-current="page" marks it instead.',
+    },
+    icon: { type: "Icon", description: "Tabler icon component shown before the label." },
+    trailing: { type: "ReactNode", description: "Content at the end of the row." },
+    level: { type: "0 | 1 | 2", default: "0", description: "Indentation of a nested item." },
+    parent: { type: "boolean", description: "Marks the open parent of nested items." },
+    render: {
+      type: "ReactElement | ((props, state) => ReactElement)",
+      description: "Replaces the underlying <a> element.",
+    },
+  }}
+/>
+
+### Sidebar.Pill & Sidebar.User
+
+<TypeTable
+  type={{
+    avatar: { type: "ReactNode", description: "Sidebar.User: element before the name." },
+    render: {
+      type: "ReactElement | ((props, state) => ReactElement)",
+      description: "Replaces the underlying <button> element.",
+    },
+  }}
+/>

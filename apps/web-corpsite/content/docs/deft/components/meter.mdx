@@ -1,0 +1,200 @@
+---
+title: Meter
+description: Static proportion bars for a share, a period comparison, a breakdown, a percentile range, a threshold scale and a distribution.
+links:
+  - label: d3-scale
+    href: https://d3js.org/d3-scale
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/meter
+---
+
+<Example path="meter/basic" />
+
+```tsx
+import { Meter } from "@openperf/deft";
+
+<Meter.Root value={0.48} />;
+```
+
+## When to use
+
+| Need                                                  | Component                                                                    |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------- |
+| A number in proportion, inside a table cell or a card | **Meter**                                                                    |
+| Values over time with axes and a tooltip              | [Chart](/docs/deft/components/chart)                                         |
+| Compact trend shape without axes                      | [Sparkline](/docs/deft/components/sparkline)                                 |
+| The number itself — a meter does not replace it       | [Stat](/docs/deft/components/stat) or [Metric](/docs/deft/components/metric) |
+
+Each part is a standalone meter, not a piece of one composition.
+
+## Share
+
+`value` is a fraction: `0.48` reads as 48%, formatted for the active locale. `Meter.Root` is `88px` wide, label included.
+
+`max` changes only the length of the bar, not the label. In a table column, pass the largest share as `max` so that row fills the track and the others are drawn relative to it:
+
+```tsx
+<Meter.Root className="w-full" max={largestShare} value={row.share} />
+```
+
+## Compare
+
+<Example path="meter/compare" />
+
+The longer bar fills the track and the other is drawn relative to it. `value` sets the length of a bar and `text` is the formatted value printed at the right, so the two can differ in unit and precision. `tone` colors the current bar only.
+
+## Parts
+
+<Example path="meter/parts" />
+
+Parts keep the order you pass, so sort them first. With more than seven parts, the first six are shown and the rest are summed into a translated "Other" part. Hovering a segment or its legend row highlights the pair.
+
+With `legend={false}`, color your own swatches with the exported `partsRampClassNames`: seven background classes in segment order.
+
+## Range
+
+<Example path="meter/range" />
+
+A thick bar runs from p50 to p95, a thin tail from p95 to p99, and a marker sits at p95. The scale is logarithmic and `168px` wide. Values outside `domain` are clamped; use one `domain` for every row of a table so the rows compare.
+
+## Scale
+
+<Example path="meter/scale" />
+
+Three zones of equal width, whatever the thresholds are.
+
+| `value`          | Marker lands in                             |
+| ---------------- | ------------------------------------------- |
+| Up to `good`     | First third                                 |
+| `good` to `poor` | Middle third                                |
+| Above `poor`     | Last third; reaches the end at 1.5 × `poor` |
+| Not set          | No marker                                   |
+
+## Distribution
+
+<Example path="meter/distribution" />
+
+Only the ratio of the three numbers matters, so pass counts or percents. A segment with a value of zero is not drawn.
+
+## API
+
+The meters set no ARIA role or value. `Meter.Range`, `Meter.Scale`, `Meter.Distribution` and `Meter.Root` with `showValue={false}` render no text: show the numbers next to them, or pass `title` or `aria-label`.
+
+`Meter.Root` and `Meter.Parts` format numbers for the active locale and need the [Lingui provider](/docs/deft/usage#mount-root-providers).
+
+### Meter.Root
+
+<TypeTable
+  type={{
+    value: {
+      type: "number",
+      required: true,
+      description: "The share as a fraction, where 1 is 100%.",
+    },
+    max: {
+      type: "number",
+      default: "1",
+      description: "The value that fills the whole track.",
+    },
+    showValue: {
+      type: "boolean",
+      default: "true",
+      description: "Shows the percent label after the bar.",
+    },
+  }}
+/>
+
+### Meter.Compare
+
+<TypeTable
+  type={{
+    current: {
+      type: "MeterComparePeriod",
+      required: true,
+      description:
+        "{ label: ReactNode; text: ReactNode; value: number }. Drawn first, in the tone color.",
+    },
+    previous: {
+      type: "MeterComparePeriod",
+      required: true,
+      description: "Drawn second, in a neutral color.",
+    },
+    tone: { type: '"danger" | "story" | "warning"', default: '"story"' },
+  }}
+/>
+
+### Meter.Parts
+
+<TypeTable
+  type={{
+    parts: {
+      type: "MeterPart[]",
+      required: true,
+      description:
+        "{ id: string; label: ReactNode; value: number } in display order; id must be unique.",
+    },
+    legend: {
+      type: "boolean",
+      default: "true",
+      description: "Shows a legend row per part under the bar.",
+    },
+    formatValue: {
+      type: "(value: number, total: number) => ReactNode",
+      description:
+        "Formats a legend value; total is the sum of all parts. Defaults to a locale number.",
+    },
+  }}
+/>
+
+### Meter.Range
+
+<TypeTable
+  type={{
+    domain: {
+      type: "[number, number]",
+      required: true,
+      description: "Minimum and maximum of the logarithmic scale. Values outside are clamped.",
+    },
+    p50: { type: "number", required: true },
+    p95: { type: "number", required: true },
+    p99: { type: "number", required: true },
+    failing: {
+      type: "boolean",
+      default: "false",
+      description: "Paints the range in the danger color.",
+    },
+  }}
+/>
+
+### Meter.Scale
+
+<TypeTable
+  type={{
+    good: {
+      type: "number",
+      required: true,
+      description: "Upper limit of the good zone.",
+    },
+    poor: {
+      type: "number",
+      required: true,
+      description: "Upper limit of the middle zone.",
+    },
+    value: { type: "number" },
+  }}
+/>
+
+### Meter.Distribution
+
+<TypeTable
+  type={{
+    good: { type: "number", required: true },
+    fair: { type: "number", required: true },
+    poor: { type: "number", required: true },
+    size: {
+      type: '"md" | "sm"',
+      default: '"md"',
+      description: "Height of the bar: 6px or 4px.",
+    },
+  }}
+/>

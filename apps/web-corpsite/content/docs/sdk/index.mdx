@@ -1,0 +1,51 @@
+---
+title: SDK
+description: Instrument browser, Node.js and Bun apps with @openperf/sdk.
+---
+
+`@openperf/sdk` collects errors, traces, web vitals and logs from JavaScript and TypeScript applications and sends them to OpenPerf. It ships two entry points: `@openperf/sdk/browser` for web apps and `@openperf/sdk/node` for Node.js and Bun.
+
+## Platforms
+
+<Cards>
+  <Card title="Browser" href="/docs/sdk/browser" icon="browser">
+    Collect errors, page loads, web vitals and requests from a web app.
+  </Card>
+  <Card title="Node.js & Bun" href="/docs/sdk/server" icon="node">
+    Trace requests, collect logs and report errors from a server app.
+  </Card>
+</Cards>
+
+## Guides
+
+<Cards>
+  <Card title="Capture errors" href="/docs/sdk/capture-errors" icon="bug">
+    Report handled errors and add the user, tags and breadcrumbs.
+  </Card>
+  <Card title="Custom spans" href="/docs/sdk/custom-spans" icon="timeline">
+    Time your own operations inside a trace.
+  </Card>
+  <Card title="Distributed tracing" href="/docs/sdk/distributed-tracing" icon="link">
+    Join browser and server spans into one trace.
+  </Card>
+  <Card title="Sampling" href="/docs/sdk/sampling" icon="filter">
+    Sample traces and drop errors you don't need.
+  </Card>
+  <Card title="Releases & source maps" href="/docs/sdk/releases" icon="tag">
+    Track release health and upload browser source maps.
+  </Card>
+  <Card title="Environments" href="/docs/sdk/environments" icon="layers">
+    Separate production, staging and preview telemetry.
+  </Card>
+</Cards>
+
+## Reference
+
+<Cards>
+  <Card title="SDK API" href="/docs/sdk/api" icon="code">
+    Every function, option and type exported by `@openperf/sdk`.
+  </Card>
+  <Card title="CLI" href="/docs/sdk/cli" icon="terminal">
+    Create releases and upload source maps with the `openperf` command.
+  </Card>
+</Cards>

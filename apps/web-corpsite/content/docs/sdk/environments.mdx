@@ -1,0 +1,51 @@
+---
+title: Environments
+description: Separate production, staging and preview telemetry and filter the dashboard by environment.
+icon: layers
+---
+
+An environment identifies where your code runs (`production`, `staging`, `preview`). OpenPerf creates environments automatically as soon as telemetry arrives — telemetry without one is stored as `default`.
+
+## Set the environment
+
+<Tabs items={["Browser", "Node.js & Bun", "OpenTelemetry"]}>
+  <Tab value="Browser">
+
+    ```ts title="main.ts"
+    import { init } from "@openperf/sdk/browser";
+
+    init({
+      dsn: import.meta.env.VITE_OPENPERF_DSN,
+      environment: import.meta.env.MODE,
+    });
+    ```
+
+  </Tab>
+  <Tab value="Node.js & Bun">
+
+    ```ts title="instrument.ts"
+    import { init } from "@openperf/sdk/node";
+
+    init({
+      dsn: process.env.OPENPERF_DSN,
+      environment: process.env.NODE_ENV,
+    });
+    ```
+
+  </Tab>
+  <Tab value="OpenTelemetry">
+
+    Set the `deployment.environment.name` resource attribute:
+
+    ```bash
+    export OTEL_RESOURCE_ATTRIBUTES="deployment.environment.name=production"
+    ```
+
+  </Tab>
+</Tabs>
+
+## Filtering & hiding
+
+- **Dashboard filters**: use the **Environment** picker on **Errors**, **Traces**, **Logs**, **Releases** and performance screens, or type `environment:staging` in the search bar (see [Filtering](/docs/how-it-works#filtering)).
+- **Hide noisy environments**: open **Settings → Environments** to hide preview or local environments from the filter list. Hidden environments still ingest telemetry and remain searchable via `environment:<name>`.
+- **Alerts**: alert rules can target a specific environment or watch all environments — see [Alerts](/docs/respond/alerts).

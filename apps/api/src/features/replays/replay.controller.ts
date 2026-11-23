@@ -9,7 +9,7 @@ import {
   Res,
 } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
-import { ApiExcludeEndpoint } from "@nestjs/swagger";
+import { ApiExcludeEndpoint, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { TelemetryContext } from "@openperf/server/clickhouse";
 import type { Database } from "@openperf/server/postgres";
 import {
@@ -37,6 +37,7 @@ import {
 } from "./dto";
 
 @ApiErrors()
+@ApiTags("Replays")
 @Access("read")
 @Controller("api/v1/replays")
 export class ReplayController {
@@ -48,6 +49,11 @@ export class ReplayController {
   ) {}
 
   @Get()
+  @ApiOperation({
+    summary: "List replays",
+    description:
+      "Returns a cursor-paginated list of recorded sessions matching the selected projects, filters and time range.",
+  })
   @ApiResult(cursorPage(replaySummarySchema))
   async findAll(
     @Query({ schema: replayQueryDto }) query: ReplayQuery,
@@ -70,6 +76,11 @@ export class ReplayController {
   }
 
   @Get(":sessionId")
+  @ApiOperation({
+    summary: "Get a replay",
+    description:
+      "Returns one recorded session with its user, device, segments and the errors and logs linked to it.",
+  })
   @ApiResult(replayDetailSchema)
   async findOne(
     @Param("sessionId", { schema: replaySessionIdSchema }) sessionId: string,

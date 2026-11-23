@@ -1,0 +1,69 @@
+---
+title: Error details
+description: Occurrences, stack trace, trace, logs and status of a single error.
+icon: alert
+---
+
+Open an error from the [Errors](/docs/explore/errors) list to see when it happens, where in the code and in which request. The title is the error type, with the message under it.
+
+<Screenshot
+  name="error-details"
+  alt="Error page with the occurrences chart, event tags, stack trace, the linked trace and the properties panel"
+/>
+
+## Occurrences
+
+The **Occurrences** card shows the number of events in the selected time range, the change against the period before it and a bar chart. The segments under the bars mark releases of the project, and hovering one shows its version. Click a bar to open the latest event from that interval.
+
+## Move between events
+
+The line under the chart shows the time of the open event and its position, for example **1 of 41 events**. Step with the arrows or the keyboard: <kbd>J</kbd> for an older event, <kbd>K</kbd> for a newer one, <kbd>L</kbd> or **Latest** for the newest. The address bar keeps the open event, so **Copy link** in the **More actions** menu shares exactly what you see.
+
+The tags below describe the event: `environment`, `release`, `transaction` and the user, plus `runtime` for server errors or `browser`, `os` and `device` for browser errors. `level` appears for fatal and warn events, `handled no` for unhandled ones.
+
+## Stack trace
+
+Each frame shows the function, the file and the line and column. Frames from libraries are folded into rows such as **1 library frame**.
+
+| Button              | Effect                        |
+| ------------------- | ----------------------------- |
+| **Show all frames** | Unfolds the library frames    |
+| **Only app frames** | Folds them back               |
+| **Raw**             | Shows the stack as plain text |
+| **Frames**          | Returns to the frame list     |
+
+Chained errors continue under a **Caused by** row. If frames point to minified files, upload source maps as described in [Releases & source maps](/docs/sdk/releases).
+
+### Suspect commit
+
+When [GitHub](/docs/respond/github) is connected and the project has a code mapping, a **Suspect commit** line appears under the stack trace with the commit, its author and a link to the file and line. OpenPerf blames the lines of up to three app frames and picks the most recent commit made before the error was first seen.
+
+## Breadcrumbs, trace and logs
+
+These blocks appear when the event has the data.
+
+| Block              | Shows                                                                                                                                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Breadcrumbs**    | The breadcrumbs sent with the event: category, details and time                                                                                                                        |
+| **Trace**          | The request the error happened in: name, duration, span count and its spans, with the span that raised the error selected. **Open trace** opens the [trace page](/docs/explore/traces) |
+| **Logs**           | The first ten logs of that trace. **Open in Logs** opens all of them in [Logs](/docs/explore/logs)                                                                                     |
+| **Replay**         | The session the error happened in, when it was recorded. **Watch from 10 seconds before** opens the [replay](/docs/explore/replays) just before the error                              |
+| **All attributes** | Every attribute of the event and its resource                                                                                                                                          |
+
+## Properties panel
+
+| Section          | Shows                                                                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Properties**   | Status, level (**Fatal**, **Error** or **Warning**) and **Handled** or **Unhandled**                                    |
+| **Project**      | The project and its platform. The project opens **Errors** filtered to it                                               |
+| **Issue**        | The linked issue, if there is one                                                                                       |
+| **Activity**     | Events and users in the time range, **First seen** and **Last seen**. The last two link to the release when it is known |
+| **Environments** | Every environment the error was seen in                                                                                 |
+
+## Change the status
+
+Pick a status in **Properties**, or press <kbd>R</kbd> to resolve or reopen, <kbd>A</kbd> to archive and <kbd>Shift</kbd>+<kbd>I</kbd> to ignore. Archive and ignore ask you to confirm. The statuses are explained in [Errors](/docs/explore/errors#statuses).
+
+## Create an issue
+
+**More actions → Create issue** opens a form with **Team**, **Title** and **Description** filled in from the error. It needs a connected [Linear](/docs/respond/linear) workspace and the owner or admin role. The created issue shows in the **Issue** section, and **Unlink issue** removes the link.

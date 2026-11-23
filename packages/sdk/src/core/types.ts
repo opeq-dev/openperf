@@ -62,7 +62,8 @@ export interface InitOptions {
    */
   release?: string;
   /**
-   * Share of traces to send, from `0` to `1`. Errors are always sent.
+   * Share of traces to send, from `0` to `1`. Uncaught errors and `captureException` calls are
+   * always sent.
    *
    * @default 1
    */

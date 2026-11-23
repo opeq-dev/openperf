@@ -1,6 +1,7 @@
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
+import { use } from "react";
 
-import { overlayPositionerClassName } from "../../libs/overlay";
+import { overlayPositionerClassName, PortalContainerContext } from "../../libs/overlay";
 import { cn } from "../../libs/tailwind";
 
 export interface TooltipContentProps extends BaseTooltip.Popup.Props {
@@ -9,7 +10,7 @@ export interface TooltipContentProps extends BaseTooltip.Popup.Props {
 }
 
 export const TooltipContent = ({ align, className, side, ...props }: TooltipContentProps) => (
-  <BaseTooltip.Portal>
+  <BaseTooltip.Portal container={use(PortalContainerContext)}>
     <BaseTooltip.Positioner
       align={align}
       className={overlayPositionerClassName}

@@ -1,0 +1,1 @@
+export { DocsTypeTable } from "./DocsTypeTable";

@@ -1,0 +1,310 @@
+---
+title: Table
+description: Hand-composed table whose header and rows share one column template and restack by container width.
+links:
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/table
+---
+
+<Example path="table/basic" />
+
+```tsx
+import { Table } from "@openperf/deft";
+
+<Table.Root aria-label="Endpoints" columns="minmax(0,1fr) 96px">
+  <Table.Body>
+    <Table.Row>
+      <Table.Cell>GET /api/projects</Table.Cell>
+      <Table.Cell numeric>1,204</Table.Cell>
+    </Table.Row>
+  </Table.Body>
+</Table.Root>;
+```
+
+## When to use
+
+| Need                                                                                    | Component                                    |
+| --------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Short set of rows you render yourself, with fixed columns                               | **Table**                                    |
+| Rows from data and column definitions, with sorting, selection, loading and empty state | [Data table](/docs/deft/composed/data-table) |
+| Records or settings with a label, a description and a control                           | [List](/docs/deft/components/list)           |
+| Attributes of a single object                                                           | [Key value](/docs/deft/components/key-value) |
+
+## Anatomy
+
+```tsx
+<Table.Root columns="16px minmax(0,1fr) 96px">
+  <Table.Header>
+    <Table.HeaderCell />
+  </Table.Header>
+  <Table.Body>
+    <Table.Row>
+      {/* Table.Row or Table.ExpandableRow */}
+      <Table.SelectCell /> {/* optional leading checkbox */}
+      <Table.Cell>
+        <Table.RowLink /> {/* optional; its click area covers the row */}
+      </Table.Cell>
+    </Table.Row>
+  </Table.Body>
+  <Table.Group>
+    {/* collapsible section of rows */}
+    <Table.Row />
+  </Table.Group>
+  <Table.Loading /> {/* skeleton rows */}
+  <Table.Empty /> {/* empty state */}
+</Table.Root>
+```
+
+`columns` is a CSS `grid-template-columns` value shared by the header and every row: give it one track per cell, including the leading track for `Table.SelectCell` and for the chevron of `Table.ExpandableRow`. `Table.Group`, `Table.Loading` and `Table.Empty` go directly inside `Table.Root`, not inside `Table.Body`.
+
+## Responsive layout
+
+The layout follows the width of the table's own container, not the viewport. When the columns do not fit, the table scrolls horizontally.
+
+| Container width | Layout                                                                                                                                                                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Below `52rem`   | `compactColumns` replaces `columns`. Cells and header cells with `priority="low"` are hidden.                                                                                                                                                                 |
+| Below `36rem`   | The header and cells with `priority="medium"` are hidden too, and each row wraps by `area`: `lead` first, `title` taking the free space, `aside` at the right, every `meta` cell on a second line in small muted text. `label` appears in front of the value. |
+
+## Header and sorting
+
+<Example path="table/header" />
+
+`onSort` turns the header content into a button, and `sort` shows the direction arrow. Table reorders nothing: keep the sort state and sort the rows yourself.
+
+## Row links and selection
+
+<Example path="table/linksAndSelection" />
+
+`Table.RowLink` stretches over the whole row, and `Table.SelectCell` sits above it, so its checkbox toggles without navigating. Pass `aria-label` to `Table.SelectCell`: it has no label of its own.
+
+A row with `onClick` is focusable: Enter activates it and Space toggles the checkbox of its `Table.SelectCell`. Arrow Up and Arrow Down move focus between clickable rows, row links and expand toggles, skipping rows in a collapsed group.
+
+## Expandable rows
+
+<Example path="table/expandable" />
+
+`Table.ExpandableRow` adds a leading chevron cell and renders `panel` under the row while it is open. Leave it uncontrolled with `defaultOpen`, or control it with `open` and `onOpenChange`.
+
+## Grouped rows
+
+<Example path="table/groupedRows" />
+
+Groups are open by default. `leading` goes between the chevron and the title, and `count` at the right edge of the heading.
+
+## Loading
+
+<Example path="table/loading" />
+
+`Table.Loading` renders eight skeleton rows unless `rows` says otherwise.
+
+## Empty
+
+<Example path="table/empty" />
+
+`Table.Empty` shows the empty state over a faded backdrop of ghost rows. It takes the props of `Empty.Root`; fill it with the parts of [Empty](/docs/deft/components/empty).
+
+## API
+
+`Table.Header` and `Table.Body` declare no props of their own.
+
+### Table.Root
+
+<TypeTable
+  type={{
+    columns: {
+      type: "string",
+      required: true,
+      description: "CSS grid-template-columns value shared by the header and every row.",
+    },
+    compactColumns: {
+      type: "string",
+      description:
+        "Column template used when the container is narrower than 52rem. Falls back to columns.",
+    },
+    density: {
+      type: '"default" | "compact" | "dense"',
+      default: '"default"',
+      description: "Minimum row height: 32px, 28px or 26px.",
+    },
+  }}
+/>
+
+### Table.HeaderCell
+
+<TypeTable
+  type={{
+    align: {
+      type: '"start" | "end"',
+      default: '"start"',
+      description: "Use end over numeric columns.",
+    },
+    onSort: {
+      type: "() => void",
+      description: "Wraps the content in a button that calls this handler on click.",
+    },
+    sort: {
+      type: '"ascending" | "descending"',
+      description: "Current direction. Sets aria-sort and, together with onSort, shows an arrow.",
+    },
+    priority: {
+      type: '"high" | "medium" | "low"',
+      description:
+        'Match the priority of the column cells. "low" hides the header cell in the compact layout.',
+    },
+  }}
+/>
+
+### Table.Row
+
+<TypeTable
+  type={{
+    interactive: {
+      type: "boolean",
+      description: "Pointer cursor and hover background. On by default when onClick is set.",
+    },
+    selected: {
+      type: "boolean",
+      description: "Tints the row.",
+    },
+    onClick: {
+      type: "(event: MouseEvent<HTMLTableRowElement>) => void",
+      description: "Makes the row focusable and activates on Enter.",
+    },
+  }}
+/>
+
+### Table.Cell
+
+<TypeTable
+  type={{
+    area: {
+      type: '"lead" | "title" | "aside" | "meta"',
+      default: '"meta"',
+      description: "Where the cell goes when the row is stacked.",
+    },
+    label: {
+      type: "ReactNode",
+      description: "Caption shown before the value, in the stacked layout only.",
+    },
+    align: {
+      type: '"start" | "end"',
+    },
+    numeric: {
+      type: "boolean",
+      description: "Aligns the content to the right and uses tabular figures.",
+    },
+    truncate: {
+      type: "boolean",
+      description: "Cuts overflowing text with an ellipsis.",
+    },
+    tone: {
+      type: '"default" | "secondary" | "muted" | "icon"',
+    },
+    weight: {
+      type: '"regular" | "medium"',
+    },
+    priority: {
+      type: '"high" | "medium" | "low"',
+      description:
+        '"medium" hides the cell in the stacked layout. "low" hides it in the compact layout as well.',
+    },
+  }}
+/>
+
+### Table.RowLink
+
+Takes the props of an `<a>`.
+
+<TypeTable
+  type={{
+    render: {
+      type: "ReactElement | ((props, state) => ReactElement)",
+      description: "Replaces the <a>, for example with a router link.",
+    },
+  }}
+/>
+
+### Table.SelectCell
+
+Takes the props of `Checkbox.Root` from [Checkbox](/docs/deft/components/checkbox) except `size`, such as `checked`, `indeterminate` and `onCheckedChange`.
+
+### Table.ExpandableRow
+
+<TypeTable
+  type={{
+    panel: {
+      type: "ReactNode",
+      required: true,
+      description: "Content shown under the row while it is open.",
+    },
+    children: {
+      type: "ReactNode",
+      required: true,
+      description: "The cells of the row.",
+    },
+    open: {
+      type: "boolean",
+      description: "Controlled open state.",
+    },
+    defaultOpen: {
+      type: "boolean",
+      default: "false",
+    },
+    onOpenChange: {
+      type: "(open: boolean) => void",
+    },
+    selected: {
+      type: "boolean",
+      description: "Tints the row.",
+    },
+  }}
+/>
+
+### Table.Group
+
+<TypeTable
+  type={{
+    title: {
+      type: "ReactNode",
+      required: true,
+      description: "Heading of the group.",
+    },
+    children: {
+      type: "ReactNode",
+      required: true,
+      description: "The rows of the group.",
+    },
+    count: {
+      type: "ReactNode",
+      description: "Text at the right edge of the heading, such as the number of rows.",
+    },
+    leading: {
+      type: "ReactNode",
+      description: "Element between the chevron and the title, such as an icon.",
+    },
+    open: {
+      type: "boolean",
+      description: "Controlled open state.",
+    },
+    defaultOpen: {
+      type: "boolean",
+      default: "true",
+    },
+    onOpenChange: {
+      type: "(open: boolean) => void",
+    },
+  }}
+/>
+
+### Table.Loading
+
+<TypeTable
+  type={{
+    rows: {
+      type: "number",
+      default: "8",
+      description: "Number of skeleton rows.",
+    },
+  }}
+/>

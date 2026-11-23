@@ -1,14 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Menu } from "@openperf/deft";
 import { IconSettings } from "@tabler/icons-react";
-import type { RefObject } from "react";
 
 import { formatDuration, formatNumber } from "@/libs/format";
 
 import { PLAYBACK_SPEEDS } from "../constants";
 
 interface ReplaySettingsMenuProps {
-  container: RefObject<HTMLElement | null>;
   disabled: boolean;
   inactiveMs: number;
   onSkipInactiveChange: (skipInactive: boolean) => void;
@@ -18,7 +16,6 @@ interface ReplaySettingsMenuProps {
 }
 
 export const ReplaySettingsMenu = ({
-  container,
   disabled,
   inactiveMs,
   onSkipInactiveChange,
@@ -43,7 +40,7 @@ export const ReplaySettingsMenu = ({
         <IconSettings />
         <span className="tabular-nums">{formatNumber(speed, i18n)}×</span>
       </Menu.Trigger>
-      <Menu.Content align="end" className="w-60" container={container} side="top">
+      <Menu.Content align="end" className="w-60" side="top">
         <Menu.Group>
           <Menu.GroupLabel>
             <Trans>Speed</Trans>

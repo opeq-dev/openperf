@@ -1,0 +1,49 @@
+---
+title: useCopy
+description: Returns a function that writes text to the clipboard and then shows a toast with the title and description you pass.
+links:
+  - label: usehooks-ts
+    href: https://usehooks-ts.com
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/blob/main/packages/deft/src/hooks/useCopy.ts
+---
+
+```tsx
+import { Button, useCopy } from "@openperf/deft";
+
+const copy = useCopy();
+
+<Button.Root onClick={() => copy(traceId, { title: "Trace ID copied", description: traceId })}>
+  Copy trace ID
+</Button.Root>;
+```
+
+## Behaviour
+
+| Aspect   | Details                                                                                                                                                                |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Provider | The toast is rendered by `Toast.Provider` from the [root providers](/docs/deft/usage#mount-root-providers). Without it the text is still copied, but no toast appears. |
+| Timing   | `copy` starts the clipboard write and returns right away. The toast is added when the write settles.                                                                   |
+| Toast    | Has no type, so it shows the success icon. It closes after the provider `timeout`, `5000` ms by default.                                                               |
+| Stacking | The provider shows at most three [toasts](/docs/deft/components/toast) at a time, so repeated copies stack up to that limit.                                           |
+
+<Callout type="warn" title="Failures are not reported">
+
+`copy` does not check the result of the write. If the browser has no Clipboard API or rejects the write, a warning is logged to the console and the toast is still shown.
+
+</Callout>
+
+## API
+
+`useCopy` takes no arguments and returns `copy(text, params)`, which returns nothing.
+
+<TypeTable
+  type={{
+    text: { type: "string", required: true, description: "Text to write to the clipboard." },
+    params: {
+      type: "{ title: string; description: string }",
+      required: true,
+      description: "Title and description of the toast. Both are required.",
+    },
+  }}
+/>

@@ -1,0 +1,38 @@
+---
+title: Step progress
+description: Segmented position indicator for a short, fixed sequence of steps.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/progress
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/step-progress
+---
+
+<Example path="step-progress/basic" />
+
+```tsx
+import { StepProgress } from "@openperf/deft";
+
+<StepProgress.Root count={3} current={2} />;
+```
+
+`current` counts from 1: the first `current` segments are filled, and `0` fills none. The segments are `3px` tall and split the full width of the container evenly. They have no labels and are not interactive.
+
+## API
+
+The accessible name and value text default to "Step 2 of 3" for the current numbers, translated through Lingui. Pass `aria-label` to name the flow instead.
+
+<TypeTable
+  type={{
+    count: {
+      type: "number",
+      required: true,
+      description: "Total number of steps.",
+    },
+    current: {
+      type: "number",
+      required: true,
+      description: "Number of the current step, starting at 1.",
+    },
+  }}
+/>

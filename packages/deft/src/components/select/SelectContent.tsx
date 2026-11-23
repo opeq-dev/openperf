@@ -1,6 +1,11 @@
 import { Select as BaseSelect } from "@base-ui/react/select";
+import { use } from "react";
 
-import { overlayPopupClassName, overlayPositionerClassName } from "../../libs/overlay";
+import {
+  overlayPopupClassName,
+  overlayPositionerClassName,
+  PortalContainerContext,
+} from "../../libs/overlay";
 import { cn, mergeClassName } from "../../libs/tailwind";
 
 export interface SelectContentProps extends BaseSelect.Popup.Props {
@@ -13,7 +18,7 @@ export const SelectContent = ({
   className,
   ...props
 }: SelectContentProps) => (
-  <BaseSelect.Portal>
+  <BaseSelect.Portal container={use(PortalContainerContext)}>
     <BaseSelect.Positioner
       align={align}
       alignItemWithTrigger={false}

@@ -1,4 +1,5 @@
 :root,
+:host,
 [data-theme],
 [data-palette],
 [data-accent] {
@@ -74,7 +75,8 @@
   --elevation-popover-shadow: light-dark(var(--light-elevation-popover-shadow), var(--dark-elevation-popover-shadow));
 }
 
-:root {
+:root,
+:host {
   --light-bg-default: #ffffff;
   --light-bg-inset: #fafafa;
   --light-bg-overlay: #ffffff;

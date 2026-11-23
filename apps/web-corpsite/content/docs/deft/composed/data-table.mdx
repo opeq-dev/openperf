@@ -1,0 +1,268 @@
+---
+title: Data table
+description: Table built from rows and column definitions, with sorting, selection, expandable rows, row links and loading and empty states.
+links:
+  - label: TanStack Table
+    href: https://tanstack.com/table
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/composed/data-table
+---
+
+<Example path="data-table/basic" />
+
+```tsx
+import { DataTable, type DataTableColumnDef } from "@openperf/deft";
+
+const columns: DataTableColumnDef<Release>[] = [
+  {
+    id: "version",
+    header: "Release",
+    cell: ({ row }) => row.original.version,
+    meta: { kind: "title" },
+  },
+  {
+    id: "deploys",
+    accessorFn: (row) => row.deploys,
+    header: "Deploys",
+    cell: ({ row }) => row.original.deploys,
+    meta: { kind: "number", width: 96 },
+  },
+];
+
+<DataTable aria-label="Releases" columns={columns} data={releases} />;
+```
+
+## When to use
+
+| Need                                                                                   | Component                            |
+| -------------------------------------------------------------------------------------- | ------------------------------------ |
+| Records that share the same columns, with sorting, selection, expansion or states      | **Data table**                       |
+| Rows that do not share one shape: full-width rows, per-row cell tones                  | [Table](/docs/deft/components/table) |
+| Short list of items with a label, a description and actions, such as members or tokens | [List](/docs/deft/components/list)   |
+
+## Columns
+
+A column is a TanStack Table column definition with an `id`, a `header` and a `cell` render function; `row.original` is your row object. A cell lays its content out in a row with an `8px` gap, so it can return several elements.
+
+Deft reads its own options from `meta`. `kind` presets the alignment, tone, weight and stacked area; the other `meta` options override single properties.
+
+| Kind      | Alignment             | Text             | `area`  | Use                                         |
+| --------- | --------------------- | ---------------- | ------- | ------------------------------------------- |
+| `title`   | Start                 | Medium weight    | `title` | Main column of the row; holds the row link. |
+| `text`    | Start                 | Default          | `meta`  | Any other text. The default kind.           |
+| `number`  | End, tabular numerals | `secondary` tone | `meta`  | Counts and measurements.                    |
+| `date`    | End, tabular numerals | `icon` tone      | `aside` | Timestamps.                                 |
+| `actions` | End                   | Default          | `aside` | A row menu or buttons.                      |
+
+## Widths and narrow containers
+
+A column without `width` shares the free space equally. A number is a width in pixels and a string is any CSS grid track. The layout follows the width of the container, not of the viewport:
+
+| Container width | Layout                                                                                                                             |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `52rem` and up  | All columns at their `width`.                                                                                                      |
+| Below `52rem`   | Columns with `priority: "low"` are hidden; `compactWidth` replaces `width` where set.                                              |
+| Below `36rem`   | Rows stack: the header and `priority: "medium"` columns are hidden too, and `number` columns show their header as an inline label. |
+
+[Table](/docs/deft/components/table) describes where each `area` goes in a stacked row.
+
+## Row IDs
+
+Every row needs a stable string ID. `DataTable` reads `row.id` when it is a string; for any other row type `getRowId` is a required prop. The IDs are the values of `selection.selected`.
+
+## Sorting, selection and links
+
+<Example path="data-table/sortingSelectionAndLinks" />
+
+`sorting` and `selection` are controlled. `DataTable` does not reorder rows, so sort `data` yourself. Only a column with an accessor gets a sortable header, one column sorts at a time, and the first click sorts descending while each next click flips the direction.
+
+`selection` adds a checkbox column and a header checkbox that selects or clears all rows. `Shift`-click a row checkbox to select the range from the row toggled last. Pair it with an [Action bar](/docs/deft/components/action-bar) for bulk actions.
+
+`link` returns the link props of a row: an `href`, or `render` with a router link. The link renders in the `title` column and stretches over the whole row, while the checkbox stays clickable.
+
+## Expandable rows
+
+<Example path="data-table/expandable" />
+
+`renderDetail` adds a chevron to each row and renders its result in a panel under an open row. A click anywhere in the row toggles it, several rows can be open at once, and `onRowClick` is ignored.
+
+## Loading and empty states
+
+<Example path="data-table/states" />
+
+While `pending` is set, `loadingRows` skeleton rows replace the body. When `data` is empty and `pending` is not set, the `empty` state is shown; without `empty`, an empty table renders only its header.
+
+## API
+
+### DataTable
+
+Generic over the row type `TData`. Name the table with `aria-label`. `ArrowUp` and `ArrowDown` move focus between row links, expand buttons or rows with `onRowClick`; on such a row `Enter` runs the handler and `Space` toggles its checkbox. The checkbox and expand labels are Lingui messages, so the table must render inside the [root providers](/docs/deft/usage#mount-root-providers).
+
+<TypeTable
+  type={{
+    columns: {
+      type: "DataTableColumnDef<TData>[]",
+      required: true,
+      description: "Column definitions, in display order.",
+    },
+    data: {
+      type: "readonly TData[]",
+      required: true,
+      description: "Rows to render, already sorted and filtered.",
+    },
+    getRowId: {
+      type: "(row: TData) => string",
+      description: "Required unless TData has an id field of type string.",
+    },
+    "aria-label": { type: "string" },
+    density: {
+      type: '"default" | "compact" | "dense"',
+      default: '"default"',
+      description: "Minimum row height: 32px, 28px or 26px.",
+    },
+    columnVisibility: {
+      type: "ColumnVisibilityState",
+      description: "Map of column ID to boolean. A column set to false is not rendered.",
+    },
+    sorting: {
+      type: "DataTableSorting",
+      description: "Turns on sortable headers and controls the sorting state.",
+    },
+    selection: {
+      type: "DataTableSelection",
+      description: "Adds the checkbox column and controls the selected row IDs.",
+    },
+    link: {
+      type: "(row: TData) => TableRowLinkProps | undefined",
+      description:
+        "Props of the row link: those of <a>, plus render. Return undefined for a row without a link.",
+    },
+    onRowClick: {
+      type: "(row: TData) => void",
+      description:
+        "Called on click or Enter. Makes the row focusable. Ignored when renderDetail is set.",
+    },
+    renderDetail: {
+      type: "(row: TData) => ReactNode",
+      description: "Makes rows expandable and returns the panel of an open row.",
+    },
+    pending: {
+      type: "boolean",
+      description: "Shows skeleton rows instead of the body and the empty state.",
+    },
+    loadingRows: { type: "number", default: "8" },
+    empty: {
+      type: "DataTableEmpty",
+      description: "Shown when data is empty and pending is not set.",
+    },
+    hideHeader: { type: "boolean", description: "Leaves out the header row." },
+  }}
+/>
+
+### DataTableColumnDef
+
+The TanStack Table `ColumnDef` for the row type, with `meta` typed as `DataTableColumnMeta`. `DataTable` relies on these fields:
+
+<TypeTable
+  type={{
+    id: {
+      type: "string",
+      description: "The id of sorting.state entries and the key in columnVisibility.",
+    },
+    header: {
+      type: "string | ((context) => ReactNode)",
+      description: "Leave it out for a column without a header, such as a row menu.",
+    },
+    cell: { type: "(context) => ReactNode" },
+    accessorFn: {
+      type: "(row: TData) => unknown",
+      description: "A column without an accessor is not sortable.",
+    },
+    enableSorting: {
+      type: "boolean",
+      description: "Set to false to keep a column with an accessor from sorting.",
+    },
+    meta: { type: "DataTableColumnMeta" },
+  }}
+/>
+
+### DataTableColumnMeta
+
+<TypeTable
+  type={{
+    kind: {
+      type: '"actions" | "date" | "number" | "text" | "title"',
+      default: '"text"',
+      description: "Exported as DataTableColumnKind.",
+    },
+    width: {
+      type: "number | string",
+      description: "Pixels or any CSS grid track. Shares the free space when omitted.",
+    },
+    compactWidth: {
+      type: "number | string",
+      description: "Width below 52rem. Falls back to width.",
+    },
+    priority: {
+      type: '"high" | "medium" | "low"',
+      description: "Hides the column in narrow containers: low below 52rem, medium below 36rem.",
+    },
+    align: {
+      type: '"start" | "end"',
+      description:
+        "For number and date kinds it moves only the header; the cells stay end-aligned.",
+    },
+    area: {
+      type: '"lead" | "title" | "aside" | "meta"',
+      description: "Place of the cell when rows stack.",
+    },
+    tone: { type: '"default" | "secondary" | "muted" | "icon"' },
+    weight: { type: '"regular" | "medium"' },
+    truncate: {
+      type: "boolean",
+      description: "Cuts the cell content to one line with an ellipsis.",
+    },
+  }}
+/>
+
+### DataTableSorting
+
+<TypeTable
+  type={{
+    state: {
+      type: "SortingState",
+      required: true,
+      description: "TanStack Table sorting state: an array of { id, desc }.",
+    },
+    onChange: {
+      type: "(next: SortingState) => void",
+      required: true,
+      description: "Called with the next state when a sortable header is clicked.",
+    },
+  }}
+/>
+
+### DataTableSelection
+
+<TypeTable
+  type={{
+    selected: {
+      type: "ReadonlySet<string>",
+      required: true,
+      description: "IDs of the selected rows.",
+    },
+    onChange: { type: "(next: Set<string>) => void", required: true },
+  }}
+/>
+
+### DataTableEmpty
+
+Rendered with the parts of [Empty](/docs/deft/components/empty).
+
+<TypeTable
+  type={{
+    title: { type: "ReactNode", required: true },
+    description: { type: "ReactNode" },
+    actions: { type: "ReactNode", description: "Buttons or links under the description." },
+  }}
+/>

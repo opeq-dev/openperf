@@ -19,13 +19,18 @@ import { ReleaseHealthService } from "./release-health.service";
 @ApiErrors()
 @Access("read")
 @AllowApiToken(true)
-@ApiTags("Release")
+@ApiTags("Release health")
 @Controller("api/v1/releases")
 export class ReleaseHealthController {
   constructor(private readonly health: ReleaseHealthService) {}
 
   @Get(":id/health")
-  @ApiOperation({ operationId: "releaseFindHealth" })
+  @ApiOperation({
+    operationId: "releaseFindHealth",
+    summary: "Get release health",
+    description:
+      "Returns the status of a release and how each of its projects compares with the previous release.",
+  })
   @ApiResult(releaseHealthSchema)
   async findHealth(
     @Param("id") id: string,
@@ -40,7 +45,11 @@ export class ReleaseHealthController {
   }
 
   @Get(":id/series")
-  @ApiOperation({ operationId: "releaseSeries" })
+  @ApiOperation({
+    operationId: "releaseSeries",
+    summary: "Get release time series",
+    description: "Returns errors and failed transactions of a release over time, in buckets.",
+  })
   @ApiResult(releaseSeriesSchema)
   async series(
     @Param("id") id: string,
@@ -51,7 +60,11 @@ export class ReleaseHealthController {
   }
 
   @Get(":id/issues")
-  @ApiOperation({ operationId: "releaseFindIssues" })
+  @ApiOperation({
+    operationId: "releaseFindIssues",
+    summary: "List new errors",
+    description: "Returns a page of the errors that first appeared in a release.",
+  })
   @ApiResult(offsetPage(errorGroupSchema))
   async findIssues(
     @Param("id") id: string,

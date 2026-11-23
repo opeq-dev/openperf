@@ -1,0 +1,4 @@
+{
+  "title": "Administer",
+  "pages": ["organization", "projects", "security-and-audit-log"]
+}

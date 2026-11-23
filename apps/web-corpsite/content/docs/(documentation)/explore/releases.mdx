@@ -1,0 +1,65 @@
+---
+title: Releases
+description: See how each release behaves compared with the one before it.
+icon: rocket
+---
+
+The **Releases** screen lists the releases of your organization and gives each a health status. To get releases here, create them from CI and set the version on your telemetry as described in [Releases & source maps](/docs/sdk/releases).
+
+<Screenshot
+  name="releases"
+  alt="Releases screen with the version, status, failure rate and new errors of each release"
+/>
+
+## Filtering
+
+Releases are listed newest first within the selected time range. Filter by **Project** or **Environment** (releases deployed to that environment), or search by version with `version:`.
+
+## Statuses
+
+OpenPerf compares each project of the release with the previous release of that project. The release gets the worst status among its projects.
+
+| Status        | When                                                                                                 |
+| ------------- | ---------------------------------------------------------------------------------------------------- |
+| **Pending**   | The version has fewer than 100 transactions so far                                                   |
+| **Healthy**   | None of the rules below apply                                                                        |
+| **Degraded**  | Failure rate or errors per 1,000 transactions grew at least 1.2 times, or the release has new errors |
+| **Regressed** | Failure rate or errors per 1,000 transactions grew at least 1.5 times                                |
+
+Growth counts only when the failure rate rose by 0.5 percentage points or more, or errors per 1,000 transactions rose by 1 or more. When there is no previous release, or it has fewer than 100 transactions, only new errors decide between **Healthy** and **Degraded**.
+
+## The release page
+
+Click a release to open it.
+
+<Screenshot
+  name="release-details"
+  alt="Release page with the errors and failed transactions chart, adoption, projects, new errors and the health panel"
+/>
+
+| Block                              | Shows                                                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Errors and failed transactions** | Both counts over the selected time range                                                                                 |
+| **Adoption, first 48 hours**       | Transactions of the version in 4-hour steps since it was first seen                                                      |
+| **Projects**                       | Each project with its version change, **Status**, **Failed**, **Errors / 1k**, **New errors** and **p95**                |
+| **New errors**                     | Errors first seen after the version started sending data. Click one to open [Error details](/docs/explore/error-details) |
+| **Commits**                        | Commits between the previous release of the project and this one                                                         |
+| **Deploys**                        | Each deploy with its project, environment, duration and finish time                                                      |
+
+**Commits** needs [GitHub](/docs/respond/github) connected, a code mapping for the project and a known commit for both releases. When one is missing, the block says which.
+
+### Properties and health
+
+The right panel has three sections.
+
+| Section        | Shows                                                                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Properties** | Status, **Released**, **Last seen**, a link to the **Previous** release and the release URL when it is set                                         |
+| **Projects**   | The projects of the release. Each opens **Releases** filtered to it                                                                                |
+| **Health**     | Failure rate, errors per 1,000 transactions, transactions and p95, each with the change against the previous release, and the number of new errors |
+
+## Delete a release
+
+**Release actions → Delete release** is available to owners and admins, on the list and on the release page. Deleting removes the deploys of the release. Telemetry is kept.
+
+The same menu has **Copy release ID** and, on the release page, **Copy link**.

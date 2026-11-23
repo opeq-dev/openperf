@@ -82,7 +82,12 @@ export const overrides = [
     },
   },
   {
-    files: ["apps/web/src/**", "packages/deft/src/**", "apps/docs/src/**", "apps/docs/examples/**"],
+    files: [
+      "apps/web/src/**",
+      "apps/web-corpsite/src/**",
+      "apps/web-corpsite/examples/**",
+      "packages/deft/src/**",
+    ],
     rules: {
       "unicorn/filename-case": ["error", { cases: { camelCase: true, pascalCase: true } }],
       "local/split-tailwind-classes": "error",
@@ -95,9 +100,21 @@ export const overrides = [
     },
   },
   {
-    files: ["apps/web/src/routes/**"],
+    files: ["apps/web/src/routes/**", "apps/web-corpsite/src/routes/**"],
     rules: {
       "unicorn/filename-case": "off",
+    },
+  },
+  {
+    files: ["apps/web-corpsite/src/routes/**"],
+    rules: {
+      "eslint/no-underscore-dangle": ["error", { allow: ["_splat"] }],
+    },
+  },
+  {
+    files: ["apps/web-corpsite/src/components/example/ExampleFrame.tsx"],
+    rules: {
+      "react/iframe-missing-sandbox": "off",
     },
   },
   {
@@ -226,12 +243,6 @@ export const overrides = [
     ],
     rules: {
       "node/no-process-env": "off",
-    },
-  },
-  {
-    files: ["apps/docs/blume.config.ts"],
-    rules: {
-      "typescript/no-unsafe-type-assertion": "off",
     },
   },
   {

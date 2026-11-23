@@ -1,0 +1,63 @@
+---
+title: Errors
+description: Find, filter and triage the errors your projects report.
+icon: bug
+---
+
+The **Errors** screen lists the errors of your organization. Each row is one error: a group of events that OpenPerf treats as the same problem.
+
+<Screenshot
+  name="errors"
+  alt="Errors screen with the event counters, the filter bar, the list and the filters on the right"
+/>
+
+## Counters
+
+The three cards count events in the selected time range and follow the filters you set.
+
+| Card             | What it counts                               |
+| ---------------- | -------------------------------------------- |
+| **Error events** | Events of all listed errors                  |
+| **Regressed**    | Events of errors in the **Regressed** status |
+| **Unhandled**    | Events of unhandled errors                   |
+
+## Time range and filters
+
+The time range in the top right goes from **Last 15 minutes** to **Last 90 days**. The default is **Last 7 days**. Only errors with events in the range are listed.
+
+The right panel filters by **Project**, **Environment**, **Release**, **Status**, **Level** and **Handled**. Click a value to show only it, or use the checkboxes to combine several. **Select all** resets one list. **Clear filters** resets everything, the time range included.
+
+The bar above the list holds the same filters as text. It opens with `status:unresolved,regressed`, so resolved, archived and ignored errors stay hidden until you ask for them. Add `message:` to search by error type, message or the top app frame:
+
+```text
+status:unresolved,regressed level:fatal message:"card declined"
+```
+
+See [Filtering](/docs/how-it-works#filtering) for the search bar syntax. Sort the list by **Events**, **Users** or **Last seen** (default: **Events**), and click any row to open [Error details](/docs/explore/error-details).
+
+## Statuses
+
+| Status         | Meaning                                                                 |
+| -------------- | ----------------------------------------------------------------------- |
+| **Unresolved** | Every new error starts here. Events are recorded as usual.              |
+| **Regressed**  | A resolved error got a new event. OpenPerf sets this status itself.     |
+| **Resolved**   | You marked the error as fixed. A new event reopens it as **Regressed**. |
+| **Archived**   | Hidden from the default list. New events are still recorded.            |
+| **Ignored**    | Hidden from the default list. New events are dropped.                   |
+
+<Callout type="warn" title="Ignored errors lose their new events">
+
+OpenPerf does not store events of an ignored error, so the error will not come back on its own. Use **Archived** to hide an error and keep its events.
+
+</Callout>
+
+## Triage several errors
+
+Select rows with the checkboxes. A bar appears at the bottom with the number of selected errors and the actions:
+
+- **Resolve** when the selection has unresolved or regressed errors. **Reopen** when every selected error is resolved, archived or ignored.
+- **Archive** and **Ignore** in the **More actions** menu. Both ask you to confirm.
+
+Press <kbd>Esc</kbd> or **Clear selection** to drop the selection.
+
+Status changes are written to the [audit log](/docs/administer/security-and-audit-log). To hear about new and regressed errors, set up [Alerts](/docs/respond/alerts).

@@ -1,6 +1,0 @@
-node_modules/
-.blume/
-dist/
-.env.local
-.blume-verify/
-.review-browser/

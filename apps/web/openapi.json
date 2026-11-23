@@ -3,6 +3,7 @@
   "paths": {
     "/api/v1/alert-rules": {
       "get": {
+        "description": "Returns alert rules in the active organization, optionally filtered by project.",
         "operationId": "alertRuleFindAll",
         "parameters": [
           {
@@ -91,9 +92,16 @@
             }
           }
         },
-        "tags": ["AlertRule"]
+        "summary": "List alert rules",
+        "tags": ["Alert rules"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       },
       "post": {
+        "description": "Creates an alert rule for a project or organization.",
         "operationId": "alertRuleCreate",
         "parameters": [],
         "requestBody": {
@@ -178,11 +186,18 @@
             }
           }
         },
-        "tags": ["AlertRule"]
+        "summary": "Create an alert rule",
+        "tags": ["Alert rules"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/alert-rules/{id}": {
       "get": {
+        "description": "Returns one alert rule with its conditions, channels and delivery history.",
         "operationId": "alertRuleFindOne",
         "parameters": [
           {
@@ -266,9 +281,16 @@
             }
           }
         },
-        "tags": ["AlertRule"]
+        "summary": "Get an alert rule",
+        "tags": ["Alert rules"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       },
       "patch": {
+        "description": "Updates an alert rule. Send only the fields to change.",
         "operationId": "alertRuleUpdate",
         "parameters": [
           {
@@ -362,9 +384,16 @@
             }
           }
         },
-        "tags": ["AlertRule"]
+        "summary": "Update an alert rule",
+        "tags": ["Alert rules"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       },
       "delete": {
+        "description": "Deletes an alert rule and stops future notifications for it.",
         "operationId": "alertRuleRemove",
         "parameters": [
           {
@@ -455,11 +484,18 @@
             }
           }
         },
-        "tags": ["AlertRule"]
+        "summary": "Delete an alert rule",
+        "tags": ["Alert rules"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/alert-rules/{id}/subscription": {
       "put": {
+        "description": "Subscribes the signed-in user to email notifications from an alert rule.",
         "operationId": "alertRuleSubscribe",
         "parameters": [
           {
@@ -543,9 +579,16 @@
             }
           }
         },
-        "tags": ["AlertRule"]
+        "summary": "Subscribe to an alert rule",
+        "tags": ["Alert rules"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       },
       "delete": {
+        "description": "Unsubscribes the signed-in user from email notifications of an alert rule.",
         "operationId": "alertRuleUnsubscribe",
         "parameters": [
           {
@@ -629,11 +672,18 @@
             }
           }
         },
-        "tags": ["AlertRule"]
+        "summary": "Unsubscribe from an alert rule",
+        "tags": ["Alert rules"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/alert-rules/{id}/test": {
       "post": {
+        "description": "Queues a test notification through the alert rule's configured channels.",
         "operationId": "alertRuleSendTest",
         "parameters": [
           {
@@ -717,11 +767,18 @@
             }
           }
         },
-        "tags": ["AlertRule"]
+        "summary": "Send a test alert",
+        "tags": ["Alert rules"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/api-tokens": {
       "get": {
+        "description": "Returns the organization's API tokens without their secret values.",
         "operationId": "apiTokenFindAll",
         "parameters": [],
         "responses": {
@@ -799,9 +856,16 @@
             }
           }
         },
-        "tags": ["ApiToken"]
+        "summary": "List API tokens",
+        "tags": ["API tokens"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       },
       "post": {
+        "description": "Creates an organization API token and returns its secret value once.",
         "operationId": "apiTokenCreate",
         "parameters": [],
         "requestBody": {
@@ -886,11 +950,18 @@
             }
           }
         },
-        "tags": ["ApiToken"]
+        "summary": "Create an API token",
+        "tags": ["API tokens"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/api-tokens/{id}": {
       "delete": {
+        "description": "Revokes an API token immediately so it can no longer authenticate requests.",
         "operationId": "apiTokenRemove",
         "parameters": [
           {
@@ -981,11 +1052,18 @@
             }
           }
         },
-        "tags": ["ApiToken"]
+        "summary": "Revoke an API token",
+        "tags": ["API tokens"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/audit-log/events": {
       "get": {
+        "description": "Returns a cursor-paginated list of audit log events for the organization. Requires owner access.",
         "operationId": "auditLogFindEvents",
         "parameters": [
           {
@@ -1143,11 +1221,18 @@
             }
           }
         },
-        "tags": ["AuditLog"]
+        "summary": "List audit events",
+        "tags": ["Audit log"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/audit-log/events/{id}": {
       "get": {
+        "description": "Returns one audit log event by ID. Requires owner access.",
         "operationId": "auditLogFindEvent",
         "parameters": [
           {
@@ -1231,11 +1316,18 @@
             }
           }
         },
-        "tags": ["AuditLog"]
+        "summary": "Get an audit event",
+        "tags": ["Audit log"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/code-mappings": {
       "get": {
+        "description": "Returns stack-trace-to-repository code mappings for the selected projects.",
         "operationId": "codeMappingFindAll",
         "parameters": [
           {
@@ -1325,9 +1417,16 @@
             }
           }
         },
-        "tags": ["CodeMapping"]
+        "summary": "List code mappings",
+        "tags": ["Code mappings"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       },
       "post": {
+        "description": "Maps a project's stack-trace path prefix to a source-control repository and directory.",
         "operationId": "codeMappingCreate",
         "parameters": [],
         "requestBody": {
@@ -1412,11 +1511,18 @@
             }
           }
         },
-        "tags": ["CodeMapping"]
+        "summary": "Create a code mapping",
+        "tags": ["Code mappings"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/code-mappings/{id}": {
       "patch": {
+        "description": "Updates an existing code mapping. Send only the fields to change.",
         "operationId": "codeMappingUpdate",
         "parameters": [
           {
@@ -1510,9 +1616,16 @@
             }
           }
         },
-        "tags": ["CodeMapping"]
+        "summary": "Update a code mapping",
+        "tags": ["Code mappings"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       },
       "delete": {
+        "description": "Deletes a code mapping.",
         "operationId": "codeMappingRemove",
         "parameters": [
           {
@@ -1603,11 +1716,18 @@
             }
           }
         },
-        "tags": ["CodeMapping"]
+        "summary": "Delete a code mapping",
+        "tags": ["Code mappings"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/environments": {
       "get": {
+        "description": "Returns the environments seen in telemetry for the selected projects and time range, along with the hidden list.",
         "operationId": "environmentList",
         "parameters": [
           {
@@ -1712,11 +1832,18 @@
             }
           }
         },
-        "tags": ["Environment"]
+        "summary": "List environments",
+        "tags": ["Environments"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/environments/hidden": {
       "put": {
+        "description": "Replaces the list of environments that are hidden from the Environment filter of the dashboard. Needs a token that can write.",
         "operationId": "environmentSetHidden",
         "parameters": [],
         "requestBody": {
@@ -1811,11 +1938,21 @@
             }
           }
         },
-        "tags": ["Environment"]
+        "summary": "Set hidden environments",
+        "tags": ["Environments"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/errors": {
       "get": {
+        "description": "Returns a paginated list of error groups matching the active filters and time range.",
         "operationId": "errorFindAll",
         "parameters": [
           {
@@ -2058,11 +2195,18 @@
             }
           }
         },
-        "tags": ["Error"]
+        "summary": "List errors",
+        "tags": ["Errors"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/errors/{id}": {
       "get": {
+        "description": "Returns one error group with its summary facts and linked external issue.",
         "operationId": "errorFindOne",
         "parameters": [
           {
@@ -2146,11 +2290,18 @@
             }
           }
         },
-        "tags": ["Error"]
+        "summary": "Get an error",
+        "tags": ["Errors"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/errors/{id}/issue": {
       "post": {
+        "description": "Creates an issue in a connected tracker integration and links it to the error group.",
         "operationId": "errorCreateIssue",
         "parameters": [
           {
@@ -2244,9 +2395,16 @@
             }
           }
         },
-        "tags": ["Error"]
+        "summary": "Create a linked issue",
+        "tags": ["Errors"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       },
       "delete": {
+        "description": "Removes the external issue link from an error group without deleting the remote issue.",
         "operationId": "errorRemoveIssue",
         "parameters": [
           {
@@ -2337,11 +2495,18 @@
             }
           }
         },
-        "tags": ["Error"]
+        "summary": "Unlink an issue",
+        "tags": ["Errors"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/errors/{id}/occurrence": {
       "get": {
+        "description": "Returns a single error event occurrence for a group with navigation cursors to adjacent events.",
         "operationId": "errorFindOccurrence",
         "parameters": [
           {
@@ -2470,11 +2635,18 @@
             }
           }
         },
-        "tags": ["Error"]
+        "summary": "Get an error occurrence",
+        "tags": ["Errors"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/errors/{id}/releases": {
       "get": {
+        "description": "Returns the releases in which an error group was seen.",
         "operationId": "errorReleaseFindReleases",
         "parameters": [
           {
@@ -2558,11 +2730,18 @@
             }
           }
         },
-        "tags": ["ErrorRelease"]
+        "summary": "List error releases",
+        "tags": ["Errors"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/errors/{id}/series": {
       "get": {
+        "description": "Returns bucketed event counts over time for one error group.",
         "operationId": "errorSeries",
         "parameters": [
           {
@@ -2675,11 +2854,18 @@
             }
           }
         },
-        "tags": ["Error"]
+        "summary": "Get error time series",
+        "tags": ["Errors"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/errors/{id}/stats": {
       "get": {
+        "description": "Returns event count, affected users and tag breakdowns for an error group within a time window.",
         "operationId": "errorStats",
         "parameters": [
           {
@@ -2781,11 +2967,18 @@
             }
           }
         },
-        "tags": ["Error"]
+        "summary": "Get error stats",
+        "tags": ["Errors"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/errors/{id}/suspect-commit": {
       "get": {
+        "description": "Returns the commit most likely to have introduced an error group based on release commits and code mappings.",
         "operationId": "errorCommitFindSuspectCommit",
         "parameters": [
           {
@@ -2869,11 +3062,18 @@
             }
           }
         },
-        "tags": ["ErrorCommit"]
+        "summary": "Get suspect commit",
+        "tags": ["Errors"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/errors/series": {
       "get": {
+        "description": "Returns error event counts over time in buckets for the selected projects and filters.",
         "operationId": "errorFindSeries",
         "parameters": [
           {
@@ -3064,11 +3264,18 @@
             }
           }
         },
-        "tags": ["Error"]
+        "summary": "Get error event series",
+        "tags": ["Errors"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/errors/status": {
       "patch": {
+        "description": "Updates the triage status (unresolved, resolved, ignored) for one or more error groups.",
         "operationId": "errorUpdateStatus",
         "parameters": [],
         "requestBody": {
@@ -3156,11 +3363,18 @@
             }
           }
         },
-        "tags": ["Error"]
+        "summary": "Update error status",
+        "tags": ["Errors"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/integrations": {
       "get": {
+        "description": "Returns all integrations connected to the active organization.",
         "operationId": "integrationFindAll",
         "parameters": [],
         "responses": {
@@ -3238,11 +3452,18 @@
             }
           }
         },
-        "tags": ["Integration"]
+        "summary": "List integrations",
+        "tags": ["Integrations"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/integrations/{id}": {
       "delete": {
+        "description": "Removes a connected integration from the organization.",
         "operationId": "integrationRemove",
         "parameters": [
           {
@@ -3333,11 +3554,18 @@
             }
           }
         },
-        "tags": ["Integration"]
+        "summary": "Disconnect an integration",
+        "tags": ["Integrations"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/integrations/{id}/repositories": {
       "get": {
+        "description": "Returns the repositories synced from a connected source-control integration.",
         "operationId": "integrationRepositories",
         "parameters": [
           {
@@ -3424,11 +3652,18 @@
             }
           }
         },
-        "tags": ["Integration"]
+        "summary": "List integration repositories",
+        "tags": ["Integrations"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/integrations/{id}/repositories/sync": {
       "post": {
+        "description": "Fetches the latest repository list from a connected source-control integration.",
         "operationId": "integrationSyncRepositories",
         "parameters": [
           {
@@ -3515,11 +3750,18 @@
             }
           }
         },
-        "tags": ["Integration"]
+        "summary": "Sync integration repositories",
+        "tags": ["Integrations"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/integrations/{id}/settings": {
       "patch": {
+        "description": "Updates the default settings for a connected integration, such as the default issue team.",
         "operationId": "integrationUpdateSettings",
         "parameters": [
           {
@@ -3613,11 +3855,18 @@
             }
           }
         },
-        "tags": ["Integration"]
+        "summary": "Update integration settings",
+        "tags": ["Integrations"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/integrations/{id}/teams": {
       "get": {
+        "description": "Returns the remote teams available in a connected issue-tracker integration.",
         "operationId": "integrationTeams",
         "parameters": [
           {
@@ -3704,11 +3953,18 @@
             }
           }
         },
-        "tags": ["Integration"]
+        "summary": "List integration teams",
+        "tags": ["Integrations"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/integrations/{id}/test": {
       "post": {
+        "description": "Verifies credentials and connectivity for a connected integration.",
         "operationId": "integrationSendTest",
         "parameters": [
           {
@@ -3792,11 +4048,18 @@
             }
           }
         },
-        "tags": ["Integration"]
+        "summary": "Test an integration",
+        "tags": ["Integrations"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/integrations/{provider}/connect": {
       "post": {
+        "description": "Starts the OAuth or app installation flow for a provider and returns the redirect URL.",
         "operationId": "integrationConnect",
         "parameters": [
           {
@@ -3880,11 +4143,18 @@
             }
           }
         },
-        "tags": ["Integration"]
+        "summary": "Start integration connection",
+        "tags": ["Integrations"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/integrations/providers": {
       "get": {
+        "description": "Returns the integration providers available on this instance and whether each is configured.",
         "operationId": "integrationProviders",
         "parameters": [],
         "responses": {
@@ -3962,11 +4232,18 @@
             }
           }
         },
-        "tags": ["Integration"]
+        "summary": "List integration providers",
+        "tags": ["Integrations"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/logs": {
       "get": {
+        "description": "Returns a cursor-paginated list of log events matching the selected projects, filters and time range.",
         "operationId": "logFindAll",
         "parameters": [
           {
@@ -4155,11 +4432,18 @@
             }
           }
         },
-        "tags": ["Log"]
+        "summary": "List logs",
+        "tags": ["Logs"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/logs/series": {
       "get": {
+        "description": "Returns bucketed log volume over time by severity level.",
         "operationId": "logSeries",
         "parameters": [
           {
@@ -4326,11 +4610,18 @@
             }
           }
         },
-        "tags": ["Log"]
+        "summary": "Get log time series",
+        "tags": ["Logs"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/mcp-settings": {
       "get": {
+        "description": "Returns the Model Context Protocol (MCP) access settings for the active organization.",
         "operationId": "mcpSettingsFind",
         "parameters": [],
         "responses": {
@@ -4405,9 +4696,16 @@
             }
           }
         },
-        "tags": ["McpSettings"]
+        "summary": "Get MCP settings",
+        "tags": ["MCP settings"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       },
       "patch": {
+        "description": "Updates the MCP access settings for the active organization.",
         "operationId": "mcpSettingsUpdate",
         "parameters": [],
         "requestBody": {
@@ -4492,11 +4790,18 @@
             }
           }
         },
-        "tags": ["McpSettings"]
+        "summary": "Update MCP settings",
+        "tags": ["MCP settings"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/mcp-settings/organizations": {
       "get": {
+        "description": "Returns MCP settings across all organizations the signed-in user belongs to.",
         "operationId": "mcpSettingsFindOrganizations",
         "parameters": [],
         "responses": {
@@ -4574,11 +4879,18 @@
             }
           }
         },
-        "tags": ["McpSettings"]
+        "summary": "List MCP organizations",
+        "tags": ["MCP settings"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/organizations/logo": {
       "put": {
+        "description": "Uploads and replaces the active organization's logo image as `multipart/form-data`.",
         "operationId": "organizationUploadLogo",
         "parameters": [],
         "requestBody": {
@@ -4670,9 +4982,16 @@
             }
           }
         },
-        "tags": ["Organization"]
+        "summary": "Upload organization logo",
+        "tags": ["Organizations"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       },
       "delete": {
+        "description": "Deletes the active organization's custom logo image.",
         "operationId": "organizationRemoveLogo",
         "parameters": [],
         "responses": {
@@ -4747,11 +5066,18 @@
             }
           }
         },
-        "tags": ["Organization"]
+        "summary": "Remove organization logo",
+        "tags": ["Organizations"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/performance/backend/overview": {
       "get": {
+        "description": "Returns throughput, latency percentiles, error rate and Apdex trends for backend projects.",
         "operationId": "performanceBackendOverview",
         "parameters": [
           {
@@ -4878,11 +5204,18 @@
             }
           }
         },
-        "tags": ["Performance"]
+        "summary": "Get backend performance overview",
+        "tags": ["Performance"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/performance/domain": {
       "get": {
+        "description": "Returns latency trends, endpoints and error rates for one external HTTP domain.",
         "operationId": "performanceDomain",
         "parameters": [
           {
@@ -5019,11 +5352,18 @@
             }
           }
         },
-        "tags": ["Performance"]
+        "summary": "Get outbound HTTP domain details",
+        "tags": ["Performance"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/performance/domains": {
       "get": {
+        "description": "Returns a paginated list of external HTTP domains called by your services.",
         "operationId": "performanceDomains",
         "parameters": [
           {
@@ -5243,11 +5583,18 @@
             }
           }
         },
-        "tags": ["Performance"]
+        "summary": "List outbound HTTP domains",
+        "tags": ["Performance"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/performance/frontend/overview": {
       "get": {
+        "description": "Returns Web Vitals and page-load performance metrics for frontend projects.",
         "operationId": "performanceFrontendOverview",
         "parameters": [
           {
@@ -5374,11 +5721,18 @@
             }
           }
         },
-        "tags": ["Performance"]
+        "summary": "Get frontend performance overview",
+        "tags": ["Performance"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/performance/queries": {
       "get": {
+        "description": "Returns a paginated list of normalized database queries ranked by duration or call volume.",
         "operationId": "performanceQueries",
         "parameters": [
           {
@@ -5598,11 +5952,18 @@
             }
           }
         },
-        "tags": ["Performance"]
+        "summary": "List database queries",
+        "tags": ["Performance"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/performance/query": {
       "get": {
+        "description": "Returns latency trends, calling transactions and sample executions for one database query.",
         "operationId": "performanceQuery",
         "parameters": [
           {
@@ -5749,11 +6110,18 @@
             }
           }
         },
-        "tags": ["Performance"]
+        "summary": "Get database query details",
+        "tags": ["Performance"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/performance/transaction": {
       "get": {
+        "description": "Returns latency distributions, time series, span breakdowns and sample traces for one transaction.",
         "operationId": "performanceTransaction",
         "parameters": [
           {
@@ -5913,11 +6281,18 @@
             }
           }
         },
-        "tags": ["Performance"]
+        "summary": "Get transaction details",
+        "tags": ["Performance"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/performance/transactions": {
       "get": {
+        "description": "Returns a paginated list of transaction groups with throughput, latency and failure metrics.",
         "operationId": "performanceTransactions",
         "parameters": [
           {
@@ -6129,11 +6504,18 @@
             }
           }
         },
-        "tags": ["Performance"]
+        "summary": "List transactions",
+        "tags": ["Performance"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/projects": {
       "get": {
+        "description": "Returns every project of the organization the token belongs to.",
         "operationId": "projectFindAll",
         "parameters": [],
         "responses": {
@@ -6211,9 +6593,19 @@
             }
           }
         },
-        "tags": ["Project"]
+        "summary": "List projects",
+        "tags": ["Projects"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       },
       "post": {
+        "description": "Creates a project and returns it with its DSN. The type can't be changed later. Needs a token that can write.",
         "operationId": "projectCreate",
         "parameters": [],
         "requestBody": {
@@ -6298,11 +6690,21 @@
             }
           }
         },
-        "tags": ["Project"]
+        "summary": "Create a project",
+        "tags": ["Projects"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/projects/{id}": {
       "patch": {
+        "description": "Changes the name, framework, color, allowed origins or inbound filters of a project. Send only the fields to change. Needs a token that can write.",
         "operationId": "projectUpdate",
         "parameters": [
           {
@@ -6396,9 +6798,19 @@
             }
           }
         },
-        "tags": ["Project"]
+        "summary": "Update a project",
+        "tags": ["Projects"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       },
       "delete": {
+        "description": "Deletes a project. Its DSN stops accepting telemetry right away. Needs a token that can write.",
         "operationId": "projectRemove",
         "parameters": [
           {
@@ -6489,11 +6901,21 @@
             }
           }
         },
-        "tags": ["Project"]
+        "summary": "Delete a project",
+        "tags": ["Projects"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/projects/{projectId}/releases/{version}/source-maps": {
       "post": {
+        "description": "Uploads source map files for one release of a project as `multipart/form-data`. `urlPrefix` says where the built files are served from. The `openperf sourcemaps upload` command calls this endpoint. Needs a token that can write.",
         "operationId": "sourceMapUpload",
         "parameters": [
           {
@@ -6621,11 +7043,21 @@
             }
           }
         },
-        "tags": ["SourceMap"]
+        "summary": "Upload source maps",
+        "tags": ["Source maps"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/projects/demo": {
       "post": {
+        "description": "Creates one sample project per demo service, pre-populated with synthetic errors, traces and logs.",
         "operationId": "projectCreateDemo",
         "parameters": [],
         "responses": {
@@ -6703,11 +7135,18 @@
             }
           }
         },
-        "tags": ["Project"]
+        "summary": "Create demo projects",
+        "tags": ["Projects"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/releases": {
       "get": {
+        "description": "Returns a page of releases, newest first, with the health of each. Narrow the list by project, version, environment and time range.",
         "operationId": "releaseFindAll",
         "parameters": [
           {
@@ -6869,11 +7308,21 @@
             }
           }
         },
-        "tags": ["Release"]
+        "summary": "List releases",
+        "tags": ["Releases"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/releases/{id}": {
       "get": {
+        "description": "Returns one release with its projects.",
         "operationId": "releaseFindOne",
         "parameters": [
           {
@@ -6959,9 +7408,19 @@
             }
           }
         },
-        "tags": ["Release"]
+        "summary": "Get a release",
+        "tags": ["Releases"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       },
       "delete": {
+        "description": "Deletes a release. Needs a token that can write.",
         "operationId": "releaseRemove",
         "parameters": [
           {
@@ -7054,11 +7513,21 @@
             }
           }
         },
-        "tags": ["Release"]
+        "summary": "Delete a release",
+        "tags": ["Releases"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/releases/{id}/commits": {
       "get": {
+        "description": "Returns the commits included in a release for a project.",
         "operationId": "releaseCommitFindCommits",
         "parameters": [
           {
@@ -7152,11 +7621,18 @@
             }
           }
         },
-        "tags": ["ReleaseCommit"]
+        "summary": "List release commits",
+        "tags": ["Releases"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/releases/{id}/deploys": {
       "get": {
+        "description": "Returns the deploys recorded for a release.",
         "operationId": "releaseFindDeploys",
         "parameters": [
           {
@@ -7245,9 +7721,19 @@
             }
           }
         },
-        "tags": ["Release"]
+        "summary": "List deploys",
+        "tags": ["Releases"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       },
       "post": {
+        "description": "Records that a release went out to an environment, for all of its projects or for the ones in `projectIds`. Needs a token that can write.",
         "operationId": "releaseCreateDeploys",
         "parameters": [
           {
@@ -7346,11 +7832,21 @@
             }
           }
         },
-        "tags": ["Release"]
+        "summary": "Record a deploy",
+        "tags": ["Releases"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/releases/{id}/health": {
       "get": {
+        "description": "Returns the status of a release and how each of its projects compares with the previous release.",
         "operationId": "releaseFindHealth",
         "parameters": [
           {
@@ -7445,12 +7941,21 @@
             }
           }
         },
-        "summary": "",
-        "tags": ["Release"]
+        "summary": "Get release health",
+        "tags": ["Release health"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/releases/{id}/issues": {
       "get": {
+        "description": "Returns a page of the errors that first appeared in a release.",
         "operationId": "releaseFindIssues",
         "parameters": [
           {
@@ -7582,12 +8087,21 @@
             }
           }
         },
-        "summary": "",
-        "tags": ["Release"]
+        "summary": "List new errors",
+        "tags": ["Release health"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/releases/{id}/series": {
       "get": {
+        "description": "Returns errors and failed transactions of a release over time, in buckets.",
         "operationId": "releaseSeries",
         "parameters": [
           {
@@ -7711,12 +8225,21 @@
             }
           }
         },
-        "summary": "",
-        "tags": ["Release"]
+        "summary": "Get release time series",
+        "tags": ["Release health"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/releases/by-version/{version}/projects/{projectId}": {
       "put": {
+        "description": "Creates the release named by `version` if it doesn't exist yet and adds the project to it. `ref` is the commit the release was built from. The `openperf releases create` command calls this endpoint. Needs a token that can write.",
         "operationId": "releaseUpsertProject",
         "parameters": [
           {
@@ -7833,11 +8356,21 @@
             }
           }
         },
-        "tags": ["Release"]
+        "summary": "Create a release",
+        "tags": ["Releases"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/releases/lookup": {
       "get": {
+        "description": "Returns the release that a version string names in one project.",
         "operationId": "releaseLookup",
         "parameters": [
           {
@@ -7934,11 +8467,21 @@
             }
           }
         },
-        "tags": ["Release"]
+        "summary": "Find a release by version",
+        "tags": ["Releases"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/releases/versions": {
       "get": {
+        "description": "Returns the version strings of the releases of the given projects.",
         "operationId": "releaseFindVersions",
         "parameters": [
           {
@@ -8028,11 +8571,21 @@
             }
           }
         },
-        "tags": ["Release"]
+        "summary": "List release versions",
+        "tags": ["Releases"],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/replays": {
       "get": {
+        "description": "Returns a cursor-paginated list of recorded sessions matching the selected projects, filters and time range.",
         "operationId": "replayFindAll",
         "parameters": [
           {
@@ -8202,11 +8755,18 @@
             }
           }
         },
-        "tags": ["Replay"]
+        "summary": "List replays",
+        "tags": ["Replays"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/replays/{sessionId}": {
       "get": {
+        "description": "Returns one recorded session with its user, device, segments and the errors and logs linked to it.",
         "operationId": "replayFindOne",
         "parameters": [
           {
@@ -8291,11 +8851,18 @@
             }
           }
         },
-        "tags": ["Replay"]
+        "summary": "Get a replay",
+        "tags": ["Replays"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/traces": {
       "get": {
+        "description": "Returns a cursor-paginated list of traces matching the selected projects, filters and time range.",
         "operationId": "traceFindAll",
         "parameters": [
           {
@@ -8474,11 +9041,18 @@
             }
           }
         },
-        "tags": ["Trace"]
+        "summary": "List traces",
+        "tags": ["Traces"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/traces/{traceId}": {
       "get": {
+        "description": "Returns a trace with its spans, correlated logs and correlated errors.",
         "operationId": "traceFindOne",
         "parameters": [
           {
@@ -8563,11 +9137,18 @@
             }
           }
         },
-        "tags": ["Trace"]
+        "summary": "Get a trace",
+        "tags": ["Traces"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/traces/series": {
       "get": {
+        "description": "Returns bucketed trace volume and latency percentiles over time.",
         "operationId": "traceSeries",
         "parameters": [
           {
@@ -8724,11 +9305,18 @@
             }
           }
         },
-        "tags": ["Trace"]
+        "summary": "Get trace time series",
+        "tags": ["Traces"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/users/me/avatar": {
       "put": {
+        "description": "Uploads and replaces the signed-in user's avatar image as `multipart/form-data`.",
         "operationId": "userUploadAvatar",
         "parameters": [],
         "requestBody": {
@@ -8820,9 +9408,16 @@
             }
           }
         },
-        "tags": ["User"]
+        "summary": "Upload user avatar",
+        "tags": ["Users"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       },
       "delete": {
+        "description": "Deletes the signed-in user's custom avatar image.",
         "operationId": "userRemoveAvatar",
         "parameters": [],
         "responses": {
@@ -8897,11 +9492,18 @@
             }
           }
         },
-        "tags": ["User"]
+        "summary": "Remove user avatar",
+        "tags": ["Users"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/webhooks": {
       "get": {
+        "description": "Returns all outbound webhooks configured for the organization. Requires owner access.",
         "operationId": "webhookFindAll",
         "parameters": [],
         "responses": {
@@ -8979,9 +9581,16 @@
             }
           }
         },
-        "tags": ["Webhook"]
+        "summary": "List webhooks",
+        "tags": ["Webhooks"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       },
       "post": {
+        "description": "Creates an outbound webhook endpoint for organization events. Requires owner access.",
         "operationId": "webhookCreate",
         "parameters": [],
         "requestBody": {
@@ -9066,11 +9675,18 @@
             }
           }
         },
-        "tags": ["Webhook"]
+        "summary": "Create a webhook",
+        "tags": ["Webhooks"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/webhooks/{id}": {
       "get": {
+        "description": "Returns one outbound webhook with its signing configuration and recent delivery status.",
         "operationId": "webhookFindOne",
         "parameters": [
           {
@@ -9154,9 +9770,16 @@
             }
           }
         },
-        "tags": ["Webhook"]
+        "summary": "Get a webhook",
+        "tags": ["Webhooks"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       },
       "patch": {
+        "description": "Updates an outbound webhook. Send only the fields to change.",
         "operationId": "webhookUpdate",
         "parameters": [
           {
@@ -9250,9 +9873,16 @@
             }
           }
         },
-        "tags": ["Webhook"]
+        "summary": "Update a webhook",
+        "tags": ["Webhooks"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       },
       "delete": {
+        "description": "Deletes an outbound webhook and stops future deliveries to it.",
         "operationId": "webhookRemove",
         "parameters": [
           {
@@ -9343,11 +9973,18 @@
             }
           }
         },
-        "tags": ["Webhook"]
+        "summary": "Delete a webhook",
+        "tags": ["Webhooks"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/webhooks/{id}/deliveries": {
       "get": {
+        "description": "Returns a cursor-paginated history of delivery attempts for a webhook.",
         "operationId": "webhookFindDeliveries",
         "parameters": [
           {
@@ -9465,11 +10102,18 @@
             }
           }
         },
-        "tags": ["Webhook"]
+        "summary": "List webhook deliveries",
+        "tags": ["Webhooks"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/api/v1/webhooks/{id}/test": {
       "post": {
+        "description": "Queues a test event delivery to the webhook URL.",
         "operationId": "webhookSendTest",
         "parameters": [
           {
@@ -9553,11 +10197,18 @@
             }
           }
         },
-        "tags": ["Webhook"]
+        "summary": "Send a test webhook",
+        "tags": ["Webhooks"],
+        "security": [
+          {
+            "cookie": []
+          }
+        ]
       }
     },
     "/health/live": {
       "get": {
+        "description": "Returns `200` when the API process is running.",
         "operationId": "healthLive",
         "parameters": [],
         "responses": {
@@ -9572,11 +10223,14 @@
             }
           }
         },
-        "tags": ["Health"]
+        "summary": "Check liveness",
+        "tags": ["Health"],
+        "security": []
       }
     },
     "/health/ready": {
       "get": {
+        "description": "Checks Postgres and ClickHouse connectivity. Returns `200` when ready or `503` while starting.",
         "operationId": "healthReady",
         "parameters": [],
         "responses": {
@@ -9601,7 +10255,9 @@
             }
           }
         },
-        "tags": ["Health"]
+        "summary": "Check readiness",
+        "tags": ["Health"],
+        "security": []
       }
     },
     "/api/auth/sign-in/social": {
@@ -24902,7 +25558,8 @@
       "cookie": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "better-auth.session_token"
+        "name": "better-auth.session_token",
+        "description": "Dashboard session cookie"
       },
       "bearer": {
         "scheme": "bearer",

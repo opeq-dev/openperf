@@ -61,8 +61,6 @@ jobs:
         run: bun run knip
       - name: Find duplicated code
         run: bun run jscpd
-      - name: Validate docs links
-        run: bun run --cwd apps/docs validate
 
   tests:
     name: tests (${{ matrix.shard }}/2)

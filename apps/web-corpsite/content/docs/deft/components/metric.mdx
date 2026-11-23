@@ -1,0 +1,109 @@
+---
+title: Metric
+description: Headline-number card with unit, delta, status and comparison slots, usable as a tab that opens a chart.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/tabs
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/metric
+---
+
+<Example path="metric/cards" />
+
+```tsx
+import { Metric } from "@openperf/deft";
+
+<Metric.Card delta="▲ 12%" label="Response time" tone="warning" unit="ms" value={128} />;
+```
+
+## When to use
+
+| Need                                                        | Component                            |
+| ----------------------------------------------------------- | ------------------------------------ |
+| Key number in a card, with a comparison, sparkline or chart | **Metric**                           |
+| Small label and value in the flow of a page                 | [Stat](/docs/deft/components/stat)   |
+| Proportion bar on its own                                   | [Meter](/docs/deft/components/meter) |
+| Ordinary tabs                                               | [Tabs](/docs/deft/components/tabs)   |
+
+## Anatomy
+
+```tsx
+<Metric.Card />                    {/* standalone card */}
+
+<Metric.Root>                      {/* Tabs.Root */}
+  <Metric.List>                    {/* grid of tabs */}
+    <Metric.Tab name="latency" />  {/* a Metric.Card that works as a tab */}
+  </Metric.List>
+  <Metric.Panel value="latency" /> {/* Tabs.Panel */}
+</Metric.Root>
+```
+
+`name` on `Metric.Tab` must equal the `value` of its `Metric.Panel`. `Metric.List` is a single-column grid: set the number of columns through `className` and name it with `aria-label`.
+
+## Chart cards
+
+<Example path="metric/chartCards" />
+
+`backdrop` sits behind the card content and fades out toward the left, so a cover-size [Sparkline](/docs/deft/components/sparkline) does not fight with the value. It is hidden from assistive technology: do not put information there that is not also in the value or the delta.
+
+A card without `value` is a titled frame: put a [Chart](/docs/deft/components/chart) in the children and its legend in `actions`.
+
+## Tabs
+
+<Example path="metric/tabs" />
+
+`Metric.Tab` takes every `Metric.Card` prop. `Metric.Root` and `Metric.Panel` are the [Tabs](/docs/deft/components/tabs) parts and take their props, such as `defaultValue`, `value` and `onValueChange`.
+
+## API
+
+### Metric.Card
+
+`value`, `unit` and `delta` render as given: format the number and the change yourself. `unit`, `delta` and `aside` render only with `value`.
+
+<TypeTable
+  type={{
+    label: {
+      type: "ReactNode",
+      required: true,
+      description: "Title of the card.",
+    },
+    value: {
+      type: "ReactNode",
+      description: "The headline number. Without it the card shows the header and children only.",
+    },
+    unit: { type: "ReactNode" },
+    delta: { type: "ReactNode", description: "Change shown under the value, colored by tone." },
+    tone: {
+      type: '"danger" | "neutral" | "success" | "warning"',
+      default: '"neutral"',
+      description: "Color of delta.",
+    },
+    aside: { type: "ReactNode", description: "Content next to the value, such as Meter.Compare." },
+    status: { type: "ReactNode", description: "Right edge of the header, such as a Dot." },
+    actions: {
+      type: "ReactNode",
+      description: "Right of the header, before status, such as a chart legend.",
+    },
+    backdrop: {
+      type: "ReactNode",
+      description: "Decoration behind the content, such as a cover-size Sparkline.",
+    },
+    size: {
+      type: '"lg" | "md"',
+      default: '"md"',
+      description: "Use lg for a tall card that holds a chart.",
+    },
+  }}
+/>
+
+### Metric.Tab
+
+<TypeTable
+  type={{
+    name: {
+      type: "Tabs.Tab.Value",
+      required: true,
+      description: "Identifies the tab. Must equal the value of its Metric.Panel.",
+    },
+  }}
+/>

@@ -10,14 +10,12 @@ import {
   IconTerminal2,
   type TablerIcon,
 } from "@tabler/icons-react";
-import type { RefObject } from "react";
 
 import { formatNumber } from "@/libs/format";
 
 import { formatTimecode, type ReplayMark, type ReplayMarkKind } from "../libs";
 
 interface ReplayEventsMenuProps {
-  container: RefObject<HTMLElement | null>;
   disabled: boolean;
   marks: readonly ReplayMark[];
   onSelect: (offsetMs: number) => void;
@@ -32,12 +30,7 @@ const MARK_ICONS: Record<ReplayMarkKind, TablerIcon> = {
   request: IconArrowsUpDown,
 };
 
-export const ReplayEventsMenu = ({
-  container,
-  disabled,
-  marks,
-  onSelect,
-}: ReplayEventsMenuProps) => {
+export const ReplayEventsMenu = ({ disabled, marks, onSelect }: ReplayEventsMenuProps) => {
   const { i18n } = useLingui();
 
   return (
@@ -51,7 +44,7 @@ export const ReplayEventsMenu = ({
           {formatNumber(marks.length, i18n)}
         </span>
       </Menu.Trigger>
-      <Menu.Content align="end" className="max-h-96 w-80" container={container} side="top">
+      <Menu.Content align="end" className="max-h-96 w-80" side="top">
         {marks.map((mark) => {
           const Icon = MARK_ICONS[mark.kind];
 

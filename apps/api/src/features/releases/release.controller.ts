@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req } from "@nestjs/common";
-import { ApiConflictResponse } from "@nestjs/swagger";
+import { ApiConflictResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { z } from "zod";
 
 import {
@@ -40,6 +40,7 @@ import {
 } from "./response";
 
 @ApiErrors()
+@ApiTags("Releases")
 @Access("read")
 @AllowApiToken(true)
 @Controller("api/v1/releases")
@@ -52,6 +53,11 @@ export class ReleaseController {
   ) {}
 
   @Get()
+  @ApiOperation({
+    summary: "List releases",
+    description:
+      "Returns a page of releases, newest first, with the health of each. Narrow the list by project, version, environment and time range.",
+  })
   @ApiResult(offsetPage(releaseResponse))
   async findAll(
     @Query({ schema: releasesQueryDto }) query: ReleasesQuery,
@@ -62,6 +68,10 @@ export class ReleaseController {
   }
 
   @Get("versions")
+  @ApiOperation({
+    summary: "List release versions",
+    description: "Returns the version strings of the releases of the given projects.",
+  })
   @ApiResult(z.array(z.string()))
   async findVersions(
     @Query({ schema: projectScopeQueryDto }) query: ProjectScopeQuery,
@@ -74,6 +84,10 @@ export class ReleaseController {
   }
 
   @Get("lookup")
+  @ApiOperation({
+    summary: "Find a release by version",
+    description: "Returns the release that a version string names in one project.",
+  })
   @ApiResult(releaseReferenceResponse)
   async lookup(
     @Query({ schema: releaseLookupQueryDto }) query: ReleaseLookupQuery,
@@ -85,6 +99,11 @@ export class ReleaseController {
 
   @Access("write")
   @Put("by-version/:version/projects/:projectId")
+  @ApiOperation({
+    summary: "Create a release",
+    description:
+      "Creates the release named by `version` if it doesn't exist yet and adds the project to it. `ref` is the commit the release was built from. The `openperf releases create` command calls this endpoint. Needs a token that can write.",
+  })
   @ApiResult(releaseDetailResponse)
   @ApiConflictResponse({
     standardSchema: errorResponse,
@@ -109,6 +128,10 @@ export class ReleaseController {
   }
 
   @Get(":id")
+  @ApiOperation({
+    summary: "Get a release",
+    description: "Returns one release with its projects.",
+  })
   @ApiResult(releaseDetailResponse)
   async findOne(
     @Param("id", { schema: idParamDto }) id: string,
@@ -119,6 +142,10 @@ export class ReleaseController {
 
   @Access("write")
   @Delete(":id")
+  @ApiOperation({
+    summary: "Delete a release",
+    description: "Deletes a release. Needs a token that can write.",
+  })
   @ApiResult(z.object({ id: z.string() }))
   async remove(
     @Param("id", { schema: idParamDto }) id: string,
@@ -128,6 +155,10 @@ export class ReleaseController {
   }
 
   @Get(":id/deploys")
+  @ApiOperation({
+    summary: "List deploys",
+    description: "Returns the deploys recorded for a release.",
+  })
   @ApiResult(z.array(deployResponse))
   async findDeploys(
     @Param("id", { schema: idParamDto }) id: string,
@@ -138,6 +169,11 @@ export class ReleaseController {
 
   @Access("write")
   @Post(":id/deploys")
+  @ApiOperation({
+    summary: "Record a deploy",
+    description:
+      "Records that a release went out to an environment, for all of its projects or for the ones in `projectIds`. Needs a token that can write.",
+  })
   @ApiResult(z.array(deployResponse), 201)
   async createDeploys(
     @Param("id", { schema: idParamDto }) id: string,

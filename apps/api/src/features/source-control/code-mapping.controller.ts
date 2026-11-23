@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req } from "@nestjs/common";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { z } from "zod";
 
 import { Access, Actor, type AuthenticatedRequest, type UserActor } from "../../common/auth";
@@ -15,6 +16,7 @@ import {
 import { codeMappingResponse } from "./response";
 
 @ApiErrors()
+@ApiTags("Code mappings")
 @Access("read")
 @Controller("api/v1/code-mappings")
 export class CodeMappingController {
@@ -24,6 +26,10 @@ export class CodeMappingController {
   ) {}
 
   @Get()
+  @ApiOperation({
+    summary: "List code mappings",
+    description: "Returns stack-trace-to-repository code mappings for the selected projects.",
+  })
   @ApiResult(z.array(codeMappingResponse))
   async findAll(
     @Query({ schema: projectScopeQueryDto }) query: ProjectScopeQuery,
@@ -34,6 +40,11 @@ export class CodeMappingController {
 
   @Access("write")
   @Post()
+  @ApiOperation({
+    summary: "Create a code mapping",
+    description:
+      "Maps a project's stack-trace path prefix to a source-control repository and directory.",
+  })
   @ApiResult(codeMappingResponse, 201)
   async create(
     @Body({ schema: codeMappingCreateDto }) input: CodeMappingCreate,
@@ -46,6 +57,10 @@ export class CodeMappingController {
 
   @Access("write")
   @Patch(":id")
+  @ApiOperation({
+    summary: "Update a code mapping",
+    description: "Updates an existing code mapping. Send only the fields to change.",
+  })
   @ApiResult(codeMappingResponse)
   async update(
     @Param("id") id: string,
@@ -57,6 +72,10 @@ export class CodeMappingController {
 
   @Access("write")
   @Delete(":id")
+  @ApiOperation({
+    summary: "Delete a code mapping",
+    description: "Deletes a code mapping.",
+  })
   @ApiResult(z.object({ id: z.string() }))
   async remove(@Param("id") id: string, @Actor() actor: UserActor) {
     return this.mappings.remove({ ...actor, id });

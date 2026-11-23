@@ -1,0 +1,20 @@
+{
+  "title": "SDK",
+  "root": true,
+  "pages": [
+    "index",
+    "---Platforms---",
+    "browser",
+    "server",
+    "---Guides---",
+    "capture-errors",
+    "custom-spans",
+    "distributed-tracing",
+    "sampling",
+    "releases",
+    "environments",
+    "---Reference---",
+    "api",
+    "cli"
+  ]
+}

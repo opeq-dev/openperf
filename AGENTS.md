@@ -58,12 +58,12 @@ Package manager: `bun`. These rules take precedence over the general ones above.
 
 Read the page before working in its area:
 
-- [Project layout](<apps/docs/docs/development/(conventions)/project-layout.mdx>): where code goes.
-- [Code style](<apps/docs/docs/development/(conventions)/code-style.mdx>): OpenPerf code and test rules.
-- [Frontend](<apps/docs/docs/development/(conventions)/frontend.mdx>): file names and classes in `apps/web` and `packages/deft`.
-- [Logging](<apps/docs/docs/development/(conventions)/logging.mdx>): how services log.
-- [Worktrees](<apps/docs/docs/development/(start)/worktree.mdx>): running several checkouts side by side.
-- Inside an app, the page for its kind: [Nest apps](<apps/docs/docs/development/(apps)/nest-apps.mdx>) for `api`, [Web apps](<apps/docs/docs/development/(apps)/web-apps.mdx>) for `web`, [Bun apps](<apps/docs/docs/development/(apps)/bun-apps.mdx>) for `api-ingest`, `worker-errors` and `worker-jobs`.
+- [Project layout](<apps/web-corpsite/content/docs/development/(conventions)/project-layout.mdx>): where code goes.
+- [Code style](<apps/web-corpsite/content/docs/development/(conventions)/code-style.mdx>): OpenPerf code and test rules.
+- [Frontend](<apps/web-corpsite/content/docs/development/(conventions)/frontend.mdx>): file names and classes in `apps/web`, `apps/web-corpsite` and `packages/deft`.
+- [Logging](<apps/web-corpsite/content/docs/development/(conventions)/logging.mdx>): how services log.
+- [Worktrees](<apps/web-corpsite/content/docs/development/(start)/worktree.mdx>): running several checkouts side by side.
+- Inside an app, the page for its kind: [Nest apps](<apps/web-corpsite/content/docs/development/(apps)/nest-apps.mdx>) for `api`, [Web apps](<apps/web-corpsite/content/docs/development/(apps)/web-apps.mdx>) for `web` and `web-corpsite`, [Bun apps](<apps/web-corpsite/content/docs/development/(apps)/bun-apps.mdx>) for `api-ingest`, `worker-errors` and `worker-jobs`.
 
 ### Always
 

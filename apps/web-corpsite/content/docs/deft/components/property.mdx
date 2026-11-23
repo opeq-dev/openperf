@@ -1,0 +1,85 @@
+---
+title: Property
+description: Icon-and-value fact row for detail sidebars, grouped under a heading.
+links:
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/property
+---
+
+<Example path="property/basic" />
+
+```tsx
+import { Property } from "@openperf/deft";
+import { IconWorld } from "@tabler/icons-react";
+
+<Property.Section heading="Properties">
+  <Property.Root icon={<IconWorld />}>production</Property.Root>
+</Property.Section>;
+```
+
+## When to use
+
+| Need                                                   | Component                                    |
+| ------------------------------------------------------ | -------------------------------------------- |
+| Fact identified by an icon, in a detail sidebar        | **Property**                                 |
+| Key written out, or keys that are not known in advance | [Key value](/docs/deft/components/key-value) |
+| Headline number with a chart                           | [Metric](/docs/deft/components/metric)       |
+
+## Anatomy
+
+```tsx
+<Property.Section heading="Properties">
+  <Property.Root icon={<IconWorld />} /> {/* read-only fact */}
+  <Property.Link icon={<IconTag />} /> {/* fact that navigates or acts */}
+</Property.Section>
+```
+
+A row has no text key, only an icon. When the value alone is not clear, add visually hidden text next to it.
+
+## Fact types
+
+<Example path="property/factTypes" />
+
+All three kinds are `28px` high with the icon in the same place, so they line up in one section.
+
+| Fact              | Use                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| Read-only         | `Property.Root`. A long value is cut with an ellipsis; `meta` adds muted text at the right edge.        |
+| Navigates or acts | `Property.Link`, a ghost [Button](/docs/deft/components/button). Pass a link to `render`, or `onClick`. |
+| Editable in place | [Select](/docs/deft/components/select) whose trigger has `variant="ghost"` and the icon in `media`.     |
+
+## API
+
+### Property.Section
+
+<TypeTable
+  type={{
+    heading: {
+      type: "ReactNode",
+      required: true,
+      description: "Heading shown above the rows.",
+    },
+  }}
+/>
+
+### Property.Root
+
+<TypeTable
+  type={{
+    icon: { type: "ReactNode", required: true },
+    meta: {
+      type: "ReactNode",
+      description: "Muted text at the right edge, such as a change against a previous value.",
+    },
+  }}
+/>
+
+### Property.Link
+
+Also takes the props of `Button.Root`, except `variant`.
+
+<TypeTable
+  type={{
+    icon: { type: "ReactNode", required: true },
+  }}
+/>

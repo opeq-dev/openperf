@@ -18,9 +18,32 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
 
-export const alertRuleFindAll = <ThrowOnError extends boolean = false>(options?: Options<AlertRuleFindAllData, ThrowOnError>): RequestResult<AlertRuleFindAllResponses, AlertRuleFindAllErrors, ThrowOnError> => (options?.client ?? client).get<AlertRuleFindAllResponses, AlertRuleFindAllErrors, ThrowOnError>({ url: '/api/v1/alert-rules', ...options });
+/**
+ * List alert rules
+ *
+ * Returns alert rules in the active organization, optionally filtered by project.
+ */
+export const alertRuleFindAll = <ThrowOnError extends boolean = false>(options?: Options<AlertRuleFindAllData, ThrowOnError>): RequestResult<AlertRuleFindAllResponses, AlertRuleFindAllErrors, ThrowOnError> => (options?.client ?? client).get<AlertRuleFindAllResponses, AlertRuleFindAllErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/alert-rules',
+    ...options
+});
 
+/**
+ * Create an alert rule
+ *
+ * Creates an alert rule for a project or organization.
+ */
 export const alertRuleCreate = <ThrowOnError extends boolean = false>(options: Options<AlertRuleCreateData, ThrowOnError>): RequestResult<AlertRuleCreateResponses, AlertRuleCreateErrors, ThrowOnError> => (options.client ?? client).post<AlertRuleCreateResponses, AlertRuleCreateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/alert-rules',
     ...options,
     headers: {
@@ -29,11 +52,47 @@ export const alertRuleCreate = <ThrowOnError extends boolean = false>(options: O
     }
 });
 
-export const alertRuleRemove = <ThrowOnError extends boolean = false>(options: Options<AlertRuleRemoveData, ThrowOnError>): RequestResult<AlertRuleRemoveResponses, AlertRuleRemoveErrors, ThrowOnError> => (options.client ?? client).delete<AlertRuleRemoveResponses, AlertRuleRemoveErrors, ThrowOnError>({ url: '/api/v1/alert-rules/{id}', ...options });
+/**
+ * Delete an alert rule
+ *
+ * Deletes an alert rule and stops future notifications for it.
+ */
+export const alertRuleRemove = <ThrowOnError extends boolean = false>(options: Options<AlertRuleRemoveData, ThrowOnError>): RequestResult<AlertRuleRemoveResponses, AlertRuleRemoveErrors, ThrowOnError> => (options.client ?? client).delete<AlertRuleRemoveResponses, AlertRuleRemoveErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/alert-rules/{id}',
+    ...options
+});
 
-export const alertRuleFindOne = <ThrowOnError extends boolean = false>(options: Options<AlertRuleFindOneData, ThrowOnError>): RequestResult<AlertRuleFindOneResponses, AlertRuleFindOneErrors, ThrowOnError> => (options.client ?? client).get<AlertRuleFindOneResponses, AlertRuleFindOneErrors, ThrowOnError>({ url: '/api/v1/alert-rules/{id}', ...options });
+/**
+ * Get an alert rule
+ *
+ * Returns one alert rule with its conditions, channels and delivery history.
+ */
+export const alertRuleFindOne = <ThrowOnError extends boolean = false>(options: Options<AlertRuleFindOneData, ThrowOnError>): RequestResult<AlertRuleFindOneResponses, AlertRuleFindOneErrors, ThrowOnError> => (options.client ?? client).get<AlertRuleFindOneResponses, AlertRuleFindOneErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/alert-rules/{id}',
+    ...options
+});
 
+/**
+ * Update an alert rule
+ *
+ * Updates an alert rule. Send only the fields to change.
+ */
 export const alertRuleUpdate = <ThrowOnError extends boolean = false>(options: Options<AlertRuleUpdateData, ThrowOnError>): RequestResult<AlertRuleUpdateResponses, AlertRuleUpdateErrors, ThrowOnError> => (options.client ?? client).patch<AlertRuleUpdateResponses, AlertRuleUpdateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/alert-rules/{id}',
     ...options,
     headers: {
@@ -42,15 +101,77 @@ export const alertRuleUpdate = <ThrowOnError extends boolean = false>(options: O
     }
 });
 
-export const alertRuleUnsubscribe = <ThrowOnError extends boolean = false>(options: Options<AlertRuleUnsubscribeData, ThrowOnError>): RequestResult<AlertRuleUnsubscribeResponses, AlertRuleUnsubscribeErrors, ThrowOnError> => (options.client ?? client).delete<AlertRuleUnsubscribeResponses, AlertRuleUnsubscribeErrors, ThrowOnError>({ url: '/api/v1/alert-rules/{id}/subscription', ...options });
+/**
+ * Unsubscribe from an alert rule
+ *
+ * Unsubscribes the signed-in user from email notifications of an alert rule.
+ */
+export const alertRuleUnsubscribe = <ThrowOnError extends boolean = false>(options: Options<AlertRuleUnsubscribeData, ThrowOnError>): RequestResult<AlertRuleUnsubscribeResponses, AlertRuleUnsubscribeErrors, ThrowOnError> => (options.client ?? client).delete<AlertRuleUnsubscribeResponses, AlertRuleUnsubscribeErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/alert-rules/{id}/subscription',
+    ...options
+});
 
-export const alertRuleSubscribe = <ThrowOnError extends boolean = false>(options: Options<AlertRuleSubscribeData, ThrowOnError>): RequestResult<AlertRuleSubscribeResponses, AlertRuleSubscribeErrors, ThrowOnError> => (options.client ?? client).put<AlertRuleSubscribeResponses, AlertRuleSubscribeErrors, ThrowOnError>({ url: '/api/v1/alert-rules/{id}/subscription', ...options });
+/**
+ * Subscribe to an alert rule
+ *
+ * Subscribes the signed-in user to email notifications from an alert rule.
+ */
+export const alertRuleSubscribe = <ThrowOnError extends boolean = false>(options: Options<AlertRuleSubscribeData, ThrowOnError>): RequestResult<AlertRuleSubscribeResponses, AlertRuleSubscribeErrors, ThrowOnError> => (options.client ?? client).put<AlertRuleSubscribeResponses, AlertRuleSubscribeErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/alert-rules/{id}/subscription',
+    ...options
+});
 
-export const alertRuleSendTest = <ThrowOnError extends boolean = false>(options: Options<AlertRuleSendTestData, ThrowOnError>): RequestResult<AlertRuleSendTestResponses, AlertRuleSendTestErrors, ThrowOnError> => (options.client ?? client).post<AlertRuleSendTestResponses, AlertRuleSendTestErrors, ThrowOnError>({ url: '/api/v1/alert-rules/{id}/test', ...options });
+/**
+ * Send a test alert
+ *
+ * Queues a test notification through the alert rule's configured channels.
+ */
+export const alertRuleSendTest = <ThrowOnError extends boolean = false>(options: Options<AlertRuleSendTestData, ThrowOnError>): RequestResult<AlertRuleSendTestResponses, AlertRuleSendTestErrors, ThrowOnError> => (options.client ?? client).post<AlertRuleSendTestResponses, AlertRuleSendTestErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/alert-rules/{id}/test',
+    ...options
+});
 
-export const apiTokenFindAll = <ThrowOnError extends boolean = false>(options?: Options<ApiTokenFindAllData, ThrowOnError>): RequestResult<ApiTokenFindAllResponses, ApiTokenFindAllErrors, ThrowOnError> => (options?.client ?? client).get<ApiTokenFindAllResponses, ApiTokenFindAllErrors, ThrowOnError>({ url: '/api/v1/api-tokens', ...options });
+/**
+ * List API tokens
+ *
+ * Returns the organization's API tokens without their secret values.
+ */
+export const apiTokenFindAll = <ThrowOnError extends boolean = false>(options?: Options<ApiTokenFindAllData, ThrowOnError>): RequestResult<ApiTokenFindAllResponses, ApiTokenFindAllErrors, ThrowOnError> => (options?.client ?? client).get<ApiTokenFindAllResponses, ApiTokenFindAllErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/api-tokens',
+    ...options
+});
 
+/**
+ * Create an API token
+ *
+ * Creates an organization API token and returns its secret value once.
+ */
 export const apiTokenCreate = <ThrowOnError extends boolean = false>(options: Options<ApiTokenCreateData, ThrowOnError>): RequestResult<ApiTokenCreateResponses, ApiTokenCreateErrors, ThrowOnError> => (options.client ?? client).post<ApiTokenCreateResponses, ApiTokenCreateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/api-tokens',
     ...options,
     headers: {
@@ -59,15 +180,77 @@ export const apiTokenCreate = <ThrowOnError extends boolean = false>(options: Op
     }
 });
 
-export const apiTokenRemove = <ThrowOnError extends boolean = false>(options: Options<ApiTokenRemoveData, ThrowOnError>): RequestResult<ApiTokenRemoveResponses, ApiTokenRemoveErrors, ThrowOnError> => (options.client ?? client).delete<ApiTokenRemoveResponses, ApiTokenRemoveErrors, ThrowOnError>({ url: '/api/v1/api-tokens/{id}', ...options });
+/**
+ * Revoke an API token
+ *
+ * Revokes an API token immediately so it can no longer authenticate requests.
+ */
+export const apiTokenRemove = <ThrowOnError extends boolean = false>(options: Options<ApiTokenRemoveData, ThrowOnError>): RequestResult<ApiTokenRemoveResponses, ApiTokenRemoveErrors, ThrowOnError> => (options.client ?? client).delete<ApiTokenRemoveResponses, ApiTokenRemoveErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/api-tokens/{id}',
+    ...options
+});
 
-export const auditLogFindEvents = <ThrowOnError extends boolean = false>(options?: Options<AuditLogFindEventsData, ThrowOnError>): RequestResult<AuditLogFindEventsResponses, AuditLogFindEventsErrors, ThrowOnError> => (options?.client ?? client).get<AuditLogFindEventsResponses, AuditLogFindEventsErrors, ThrowOnError>({ url: '/api/v1/audit-log/events', ...options });
+/**
+ * List audit events
+ *
+ * Returns a cursor-paginated list of audit log events for the organization. Requires owner access.
+ */
+export const auditLogFindEvents = <ThrowOnError extends boolean = false>(options?: Options<AuditLogFindEventsData, ThrowOnError>): RequestResult<AuditLogFindEventsResponses, AuditLogFindEventsErrors, ThrowOnError> => (options?.client ?? client).get<AuditLogFindEventsResponses, AuditLogFindEventsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/audit-log/events',
+    ...options
+});
 
-export const auditLogFindEvent = <ThrowOnError extends boolean = false>(options: Options<AuditLogFindEventData, ThrowOnError>): RequestResult<AuditLogFindEventResponses, AuditLogFindEventErrors, ThrowOnError> => (options.client ?? client).get<AuditLogFindEventResponses, AuditLogFindEventErrors, ThrowOnError>({ url: '/api/v1/audit-log/events/{id}', ...options });
+/**
+ * Get an audit event
+ *
+ * Returns one audit log event by ID. Requires owner access.
+ */
+export const auditLogFindEvent = <ThrowOnError extends boolean = false>(options: Options<AuditLogFindEventData, ThrowOnError>): RequestResult<AuditLogFindEventResponses, AuditLogFindEventErrors, ThrowOnError> => (options.client ?? client).get<AuditLogFindEventResponses, AuditLogFindEventErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/audit-log/events/{id}',
+    ...options
+});
 
-export const codeMappingFindAll = <ThrowOnError extends boolean = false>(options?: Options<CodeMappingFindAllData, ThrowOnError>): RequestResult<CodeMappingFindAllResponses, CodeMappingFindAllErrors, ThrowOnError> => (options?.client ?? client).get<CodeMappingFindAllResponses, CodeMappingFindAllErrors, ThrowOnError>({ url: '/api/v1/code-mappings', ...options });
+/**
+ * List code mappings
+ *
+ * Returns stack-trace-to-repository code mappings for the selected projects.
+ */
+export const codeMappingFindAll = <ThrowOnError extends boolean = false>(options?: Options<CodeMappingFindAllData, ThrowOnError>): RequestResult<CodeMappingFindAllResponses, CodeMappingFindAllErrors, ThrowOnError> => (options?.client ?? client).get<CodeMappingFindAllResponses, CodeMappingFindAllErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/code-mappings',
+    ...options
+});
 
+/**
+ * Create a code mapping
+ *
+ * Maps a project's stack-trace path prefix to a source-control repository and directory.
+ */
 export const codeMappingCreate = <ThrowOnError extends boolean = false>(options: Options<CodeMappingCreateData, ThrowOnError>): RequestResult<CodeMappingCreateResponses, CodeMappingCreateErrors, ThrowOnError> => (options.client ?? client).post<CodeMappingCreateResponses, CodeMappingCreateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/code-mappings',
     ...options,
     headers: {
@@ -76,9 +259,32 @@ export const codeMappingCreate = <ThrowOnError extends boolean = false>(options:
     }
 });
 
-export const codeMappingRemove = <ThrowOnError extends boolean = false>(options: Options<CodeMappingRemoveData, ThrowOnError>): RequestResult<CodeMappingRemoveResponses, CodeMappingRemoveErrors, ThrowOnError> => (options.client ?? client).delete<CodeMappingRemoveResponses, CodeMappingRemoveErrors, ThrowOnError>({ url: '/api/v1/code-mappings/{id}', ...options });
+/**
+ * Delete a code mapping
+ *
+ * Deletes a code mapping.
+ */
+export const codeMappingRemove = <ThrowOnError extends boolean = false>(options: Options<CodeMappingRemoveData, ThrowOnError>): RequestResult<CodeMappingRemoveResponses, CodeMappingRemoveErrors, ThrowOnError> => (options.client ?? client).delete<CodeMappingRemoveResponses, CodeMappingRemoveErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/code-mappings/{id}',
+    ...options
+});
 
+/**
+ * Update a code mapping
+ *
+ * Updates an existing code mapping. Send only the fields to change.
+ */
 export const codeMappingUpdate = <ThrowOnError extends boolean = false>(options: Options<CodeMappingUpdateData, ThrowOnError>): RequestResult<CodeMappingUpdateResponses, CodeMappingUpdateErrors, ThrowOnError> => (options.client ?? client).patch<CodeMappingUpdateResponses, CodeMappingUpdateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/code-mappings/{id}',
     ...options,
     headers: {
@@ -87,9 +293,32 @@ export const codeMappingUpdate = <ThrowOnError extends boolean = false>(options:
     }
 });
 
-export const environmentList = <ThrowOnError extends boolean = false>(options: Options<EnvironmentListData, ThrowOnError>): RequestResult<EnvironmentListResponses, EnvironmentListErrors, ThrowOnError> => (options.client ?? client).get<EnvironmentListResponses, EnvironmentListErrors, ThrowOnError>({ url: '/api/v1/environments', ...options });
+/**
+ * List environments
+ *
+ * Returns the environments seen in telemetry for the selected projects and time range, along with the hidden list.
+ */
+export const environmentList = <ThrowOnError extends boolean = false>(options: Options<EnvironmentListData, ThrowOnError>): RequestResult<EnvironmentListResponses, EnvironmentListErrors, ThrowOnError> => (options.client ?? client).get<EnvironmentListResponses, EnvironmentListErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/environments',
+    ...options
+});
 
+/**
+ * Set hidden environments
+ *
+ * Replaces the list of environments that are hidden from the Environment filter of the dashboard. Needs a token that can write.
+ */
 export const environmentSetHidden = <ThrowOnError extends boolean = false>(options: Options<EnvironmentSetHiddenData, ThrowOnError>): RequestResult<EnvironmentSetHiddenResponses, EnvironmentSetHiddenErrors, ThrowOnError> => (options.client ?? client).put<EnvironmentSetHiddenResponses, EnvironmentSetHiddenErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/environments/hidden',
     ...options,
     headers: {
@@ -98,13 +327,62 @@ export const environmentSetHidden = <ThrowOnError extends boolean = false>(optio
     }
 });
 
-export const errorFindAll = <ThrowOnError extends boolean = false>(options: Options<ErrorFindAllData, ThrowOnError>): RequestResult<ErrorFindAllResponses, ErrorFindAllErrors, ThrowOnError> => (options.client ?? client).get<ErrorFindAllResponses, ErrorFindAllErrors, ThrowOnError>({ url: '/api/v1/errors', ...options });
+/**
+ * List errors
+ *
+ * Returns a paginated list of error groups matching the active filters and time range.
+ */
+export const errorFindAll = <ThrowOnError extends boolean = false>(options: Options<ErrorFindAllData, ThrowOnError>): RequestResult<ErrorFindAllResponses, ErrorFindAllErrors, ThrowOnError> => (options.client ?? client).get<ErrorFindAllResponses, ErrorFindAllErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/errors',
+    ...options
+});
 
-export const errorFindOne = <ThrowOnError extends boolean = false>(options: Options<ErrorFindOneData, ThrowOnError>): RequestResult<ErrorFindOneResponses, ErrorFindOneErrors, ThrowOnError> => (options.client ?? client).get<ErrorFindOneResponses, ErrorFindOneErrors, ThrowOnError>({ url: '/api/v1/errors/{id}', ...options });
+/**
+ * Get an error
+ *
+ * Returns one error group with its summary facts and linked external issue.
+ */
+export const errorFindOne = <ThrowOnError extends boolean = false>(options: Options<ErrorFindOneData, ThrowOnError>): RequestResult<ErrorFindOneResponses, ErrorFindOneErrors, ThrowOnError> => (options.client ?? client).get<ErrorFindOneResponses, ErrorFindOneErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/errors/{id}',
+    ...options
+});
 
-export const errorRemoveIssue = <ThrowOnError extends boolean = false>(options: Options<ErrorRemoveIssueData, ThrowOnError>): RequestResult<ErrorRemoveIssueResponses, ErrorRemoveIssueErrors, ThrowOnError> => (options.client ?? client).delete<ErrorRemoveIssueResponses, ErrorRemoveIssueErrors, ThrowOnError>({ url: '/api/v1/errors/{id}/issue', ...options });
+/**
+ * Unlink an issue
+ *
+ * Removes the external issue link from an error group without deleting the remote issue.
+ */
+export const errorRemoveIssue = <ThrowOnError extends boolean = false>(options: Options<ErrorRemoveIssueData, ThrowOnError>): RequestResult<ErrorRemoveIssueResponses, ErrorRemoveIssueErrors, ThrowOnError> => (options.client ?? client).delete<ErrorRemoveIssueResponses, ErrorRemoveIssueErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/errors/{id}/issue',
+    ...options
+});
 
+/**
+ * Create a linked issue
+ *
+ * Creates an issue in a connected tracker integration and links it to the error group.
+ */
 export const errorCreateIssue = <ThrowOnError extends boolean = false>(options: Options<ErrorCreateIssueData, ThrowOnError>): RequestResult<ErrorCreateIssueResponses, ErrorCreateIssueErrors, ThrowOnError> => (options.client ?? client).post<ErrorCreateIssueResponses, ErrorCreateIssueErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/errors/{id}/issue',
     ...options,
     headers: {
@@ -113,19 +391,107 @@ export const errorCreateIssue = <ThrowOnError extends boolean = false>(options: 
     }
 });
 
-export const errorFindOccurrence = <ThrowOnError extends boolean = false>(options: Options<ErrorFindOccurrenceData, ThrowOnError>): RequestResult<ErrorFindOccurrenceResponses, ErrorFindOccurrenceErrors, ThrowOnError> => (options.client ?? client).get<ErrorFindOccurrenceResponses, ErrorFindOccurrenceErrors, ThrowOnError>({ url: '/api/v1/errors/{id}/occurrence', ...options });
+/**
+ * Get an error occurrence
+ *
+ * Returns a single error event occurrence for a group with navigation cursors to adjacent events.
+ */
+export const errorFindOccurrence = <ThrowOnError extends boolean = false>(options: Options<ErrorFindOccurrenceData, ThrowOnError>): RequestResult<ErrorFindOccurrenceResponses, ErrorFindOccurrenceErrors, ThrowOnError> => (options.client ?? client).get<ErrorFindOccurrenceResponses, ErrorFindOccurrenceErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/errors/{id}/occurrence',
+    ...options
+});
 
-export const errorReleaseFindReleases = <ThrowOnError extends boolean = false>(options: Options<ErrorReleaseFindReleasesData, ThrowOnError>): RequestResult<ErrorReleaseFindReleasesResponses, ErrorReleaseFindReleasesErrors, ThrowOnError> => (options.client ?? client).get<ErrorReleaseFindReleasesResponses, ErrorReleaseFindReleasesErrors, ThrowOnError>({ url: '/api/v1/errors/{id}/releases', ...options });
+/**
+ * List error releases
+ *
+ * Returns the releases in which an error group was seen.
+ */
+export const errorReleaseFindReleases = <ThrowOnError extends boolean = false>(options: Options<ErrorReleaseFindReleasesData, ThrowOnError>): RequestResult<ErrorReleaseFindReleasesResponses, ErrorReleaseFindReleasesErrors, ThrowOnError> => (options.client ?? client).get<ErrorReleaseFindReleasesResponses, ErrorReleaseFindReleasesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/errors/{id}/releases',
+    ...options
+});
 
-export const errorSeries = <ThrowOnError extends boolean = false>(options: Options<ErrorSeriesData, ThrowOnError>): RequestResult<ErrorSeriesResponses, ErrorSeriesErrors, ThrowOnError> => (options.client ?? client).get<ErrorSeriesResponses, ErrorSeriesErrors, ThrowOnError>({ url: '/api/v1/errors/{id}/series', ...options });
+/**
+ * Get error time series
+ *
+ * Returns bucketed event counts over time for one error group.
+ */
+export const errorSeries = <ThrowOnError extends boolean = false>(options: Options<ErrorSeriesData, ThrowOnError>): RequestResult<ErrorSeriesResponses, ErrorSeriesErrors, ThrowOnError> => (options.client ?? client).get<ErrorSeriesResponses, ErrorSeriesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/errors/{id}/series',
+    ...options
+});
 
-export const errorStats = <ThrowOnError extends boolean = false>(options: Options<ErrorStatsData, ThrowOnError>): RequestResult<ErrorStatsResponses, ErrorStatsErrors, ThrowOnError> => (options.client ?? client).get<ErrorStatsResponses, ErrorStatsErrors, ThrowOnError>({ url: '/api/v1/errors/{id}/stats', ...options });
+/**
+ * Get error stats
+ *
+ * Returns event count, affected users and tag breakdowns for an error group within a time window.
+ */
+export const errorStats = <ThrowOnError extends boolean = false>(options: Options<ErrorStatsData, ThrowOnError>): RequestResult<ErrorStatsResponses, ErrorStatsErrors, ThrowOnError> => (options.client ?? client).get<ErrorStatsResponses, ErrorStatsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/errors/{id}/stats',
+    ...options
+});
 
-export const errorCommitFindSuspectCommit = <ThrowOnError extends boolean = false>(options: Options<ErrorCommitFindSuspectCommitData, ThrowOnError>): RequestResult<ErrorCommitFindSuspectCommitResponses, ErrorCommitFindSuspectCommitErrors, ThrowOnError> => (options.client ?? client).get<ErrorCommitFindSuspectCommitResponses, ErrorCommitFindSuspectCommitErrors, ThrowOnError>({ url: '/api/v1/errors/{id}/suspect-commit', ...options });
+/**
+ * Get suspect commit
+ *
+ * Returns the commit most likely to have introduced an error group based on release commits and code mappings.
+ */
+export const errorCommitFindSuspectCommit = <ThrowOnError extends boolean = false>(options: Options<ErrorCommitFindSuspectCommitData, ThrowOnError>): RequestResult<ErrorCommitFindSuspectCommitResponses, ErrorCommitFindSuspectCommitErrors, ThrowOnError> => (options.client ?? client).get<ErrorCommitFindSuspectCommitResponses, ErrorCommitFindSuspectCommitErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/errors/{id}/suspect-commit',
+    ...options
+});
 
-export const errorFindSeries = <ThrowOnError extends boolean = false>(options: Options<ErrorFindSeriesData, ThrowOnError>): RequestResult<ErrorFindSeriesResponses, ErrorFindSeriesErrors, ThrowOnError> => (options.client ?? client).get<ErrorFindSeriesResponses, ErrorFindSeriesErrors, ThrowOnError>({ url: '/api/v1/errors/series', ...options });
+/**
+ * Get error event series
+ *
+ * Returns error event counts over time in buckets for the selected projects and filters.
+ */
+export const errorFindSeries = <ThrowOnError extends boolean = false>(options: Options<ErrorFindSeriesData, ThrowOnError>): RequestResult<ErrorFindSeriesResponses, ErrorFindSeriesErrors, ThrowOnError> => (options.client ?? client).get<ErrorFindSeriesResponses, ErrorFindSeriesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/errors/series',
+    ...options
+});
 
+/**
+ * Update error status
+ *
+ * Updates the triage status (unresolved, resolved, ignored) for one or more error groups.
+ */
 export const errorUpdateStatus = <ThrowOnError extends boolean = false>(options: Options<ErrorUpdateStatusData, ThrowOnError>): RequestResult<ErrorUpdateStatusResponses, ErrorUpdateStatusErrors, ThrowOnError> => (options.client ?? client).patch<ErrorUpdateStatusResponses, ErrorUpdateStatusErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/errors/status',
     ...options,
     headers: {
@@ -134,15 +500,77 @@ export const errorUpdateStatus = <ThrowOnError extends boolean = false>(options:
     }
 });
 
-export const integrationFindAll = <ThrowOnError extends boolean = false>(options?: Options<IntegrationFindAllData, ThrowOnError>): RequestResult<IntegrationFindAllResponses, IntegrationFindAllErrors, ThrowOnError> => (options?.client ?? client).get<IntegrationFindAllResponses, IntegrationFindAllErrors, ThrowOnError>({ url: '/api/v1/integrations', ...options });
+/**
+ * List integrations
+ *
+ * Returns all integrations connected to the active organization.
+ */
+export const integrationFindAll = <ThrowOnError extends boolean = false>(options?: Options<IntegrationFindAllData, ThrowOnError>): RequestResult<IntegrationFindAllResponses, IntegrationFindAllErrors, ThrowOnError> => (options?.client ?? client).get<IntegrationFindAllResponses, IntegrationFindAllErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/integrations',
+    ...options
+});
 
-export const integrationRemove = <ThrowOnError extends boolean = false>(options: Options<IntegrationRemoveData, ThrowOnError>): RequestResult<IntegrationRemoveResponses, IntegrationRemoveErrors, ThrowOnError> => (options.client ?? client).delete<IntegrationRemoveResponses, IntegrationRemoveErrors, ThrowOnError>({ url: '/api/v1/integrations/{id}', ...options });
+/**
+ * Disconnect an integration
+ *
+ * Removes a connected integration from the organization.
+ */
+export const integrationRemove = <ThrowOnError extends boolean = false>(options: Options<IntegrationRemoveData, ThrowOnError>): RequestResult<IntegrationRemoveResponses, IntegrationRemoveErrors, ThrowOnError> => (options.client ?? client).delete<IntegrationRemoveResponses, IntegrationRemoveErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/integrations/{id}',
+    ...options
+});
 
-export const integrationRepositories = <ThrowOnError extends boolean = false>(options: Options<IntegrationRepositoriesData, ThrowOnError>): RequestResult<IntegrationRepositoriesResponses, IntegrationRepositoriesErrors, ThrowOnError> => (options.client ?? client).get<IntegrationRepositoriesResponses, IntegrationRepositoriesErrors, ThrowOnError>({ url: '/api/v1/integrations/{id}/repositories', ...options });
+/**
+ * List integration repositories
+ *
+ * Returns the repositories synced from a connected source-control integration.
+ */
+export const integrationRepositories = <ThrowOnError extends boolean = false>(options: Options<IntegrationRepositoriesData, ThrowOnError>): RequestResult<IntegrationRepositoriesResponses, IntegrationRepositoriesErrors, ThrowOnError> => (options.client ?? client).get<IntegrationRepositoriesResponses, IntegrationRepositoriesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/integrations/{id}/repositories',
+    ...options
+});
 
-export const integrationSyncRepositories = <ThrowOnError extends boolean = false>(options: Options<IntegrationSyncRepositoriesData, ThrowOnError>): RequestResult<IntegrationSyncRepositoriesResponses, IntegrationSyncRepositoriesErrors, ThrowOnError> => (options.client ?? client).post<IntegrationSyncRepositoriesResponses, IntegrationSyncRepositoriesErrors, ThrowOnError>({ url: '/api/v1/integrations/{id}/repositories/sync', ...options });
+/**
+ * Sync integration repositories
+ *
+ * Fetches the latest repository list from a connected source-control integration.
+ */
+export const integrationSyncRepositories = <ThrowOnError extends boolean = false>(options: Options<IntegrationSyncRepositoriesData, ThrowOnError>): RequestResult<IntegrationSyncRepositoriesResponses, IntegrationSyncRepositoriesErrors, ThrowOnError> => (options.client ?? client).post<IntegrationSyncRepositoriesResponses, IntegrationSyncRepositoriesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/integrations/{id}/repositories/sync',
+    ...options
+});
 
+/**
+ * Update integration settings
+ *
+ * Updates the default settings for a connected integration, such as the default issue team.
+ */
 export const integrationUpdateSettings = <ThrowOnError extends boolean = false>(options: Options<IntegrationUpdateSettingsData, ThrowOnError>): RequestResult<IntegrationUpdateSettingsResponses, IntegrationUpdateSettingsErrors, ThrowOnError> => (options.client ?? client).patch<IntegrationUpdateSettingsResponses, IntegrationUpdateSettingsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/integrations/{id}/settings',
     ...options,
     headers: {
@@ -151,21 +579,122 @@ export const integrationUpdateSettings = <ThrowOnError extends boolean = false>(
     }
 });
 
-export const integrationTeams = <ThrowOnError extends boolean = false>(options: Options<IntegrationTeamsData, ThrowOnError>): RequestResult<IntegrationTeamsResponses, IntegrationTeamsErrors, ThrowOnError> => (options.client ?? client).get<IntegrationTeamsResponses, IntegrationTeamsErrors, ThrowOnError>({ url: '/api/v1/integrations/{id}/teams', ...options });
+/**
+ * List integration teams
+ *
+ * Returns the remote teams available in a connected issue-tracker integration.
+ */
+export const integrationTeams = <ThrowOnError extends boolean = false>(options: Options<IntegrationTeamsData, ThrowOnError>): RequestResult<IntegrationTeamsResponses, IntegrationTeamsErrors, ThrowOnError> => (options.client ?? client).get<IntegrationTeamsResponses, IntegrationTeamsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/integrations/{id}/teams',
+    ...options
+});
 
-export const integrationSendTest = <ThrowOnError extends boolean = false>(options: Options<IntegrationSendTestData, ThrowOnError>): RequestResult<IntegrationSendTestResponses, IntegrationSendTestErrors, ThrowOnError> => (options.client ?? client).post<IntegrationSendTestResponses, IntegrationSendTestErrors, ThrowOnError>({ url: '/api/v1/integrations/{id}/test', ...options });
+/**
+ * Test an integration
+ *
+ * Verifies credentials and connectivity for a connected integration.
+ */
+export const integrationSendTest = <ThrowOnError extends boolean = false>(options: Options<IntegrationSendTestData, ThrowOnError>): RequestResult<IntegrationSendTestResponses, IntegrationSendTestErrors, ThrowOnError> => (options.client ?? client).post<IntegrationSendTestResponses, IntegrationSendTestErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/integrations/{id}/test',
+    ...options
+});
 
-export const integrationConnect = <ThrowOnError extends boolean = false>(options: Options<IntegrationConnectData, ThrowOnError>): RequestResult<IntegrationConnectResponses, IntegrationConnectErrors, ThrowOnError> => (options.client ?? client).post<IntegrationConnectResponses, IntegrationConnectErrors, ThrowOnError>({ url: '/api/v1/integrations/{provider}/connect', ...options });
+/**
+ * Start integration connection
+ *
+ * Starts the OAuth or app installation flow for a provider and returns the redirect URL.
+ */
+export const integrationConnect = <ThrowOnError extends boolean = false>(options: Options<IntegrationConnectData, ThrowOnError>): RequestResult<IntegrationConnectResponses, IntegrationConnectErrors, ThrowOnError> => (options.client ?? client).post<IntegrationConnectResponses, IntegrationConnectErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/integrations/{provider}/connect',
+    ...options
+});
 
-export const integrationProviders = <ThrowOnError extends boolean = false>(options?: Options<IntegrationProvidersData, ThrowOnError>): RequestResult<IntegrationProvidersResponses, IntegrationProvidersErrors, ThrowOnError> => (options?.client ?? client).get<IntegrationProvidersResponses, IntegrationProvidersErrors, ThrowOnError>({ url: '/api/v1/integrations/providers', ...options });
+/**
+ * List integration providers
+ *
+ * Returns the integration providers available on this instance and whether each is configured.
+ */
+export const integrationProviders = <ThrowOnError extends boolean = false>(options?: Options<IntegrationProvidersData, ThrowOnError>): RequestResult<IntegrationProvidersResponses, IntegrationProvidersErrors, ThrowOnError> => (options?.client ?? client).get<IntegrationProvidersResponses, IntegrationProvidersErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/integrations/providers',
+    ...options
+});
 
-export const logFindAll = <ThrowOnError extends boolean = false>(options: Options<LogFindAllData, ThrowOnError>): RequestResult<LogFindAllResponses, LogFindAllErrors, ThrowOnError> => (options.client ?? client).get<LogFindAllResponses, LogFindAllErrors, ThrowOnError>({ url: '/api/v1/logs', ...options });
+/**
+ * List logs
+ *
+ * Returns a cursor-paginated list of log events matching the selected projects, filters and time range.
+ */
+export const logFindAll = <ThrowOnError extends boolean = false>(options: Options<LogFindAllData, ThrowOnError>): RequestResult<LogFindAllResponses, LogFindAllErrors, ThrowOnError> => (options.client ?? client).get<LogFindAllResponses, LogFindAllErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/logs',
+    ...options
+});
 
-export const logSeries = <ThrowOnError extends boolean = false>(options: Options<LogSeriesData, ThrowOnError>): RequestResult<LogSeriesResponses, LogSeriesErrors, ThrowOnError> => (options.client ?? client).get<LogSeriesResponses, LogSeriesErrors, ThrowOnError>({ url: '/api/v1/logs/series', ...options });
+/**
+ * Get log time series
+ *
+ * Returns bucketed log volume over time by severity level.
+ */
+export const logSeries = <ThrowOnError extends boolean = false>(options: Options<LogSeriesData, ThrowOnError>): RequestResult<LogSeriesResponses, LogSeriesErrors, ThrowOnError> => (options.client ?? client).get<LogSeriesResponses, LogSeriesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/logs/series',
+    ...options
+});
 
-export const mcpSettingsFind = <ThrowOnError extends boolean = false>(options?: Options<McpSettingsFindData, ThrowOnError>): RequestResult<McpSettingsFindResponses, McpSettingsFindErrors, ThrowOnError> => (options?.client ?? client).get<McpSettingsFindResponses, McpSettingsFindErrors, ThrowOnError>({ url: '/api/v1/mcp-settings', ...options });
+/**
+ * Get MCP settings
+ *
+ * Returns the Model Context Protocol (MCP) access settings for the active organization.
+ */
+export const mcpSettingsFind = <ThrowOnError extends boolean = false>(options?: Options<McpSettingsFindData, ThrowOnError>): RequestResult<McpSettingsFindResponses, McpSettingsFindErrors, ThrowOnError> => (options?.client ?? client).get<McpSettingsFindResponses, McpSettingsFindErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/mcp-settings',
+    ...options
+});
 
+/**
+ * Update MCP settings
+ *
+ * Updates the MCP access settings for the active organization.
+ */
 export const mcpSettingsUpdate = <ThrowOnError extends boolean = false>(options: Options<McpSettingsUpdateData, ThrowOnError>): RequestResult<McpSettingsUpdateResponses, McpSettingsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<McpSettingsUpdateResponses, McpSettingsUpdateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/mcp-settings',
     ...options,
     headers: {
@@ -174,12 +703,48 @@ export const mcpSettingsUpdate = <ThrowOnError extends boolean = false>(options:
     }
 });
 
-export const mcpSettingsFindOrganizations = <ThrowOnError extends boolean = false>(options?: Options<McpSettingsFindOrganizationsData, ThrowOnError>): RequestResult<McpSettingsFindOrganizationsResponses, McpSettingsFindOrganizationsErrors, ThrowOnError> => (options?.client ?? client).get<McpSettingsFindOrganizationsResponses, McpSettingsFindOrganizationsErrors, ThrowOnError>({ url: '/api/v1/mcp-settings/organizations', ...options });
+/**
+ * List MCP organizations
+ *
+ * Returns MCP settings across all organizations the signed-in user belongs to.
+ */
+export const mcpSettingsFindOrganizations = <ThrowOnError extends boolean = false>(options?: Options<McpSettingsFindOrganizationsData, ThrowOnError>): RequestResult<McpSettingsFindOrganizationsResponses, McpSettingsFindOrganizationsErrors, ThrowOnError> => (options?.client ?? client).get<McpSettingsFindOrganizationsResponses, McpSettingsFindOrganizationsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/mcp-settings/organizations',
+    ...options
+});
 
-export const organizationRemoveLogo = <ThrowOnError extends boolean = false>(options?: Options<OrganizationRemoveLogoData, ThrowOnError>): RequestResult<OrganizationRemoveLogoResponses, OrganizationRemoveLogoErrors, ThrowOnError> => (options?.client ?? client).delete<OrganizationRemoveLogoResponses, OrganizationRemoveLogoErrors, ThrowOnError>({ url: '/api/v1/organizations/logo', ...options });
+/**
+ * Remove organization logo
+ *
+ * Deletes the active organization's custom logo image.
+ */
+export const organizationRemoveLogo = <ThrowOnError extends boolean = false>(options?: Options<OrganizationRemoveLogoData, ThrowOnError>): RequestResult<OrganizationRemoveLogoResponses, OrganizationRemoveLogoErrors, ThrowOnError> => (options?.client ?? client).delete<OrganizationRemoveLogoResponses, OrganizationRemoveLogoErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/organizations/logo',
+    ...options
+});
 
+/**
+ * Upload organization logo
+ *
+ * Uploads and replaces the active organization's logo image as `multipart/form-data`.
+ */
 export const organizationUploadLogo = <ThrowOnError extends boolean = false>(options: Options<OrganizationUploadLogoData, ThrowOnError>): RequestResult<OrganizationUploadLogoResponses, OrganizationUploadLogoErrors, ThrowOnError> => (options.client ?? client).put<OrganizationUploadLogoResponses, OrganizationUploadLogoErrors, ThrowOnError>({
     ...formDataBodySerializer,
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/organizations/logo',
     ...options,
     headers: {
@@ -188,25 +753,152 @@ export const organizationUploadLogo = <ThrowOnError extends boolean = false>(opt
     }
 });
 
-export const performanceBackendOverview = <ThrowOnError extends boolean = false>(options: Options<PerformanceBackendOverviewData, ThrowOnError>): RequestResult<PerformanceBackendOverviewResponses, PerformanceBackendOverviewErrors, ThrowOnError> => (options.client ?? client).get<PerformanceBackendOverviewResponses, PerformanceBackendOverviewErrors, ThrowOnError>({ url: '/api/v1/performance/backend/overview', ...options });
+/**
+ * Get backend performance overview
+ *
+ * Returns throughput, latency percentiles, error rate and Apdex trends for backend projects.
+ */
+export const performanceBackendOverview = <ThrowOnError extends boolean = false>(options: Options<PerformanceBackendOverviewData, ThrowOnError>): RequestResult<PerformanceBackendOverviewResponses, PerformanceBackendOverviewErrors, ThrowOnError> => (options.client ?? client).get<PerformanceBackendOverviewResponses, PerformanceBackendOverviewErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/performance/backend/overview',
+    ...options
+});
 
-export const performanceDomain = <ThrowOnError extends boolean = false>(options: Options<PerformanceDomainData, ThrowOnError>): RequestResult<PerformanceDomainResponses, PerformanceDomainErrors, ThrowOnError> => (options.client ?? client).get<PerformanceDomainResponses, PerformanceDomainErrors, ThrowOnError>({ url: '/api/v1/performance/domain', ...options });
+/**
+ * Get outbound HTTP domain details
+ *
+ * Returns latency trends, endpoints and error rates for one external HTTP domain.
+ */
+export const performanceDomain = <ThrowOnError extends boolean = false>(options: Options<PerformanceDomainData, ThrowOnError>): RequestResult<PerformanceDomainResponses, PerformanceDomainErrors, ThrowOnError> => (options.client ?? client).get<PerformanceDomainResponses, PerformanceDomainErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/performance/domain',
+    ...options
+});
 
-export const performanceDomains = <ThrowOnError extends boolean = false>(options: Options<PerformanceDomainsData, ThrowOnError>): RequestResult<PerformanceDomainsResponses, PerformanceDomainsErrors, ThrowOnError> => (options.client ?? client).get<PerformanceDomainsResponses, PerformanceDomainsErrors, ThrowOnError>({ url: '/api/v1/performance/domains', ...options });
+/**
+ * List outbound HTTP domains
+ *
+ * Returns a paginated list of external HTTP domains called by your services.
+ */
+export const performanceDomains = <ThrowOnError extends boolean = false>(options: Options<PerformanceDomainsData, ThrowOnError>): RequestResult<PerformanceDomainsResponses, PerformanceDomainsErrors, ThrowOnError> => (options.client ?? client).get<PerformanceDomainsResponses, PerformanceDomainsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/performance/domains',
+    ...options
+});
 
-export const performanceFrontendOverview = <ThrowOnError extends boolean = false>(options: Options<PerformanceFrontendOverviewData, ThrowOnError>): RequestResult<PerformanceFrontendOverviewResponses, PerformanceFrontendOverviewErrors, ThrowOnError> => (options.client ?? client).get<PerformanceFrontendOverviewResponses, PerformanceFrontendOverviewErrors, ThrowOnError>({ url: '/api/v1/performance/frontend/overview', ...options });
+/**
+ * Get frontend performance overview
+ *
+ * Returns Web Vitals and page-load performance metrics for frontend projects.
+ */
+export const performanceFrontendOverview = <ThrowOnError extends boolean = false>(options: Options<PerformanceFrontendOverviewData, ThrowOnError>): RequestResult<PerformanceFrontendOverviewResponses, PerformanceFrontendOverviewErrors, ThrowOnError> => (options.client ?? client).get<PerformanceFrontendOverviewResponses, PerformanceFrontendOverviewErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/performance/frontend/overview',
+    ...options
+});
 
-export const performanceQueries = <ThrowOnError extends boolean = false>(options: Options<PerformanceQueriesData, ThrowOnError>): RequestResult<PerformanceQueriesResponses, PerformanceQueriesErrors, ThrowOnError> => (options.client ?? client).get<PerformanceQueriesResponses, PerformanceQueriesErrors, ThrowOnError>({ url: '/api/v1/performance/queries', ...options });
+/**
+ * List database queries
+ *
+ * Returns a paginated list of normalized database queries ranked by duration or call volume.
+ */
+export const performanceQueries = <ThrowOnError extends boolean = false>(options: Options<PerformanceQueriesData, ThrowOnError>): RequestResult<PerformanceQueriesResponses, PerformanceQueriesErrors, ThrowOnError> => (options.client ?? client).get<PerformanceQueriesResponses, PerformanceQueriesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/performance/queries',
+    ...options
+});
 
-export const performanceQuery = <ThrowOnError extends boolean = false>(options: Options<PerformanceQueryData, ThrowOnError>): RequestResult<PerformanceQueryResponses, PerformanceQueryErrors, ThrowOnError> => (options.client ?? client).get<PerformanceQueryResponses, PerformanceQueryErrors, ThrowOnError>({ url: '/api/v1/performance/query', ...options });
+/**
+ * Get database query details
+ *
+ * Returns latency trends, calling transactions and sample executions for one database query.
+ */
+export const performanceQuery = <ThrowOnError extends boolean = false>(options: Options<PerformanceQueryData, ThrowOnError>): RequestResult<PerformanceQueryResponses, PerformanceQueryErrors, ThrowOnError> => (options.client ?? client).get<PerformanceQueryResponses, PerformanceQueryErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/performance/query',
+    ...options
+});
 
-export const performanceTransaction = <ThrowOnError extends boolean = false>(options: Options<PerformanceTransactionData, ThrowOnError>): RequestResult<PerformanceTransactionResponses, PerformanceTransactionErrors, ThrowOnError> => (options.client ?? client).get<PerformanceTransactionResponses, PerformanceTransactionErrors, ThrowOnError>({ url: '/api/v1/performance/transaction', ...options });
+/**
+ * Get transaction details
+ *
+ * Returns latency distributions, time series, span breakdowns and sample traces for one transaction.
+ */
+export const performanceTransaction = <ThrowOnError extends boolean = false>(options: Options<PerformanceTransactionData, ThrowOnError>): RequestResult<PerformanceTransactionResponses, PerformanceTransactionErrors, ThrowOnError> => (options.client ?? client).get<PerformanceTransactionResponses, PerformanceTransactionErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/performance/transaction',
+    ...options
+});
 
-export const performanceTransactions = <ThrowOnError extends boolean = false>(options: Options<PerformanceTransactionsData, ThrowOnError>): RequestResult<PerformanceTransactionsResponses, PerformanceTransactionsErrors, ThrowOnError> => (options.client ?? client).get<PerformanceTransactionsResponses, PerformanceTransactionsErrors, ThrowOnError>({ url: '/api/v1/performance/transactions', ...options });
+/**
+ * List transactions
+ *
+ * Returns a paginated list of transaction groups with throughput, latency and failure metrics.
+ */
+export const performanceTransactions = <ThrowOnError extends boolean = false>(options: Options<PerformanceTransactionsData, ThrowOnError>): RequestResult<PerformanceTransactionsResponses, PerformanceTransactionsErrors, ThrowOnError> => (options.client ?? client).get<PerformanceTransactionsResponses, PerformanceTransactionsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/performance/transactions',
+    ...options
+});
 
-export const projectFindAll = <ThrowOnError extends boolean = false>(options?: Options<ProjectFindAllData, ThrowOnError>): RequestResult<ProjectFindAllResponses, ProjectFindAllErrors, ThrowOnError> => (options?.client ?? client).get<ProjectFindAllResponses, ProjectFindAllErrors, ThrowOnError>({ url: '/api/v1/projects', ...options });
+/**
+ * List projects
+ *
+ * Returns every project of the organization the token belongs to.
+ */
+export const projectFindAll = <ThrowOnError extends boolean = false>(options?: Options<ProjectFindAllData, ThrowOnError>): RequestResult<ProjectFindAllResponses, ProjectFindAllErrors, ThrowOnError> => (options?.client ?? client).get<ProjectFindAllResponses, ProjectFindAllErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/projects',
+    ...options
+});
 
+/**
+ * Create a project
+ *
+ * Creates a project and returns it with its DSN. The type can't be changed later. Needs a token that can write.
+ */
 export const projectCreate = <ThrowOnError extends boolean = false>(options: Options<ProjectCreateData, ThrowOnError>): RequestResult<ProjectCreateResponses, ProjectCreateErrors, ThrowOnError> => (options.client ?? client).post<ProjectCreateResponses, ProjectCreateErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/projects',
     ...options,
     headers: {
@@ -215,9 +907,32 @@ export const projectCreate = <ThrowOnError extends boolean = false>(options: Opt
     }
 });
 
-export const projectRemove = <ThrowOnError extends boolean = false>(options: Options<ProjectRemoveData, ThrowOnError>): RequestResult<ProjectRemoveResponses, ProjectRemoveErrors, ThrowOnError> => (options.client ?? client).delete<ProjectRemoveResponses, ProjectRemoveErrors, ThrowOnError>({ url: '/api/v1/projects/{id}', ...options });
+/**
+ * Delete a project
+ *
+ * Deletes a project. Its DSN stops accepting telemetry right away. Needs a token that can write.
+ */
+export const projectRemove = <ThrowOnError extends boolean = false>(options: Options<ProjectRemoveData, ThrowOnError>): RequestResult<ProjectRemoveResponses, ProjectRemoveErrors, ThrowOnError> => (options.client ?? client).delete<ProjectRemoveResponses, ProjectRemoveErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/projects/{id}',
+    ...options
+});
 
+/**
+ * Update a project
+ *
+ * Changes the name, framework, color, allowed origins or inbound filters of a project. Send only the fields to change. Needs a token that can write.
+ */
 export const projectUpdate = <ThrowOnError extends boolean = false>(options: Options<ProjectUpdateData, ThrowOnError>): RequestResult<ProjectUpdateResponses, ProjectUpdateErrors, ThrowOnError> => (options.client ?? client).patch<ProjectUpdateResponses, ProjectUpdateErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/projects/{id}',
     ...options,
     headers: {
@@ -226,8 +941,18 @@ export const projectUpdate = <ThrowOnError extends boolean = false>(options: Opt
     }
 });
 
+/**
+ * Upload source maps
+ *
+ * Uploads source map files for one release of a project as `multipart/form-data`. `urlPrefix` says where the built files are served from. The `openperf sourcemaps upload` command calls this endpoint. Needs a token that can write.
+ */
 export const sourceMapUpload = <ThrowOnError extends boolean = false>(options: Options<SourceMapUploadData, ThrowOnError>): RequestResult<SourceMapUploadResponses, SourceMapUploadErrors, ThrowOnError> => (options.client ?? client).post<SourceMapUploadResponses, SourceMapUploadErrors, ThrowOnError>({
     ...formDataBodySerializer,
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/projects/{projectId}/releases/{version}/source-maps',
     ...options,
     headers: {
@@ -236,19 +961,107 @@ export const sourceMapUpload = <ThrowOnError extends boolean = false>(options: O
     }
 });
 
-export const projectCreateDemo = <ThrowOnError extends boolean = false>(options?: Options<ProjectCreateDemoData, ThrowOnError>): RequestResult<ProjectCreateDemoResponses, ProjectCreateDemoErrors, ThrowOnError> => (options?.client ?? client).post<ProjectCreateDemoResponses, ProjectCreateDemoErrors, ThrowOnError>({ url: '/api/v1/projects/demo', ...options });
+/**
+ * Create demo projects
+ *
+ * Creates one sample project per demo service, pre-populated with synthetic errors, traces and logs.
+ */
+export const projectCreateDemo = <ThrowOnError extends boolean = false>(options?: Options<ProjectCreateDemoData, ThrowOnError>): RequestResult<ProjectCreateDemoResponses, ProjectCreateDemoErrors, ThrowOnError> => (options?.client ?? client).post<ProjectCreateDemoResponses, ProjectCreateDemoErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/projects/demo',
+    ...options
+});
 
-export const releaseFindAll = <ThrowOnError extends boolean = false>(options: Options<ReleaseFindAllData, ThrowOnError>): RequestResult<ReleaseFindAllResponses, ReleaseFindAllErrors, ThrowOnError> => (options.client ?? client).get<ReleaseFindAllResponses, ReleaseFindAllErrors, ThrowOnError>({ url: '/api/v1/releases', ...options });
+/**
+ * List releases
+ *
+ * Returns a page of releases, newest first, with the health of each. Narrow the list by project, version, environment and time range.
+ */
+export const releaseFindAll = <ThrowOnError extends boolean = false>(options: Options<ReleaseFindAllData, ThrowOnError>): RequestResult<ReleaseFindAllResponses, ReleaseFindAllErrors, ThrowOnError> => (options.client ?? client).get<ReleaseFindAllResponses, ReleaseFindAllErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/releases',
+    ...options
+});
 
-export const releaseRemove = <ThrowOnError extends boolean = false>(options: Options<ReleaseRemoveData, ThrowOnError>): RequestResult<ReleaseRemoveResponses, ReleaseRemoveErrors, ThrowOnError> => (options.client ?? client).delete<ReleaseRemoveResponses, ReleaseRemoveErrors, ThrowOnError>({ url: '/api/v1/releases/{id}', ...options });
+/**
+ * Delete a release
+ *
+ * Deletes a release. Needs a token that can write.
+ */
+export const releaseRemove = <ThrowOnError extends boolean = false>(options: Options<ReleaseRemoveData, ThrowOnError>): RequestResult<ReleaseRemoveResponses, ReleaseRemoveErrors, ThrowOnError> => (options.client ?? client).delete<ReleaseRemoveResponses, ReleaseRemoveErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/releases/{id}',
+    ...options
+});
 
-export const releaseFindOne = <ThrowOnError extends boolean = false>(options: Options<ReleaseFindOneData, ThrowOnError>): RequestResult<ReleaseFindOneResponses, ReleaseFindOneErrors, ThrowOnError> => (options.client ?? client).get<ReleaseFindOneResponses, ReleaseFindOneErrors, ThrowOnError>({ url: '/api/v1/releases/{id}', ...options });
+/**
+ * Get a release
+ *
+ * Returns one release with its projects.
+ */
+export const releaseFindOne = <ThrowOnError extends boolean = false>(options: Options<ReleaseFindOneData, ThrowOnError>): RequestResult<ReleaseFindOneResponses, ReleaseFindOneErrors, ThrowOnError> => (options.client ?? client).get<ReleaseFindOneResponses, ReleaseFindOneErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/releases/{id}',
+    ...options
+});
 
-export const releaseCommitFindCommits = <ThrowOnError extends boolean = false>(options: Options<ReleaseCommitFindCommitsData, ThrowOnError>): RequestResult<ReleaseCommitFindCommitsResponses, ReleaseCommitFindCommitsErrors, ThrowOnError> => (options.client ?? client).get<ReleaseCommitFindCommitsResponses, ReleaseCommitFindCommitsErrors, ThrowOnError>({ url: '/api/v1/releases/{id}/commits', ...options });
+/**
+ * List release commits
+ *
+ * Returns the commits included in a release for a project.
+ */
+export const releaseCommitFindCommits = <ThrowOnError extends boolean = false>(options: Options<ReleaseCommitFindCommitsData, ThrowOnError>): RequestResult<ReleaseCommitFindCommitsResponses, ReleaseCommitFindCommitsErrors, ThrowOnError> => (options.client ?? client).get<ReleaseCommitFindCommitsResponses, ReleaseCommitFindCommitsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/releases/{id}/commits',
+    ...options
+});
 
-export const releaseFindDeploys = <ThrowOnError extends boolean = false>(options: Options<ReleaseFindDeploysData, ThrowOnError>): RequestResult<ReleaseFindDeploysResponses, ReleaseFindDeploysErrors, ThrowOnError> => (options.client ?? client).get<ReleaseFindDeploysResponses, ReleaseFindDeploysErrors, ThrowOnError>({ url: '/api/v1/releases/{id}/deploys', ...options });
+/**
+ * List deploys
+ *
+ * Returns the deploys recorded for a release.
+ */
+export const releaseFindDeploys = <ThrowOnError extends boolean = false>(options: Options<ReleaseFindDeploysData, ThrowOnError>): RequestResult<ReleaseFindDeploysResponses, ReleaseFindDeploysErrors, ThrowOnError> => (options.client ?? client).get<ReleaseFindDeploysResponses, ReleaseFindDeploysErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/releases/{id}/deploys',
+    ...options
+});
 
+/**
+ * Record a deploy
+ *
+ * Records that a release went out to an environment, for all of its projects or for the ones in `projectIds`. Needs a token that can write.
+ */
 export const releaseCreateDeploys = <ThrowOnError extends boolean = false>(options: Options<ReleaseCreateDeploysData, ThrowOnError>): RequestResult<ReleaseCreateDeploysResponses, ReleaseCreateDeploysErrors, ThrowOnError> => (options.client ?? client).post<ReleaseCreateDeploysResponses, ReleaseCreateDeploysErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/releases/{id}/deploys',
     ...options,
     headers: {
@@ -257,13 +1070,62 @@ export const releaseCreateDeploys = <ThrowOnError extends boolean = false>(optio
     }
 });
 
-export const releaseFindHealth = <ThrowOnError extends boolean = false>(options: Options<ReleaseFindHealthData, ThrowOnError>): RequestResult<ReleaseFindHealthResponses, ReleaseFindHealthErrors, ThrowOnError> => (options.client ?? client).get<ReleaseFindHealthResponses, ReleaseFindHealthErrors, ThrowOnError>({ url: '/api/v1/releases/{id}/health', ...options });
+/**
+ * Get release health
+ *
+ * Returns the status of a release and how each of its projects compares with the previous release.
+ */
+export const releaseFindHealth = <ThrowOnError extends boolean = false>(options: Options<ReleaseFindHealthData, ThrowOnError>): RequestResult<ReleaseFindHealthResponses, ReleaseFindHealthErrors, ThrowOnError> => (options.client ?? client).get<ReleaseFindHealthResponses, ReleaseFindHealthErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/releases/{id}/health',
+    ...options
+});
 
-export const releaseFindIssues = <ThrowOnError extends boolean = false>(options: Options<ReleaseFindIssuesData, ThrowOnError>): RequestResult<ReleaseFindIssuesResponses, ReleaseFindIssuesErrors, ThrowOnError> => (options.client ?? client).get<ReleaseFindIssuesResponses, ReleaseFindIssuesErrors, ThrowOnError>({ url: '/api/v1/releases/{id}/issues', ...options });
+/**
+ * List new errors
+ *
+ * Returns a page of the errors that first appeared in a release.
+ */
+export const releaseFindIssues = <ThrowOnError extends boolean = false>(options: Options<ReleaseFindIssuesData, ThrowOnError>): RequestResult<ReleaseFindIssuesResponses, ReleaseFindIssuesErrors, ThrowOnError> => (options.client ?? client).get<ReleaseFindIssuesResponses, ReleaseFindIssuesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/releases/{id}/issues',
+    ...options
+});
 
-export const releaseSeries = <ThrowOnError extends boolean = false>(options: Options<ReleaseSeriesData, ThrowOnError>): RequestResult<ReleaseSeriesResponses, ReleaseSeriesErrors, ThrowOnError> => (options.client ?? client).get<ReleaseSeriesResponses, ReleaseSeriesErrors, ThrowOnError>({ url: '/api/v1/releases/{id}/series', ...options });
+/**
+ * Get release time series
+ *
+ * Returns errors and failed transactions of a release over time, in buckets.
+ */
+export const releaseSeries = <ThrowOnError extends boolean = false>(options: Options<ReleaseSeriesData, ThrowOnError>): RequestResult<ReleaseSeriesResponses, ReleaseSeriesErrors, ThrowOnError> => (options.client ?? client).get<ReleaseSeriesResponses, ReleaseSeriesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/releases/{id}/series',
+    ...options
+});
 
+/**
+ * Create a release
+ *
+ * Creates the release named by `version` if it doesn't exist yet and adds the project to it. `ref` is the commit the release was built from. The `openperf releases create` command calls this endpoint. Needs a token that can write.
+ */
 export const releaseUpsertProject = <ThrowOnError extends boolean = false>(options: Options<ReleaseUpsertProjectData, ThrowOnError>): RequestResult<ReleaseUpsertProjectResponses, ReleaseUpsertProjectErrors, ThrowOnError> => (options.client ?? client).put<ReleaseUpsertProjectResponses, ReleaseUpsertProjectErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/releases/by-version/{version}/projects/{projectId}',
     ...options,
     headers: {
@@ -272,24 +1134,138 @@ export const releaseUpsertProject = <ThrowOnError extends boolean = false>(optio
     }
 });
 
-export const releaseLookup = <ThrowOnError extends boolean = false>(options: Options<ReleaseLookupData, ThrowOnError>): RequestResult<ReleaseLookupResponses, ReleaseLookupErrors, ThrowOnError> => (options.client ?? client).get<ReleaseLookupResponses, ReleaseLookupErrors, ThrowOnError>({ url: '/api/v1/releases/lookup', ...options });
+/**
+ * Find a release by version
+ *
+ * Returns the release that a version string names in one project.
+ */
+export const releaseLookup = <ThrowOnError extends boolean = false>(options: Options<ReleaseLookupData, ThrowOnError>): RequestResult<ReleaseLookupResponses, ReleaseLookupErrors, ThrowOnError> => (options.client ?? client).get<ReleaseLookupResponses, ReleaseLookupErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/releases/lookup',
+    ...options
+});
 
-export const releaseFindVersions = <ThrowOnError extends boolean = false>(options?: Options<ReleaseFindVersionsData, ThrowOnError>): RequestResult<ReleaseFindVersionsResponses, ReleaseFindVersionsErrors, ThrowOnError> => (options?.client ?? client).get<ReleaseFindVersionsResponses, ReleaseFindVersionsErrors, ThrowOnError>({ url: '/api/v1/releases/versions', ...options });
+/**
+ * List release versions
+ *
+ * Returns the version strings of the releases of the given projects.
+ */
+export const releaseFindVersions = <ThrowOnError extends boolean = false>(options?: Options<ReleaseFindVersionsData, ThrowOnError>): RequestResult<ReleaseFindVersionsResponses, ReleaseFindVersionsErrors, ThrowOnError> => (options?.client ?? client).get<ReleaseFindVersionsResponses, ReleaseFindVersionsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }, {
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/releases/versions',
+    ...options
+});
 
-export const replayFindAll = <ThrowOnError extends boolean = false>(options: Options<ReplayFindAllData, ThrowOnError>): RequestResult<ReplayFindAllResponses, ReplayFindAllErrors, ThrowOnError> => (options.client ?? client).get<ReplayFindAllResponses, ReplayFindAllErrors, ThrowOnError>({ url: '/api/v1/replays', ...options });
+/**
+ * List replays
+ *
+ * Returns a cursor-paginated list of recorded sessions matching the selected projects, filters and time range.
+ */
+export const replayFindAll = <ThrowOnError extends boolean = false>(options: Options<ReplayFindAllData, ThrowOnError>): RequestResult<ReplayFindAllResponses, ReplayFindAllErrors, ThrowOnError> => (options.client ?? client).get<ReplayFindAllResponses, ReplayFindAllErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/replays',
+    ...options
+});
 
-export const replayFindOne = <ThrowOnError extends boolean = false>(options: Options<ReplayFindOneData, ThrowOnError>): RequestResult<ReplayFindOneResponses, ReplayFindOneErrors, ThrowOnError> => (options.client ?? client).get<ReplayFindOneResponses, ReplayFindOneErrors, ThrowOnError>({ url: '/api/v1/replays/{sessionId}', ...options });
+/**
+ * Get a replay
+ *
+ * Returns one recorded session with its user, device, segments and the errors and logs linked to it.
+ */
+export const replayFindOne = <ThrowOnError extends boolean = false>(options: Options<ReplayFindOneData, ThrowOnError>): RequestResult<ReplayFindOneResponses, ReplayFindOneErrors, ThrowOnError> => (options.client ?? client).get<ReplayFindOneResponses, ReplayFindOneErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/replays/{sessionId}',
+    ...options
+});
 
-export const traceFindAll = <ThrowOnError extends boolean = false>(options: Options<TraceFindAllData, ThrowOnError>): RequestResult<TraceFindAllResponses, TraceFindAllErrors, ThrowOnError> => (options.client ?? client).get<TraceFindAllResponses, TraceFindAllErrors, ThrowOnError>({ url: '/api/v1/traces', ...options });
+/**
+ * List traces
+ *
+ * Returns a cursor-paginated list of traces matching the selected projects, filters and time range.
+ */
+export const traceFindAll = <ThrowOnError extends boolean = false>(options: Options<TraceFindAllData, ThrowOnError>): RequestResult<TraceFindAllResponses, TraceFindAllErrors, ThrowOnError> => (options.client ?? client).get<TraceFindAllResponses, TraceFindAllErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/traces',
+    ...options
+});
 
-export const traceFindOne = <ThrowOnError extends boolean = false>(options: Options<TraceFindOneData, ThrowOnError>): RequestResult<TraceFindOneResponses, TraceFindOneErrors, ThrowOnError> => (options.client ?? client).get<TraceFindOneResponses, TraceFindOneErrors, ThrowOnError>({ url: '/api/v1/traces/{traceId}', ...options });
+/**
+ * Get a trace
+ *
+ * Returns a trace with its spans, correlated logs and correlated errors.
+ */
+export const traceFindOne = <ThrowOnError extends boolean = false>(options: Options<TraceFindOneData, ThrowOnError>): RequestResult<TraceFindOneResponses, TraceFindOneErrors, ThrowOnError> => (options.client ?? client).get<TraceFindOneResponses, TraceFindOneErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/traces/{traceId}',
+    ...options
+});
 
-export const traceSeries = <ThrowOnError extends boolean = false>(options: Options<TraceSeriesData, ThrowOnError>): RequestResult<TraceSeriesResponses, TraceSeriesErrors, ThrowOnError> => (options.client ?? client).get<TraceSeriesResponses, TraceSeriesErrors, ThrowOnError>({ url: '/api/v1/traces/series', ...options });
+/**
+ * Get trace time series
+ *
+ * Returns bucketed trace volume and latency percentiles over time.
+ */
+export const traceSeries = <ThrowOnError extends boolean = false>(options: Options<TraceSeriesData, ThrowOnError>): RequestResult<TraceSeriesResponses, TraceSeriesErrors, ThrowOnError> => (options.client ?? client).get<TraceSeriesResponses, TraceSeriesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/traces/series',
+    ...options
+});
 
-export const userRemoveAvatar = <ThrowOnError extends boolean = false>(options?: Options<UserRemoveAvatarData, ThrowOnError>): RequestResult<UserRemoveAvatarResponses, UserRemoveAvatarErrors, ThrowOnError> => (options?.client ?? client).delete<UserRemoveAvatarResponses, UserRemoveAvatarErrors, ThrowOnError>({ url: '/api/v1/users/me/avatar', ...options });
+/**
+ * Remove user avatar
+ *
+ * Deletes the signed-in user's custom avatar image.
+ */
+export const userRemoveAvatar = <ThrowOnError extends boolean = false>(options?: Options<UserRemoveAvatarData, ThrowOnError>): RequestResult<UserRemoveAvatarResponses, UserRemoveAvatarErrors, ThrowOnError> => (options?.client ?? client).delete<UserRemoveAvatarResponses, UserRemoveAvatarErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/users/me/avatar',
+    ...options
+});
 
+/**
+ * Upload user avatar
+ *
+ * Uploads and replaces the signed-in user's avatar image as `multipart/form-data`.
+ */
 export const userUploadAvatar = <ThrowOnError extends boolean = false>(options: Options<UserUploadAvatarData, ThrowOnError>): RequestResult<UserUploadAvatarResponses, UserUploadAvatarErrors, ThrowOnError> => (options.client ?? client).put<UserUploadAvatarResponses, UserUploadAvatarErrors, ThrowOnError>({
     ...formDataBodySerializer,
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/users/me/avatar',
     ...options,
     headers: {
@@ -298,9 +1274,32 @@ export const userUploadAvatar = <ThrowOnError extends boolean = false>(options: 
     }
 });
 
-export const webhookFindAll = <ThrowOnError extends boolean = false>(options?: Options<WebhookFindAllData, ThrowOnError>): RequestResult<WebhookFindAllResponses, WebhookFindAllErrors, ThrowOnError> => (options?.client ?? client).get<WebhookFindAllResponses, WebhookFindAllErrors, ThrowOnError>({ url: '/api/v1/webhooks', ...options });
+/**
+ * List webhooks
+ *
+ * Returns all outbound webhooks configured for the organization. Requires owner access.
+ */
+export const webhookFindAll = <ThrowOnError extends boolean = false>(options?: Options<WebhookFindAllData, ThrowOnError>): RequestResult<WebhookFindAllResponses, WebhookFindAllErrors, ThrowOnError> => (options?.client ?? client).get<WebhookFindAllResponses, WebhookFindAllErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/webhooks',
+    ...options
+});
 
+/**
+ * Create a webhook
+ *
+ * Creates an outbound webhook endpoint for organization events. Requires owner access.
+ */
 export const webhookCreate = <ThrowOnError extends boolean = false>(options: Options<WebhookCreateData, ThrowOnError>): RequestResult<WebhookCreateResponses, WebhookCreateErrors, ThrowOnError> => (options.client ?? client).post<WebhookCreateResponses, WebhookCreateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/webhooks',
     ...options,
     headers: {
@@ -309,11 +1308,47 @@ export const webhookCreate = <ThrowOnError extends boolean = false>(options: Opt
     }
 });
 
-export const webhookRemove = <ThrowOnError extends boolean = false>(options: Options<WebhookRemoveData, ThrowOnError>): RequestResult<WebhookRemoveResponses, WebhookRemoveErrors, ThrowOnError> => (options.client ?? client).delete<WebhookRemoveResponses, WebhookRemoveErrors, ThrowOnError>({ url: '/api/v1/webhooks/{id}', ...options });
+/**
+ * Delete a webhook
+ *
+ * Deletes an outbound webhook and stops future deliveries to it.
+ */
+export const webhookRemove = <ThrowOnError extends boolean = false>(options: Options<WebhookRemoveData, ThrowOnError>): RequestResult<WebhookRemoveResponses, WebhookRemoveErrors, ThrowOnError> => (options.client ?? client).delete<WebhookRemoveResponses, WebhookRemoveErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/webhooks/{id}',
+    ...options
+});
 
-export const webhookFindOne = <ThrowOnError extends boolean = false>(options: Options<WebhookFindOneData, ThrowOnError>): RequestResult<WebhookFindOneResponses, WebhookFindOneErrors, ThrowOnError> => (options.client ?? client).get<WebhookFindOneResponses, WebhookFindOneErrors, ThrowOnError>({ url: '/api/v1/webhooks/{id}', ...options });
+/**
+ * Get a webhook
+ *
+ * Returns one outbound webhook with its signing configuration and recent delivery status.
+ */
+export const webhookFindOne = <ThrowOnError extends boolean = false>(options: Options<WebhookFindOneData, ThrowOnError>): RequestResult<WebhookFindOneResponses, WebhookFindOneErrors, ThrowOnError> => (options.client ?? client).get<WebhookFindOneResponses, WebhookFindOneErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/webhooks/{id}',
+    ...options
+});
 
+/**
+ * Update a webhook
+ *
+ * Updates an outbound webhook. Send only the fields to change.
+ */
 export const webhookUpdate = <ThrowOnError extends boolean = false>(options: Options<WebhookUpdateData, ThrowOnError>): RequestResult<WebhookUpdateResponses, WebhookUpdateErrors, ThrowOnError> => (options.client ?? client).patch<WebhookUpdateResponses, WebhookUpdateErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/webhooks/{id}',
     ...options,
     headers: {
@@ -322,9 +1357,35 @@ export const webhookUpdate = <ThrowOnError extends boolean = false>(options: Opt
     }
 });
 
-export const webhookFindDeliveries = <ThrowOnError extends boolean = false>(options: Options<WebhookFindDeliveriesData, ThrowOnError>): RequestResult<WebhookFindDeliveriesResponses, WebhookFindDeliveriesErrors, ThrowOnError> => (options.client ?? client).get<WebhookFindDeliveriesResponses, WebhookFindDeliveriesErrors, ThrowOnError>({ url: '/api/v1/webhooks/{id}/deliveries', ...options });
+/**
+ * List webhook deliveries
+ *
+ * Returns a cursor-paginated history of delivery attempts for a webhook.
+ */
+export const webhookFindDeliveries = <ThrowOnError extends boolean = false>(options: Options<WebhookFindDeliveriesData, ThrowOnError>): RequestResult<WebhookFindDeliveriesResponses, WebhookFindDeliveriesErrors, ThrowOnError> => (options.client ?? client).get<WebhookFindDeliveriesResponses, WebhookFindDeliveriesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/webhooks/{id}/deliveries',
+    ...options
+});
 
-export const webhookSendTest = <ThrowOnError extends boolean = false>(options: Options<WebhookSendTestData, ThrowOnError>): RequestResult<WebhookSendTestResponses, WebhookSendTestErrors, ThrowOnError> => (options.client ?? client).post<WebhookSendTestResponses, WebhookSendTestErrors, ThrowOnError>({ url: '/api/v1/webhooks/{id}/test', ...options });
+/**
+ * Send a test webhook
+ *
+ * Queues a test event delivery to the webhook URL.
+ */
+export const webhookSendTest = <ThrowOnError extends boolean = false>(options: Options<WebhookSendTestData, ThrowOnError>): RequestResult<WebhookSendTestResponses, WebhookSendTestErrors, ThrowOnError> => (options.client ?? client).post<WebhookSendTestResponses, WebhookSendTestErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/webhooks/{id}/test',
+    ...options
+});
 
 /**
  * Get the current session

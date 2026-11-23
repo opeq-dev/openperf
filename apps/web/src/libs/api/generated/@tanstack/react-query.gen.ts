@@ -41,6 +41,11 @@ const createQueryKey = <TOptions extends Options>(id: string, options?: TOptions
 
 export const alertRuleFindAllQueryKey = (options?: Options<AlertRuleFindAllData>) => createQueryKey('alertRuleFindAll', options);
 
+/**
+ * List alert rules
+ *
+ * Returns alert rules in the active organization, optionally filtered by project.
+ */
 export const alertRuleFindAllOptions = (options?: Options<AlertRuleFindAllData>) => queryOptions<AlertRuleFindAllResponse, AlertRuleFindAllError, AlertRuleFindAllResponse, ReturnType<typeof alertRuleFindAllQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await alertRuleFindAll({
@@ -56,6 +61,11 @@ export const alertRuleFindAllOptions = (options?: Options<AlertRuleFindAllData>)
 
 export const alertRuleFindOneQueryKey = (options: Options<AlertRuleFindOneData>) => createQueryKey('alertRuleFindOne', options);
 
+/**
+ * Get an alert rule
+ *
+ * Returns one alert rule with its conditions, channels and delivery history.
+ */
 export const alertRuleFindOneOptions = (options: Options<AlertRuleFindOneData>) => queryOptions<AlertRuleFindOneResponse, AlertRuleFindOneError, AlertRuleFindOneResponse, ReturnType<typeof alertRuleFindOneQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await alertRuleFindOne({
@@ -71,6 +81,11 @@ export const alertRuleFindOneOptions = (options: Options<AlertRuleFindOneData>) 
 
 export const apiTokenFindAllQueryKey = (options?: Options<ApiTokenFindAllData>) => createQueryKey('apiTokenFindAll', options);
 
+/**
+ * List API tokens
+ *
+ * Returns the organization's API tokens without their secret values.
+ */
 export const apiTokenFindAllOptions = (options?: Options<ApiTokenFindAllData>) => queryOptions<ApiTokenFindAllResponse, ApiTokenFindAllError, ApiTokenFindAllResponse, ReturnType<typeof apiTokenFindAllQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await apiTokenFindAll({
@@ -86,6 +101,11 @@ export const apiTokenFindAllOptions = (options?: Options<ApiTokenFindAllData>) =
 
 export const auditLogFindEventsQueryKey = (options?: Options<AuditLogFindEventsData>) => createQueryKey('auditLogFindEvents', options);
 
+/**
+ * List audit events
+ *
+ * Returns a cursor-paginated list of audit log events for the organization. Requires owner access.
+ */
 export const auditLogFindEventsOptions = (options?: Options<AuditLogFindEventsData>) => queryOptions<AuditLogFindEventsResponse, AuditLogFindEventsError, AuditLogFindEventsResponse, ReturnType<typeof auditLogFindEventsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await auditLogFindEvents({
@@ -130,6 +150,11 @@ const createInfiniteParams = <K extends Pick<QueryKey<Options>[0], 'body' | 'hea
 
 export const auditLogFindEventsInfiniteQueryKey = (options?: Options<AuditLogFindEventsData>): QueryKey<Options<AuditLogFindEventsData>> => createQueryKey('auditLogFindEvents', options, true);
 
+/**
+ * List audit events
+ *
+ * Returns a cursor-paginated list of audit log events for the organization. Requires owner access.
+ */
 export const auditLogFindEventsInfiniteOptions = (options?: Options<AuditLogFindEventsData>) => {
     const opts = infiniteQueryOptions<AuditLogFindEventsResponse, AuditLogFindEventsError, InfiniteData<AuditLogFindEventsResponse>, QueryKey<Options<AuditLogFindEventsData>>, string | Pick<QueryKey<Options<AuditLogFindEventsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
@@ -157,6 +182,11 @@ export const auditLogFindEventsInfiniteOptions = (options?: Options<AuditLogFind
 
 export const auditLogFindEventQueryKey = (options: Options<AuditLogFindEventData>) => createQueryKey('auditLogFindEvent', options);
 
+/**
+ * Get an audit event
+ *
+ * Returns one audit log event by ID. Requires owner access.
+ */
 export const auditLogFindEventOptions = (options: Options<AuditLogFindEventData>) => queryOptions<AuditLogFindEventResponse, AuditLogFindEventError, AuditLogFindEventResponse, ReturnType<typeof auditLogFindEventQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await auditLogFindEvent({
@@ -172,6 +202,11 @@ export const auditLogFindEventOptions = (options: Options<AuditLogFindEventData>
 
 export const codeMappingFindAllQueryKey = (options?: Options<CodeMappingFindAllData>) => createQueryKey('codeMappingFindAll', options);
 
+/**
+ * List code mappings
+ *
+ * Returns stack-trace-to-repository code mappings for the selected projects.
+ */
 export const codeMappingFindAllOptions = (options?: Options<CodeMappingFindAllData>) => queryOptions<CodeMappingFindAllResponse, CodeMappingFindAllError, CodeMappingFindAllResponse, ReturnType<typeof codeMappingFindAllQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await codeMappingFindAll({
@@ -187,6 +222,11 @@ export const codeMappingFindAllOptions = (options?: Options<CodeMappingFindAllDa
 
 export const environmentListQueryKey = (options: Options<EnvironmentListData>) => createQueryKey('environmentList', options);
 
+/**
+ * List environments
+ *
+ * Returns the environments seen in telemetry for the selected projects and time range, along with the hidden list.
+ */
 export const environmentListOptions = (options: Options<EnvironmentListData>) => queryOptions<EnvironmentListResponse, EnvironmentListError, EnvironmentListResponse, ReturnType<typeof environmentListQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await environmentList({
@@ -202,6 +242,11 @@ export const environmentListOptions = (options: Options<EnvironmentListData>) =>
 
 export const errorFindAllQueryKey = (options: Options<ErrorFindAllData>) => createQueryKey('errorFindAll', options);
 
+/**
+ * List errors
+ *
+ * Returns a paginated list of error groups matching the active filters and time range.
+ */
 export const errorFindAllOptions = (options: Options<ErrorFindAllData>) => queryOptions<ErrorFindAllResponse, ErrorFindAllError, ErrorFindAllResponse, ReturnType<typeof errorFindAllQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await errorFindAll({
@@ -217,6 +262,11 @@ export const errorFindAllOptions = (options: Options<ErrorFindAllData>) => query
 
 export const errorFindAllInfiniteQueryKey = (options: Options<ErrorFindAllData>): QueryKey<Options<ErrorFindAllData>> => createQueryKey('errorFindAll', options, true);
 
+/**
+ * List errors
+ *
+ * Returns a paginated list of error groups matching the active filters and time range.
+ */
 export const errorFindAllInfiniteOptions = (options: Options<ErrorFindAllData>) => {
     const opts = infiniteQueryOptions<ErrorFindAllResponse, ErrorFindAllError, InfiniteData<ErrorFindAllResponse>, QueryKey<Options<ErrorFindAllData>>, number | Pick<QueryKey<Options<ErrorFindAllData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
@@ -244,6 +294,11 @@ export const errorFindAllInfiniteOptions = (options: Options<ErrorFindAllData>) 
 
 export const errorFindOneQueryKey = (options: Options<ErrorFindOneData>) => createQueryKey('errorFindOne', options);
 
+/**
+ * Get an error
+ *
+ * Returns one error group with its summary facts and linked external issue.
+ */
 export const errorFindOneOptions = (options: Options<ErrorFindOneData>) => queryOptions<ErrorFindOneResponse, ErrorFindOneError, ErrorFindOneResponse, ReturnType<typeof errorFindOneQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await errorFindOne({
@@ -259,6 +314,11 @@ export const errorFindOneOptions = (options: Options<ErrorFindOneData>) => query
 
 export const errorFindOccurrenceQueryKey = (options: Options<ErrorFindOccurrenceData>) => createQueryKey('errorFindOccurrence', options);
 
+/**
+ * Get an error occurrence
+ *
+ * Returns a single error event occurrence for a group with navigation cursors to adjacent events.
+ */
 export const errorFindOccurrenceOptions = (options: Options<ErrorFindOccurrenceData>) => queryOptions<ErrorFindOccurrenceResponse, ErrorFindOccurrenceError, ErrorFindOccurrenceResponse, ReturnType<typeof errorFindOccurrenceQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await errorFindOccurrence({
@@ -274,6 +334,11 @@ export const errorFindOccurrenceOptions = (options: Options<ErrorFindOccurrenceD
 
 export const errorReleaseFindReleasesQueryKey = (options: Options<ErrorReleaseFindReleasesData>) => createQueryKey('errorReleaseFindReleases', options);
 
+/**
+ * List error releases
+ *
+ * Returns the releases in which an error group was seen.
+ */
 export const errorReleaseFindReleasesOptions = (options: Options<ErrorReleaseFindReleasesData>) => queryOptions<ErrorReleaseFindReleasesResponse, ErrorReleaseFindReleasesError, ErrorReleaseFindReleasesResponse, ReturnType<typeof errorReleaseFindReleasesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await errorReleaseFindReleases({
@@ -289,6 +354,11 @@ export const errorReleaseFindReleasesOptions = (options: Options<ErrorReleaseFin
 
 export const errorSeriesQueryKey = (options: Options<ErrorSeriesData>) => createQueryKey('errorSeries', options);
 
+/**
+ * Get error time series
+ *
+ * Returns bucketed event counts over time for one error group.
+ */
 export const errorSeriesOptions = (options: Options<ErrorSeriesData>) => queryOptions<ErrorSeriesResponse, ErrorSeriesError, ErrorSeriesResponse, ReturnType<typeof errorSeriesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await errorSeries({
@@ -304,6 +374,11 @@ export const errorSeriesOptions = (options: Options<ErrorSeriesData>) => queryOp
 
 export const errorStatsQueryKey = (options: Options<ErrorStatsData>) => createQueryKey('errorStats', options);
 
+/**
+ * Get error stats
+ *
+ * Returns event count, affected users and tag breakdowns for an error group within a time window.
+ */
 export const errorStatsOptions = (options: Options<ErrorStatsData>) => queryOptions<ErrorStatsResponse, ErrorStatsError, ErrorStatsResponse, ReturnType<typeof errorStatsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await errorStats({
@@ -319,6 +394,11 @@ export const errorStatsOptions = (options: Options<ErrorStatsData>) => queryOpti
 
 export const errorCommitFindSuspectCommitQueryKey = (options: Options<ErrorCommitFindSuspectCommitData>) => createQueryKey('errorCommitFindSuspectCommit', options);
 
+/**
+ * Get suspect commit
+ *
+ * Returns the commit most likely to have introduced an error group based on release commits and code mappings.
+ */
 export const errorCommitFindSuspectCommitOptions = (options: Options<ErrorCommitFindSuspectCommitData>) => queryOptions<ErrorCommitFindSuspectCommitResponse, ErrorCommitFindSuspectCommitError, ErrorCommitFindSuspectCommitResponse, ReturnType<typeof errorCommitFindSuspectCommitQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await errorCommitFindSuspectCommit({
@@ -334,6 +414,11 @@ export const errorCommitFindSuspectCommitOptions = (options: Options<ErrorCommit
 
 export const errorFindSeriesQueryKey = (options: Options<ErrorFindSeriesData>) => createQueryKey('errorFindSeries', options);
 
+/**
+ * Get error event series
+ *
+ * Returns error event counts over time in buckets for the selected projects and filters.
+ */
 export const errorFindSeriesOptions = (options: Options<ErrorFindSeriesData>) => queryOptions<ErrorFindSeriesResponse, ErrorFindSeriesError, ErrorFindSeriesResponse, ReturnType<typeof errorFindSeriesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await errorFindSeries({
@@ -349,6 +434,11 @@ export const errorFindSeriesOptions = (options: Options<ErrorFindSeriesData>) =>
 
 export const integrationFindAllQueryKey = (options?: Options<IntegrationFindAllData>) => createQueryKey('integrationFindAll', options);
 
+/**
+ * List integrations
+ *
+ * Returns all integrations connected to the active organization.
+ */
 export const integrationFindAllOptions = (options?: Options<IntegrationFindAllData>) => queryOptions<IntegrationFindAllResponse, IntegrationFindAllError, IntegrationFindAllResponse, ReturnType<typeof integrationFindAllQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await integrationFindAll({
@@ -364,6 +454,11 @@ export const integrationFindAllOptions = (options?: Options<IntegrationFindAllDa
 
 export const integrationRepositoriesQueryKey = (options: Options<IntegrationRepositoriesData>) => createQueryKey('integrationRepositories', options);
 
+/**
+ * List integration repositories
+ *
+ * Returns the repositories synced from a connected source-control integration.
+ */
 export const integrationRepositoriesOptions = (options: Options<IntegrationRepositoriesData>) => queryOptions<IntegrationRepositoriesResponse, IntegrationRepositoriesError, IntegrationRepositoriesResponse, ReturnType<typeof integrationRepositoriesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await integrationRepositories({
@@ -379,6 +474,11 @@ export const integrationRepositoriesOptions = (options: Options<IntegrationRepos
 
 export const integrationTeamsQueryKey = (options: Options<IntegrationTeamsData>) => createQueryKey('integrationTeams', options);
 
+/**
+ * List integration teams
+ *
+ * Returns the remote teams available in a connected issue-tracker integration.
+ */
 export const integrationTeamsOptions = (options: Options<IntegrationTeamsData>) => queryOptions<IntegrationTeamsResponse, IntegrationTeamsError, IntegrationTeamsResponse, ReturnType<typeof integrationTeamsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await integrationTeams({
@@ -394,6 +494,11 @@ export const integrationTeamsOptions = (options: Options<IntegrationTeamsData>) 
 
 export const integrationProvidersQueryKey = (options?: Options<IntegrationProvidersData>) => createQueryKey('integrationProviders', options);
 
+/**
+ * List integration providers
+ *
+ * Returns the integration providers available on this instance and whether each is configured.
+ */
 export const integrationProvidersOptions = (options?: Options<IntegrationProvidersData>) => queryOptions<IntegrationProvidersResponse, IntegrationProvidersError, IntegrationProvidersResponse, ReturnType<typeof integrationProvidersQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await integrationProviders({
@@ -409,6 +514,11 @@ export const integrationProvidersOptions = (options?: Options<IntegrationProvide
 
 export const logFindAllQueryKey = (options: Options<LogFindAllData>) => createQueryKey('logFindAll', options);
 
+/**
+ * List logs
+ *
+ * Returns a cursor-paginated list of log events matching the selected projects, filters and time range.
+ */
 export const logFindAllOptions = (options: Options<LogFindAllData>) => queryOptions<LogFindAllResponse, LogFindAllError, LogFindAllResponse, ReturnType<typeof logFindAllQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await logFindAll({
@@ -424,6 +534,11 @@ export const logFindAllOptions = (options: Options<LogFindAllData>) => queryOpti
 
 export const logFindAllInfiniteQueryKey = (options: Options<LogFindAllData>): QueryKey<Options<LogFindAllData>> => createQueryKey('logFindAll', options, true);
 
+/**
+ * List logs
+ *
+ * Returns a cursor-paginated list of log events matching the selected projects, filters and time range.
+ */
 export const logFindAllInfiniteOptions = (options: Options<LogFindAllData>) => {
     const opts = infiniteQueryOptions<LogFindAllResponse, LogFindAllError, InfiniteData<LogFindAllResponse>, QueryKey<Options<LogFindAllData>>, string | Pick<QueryKey<Options<LogFindAllData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
@@ -451,6 +566,11 @@ export const logFindAllInfiniteOptions = (options: Options<LogFindAllData>) => {
 
 export const logSeriesQueryKey = (options: Options<LogSeriesData>) => createQueryKey('logSeries', options);
 
+/**
+ * Get log time series
+ *
+ * Returns bucketed log volume over time by severity level.
+ */
 export const logSeriesOptions = (options: Options<LogSeriesData>) => queryOptions<LogSeriesResponse, LogSeriesError, LogSeriesResponse, ReturnType<typeof logSeriesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await logSeries({
@@ -466,6 +586,11 @@ export const logSeriesOptions = (options: Options<LogSeriesData>) => queryOption
 
 export const mcpSettingsFindQueryKey = (options?: Options<McpSettingsFindData>) => createQueryKey('mcpSettingsFind', options);
 
+/**
+ * Get MCP settings
+ *
+ * Returns the Model Context Protocol (MCP) access settings for the active organization.
+ */
 export const mcpSettingsFindOptions = (options?: Options<McpSettingsFindData>) => queryOptions<McpSettingsFindResponse, McpSettingsFindError, McpSettingsFindResponse, ReturnType<typeof mcpSettingsFindQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await mcpSettingsFind({
@@ -481,6 +606,11 @@ export const mcpSettingsFindOptions = (options?: Options<McpSettingsFindData>) =
 
 export const mcpSettingsFindOrganizationsQueryKey = (options?: Options<McpSettingsFindOrganizationsData>) => createQueryKey('mcpSettingsFindOrganizations', options);
 
+/**
+ * List MCP organizations
+ *
+ * Returns MCP settings across all organizations the signed-in user belongs to.
+ */
 export const mcpSettingsFindOrganizationsOptions = (options?: Options<McpSettingsFindOrganizationsData>) => queryOptions<McpSettingsFindOrganizationsResponse, McpSettingsFindOrganizationsError, McpSettingsFindOrganizationsResponse, ReturnType<typeof mcpSettingsFindOrganizationsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await mcpSettingsFindOrganizations({
@@ -496,6 +626,11 @@ export const mcpSettingsFindOrganizationsOptions = (options?: Options<McpSetting
 
 export const performanceBackendOverviewQueryKey = (options: Options<PerformanceBackendOverviewData>) => createQueryKey('performanceBackendOverview', options);
 
+/**
+ * Get backend performance overview
+ *
+ * Returns throughput, latency percentiles, error rate and Apdex trends for backend projects.
+ */
 export const performanceBackendOverviewOptions = (options: Options<PerformanceBackendOverviewData>) => queryOptions<PerformanceBackendOverviewResponse, PerformanceBackendOverviewError, PerformanceBackendOverviewResponse, ReturnType<typeof performanceBackendOverviewQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await performanceBackendOverview({
@@ -511,6 +646,11 @@ export const performanceBackendOverviewOptions = (options: Options<PerformanceBa
 
 export const performanceDomainQueryKey = (options: Options<PerformanceDomainData>) => createQueryKey('performanceDomain', options);
 
+/**
+ * Get outbound HTTP domain details
+ *
+ * Returns latency trends, endpoints and error rates for one external HTTP domain.
+ */
 export const performanceDomainOptions = (options: Options<PerformanceDomainData>) => queryOptions<PerformanceDomainResponse, PerformanceDomainError, PerformanceDomainResponse, ReturnType<typeof performanceDomainQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await performanceDomain({
@@ -526,6 +666,11 @@ export const performanceDomainOptions = (options: Options<PerformanceDomainData>
 
 export const performanceDomainsQueryKey = (options: Options<PerformanceDomainsData>) => createQueryKey('performanceDomains', options);
 
+/**
+ * List outbound HTTP domains
+ *
+ * Returns a paginated list of external HTTP domains called by your services.
+ */
 export const performanceDomainsOptions = (options: Options<PerformanceDomainsData>) => queryOptions<PerformanceDomainsResponse, PerformanceDomainsError, PerformanceDomainsResponse, ReturnType<typeof performanceDomainsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await performanceDomains({
@@ -541,6 +686,11 @@ export const performanceDomainsOptions = (options: Options<PerformanceDomainsDat
 
 export const performanceDomainsInfiniteQueryKey = (options: Options<PerformanceDomainsData>): QueryKey<Options<PerformanceDomainsData>> => createQueryKey('performanceDomains', options, true);
 
+/**
+ * List outbound HTTP domains
+ *
+ * Returns a paginated list of external HTTP domains called by your services.
+ */
 export const performanceDomainsInfiniteOptions = (options: Options<PerformanceDomainsData>) => {
     const opts = infiniteQueryOptions<PerformanceDomainsResponse, PerformanceDomainsError, InfiniteData<PerformanceDomainsResponse>, QueryKey<Options<PerformanceDomainsData>>, number | Pick<QueryKey<Options<PerformanceDomainsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
@@ -568,6 +718,11 @@ export const performanceDomainsInfiniteOptions = (options: Options<PerformanceDo
 
 export const performanceFrontendOverviewQueryKey = (options: Options<PerformanceFrontendOverviewData>) => createQueryKey('performanceFrontendOverview', options);
 
+/**
+ * Get frontend performance overview
+ *
+ * Returns Web Vitals and page-load performance metrics for frontend projects.
+ */
 export const performanceFrontendOverviewOptions = (options: Options<PerformanceFrontendOverviewData>) => queryOptions<PerformanceFrontendOverviewResponse, PerformanceFrontendOverviewError, PerformanceFrontendOverviewResponse, ReturnType<typeof performanceFrontendOverviewQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await performanceFrontendOverview({
@@ -583,6 +738,11 @@ export const performanceFrontendOverviewOptions = (options: Options<PerformanceF
 
 export const performanceQueriesQueryKey = (options: Options<PerformanceQueriesData>) => createQueryKey('performanceQueries', options);
 
+/**
+ * List database queries
+ *
+ * Returns a paginated list of normalized database queries ranked by duration or call volume.
+ */
 export const performanceQueriesOptions = (options: Options<PerformanceQueriesData>) => queryOptions<PerformanceQueriesResponse, PerformanceQueriesError, PerformanceQueriesResponse, ReturnType<typeof performanceQueriesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await performanceQueries({
@@ -598,6 +758,11 @@ export const performanceQueriesOptions = (options: Options<PerformanceQueriesDat
 
 export const performanceQueriesInfiniteQueryKey = (options: Options<PerformanceQueriesData>): QueryKey<Options<PerformanceQueriesData>> => createQueryKey('performanceQueries', options, true);
 
+/**
+ * List database queries
+ *
+ * Returns a paginated list of normalized database queries ranked by duration or call volume.
+ */
 export const performanceQueriesInfiniteOptions = (options: Options<PerformanceQueriesData>) => {
     const opts = infiniteQueryOptions<PerformanceQueriesResponse, PerformanceQueriesError, InfiniteData<PerformanceQueriesResponse>, QueryKey<Options<PerformanceQueriesData>>, number | Pick<QueryKey<Options<PerformanceQueriesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
@@ -625,6 +790,11 @@ export const performanceQueriesInfiniteOptions = (options: Options<PerformanceQu
 
 export const performanceQueryQueryKey = (options: Options<PerformanceQueryData>) => createQueryKey('performanceQuery', options);
 
+/**
+ * Get database query details
+ *
+ * Returns latency trends, calling transactions and sample executions for one database query.
+ */
 export const performanceQueryOptions = (options: Options<PerformanceQueryData>) => queryOptions<PerformanceQueryResponse, PerformanceQueryError, PerformanceQueryResponse, ReturnType<typeof performanceQueryQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await performanceQuery({
@@ -640,6 +810,11 @@ export const performanceQueryOptions = (options: Options<PerformanceQueryData>) 
 
 export const performanceTransactionQueryKey = (options: Options<PerformanceTransactionData>) => createQueryKey('performanceTransaction', options);
 
+/**
+ * Get transaction details
+ *
+ * Returns latency distributions, time series, span breakdowns and sample traces for one transaction.
+ */
 export const performanceTransactionOptions = (options: Options<PerformanceTransactionData>) => queryOptions<PerformanceTransactionResponse, PerformanceTransactionError, PerformanceTransactionResponse, ReturnType<typeof performanceTransactionQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await performanceTransaction({
@@ -655,6 +830,11 @@ export const performanceTransactionOptions = (options: Options<PerformanceTransa
 
 export const performanceTransactionsQueryKey = (options: Options<PerformanceTransactionsData>) => createQueryKey('performanceTransactions', options);
 
+/**
+ * List transactions
+ *
+ * Returns a paginated list of transaction groups with throughput, latency and failure metrics.
+ */
 export const performanceTransactionsOptions = (options: Options<PerformanceTransactionsData>) => queryOptions<PerformanceTransactionsResponse, PerformanceTransactionsError, PerformanceTransactionsResponse, ReturnType<typeof performanceTransactionsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await performanceTransactions({
@@ -670,6 +850,11 @@ export const performanceTransactionsOptions = (options: Options<PerformanceTrans
 
 export const performanceTransactionsInfiniteQueryKey = (options: Options<PerformanceTransactionsData>): QueryKey<Options<PerformanceTransactionsData>> => createQueryKey('performanceTransactions', options, true);
 
+/**
+ * List transactions
+ *
+ * Returns a paginated list of transaction groups with throughput, latency and failure metrics.
+ */
 export const performanceTransactionsInfiniteOptions = (options: Options<PerformanceTransactionsData>) => {
     const opts = infiniteQueryOptions<PerformanceTransactionsResponse, PerformanceTransactionsError, InfiniteData<PerformanceTransactionsResponse>, QueryKey<Options<PerformanceTransactionsData>>, number | Pick<QueryKey<Options<PerformanceTransactionsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
@@ -697,6 +882,11 @@ export const performanceTransactionsInfiniteOptions = (options: Options<Performa
 
 export const projectFindAllQueryKey = (options?: Options<ProjectFindAllData>) => createQueryKey('projectFindAll', options);
 
+/**
+ * List projects
+ *
+ * Returns every project of the organization the token belongs to.
+ */
 export const projectFindAllOptions = (options?: Options<ProjectFindAllData>) => queryOptions<ProjectFindAllResponse, ProjectFindAllError, ProjectFindAllResponse, ReturnType<typeof projectFindAllQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await projectFindAll({
@@ -712,6 +902,11 @@ export const projectFindAllOptions = (options?: Options<ProjectFindAllData>) => 
 
 export const releaseFindAllQueryKey = (options: Options<ReleaseFindAllData>) => createQueryKey('releaseFindAll', options);
 
+/**
+ * List releases
+ *
+ * Returns a page of releases, newest first, with the health of each. Narrow the list by project, version, environment and time range.
+ */
 export const releaseFindAllOptions = (options: Options<ReleaseFindAllData>) => queryOptions<ReleaseFindAllResponse, ReleaseFindAllError, ReleaseFindAllResponse, ReturnType<typeof releaseFindAllQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await releaseFindAll({
@@ -727,6 +922,11 @@ export const releaseFindAllOptions = (options: Options<ReleaseFindAllData>) => q
 
 export const releaseFindAllInfiniteQueryKey = (options: Options<ReleaseFindAllData>): QueryKey<Options<ReleaseFindAllData>> => createQueryKey('releaseFindAll', options, true);
 
+/**
+ * List releases
+ *
+ * Returns a page of releases, newest first, with the health of each. Narrow the list by project, version, environment and time range.
+ */
 export const releaseFindAllInfiniteOptions = (options: Options<ReleaseFindAllData>) => {
     const opts = infiniteQueryOptions<ReleaseFindAllResponse, ReleaseFindAllError, InfiniteData<ReleaseFindAllResponse>, QueryKey<Options<ReleaseFindAllData>>, number | Pick<QueryKey<Options<ReleaseFindAllData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
@@ -754,6 +954,11 @@ export const releaseFindAllInfiniteOptions = (options: Options<ReleaseFindAllDat
 
 export const releaseFindOneQueryKey = (options: Options<ReleaseFindOneData>) => createQueryKey('releaseFindOne', options);
 
+/**
+ * Get a release
+ *
+ * Returns one release with its projects.
+ */
 export const releaseFindOneOptions = (options: Options<ReleaseFindOneData>) => queryOptions<ReleaseFindOneResponse, ReleaseFindOneError, ReleaseFindOneResponse, ReturnType<typeof releaseFindOneQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await releaseFindOne({
@@ -769,6 +974,11 @@ export const releaseFindOneOptions = (options: Options<ReleaseFindOneData>) => q
 
 export const releaseCommitFindCommitsQueryKey = (options: Options<ReleaseCommitFindCommitsData>) => createQueryKey('releaseCommitFindCommits', options);
 
+/**
+ * List release commits
+ *
+ * Returns the commits included in a release for a project.
+ */
 export const releaseCommitFindCommitsOptions = (options: Options<ReleaseCommitFindCommitsData>) => queryOptions<ReleaseCommitFindCommitsResponse, ReleaseCommitFindCommitsError, ReleaseCommitFindCommitsResponse, ReturnType<typeof releaseCommitFindCommitsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await releaseCommitFindCommits({
@@ -784,6 +994,11 @@ export const releaseCommitFindCommitsOptions = (options: Options<ReleaseCommitFi
 
 export const releaseFindDeploysQueryKey = (options: Options<ReleaseFindDeploysData>) => createQueryKey('releaseFindDeploys', options);
 
+/**
+ * List deploys
+ *
+ * Returns the deploys recorded for a release.
+ */
 export const releaseFindDeploysOptions = (options: Options<ReleaseFindDeploysData>) => queryOptions<ReleaseFindDeploysResponse, ReleaseFindDeploysError, ReleaseFindDeploysResponse, ReturnType<typeof releaseFindDeploysQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await releaseFindDeploys({
@@ -799,6 +1014,11 @@ export const releaseFindDeploysOptions = (options: Options<ReleaseFindDeploysDat
 
 export const releaseFindHealthQueryKey = (options: Options<ReleaseFindHealthData>) => createQueryKey('releaseFindHealth', options);
 
+/**
+ * Get release health
+ *
+ * Returns the status of a release and how each of its projects compares with the previous release.
+ */
 export const releaseFindHealthOptions = (options: Options<ReleaseFindHealthData>) => queryOptions<ReleaseFindHealthResponse, ReleaseFindHealthError, ReleaseFindHealthResponse, ReturnType<typeof releaseFindHealthQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await releaseFindHealth({
@@ -814,6 +1034,11 @@ export const releaseFindHealthOptions = (options: Options<ReleaseFindHealthData>
 
 export const releaseFindIssuesQueryKey = (options: Options<ReleaseFindIssuesData>) => createQueryKey('releaseFindIssues', options);
 
+/**
+ * List new errors
+ *
+ * Returns a page of the errors that first appeared in a release.
+ */
 export const releaseFindIssuesOptions = (options: Options<ReleaseFindIssuesData>) => queryOptions<ReleaseFindIssuesResponse, ReleaseFindIssuesError, ReleaseFindIssuesResponse, ReturnType<typeof releaseFindIssuesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await releaseFindIssues({
@@ -829,6 +1054,11 @@ export const releaseFindIssuesOptions = (options: Options<ReleaseFindIssuesData>
 
 export const releaseFindIssuesInfiniteQueryKey = (options: Options<ReleaseFindIssuesData>): QueryKey<Options<ReleaseFindIssuesData>> => createQueryKey('releaseFindIssues', options, true);
 
+/**
+ * List new errors
+ *
+ * Returns a page of the errors that first appeared in a release.
+ */
 export const releaseFindIssuesInfiniteOptions = (options: Options<ReleaseFindIssuesData>) => {
     const opts = infiniteQueryOptions<ReleaseFindIssuesResponse, ReleaseFindIssuesError, InfiniteData<ReleaseFindIssuesResponse>, QueryKey<Options<ReleaseFindIssuesData>>, number | Pick<QueryKey<Options<ReleaseFindIssuesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
@@ -856,6 +1086,11 @@ export const releaseFindIssuesInfiniteOptions = (options: Options<ReleaseFindIss
 
 export const releaseSeriesQueryKey = (options: Options<ReleaseSeriesData>) => createQueryKey('releaseSeries', options);
 
+/**
+ * Get release time series
+ *
+ * Returns errors and failed transactions of a release over time, in buckets.
+ */
 export const releaseSeriesOptions = (options: Options<ReleaseSeriesData>) => queryOptions<ReleaseSeriesResponse, ReleaseSeriesError, ReleaseSeriesResponse, ReturnType<typeof releaseSeriesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await releaseSeries({
@@ -871,6 +1106,11 @@ export const releaseSeriesOptions = (options: Options<ReleaseSeriesData>) => que
 
 export const releaseLookupQueryKey = (options: Options<ReleaseLookupData>) => createQueryKey('releaseLookup', options);
 
+/**
+ * Find a release by version
+ *
+ * Returns the release that a version string names in one project.
+ */
 export const releaseLookupOptions = (options: Options<ReleaseLookupData>) => queryOptions<ReleaseLookupResponse, ReleaseLookupError, ReleaseLookupResponse, ReturnType<typeof releaseLookupQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await releaseLookup({
@@ -886,6 +1126,11 @@ export const releaseLookupOptions = (options: Options<ReleaseLookupData>) => que
 
 export const releaseFindVersionsQueryKey = (options?: Options<ReleaseFindVersionsData>) => createQueryKey('releaseFindVersions', options);
 
+/**
+ * List release versions
+ *
+ * Returns the version strings of the releases of the given projects.
+ */
 export const releaseFindVersionsOptions = (options?: Options<ReleaseFindVersionsData>) => queryOptions<ReleaseFindVersionsResponse, ReleaseFindVersionsError, ReleaseFindVersionsResponse, ReturnType<typeof releaseFindVersionsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await releaseFindVersions({
@@ -901,6 +1146,11 @@ export const releaseFindVersionsOptions = (options?: Options<ReleaseFindVersions
 
 export const replayFindAllQueryKey = (options: Options<ReplayFindAllData>) => createQueryKey('replayFindAll', options);
 
+/**
+ * List replays
+ *
+ * Returns a cursor-paginated list of recorded sessions matching the selected projects, filters and time range.
+ */
 export const replayFindAllOptions = (options: Options<ReplayFindAllData>) => queryOptions<ReplayFindAllResponse, ReplayFindAllError, ReplayFindAllResponse, ReturnType<typeof replayFindAllQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await replayFindAll({
@@ -916,6 +1166,11 @@ export const replayFindAllOptions = (options: Options<ReplayFindAllData>) => que
 
 export const replayFindAllInfiniteQueryKey = (options: Options<ReplayFindAllData>): QueryKey<Options<ReplayFindAllData>> => createQueryKey('replayFindAll', options, true);
 
+/**
+ * List replays
+ *
+ * Returns a cursor-paginated list of recorded sessions matching the selected projects, filters and time range.
+ */
 export const replayFindAllInfiniteOptions = (options: Options<ReplayFindAllData>) => {
     const opts = infiniteQueryOptions<ReplayFindAllResponse, ReplayFindAllError, InfiniteData<ReplayFindAllResponse>, QueryKey<Options<ReplayFindAllData>>, string | Pick<QueryKey<Options<ReplayFindAllData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
@@ -943,6 +1198,11 @@ export const replayFindAllInfiniteOptions = (options: Options<ReplayFindAllData>
 
 export const replayFindOneQueryKey = (options: Options<ReplayFindOneData>) => createQueryKey('replayFindOne', options);
 
+/**
+ * Get a replay
+ *
+ * Returns one recorded session with its user, device, segments and the errors and logs linked to it.
+ */
 export const replayFindOneOptions = (options: Options<ReplayFindOneData>) => queryOptions<ReplayFindOneResponse, ReplayFindOneError, ReplayFindOneResponse, ReturnType<typeof replayFindOneQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await replayFindOne({
@@ -958,6 +1218,11 @@ export const replayFindOneOptions = (options: Options<ReplayFindOneData>) => que
 
 export const traceFindAllQueryKey = (options: Options<TraceFindAllData>) => createQueryKey('traceFindAll', options);
 
+/**
+ * List traces
+ *
+ * Returns a cursor-paginated list of traces matching the selected projects, filters and time range.
+ */
 export const traceFindAllOptions = (options: Options<TraceFindAllData>) => queryOptions<TraceFindAllResponse, TraceFindAllError, TraceFindAllResponse, ReturnType<typeof traceFindAllQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await traceFindAll({
@@ -973,6 +1238,11 @@ export const traceFindAllOptions = (options: Options<TraceFindAllData>) => query
 
 export const traceFindAllInfiniteQueryKey = (options: Options<TraceFindAllData>): QueryKey<Options<TraceFindAllData>> => createQueryKey('traceFindAll', options, true);
 
+/**
+ * List traces
+ *
+ * Returns a cursor-paginated list of traces matching the selected projects, filters and time range.
+ */
 export const traceFindAllInfiniteOptions = (options: Options<TraceFindAllData>) => {
     const opts = infiniteQueryOptions<TraceFindAllResponse, TraceFindAllError, InfiniteData<TraceFindAllResponse>, QueryKey<Options<TraceFindAllData>>, string | Pick<QueryKey<Options<TraceFindAllData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
@@ -1000,6 +1270,11 @@ export const traceFindAllInfiniteOptions = (options: Options<TraceFindAllData>) 
 
 export const traceFindOneQueryKey = (options: Options<TraceFindOneData>) => createQueryKey('traceFindOne', options);
 
+/**
+ * Get a trace
+ *
+ * Returns a trace with its spans, correlated logs and correlated errors.
+ */
 export const traceFindOneOptions = (options: Options<TraceFindOneData>) => queryOptions<TraceFindOneResponse, TraceFindOneError, TraceFindOneResponse, ReturnType<typeof traceFindOneQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await traceFindOne({
@@ -1015,6 +1290,11 @@ export const traceFindOneOptions = (options: Options<TraceFindOneData>) => query
 
 export const traceSeriesQueryKey = (options: Options<TraceSeriesData>) => createQueryKey('traceSeries', options);
 
+/**
+ * Get trace time series
+ *
+ * Returns bucketed trace volume and latency percentiles over time.
+ */
 export const traceSeriesOptions = (options: Options<TraceSeriesData>) => queryOptions<TraceSeriesResponse, TraceSeriesError, TraceSeriesResponse, ReturnType<typeof traceSeriesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await traceSeries({
@@ -1030,6 +1310,11 @@ export const traceSeriesOptions = (options: Options<TraceSeriesData>) => queryOp
 
 export const webhookFindAllQueryKey = (options?: Options<WebhookFindAllData>) => createQueryKey('webhookFindAll', options);
 
+/**
+ * List webhooks
+ *
+ * Returns all outbound webhooks configured for the organization. Requires owner access.
+ */
 export const webhookFindAllOptions = (options?: Options<WebhookFindAllData>) => queryOptions<WebhookFindAllResponse, WebhookFindAllError, WebhookFindAllResponse, ReturnType<typeof webhookFindAllQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await webhookFindAll({
@@ -1045,6 +1330,11 @@ export const webhookFindAllOptions = (options?: Options<WebhookFindAllData>) => 
 
 export const webhookFindOneQueryKey = (options: Options<WebhookFindOneData>) => createQueryKey('webhookFindOne', options);
 
+/**
+ * Get a webhook
+ *
+ * Returns one outbound webhook with its signing configuration and recent delivery status.
+ */
 export const webhookFindOneOptions = (options: Options<WebhookFindOneData>) => queryOptions<WebhookFindOneResponse, WebhookFindOneError, WebhookFindOneResponse, ReturnType<typeof webhookFindOneQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await webhookFindOne({
@@ -1060,6 +1350,11 @@ export const webhookFindOneOptions = (options: Options<WebhookFindOneData>) => q
 
 export const webhookFindDeliveriesQueryKey = (options: Options<WebhookFindDeliveriesData>) => createQueryKey('webhookFindDeliveries', options);
 
+/**
+ * List webhook deliveries
+ *
+ * Returns a cursor-paginated history of delivery attempts for a webhook.
+ */
 export const webhookFindDeliveriesOptions = (options: Options<WebhookFindDeliveriesData>) => queryOptions<WebhookFindDeliveriesResponse, WebhookFindDeliveriesError, WebhookFindDeliveriesResponse, ReturnType<typeof webhookFindDeliveriesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await webhookFindDeliveries({
@@ -1075,6 +1370,11 @@ export const webhookFindDeliveriesOptions = (options: Options<WebhookFindDeliver
 
 export const webhookFindDeliveriesInfiniteQueryKey = (options: Options<WebhookFindDeliveriesData>): QueryKey<Options<WebhookFindDeliveriesData>> => createQueryKey('webhookFindDeliveries', options, true);
 
+/**
+ * List webhook deliveries
+ *
+ * Returns a cursor-paginated history of delivery attempts for a webhook.
+ */
 export const webhookFindDeliveriesInfiniteOptions = (options: Options<WebhookFindDeliveriesData>) => {
     const opts = infiniteQueryOptions<WebhookFindDeliveriesResponse, WebhookFindDeliveriesError, InfiniteData<WebhookFindDeliveriesResponse>, QueryKey<Options<WebhookFindDeliveriesData>>, string | Pick<QueryKey<Options<WebhookFindDeliveriesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore

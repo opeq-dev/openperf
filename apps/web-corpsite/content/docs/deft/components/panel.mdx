@@ -1,0 +1,44 @@
+---
+title: Panel
+description: Padded inset surface that stacks related content in a column.
+links:
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/panel
+---
+
+<Example path="panel/basic" />
+
+```tsx
+import { Button, Panel } from "@openperf/deft";
+
+<Panel.Root>
+  Description
+  <Button.Root>Action</Button.Root>
+</Panel.Root>;
+```
+
+## When to use
+
+| Need                                           | Component                                                            |
+| ---------------------------------------------- | -------------------------------------------------------------------- |
+| Content that is read, grouped on one surface   | **Panel**                                                            |
+| Rows of settings or links                      | [List](/docs/deft/components/list)                                   |
+| The card of a page outside the dashboard shell | `Standalone.Panel` in [Standalone](/docs/deft/components/standalone) |
+
+List draws its own surface, so it does not go inside a Panel.
+
+## Composition
+
+Children stack in a column with a `12px` gap inside `12px` of padding; change either through `className`. A Panel has no title: put it under a `Section.Header` from [Section](/docs/deft/components/section) when the group needs a name.
+
+Pass `render` to use another element with the same look:
+
+```tsx
+<Panel.Root render={<form onSubmit={save} />}>
+  <Button.Root type="submit">Save</Button.Root>
+</Panel.Root>
+```
+
+## API
+
+`Panel.Root` declares no props of its own. It takes `render` to replace the underlying `<div>`.

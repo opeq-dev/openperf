@@ -1,0 +1,64 @@
+---
+title: OTP input
+description: Fixed-length one-time code field with one cell per character and a completion callback.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/otp-field
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/otp-input
+---
+
+<Example path="otp-input/basic" />
+
+```tsx
+import { Field, OtpInput } from "@openperf/deft";
+
+<Field.Root>
+  <Field.Label>Verification code</Field.Label>
+  <OtpInput.Root onValueComplete={verify} />
+</Field.Root>;
+```
+
+## When to use
+
+| Need                                              | Component                            |
+| ------------------------------------------------- | ------------------------------------ |
+| Verification code of a fixed length               | **OTP input**                        |
+| Any other text, including codes of unknown length | [Input](/docs/deft/components/input) |
+
+## Value
+
+The value is one string. `onValueComplete` fires when the last cell is filled: verify the code from it, so the user does not have to press a button.
+
+The cells share the container width equally. By default the field accepts digits only (`validationType="numeric"`) and sets `autoComplete="one-time-code"`.
+
+## Label
+
+Wrap the input in a [Field](/docs/deft/components/field) and keep its `Field.Label`, even when the design hides it visually: it names the first cell. The other cells get a translated label such as "Character 2 of 6", so render the component under the [Lingui provider](/docs/deft/usage#mount-root-providers).
+
+## Invalid
+
+<Example path="otp-input/invalid" />
+
+Set `invalid` on `Field.Root` to put a danger ring on every cell, and show the reason in `Field.Error`.
+
+## API
+
+Also takes the props of Base UI `OTPField.Root`, except `children`.
+
+<TypeTable
+  type={{
+    length: { type: "number", default: "6", description: "Number of cells and of characters." },
+    onValueComplete: {
+      type: "(value: string, eventDetails) => void",
+      description: "Fires when the value becomes complete, after onValueChange.",
+    },
+    validationType: { type: '"numeric" | "alpha" | "alphanumeric" | "none"', default: '"numeric"' },
+    mask: { type: "boolean", default: "false", description: "Masks the entered characters." },
+    autoSubmit: {
+      type: "boolean",
+      default: "false",
+      description: "Submits the owning form when the code becomes complete.",
+    },
+  }}
+/>

@@ -1,5 +1,5 @@
 import { Controller, Delete, Get, Param, Put, Req, Res } from "@nestjs/common";
-import { ApiBody, ApiConsumes, ApiExcludeEndpoint } from "@nestjs/swagger";
+import { ApiBody, ApiConsumes, ApiExcludeEndpoint, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { FastifyReply } from "fastify";
 import { z } from "zod";
 
@@ -17,12 +17,18 @@ import { OrganizationService } from "./organization.service";
 import { organizationLogoResponse } from "./response";
 
 @ApiErrors()
+@ApiTags("Organizations")
 @Controller("api/v1/organizations")
 export class OrganizationController {
   constructor(private readonly organizations: OrganizationService) {}
 
   @Access("write")
   @Put("logo")
+  @ApiOperation({
+    summary: "Upload organization logo",
+    description:
+      "Uploads and replaces the active organization's logo image as `multipart/form-data`.",
+  })
   @ApiConsumes("multipart/form-data")
   @ApiBody({
     schema: {
@@ -41,6 +47,10 @@ export class OrganizationController {
 
   @Access("write")
   @Delete("logo")
+  @ApiOperation({
+    summary: "Remove organization logo",
+    description: "Deletes the active organization's custom logo image.",
+  })
   @ApiResult(organizationLogoResponse)
   async removeLogo(@Actor() actor: UserActor) {
     return this.organizations.removeLogo({ organizationId: actor.organizationId });

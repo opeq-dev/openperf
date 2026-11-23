@@ -1,0 +1,70 @@
+---
+title: Popover
+description: Non-modal panel anchored to its trigger, with an optional title and description.
+links:
+  - label: Base UI
+    href: https://base-ui.com/react/components/popover
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/popover
+---
+
+<Example path="popover/basic" />
+
+```tsx
+import { Button, Popover } from "@openperf/deft";
+
+<Popover.Root>
+  <Popover.Trigger render={<Button.Root />}>Sampling</Popover.Trigger>
+  <Popover.Content>
+    <Popover.Title>Sampling rate</Popover.Title>
+    <Popover.Description>One in ten transactions is stored.</Popover.Description>
+  </Popover.Content>
+</Popover.Root>;
+```
+
+## When to use
+
+| Need                                                      | Component                                                                            |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Detail or a few controls for one element, opened on click | **Popover**                                                                          |
+| Short hint on hover or focus                              | [Tooltip](/docs/deft/components/tooltip)                                             |
+| List of actions                                           | [Menu](/docs/deft/components/menu)                                                   |
+| Picking a value                                           | [Select](/docs/deft/components/select) or [Combobox](/docs/deft/components/combobox) |
+| Task that needs the whole attention of the user           | [Dialog](/docs/deft/components/dialog)                                               |
+| Long content                                              | [Drawer](/docs/deft/components/drawer)                                               |
+
+## Anatomy
+
+```tsx
+<Popover.Root>
+  <Popover.Trigger /> {/* unstyled — pass a Button through render */}
+  <Popover.Content>
+    {/* portal, positioner and popup in one part */}
+    <Popover.Title />
+    <Popover.Description />
+    <Popover.Close /> {/* optional button that closes the popover */}
+  </Popover.Content>
+</Popover.Root>
+```
+
+The popup is named by `Popover.Title`: render one, or pass `aria-label` to `Popover.Content`. Every other Base UI `Popover` export is available on `Popover` unchanged and unstyled.
+
+## Placement
+
+The panel opens below the trigger, `4px` away, with their starting edges lined up. Change it with `side` and `align`.
+
+## API
+
+The popover is not modal: the rest of the page stays interactive while it is open. Set `modal` on `Popover.Root` to change that.
+
+### Popover.Content
+
+<TypeTable
+  type={{
+    align: { type: '"start" | "center" | "end"', default: '"start"' },
+    side: {
+      type: '"top" | "bottom" | "left" | "right" | "inline-end" | "inline-start"',
+      description: "Defaults to bottom.",
+    },
+  }}
+/>
