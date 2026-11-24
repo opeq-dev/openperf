@@ -6,4 +6,5 @@ export { getRequestId } from "./get-request-id";
 export { logRoutes } from "./log-routes";
 export { logger } from "./logger";
 export { readRequestId } from "./read-request-id";
+export { redactQueryValues } from "./redact-query-values";
 export { withLogContext } from "./with-log-context";

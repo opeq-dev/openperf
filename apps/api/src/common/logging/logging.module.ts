@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { Module, RequestMethod } from "@nestjs/common";
-import { logger } from "@openperf/server/logging";
+import { logger, redactQueryValues } from "@openperf/server/logging";
 import { LoggerModule } from "nestjs-pino";
 
 import { NestLogger } from "./nest-logger";
@@ -26,6 +26,7 @@ const formatMessage = (request: IncomingMessage, response: ServerResponse) => {
     LoggerModule.forRoot({
       pinoHttp: {
         logger,
+        serializers: { err: redactQueryValues },
         quietReqLogger: true,
         quietResLogger: true,
         customAttributeKeys: { reqId: "requestId", responseTime: "durationMs" },
