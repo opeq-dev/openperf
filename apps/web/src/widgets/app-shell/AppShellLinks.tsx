@@ -13,7 +13,7 @@ import { Link } from "@tanstack/react-router";
 import { HotkeyKbd } from "@/components/hotkey";
 
 const links = [
-  { href: "https://docs.openperf.app", label: msg`Docs`, icon: IconBook },
+  { href: "https://openperf.app/docs", label: msg`Docs`, icon: IconBook },
   { href: "https://github.com/opeq-dev/openperf/issues", label: msg`Support`, icon: IconLifebuoy },
 ] as const;
 
