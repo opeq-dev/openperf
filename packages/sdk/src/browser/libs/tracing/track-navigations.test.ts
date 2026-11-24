@@ -3,8 +3,10 @@ import { afterEach, describe, expect, it } from "bun:test";
 import { ATTR_URL_PATH, OPENPERF_ATTR } from "@openperf/shared/attributes";
 
 import { HistoryObserver } from "../history";
-import { createTestClient } from "../testing";
+import { createTestClient, registerDom } from "../testing";
 import { trackNavigations } from "./track-navigations";
+
+registerDom();
 
 let history: HistoryObserver | undefined;
 
@@ -83,4 +85,16 @@ describe("trackNavigations", () => {
       ]);
     },
   );
+
+  it("should start a navigation transaction when the app redirects with replaceState and no transaction is open", async () => {
+    const { client, readExport } = createTestClient();
+    history = new HistoryObserver();
+    trackNavigations({ client, history });
+
+    globalThis.history.replaceState(null, "", "/login");
+    client.getActiveSpan()?.end();
+    const { spans } = await readExport();
+
+    expect(spans.map((span) => [span.op, span.urlPath])).toEqual([["navigation", "/login"]]);
+  });
 });

@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "bun:test";
+import { afterAll, describe, expect, it, vi } from "bun:test";
 
 import { listAuditEvents } from "@openperf/server/audit";
 import { member } from "@openperf/server/postgres";
@@ -15,6 +15,7 @@ import {
   postTestAuth,
   requestSignInCode,
   requestTestOAuthConsent,
+  signUpTestUser,
   TEST_API_DATABASE_URL,
 } from "../../../testing";
 import { ClickhouseConnection } from "../../stores";
@@ -176,6 +177,55 @@ describe("auth audit", () => {
         target: { type: "invitation", id: invitationId, label: email },
       },
     ]);
+  });
+
+  it("should record an organization update with its new name and slug", async () => {
+    const owner = await createTestTenant(app);
+    const slug = `renamed-${crypto.randomUUID()}`;
+    const response = await postTestAuth({
+      app,
+      cookie: owner.cookie,
+      path: "/organization/update",
+      payload: { organizationId: owner.organizationId, data: { name: "Renamed", slug } },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(await listEvents(owner.organizationId, "organization.updated")).toMatchObject([
+      {
+        actor: { id: owner.userId },
+        target: { type: "organization", id: owner.organizationId, label: "Renamed" },
+        details: { name: "Renamed", slug },
+      },
+    ]);
+  });
+
+  it.each([
+    {
+      name: "a consent of a user without an organization",
+      prepare: async () => {
+        const { cookie } = await signUpTestUser(app);
+        const flow = await requestTestOAuthConsent({ app, cookie });
+        return {
+          cookie,
+          path: "/oauth2/consent",
+          payload: { accept: true, oauth_query: flow.nextUrl.search.slice(1) },
+        };
+      },
+    },
+    {
+      name: "a failed passkey sign-in, which names no user",
+      prepare: () =>
+        Promise.resolve({ path: "/passkey/verify-authentication", payload: { response: {} } }),
+    },
+  ])("should record nothing for $name", async ({ prepare }) => {
+    const request = await prepare();
+    const insert = vi.spyOn(app.get(ClickhouseConnection), "insert");
+    const response = await postTestAuth({ app, ...request });
+    const calls = insert.mock.calls.length;
+    insert.mockRestore();
+
+    expect(response.statusCode).toBeLessThan(500);
+    expect(calls).toBe(0);
   });
 
   it("should record a consent only in the active organization", async () => {

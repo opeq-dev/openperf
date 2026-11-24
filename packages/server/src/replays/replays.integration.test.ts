@@ -308,6 +308,25 @@ describe("replays", () => {
     ).rejects.toMatchObject({ code: "REPLAY_NOT_FOUND" } satisfies Partial<TelemetryError>);
   });
 
+  it("should find no sessions, segments or replay without projects", async () => {
+    const page = await listReplays({ context, filter: window, limit: 10, nowMs, projectIds: [] });
+    const segments = await readReplaySegments({
+      context,
+      from: 0,
+      nowMs,
+      projectIds: [],
+      sessionId: "checkout",
+      storage: { file: (key: string) => ({ bytes: () => Promise.resolve(Buffer.from(key)) }) },
+      to: 2,
+    });
+
+    expect(page).toEqual({ data: [], nextCursor: null });
+    expect(segments).toHaveLength(0);
+    await expect(
+      findReplay({ context, database, nowMs, projectIds: [], sessionId: "checkout" }),
+    ).rejects.toMatchObject({ code: "REPLAY_NOT_FOUND" } satisfies Partial<TelemetryError>);
+  });
+
   it("should hide a session from the list, the lookup and the segments once it is older than 30 days", async () => {
     const page = await listReplays({
       context,

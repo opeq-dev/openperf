@@ -42,6 +42,36 @@ describe("user avatar", () => {
     expect((await app.inject({ url })).json()).toMatchObject({ code: "IMAGE_NOT_FOUND" });
   });
 
+  it.each([
+    {
+      name: "a form without a file",
+      status: 400,
+      code: "UPLOAD_IMAGE_REQUIRED",
+      buildUpload: async () => {
+        const request = new Request("http://localhost/", { method: "PUT", body: new FormData() });
+        return {
+          headers: { "content-type": request.headers.get("content-type") ?? "" },
+          payload: Buffer.from(await request.arrayBuffer()),
+        };
+      },
+    },
+    {
+      name: "a body that is not a form",
+      status: 406,
+      code: "UPLOAD_INVALID_CONTENT_TYPE",
+      buildUpload: () => Promise.resolve({ payload: { image: "avatar.png" } }),
+    },
+  ])("should refuse $name as an avatar with $code", async ({ status, code, buildUpload }) => {
+    const response = await user.request({
+      method: "PUT",
+      url: "/api/v1/users/me/avatar",
+      ...(await buildUpload()),
+    });
+
+    expect(response.statusCode).toBe(status);
+    expect(response.json()).toMatchObject({ code });
+  });
+
   it("should answer IMAGE_NOT_FOUND for an unknown version", async () => {
     const response = await app.inject({
       url: `/api/v1/users/${user.userId}/avatar/${crypto.randomUUID()}`,

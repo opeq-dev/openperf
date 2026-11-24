@@ -1,6 +1,9 @@
 import { describe, expect, it } from "bun:test";
 
+import { registerDom } from "../testing";
 import { describeElement } from "./describe-element";
+
+registerDom();
 
 describe("describeElement", () => {
   it("should describe the element and two ancestors by id or first two classes without text", () => {

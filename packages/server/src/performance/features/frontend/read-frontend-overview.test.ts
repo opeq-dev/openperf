@@ -121,4 +121,13 @@ describe("readFrontendOverview", () => {
       ["/slow", 27],
     ]);
   });
+
+  it("should list the page with the slower largest paint first among equally healthy pages", async () => {
+    const overview = await readOverview({
+      ...visited,
+      pages: [pageRow("/slow", 5000), pageRow("/slower", 8000)],
+    });
+
+    expect(overview.pagesToFix.map((page) => page.transaction)).toEqual(["/slower", "/slow"]);
+  });
 });

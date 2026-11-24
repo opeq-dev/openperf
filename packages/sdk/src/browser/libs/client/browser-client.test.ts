@@ -3,9 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, setSystemTime, vi } from "
 import { ATTR_URL_PATH, OPENPERF_ATTR } from "@openperf/shared/attributes";
 
 import type { CapturedError } from "../../types";
-import { createTestClient } from "../testing";
+import { createTestClient, registerDom } from "../testing";
 import { getNowMs } from "../time";
 import { BrowserClient } from "./browser-client";
+
+registerDom();
 
 describe("BrowserClient", () => {
   beforeEach(() => {

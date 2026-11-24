@@ -114,9 +114,15 @@ describe("release commits api", () => {
       ],
     },
     { when: "the provider cannot compare the refs", compared: false, repositories: [] },
+    {
+      when: "the release names a branch",
+      compared: true,
+      ref: "main",
+      repositories: [expect.objectContaining({ totalCommits: 1 })],
+    },
   ])(
     "should list the commits of each mapped repository when $when",
-    async ({ compared, repositories }) => {
+    async ({ compared, ref = "b".repeat(40), repositories }) => {
       const compareCommits = vi.fn<CodeRuntime["compareCommits"]>(() =>
         Promise.resolve(compared ? { totalCommits: 1, commits: [commit] } : null),
       );
@@ -127,7 +133,6 @@ describe("release commits api", () => {
         listRepositories: vi.fn<CodeRuntime["listRepositories"]>(),
         provider: "github",
       });
-      const ref = "b".repeat(40);
       const { projectId, releaseId } = await shipReleases({ previous: true, ref });
       await mapRepository(projectId);
 

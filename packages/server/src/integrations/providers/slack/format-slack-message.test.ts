@@ -14,4 +14,15 @@ describe("formatSlackMessage", () => {
       text: { text: "*<https://app.test/errors/1|&lt;!channel&gt; &amp; co>*\na &lt; b" },
     });
   });
+
+  it("should escape Slack markup in the fields", () => {
+    expect(
+      formatSlackMessage(
+        buildTestAlertMessage({ fields: [{ label: "<Release>", value: "<!here>" }] }),
+      ).attachments[0]?.blocks[1],
+    ).toEqual({
+      type: "section",
+      fields: [{ type: "mrkdwn", text: "*&lt;Release&gt;*\n&lt;!here&gt;" }],
+    });
+  });
 });

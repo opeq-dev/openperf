@@ -3,8 +3,11 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { repository } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
 
+import { ORGANIZATION_HEADER } from "../../common/auth";
 import {
+  bindTestRequest,
   createTestApp,
+  createTestOrganization,
   createTestTenant,
   insertTestIntegration,
   TEST_API_DATABASE_URL,
@@ -63,7 +66,7 @@ const mapOwnerProject = async (stackRoot: string) =>
     })
   ).json<{ id: string }>().id;
 
-const listIds = async (tenant: typeof owner) =>
+const listIds = async (tenant: Pick<typeof owner, "request">) =>
   (await tenant.request({ url: "/api/v1/code-mappings" }))
     .json<{ id: string }[]>()
     .map((mapping) => mapping.id);
@@ -73,6 +76,18 @@ describe("code mappings api", () => {
     const id = await mapOwnerProject("/app/");
     expect(await listIds(owner)).toContain(id);
     expect(await listIds(outsider)).not.toContain(id);
+  });
+
+  it("should list no mappings for an organization without projects", async () => {
+    const empty = bindTestRequest({
+      app,
+      headers: {
+        cookie: owner.cookie,
+        [ORGANIZATION_HEADER]: await createTestOrganization({ app, cookie: owner.cookie }),
+      },
+    });
+
+    expect(await listIds({ request: empty })).toEqual([]);
   });
 
   it("should refuse to map a project of another organization", async () => {

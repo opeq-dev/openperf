@@ -1,8 +1,8 @@
-import { beforeAll, describe, expect, it } from "bun:test";
+import { afterEach, beforeAll, describe, expect, it, vi } from "bun:test";
 
 import { renderHook, waitFor } from "@testing-library/react";
 
-import { highlightCode } from "./highlightCode";
+import * as highlightModule from "./highlightCode";
 import type { CodeLanguage } from "./types";
 import { useCodeTokens } from "./useCodeTokens";
 
@@ -15,11 +15,15 @@ const readText = (tokens: ReturnType<typeof useCodeTokens>) => {
   return tokens?.map((line) => line.map((token) => token.content).join(""));
 };
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("useCodeTokens", () => {
   beforeAll(async () => {
     await Promise.all([
-      highlightCode('const id = "a";\nreturn id;', "typescript"),
-      highlightCode("SELECT 1", "sql"),
+      highlightModule.highlightCode('const id = "a";\nreturn id;', "typescript"),
+      highlightModule.highlightCode("SELECT 1", "sql"),
     ]);
   }, 30_000);
 
@@ -37,6 +41,19 @@ describe("useCodeTokens", () => {
     const { result } = renderHook(() => useCodeTokens("SELECT 1", undefined));
 
     await Bun.sleep(50);
+
+    expect(result.current).toBeNull();
+  });
+
+  it("should stay unhighlighted when highlighting fails", async () => {
+    const highlight = vi
+      .spyOn(highlightModule, "highlightCode")
+      .mockRejectedValue(new Error("Grammar failed to load"));
+    const { result } = renderHook(() => useCodeTokens("SELECT 1", "sql"));
+
+    await waitFor(() => {
+      expect(highlight).toHaveBeenCalled();
+    });
 
     expect(result.current).toBeNull();
   });

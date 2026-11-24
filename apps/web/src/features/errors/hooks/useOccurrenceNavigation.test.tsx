@@ -88,9 +88,32 @@ describe("useOccurrenceNavigation", () => {
     expect(result.current?.pendingAt).toBeUndefined();
   });
 
-  it("should stay on the current occurrence when the bucket has none", async () => {
+  it("should still open the selected occurrence when its prefetch fails", async () => {
+    mockApi((url) => {
+      if (url.searchParams.get("eventId") === "ev2") {
+        throw new Error("Network failure");
+      }
+
+      return respondWithOccurrences(url);
+    });
+    const { result, router } = await renderNavigation();
+
+    await act(() => result.current?.select("ev2"));
+
+    expect(router.state.location.search).toEqual({ occurrence: "ev2" });
+  });
+
+  it.each([
+    { name: "has none", respond: () => ({ occurrence: null }) },
+    {
+      name: "fails to load",
+      respond: () => {
+        throw new Error("Network failure");
+      },
+    },
+  ])("should stay on the current occurrence when the bucket $name", async ({ respond }) => {
     mockApi((url) =>
-      url.searchParams.has("bucketFrom") ? { occurrence: null } : respondWithOccurrences(url),
+      url.searchParams.has("bucketFrom") ? respond() : respondWithOccurrences(url),
     );
     const { result, router } = await renderNavigation();
 

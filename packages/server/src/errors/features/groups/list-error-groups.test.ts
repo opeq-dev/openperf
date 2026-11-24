@@ -69,4 +69,10 @@ describe("listErrorGroups", () => {
     expect(result).toEqual({ data: [], total: 7 });
     expect(statements).toHaveLength(2);
   });
+
+  it("should read nothing when no release can match", async () => {
+    const { result, statements } = await list({ release: [] }, [[row]]);
+    expect(result).toEqual({ data: [], total: 0 });
+    expect(statements).toEqual([]);
+  });
 });

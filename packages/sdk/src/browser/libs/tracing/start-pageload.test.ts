@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "bun:test";
 
-import { createTestClient } from "../testing";
+import { createTestClient, registerDom } from "../testing";
 import { IDLE_TIMEOUT_MS } from "../transactions/constants";
 import { startPageload } from "./start-pageload";
+
+registerDom();
 
 const readDurationMs = async (readExport: () => Promise<{ spans: { durationNs: number }[] }>) => {
   const { spans } = await readExport();

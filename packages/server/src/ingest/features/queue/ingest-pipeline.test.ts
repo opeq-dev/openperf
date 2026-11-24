@@ -4,7 +4,11 @@ import { ClickhouseConnection } from "../../../platform/clickhouse";
 import { ingestEnvSchema } from "../../config";
 import type { createDrainer as createDrainerFn } from "./create-drainer";
 
-const drainer = { start: mock<() => void>() };
+const drainer = {
+  start: mock<() => void>(),
+  stop: mock<() => Promise<void>>(() => Promise.resolve()),
+  stats: mock(() => Promise.resolve({ pending: 3 })),
+};
 const createDrainer = mock<(...args: Parameters<typeof createDrainerFn>) => typeof drainer>(
   () => drainer,
 );
@@ -37,6 +41,7 @@ describe("IngestPipeline", () => {
   beforeEach(() => {
     createDrainer.mockClear();
     drainer.start.mockClear();
+    drainer.stop.mockClear();
   });
 
   it.each([{ method: "register" as const }, { method: "registerUndrained" as const }])(
@@ -70,4 +75,26 @@ describe("IngestPipeline", () => {
     pipeline.start();
     expect(createDrainer.mock.lastCall?.[0].tables).toEqual(["logs", "spans"]);
   });
+
+  it("should read the stats of the started drainer", async () => {
+    const pipeline = createPipeline();
+    pipeline.start();
+    const stats: unknown = await pipeline.stats();
+    expect(stats).toEqual({ pending: 3 });
+  });
+
+  it.each([
+    { started: true, stops: 1 },
+    { started: false, stops: 0 },
+  ])(
+    "should stop the drainer $stops time(s) when started is $started",
+    async ({ started, stops }) => {
+      const pipeline = createPipeline();
+      if (started) {
+        pipeline.start();
+      }
+      await pipeline.stop();
+      expect(drainer.stop).toHaveBeenCalledTimes(stops);
+    },
+  );
 });

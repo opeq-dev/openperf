@@ -3,8 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from "bun:
 import { ATTR_URL_FULL } from "@openperf/shared/attributes";
 
 import { unwrapProperty } from "../../../core";
-import { createTestClient } from "../testing";
+import { createTestClient, registerDom } from "../testing";
 import { instrumentXhr } from "./instrument-xhr";
+
+registerDom();
 
 let open: Mock<XMLHttpRequest["open"]>;
 let setRequestHeader: Mock<XMLHttpRequest["setRequestHeader"]>;

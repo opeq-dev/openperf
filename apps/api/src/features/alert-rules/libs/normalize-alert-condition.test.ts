@@ -26,6 +26,17 @@ describe("normalizeAlertCondition", () => {
     ).toEqual({ kind: "error_count", comparison: "above", threshold: 10, windowMinutes: 5 });
   });
 
+  it("should drop the comparison of a spike alert", () => {
+    expect(
+      normalizeAlertCondition({
+        kind: "issue_spike",
+        comparison: "above",
+        threshold: 3,
+        windowMinutes: 60,
+      }),
+    ).toEqual({ kind: "issue_spike", comparison: null, threshold: 3, windowMinutes: 60 });
+  });
+
   it.each([
     { kind: "p95_latency", threshold: null, code: "ALERT_RULE_THRESHOLD_REQUIRED" },
     { kind: "failure_rate", threshold: 120, code: "ALERT_RULE_FAILURE_RATE_INVALID" },

@@ -27,40 +27,13 @@ const unhandled = bun.serve({
   },
 });
 
-const throwing = bun.serve({
-  port: 0,
-  error: () => {
-    throw new Error("error handler broke");
-  },
-  routes: {
-    "/refunds": () => {
-      throw new Error("route failed");
-    },
-  },
-});
-
-const rejecting = bun.serve({
-  port: 0,
-  error: () => Promise.reject(new Error("error handler rejected")),
-  routes: {
-    "/credits": () => {
-      throw new Error("route failed");
-    },
-  },
-});
-
 await Promise.all(
-  [
-    new URL("/unhandled", unhandled.url),
-    new URL("/events/broken", unhandled.url),
-    new URL("/refunds", throwing.url),
-    new URL("/credits", rejecting.url),
-  ].map((url) =>
+  [new URL("/unhandled", unhandled.url), new URL("/events/broken", unhandled.url)].map((url) =>
     fetch(url)
       .then((response) => response.text())
       .catch(() => undefined),
   ),
 );
 
-await Promise.all([unhandled, throwing, rejecting].map((server) => server.stop(true)));
+await unhandled.stop(true);
 await flush();

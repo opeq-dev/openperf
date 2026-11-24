@@ -1,10 +1,11 @@
-import { afterAll, describe, expect, it } from "bun:test";
+import { afterAll, describe, expect, it, vi } from "bun:test";
 
 import { errorGroup, member, project } from "@openperf/server/postgres";
 import { createObjectStorage } from "@openperf/server/storage";
 import { createTestDatabase, insertTestProject, insertTestUser } from "@openperf/server/testing";
 import { eq, inArray } from "drizzle-orm";
 
+import type { SeedProgress } from "./libs";
 import { createTestSeederClickhouse, TEST_SEEDER_STORAGE } from "./libs/testing";
 import { seedOrganization } from "./seed-organization";
 
@@ -97,5 +98,77 @@ describe("seedOrganization", () => {
     expect(rows.some((row) => Date.parse(`${row.occurredAt}Z`) < Date.now() - 60 * 60_000)).toBe(
       true,
     );
+  });
+});
+
+const seedSubset = async (
+  signal: "errors" | "traces",
+  onProgress?: (item: SeedProgress) => void,
+) => {
+  const subsetId = await insertTestProject(database);
+  const seeded = await seedOrganization({
+    connection: clickhouse,
+    database,
+    organization: subsetId,
+    days: 1,
+    volume: 1,
+    seed: `subset-${signal}`,
+    only: new Set([signal]),
+    platform: "server",
+    reset: false,
+    storage: null,
+    onProgress,
+  });
+
+  return { organizationId: subsetId, seeded };
+};
+
+describe("seedOrganization with a subset of signals", () => {
+  it("should seed only the requested signal and report every batch", async () => {
+    const progress: SeedProgress[] = [];
+    const { seeded } = await seedSubset("traces", (item) => progress.push(item));
+
+    expect(seeded).toMatchObject({ logs: 0, errors: 0, regressed: false });
+    expect(seeded.spans).toBeGreaterThan(0);
+    expect(
+      progress.reduce((total, item) => total + (item.type === "batch" ? item.spans : 0), 0),
+    ).toBe(seeded.spans);
+  });
+
+  it("should triage as the seeder when the organization has no members", async () => {
+    const { organizationId: subsetId } = await seedSubset("errors");
+    const rows = await clickhouse.read<{ actorId: string }>(
+      `SELECT DISTINCT actor_id AS actorId FROM audit_events
+       WHERE organization_id = {organizationId:String} AND action = 'error_group.status_changed'`,
+      { organizationId: subsetId },
+    );
+
+    expect(rows).toEqual([{ actorId: "seeder" }]);
+  });
+});
+
+describe("seedOrganization of a large window", () => {
+  it("should announce the row estimate and the reset before touching any telemetry", async () => {
+    const progress: SeedProgress[] = [];
+    const read = vi.spyOn(clickhouse, "read").mockRejectedValueOnce(new Error("stopped"));
+
+    await expect(
+      seedOrganization({
+        connection: clickhouse,
+        database,
+        organization: await insertTestProject(database),
+        days: 365,
+        volume: 10,
+        seed: "large",
+        only: new Set(),
+        platform: "all",
+        reset: true,
+        storage: null,
+        onProgress: (item) => progress.push(item),
+      }),
+    ).rejects.toThrow("stopped");
+    read.mockRestore();
+
+    expect(progress.map((item) => item.type)).toEqual(["estimate", "reset"]);
   });
 });

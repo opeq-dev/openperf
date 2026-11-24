@@ -93,6 +93,14 @@ describe("findTrace", () => {
     expect(reads).toHaveLength(1);
   });
 
+  it("should report a trace as not found without reading when no project is in scope", async () => {
+    const { context, reads } = setup({});
+    await expect(findTrace({ ...request, projectIds: [], context })).rejects.toEqual(
+      new TelemetryError("not_found", "TRACE_NOT_FOUND", "Trace not found"),
+    );
+    expect(reads).toEqual([]);
+  });
+
   it("should report a trace without spans, logs or errors as not found", async () => {
     await expect(find({})).rejects.toEqual(
       new TelemetryError("not_found", "TRACE_NOT_FOUND", "Trace not found"),

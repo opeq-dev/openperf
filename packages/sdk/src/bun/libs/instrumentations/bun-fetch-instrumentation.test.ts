@@ -10,6 +10,9 @@ import type { BunServer } from "../../types";
 import { getBun } from "../runtime";
 import { BunFetchInstrumentation } from "./bun-fetch-instrumentation";
 
+const nativeFetch = globalThis.fetch;
+
+let instrumentation: BunFetchInstrumentation;
 let receiver: OtlpReceiver;
 let target: BunServer;
 
@@ -26,10 +29,11 @@ describe("BunFetchInstrumentation", () => {
       },
       port: 0,
     });
+    instrumentation = new BunFetchInstrumentation();
 
     initServer({
       env: {},
-      instrumentations: () => [new BunFetchInstrumentation()],
+      instrumentations: () => [instrumentation],
       options: { dsn: receiver.dsn },
     });
   });
@@ -158,5 +162,22 @@ describe("BunFetchInstrumentation", () => {
 
   it("should keep the properties of the original fetch when it wraps fetch", () => {
     expect(Reflect.get(fetch, "preconnect")).toEqual(expect.any(Function));
+  });
+
+  it("should wrap fetch once when enabled again", () => {
+    const wrapped = globalThis.fetch;
+
+    instrumentation.enable();
+
+    expect(globalThis.fetch).toBe(wrapped);
+  });
+
+  it("should restore the native fetch once when disabled twice", () => {
+    onTestFinished(() => instrumentation.enable());
+
+    instrumentation.disable();
+    instrumentation.disable();
+
+    expect(globalThis.fetch).toBe(nativeFetch);
   });
 });

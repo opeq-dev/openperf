@@ -96,6 +96,43 @@ describe("ThrottledGroupFold", () => {
     expect(fold).toHaveBeenCalledTimes(2);
   });
 
+  it("should flush deferred observations on an interval once started", async () => {
+    const { fold, groups } = throttled();
+    groups.start();
+    await groups.fold([observation("f1")]);
+    await groups.fold([observation("f1")]);
+    vi.advanceTimersByTime(10_000);
+    await Promise.resolve();
+    expect(fold).toHaveBeenCalledTimes(2);
+    await groups.stop();
+  });
+
+  it("should stop flushing on the interval once stopped", async () => {
+    const { fold, groups } = throttled();
+    groups.start();
+    await groups.fold([observation("f1")]);
+    await groups.stop();
+    await groups.fold([observation("f1")]);
+    vi.advanceTimersByTime(10_000);
+    await Promise.resolve();
+    expect(fold).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    { flushMs: 10_000, starts: 2, timers: 1 },
+    { flushMs: 0, starts: 1, timers: 0 },
+  ])(
+    "should start $timers timer(s) when started $starts time(s) with flushMs $flushMs",
+    async ({ flushMs, starts, timers }) => {
+      const setInterval = vi.spyOn(globalThis, "setInterval");
+      const groups = new ThrottledGroupFold({ fold: foldAs("unresolved"), flushMs });
+      Array.from({ length: starts }).forEach(() => groups.start());
+      expect(setInterval).toHaveBeenCalledTimes(timers);
+      setInterval.mockRestore();
+      await groups.stop();
+    },
+  );
+
   it.each([{ flushMs: 0 }, { flushMs: -1 }])(
     "should fold every observation right away when flushMs is $flushMs",
     async ({ flushMs }) => {

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, setSystemTime, vi } from "bun:test";
 
 import type { Session, SessionMode } from "../session";
+import { registerDom } from "../testing";
 import { Replay } from "./replay";
 import type {
   ReplayContext,
@@ -10,6 +11,8 @@ import type {
   SendReplayParams,
   StartRecorderParams,
 } from "./types";
+
+registerDom();
 
 const STORAGE_KEY = "openperf.session";
 

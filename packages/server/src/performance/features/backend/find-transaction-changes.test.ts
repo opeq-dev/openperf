@@ -76,4 +76,25 @@ describe("findTransactionChanges", () => {
 
     expect(rows).toEqual([]);
   });
+
+  it("should skip an endpoint whose p95 moved by less than a quarter", () => {
+    expect(
+      findTransactionChanges({
+        current: [summary({ p95: 220 })],
+        previous: [summary({ p95: 200 })],
+      }),
+    ).toEqual([]);
+  });
+
+  it("should rank changes of one kind by their impact across calls", () => {
+    const rows = findTransactionChanges({
+      current: [
+        summary({ transaction: "a", p95: 300 }),
+        summary({ transaction: "b", p95: 300, count: 5000 }),
+      ],
+      previous: [summary({ transaction: "a", p95: 200 }), summary({ transaction: "b", p95: 200 })],
+    });
+
+    expect(rows.map((row) => row.transaction)).toEqual(["b", "a"]);
+  });
 });

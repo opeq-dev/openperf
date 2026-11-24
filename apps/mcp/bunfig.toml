@@ -1,3 +1,13 @@
 [test]
 coverageReporter = ["text", "lcov"]
-coveragePathIgnorePatterns = ["../**", "**/*.tsx", "**/testing/**", "**/generated/**", "**/*.gen.ts"]
+coveragePathIgnorePatterns = [
+  "../**",
+  "**/*.tsx",
+  "**/testing/**",
+  "**/generated/**",
+  "**/*.gen.ts",
+  "**/*-schema.ts",
+  "**/*.schema.ts",
+  "**/*Schema.ts",
+  "**/*.dto.ts",
+]

@@ -46,4 +46,8 @@ describe("readQueryDetail", () => {
       summary: { count: 5 },
     });
   });
+
+  it("should return nothing when the query was not run", async () => {
+    expect(await readDetail()).toBeNull();
+  });
 });

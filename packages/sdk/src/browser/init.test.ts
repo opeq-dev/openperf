@@ -2,7 +2,10 @@ import { describe, expect, it, mock, vi } from "bun:test";
 
 import { getClient } from "../core";
 import * as errorsModule from "./libs/errors";
+import { registerDom } from "./libs/testing";
 import * as tracingModule from "./libs/tracing";
+
+registerDom();
 
 const instrumentFetch = vi.fn<typeof tracingModule.instrumentFetch>();
 

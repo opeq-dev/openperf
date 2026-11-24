@@ -228,6 +228,12 @@ describe("alert rules api", () => {
       expected: { mutedUntil: "2099-01-01T00:00:00.000Z" },
       reset: false,
     },
+    {
+      change: "changes its window",
+      payload: { windowMinutes: 30 },
+      expected: { windowMinutes: 30 },
+      reset: true,
+    },
   ])(
     "should keep the alert state of a rule only when an update $change",
     async ({ payload, expected, reset }) => {
@@ -241,7 +247,7 @@ describe("alert rules api", () => {
       });
       const states = await database.select().from(alertState).where(eq(alertState.ruleId, ruleId));
 
-      expect(updated.json()).toMatchObject({ ...expected, windowMinutes: 15 });
+      expect(updated.json()).toMatchObject({ windowMinutes: 15, ...expected });
       expect(states).toHaveLength(reset ? 0 : 1);
     },
   );

@@ -14,6 +14,9 @@ const PARENT_SPAN_ID = "b7ad6b7169203331";
 
 const STREAM_DELAY_MS = 20;
 
+const nativeServe = getBun().serve;
+
+let instrumentation: BunServeInstrumentation;
 let receiver: OtlpReceiver;
 
 const createEvents = () => {
@@ -40,10 +43,11 @@ const serve = (options: ServeOptions): BunServer => {
 describe("BunServeInstrumentation", () => {
   beforeAll(async () => {
     receiver = await startOtlpReceiver();
+    instrumentation = new BunServeInstrumentation();
 
     initServer({
       env: {},
-      instrumentations: () => [new BunServeInstrumentation()],
+      instrumentations: () => [instrumentation],
       options: { dsn: receiver.dsn },
     });
   });
@@ -351,5 +355,22 @@ describe("BunServeInstrumentation", () => {
 
     expect(body).toBe("node");
     expect(await receiver.findSpan("/node")).toBeUndefined();
+  });
+
+  it("should wrap Bun.serve once when enabled again", () => {
+    const wrapped = getBun().serve;
+
+    instrumentation.enable();
+
+    expect(getBun().serve).toBe(wrapped);
+  });
+
+  it("should restore the native Bun.serve once when disabled twice", () => {
+    onTestFinished(() => instrumentation.enable());
+
+    instrumentation.disable();
+    instrumentation.disable();
+
+    expect(getBun().serve).toBe(nativeServe);
   });
 });

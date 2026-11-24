@@ -86,4 +86,18 @@ describe("handleIssueSignals", () => {
     await expect(handle([...input])).resolves.toBe(0);
     expect(createSignalEvent).not.toHaveBeenCalled();
   });
+
+  it("should create no events when every signalled group is ignored", async () => {
+    setup(0);
+    findSignalGroups.mockResolvedValue(
+      new Map(
+        signals.map((signal) => [
+          signal.groupId,
+          { ...buildGroup(signal.groupId), status: "ignored" as const },
+        ]),
+      ),
+    );
+    await expect(handle()).resolves.toBe(0);
+    expect(createSignalEvent).not.toHaveBeenCalled();
+  });
 });

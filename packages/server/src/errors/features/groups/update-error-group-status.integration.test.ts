@@ -138,6 +138,34 @@ describe("updateErrorGroupStatus", () => {
     expect(invalidate).toHaveBeenCalledWith([`error-groups:${group.projectId}`]);
   });
 
+  it.each([
+    { name: "projects", projectIds: [], ids: ["01M86K8KBDJFJST0YBNDM37GVF"] },
+    { name: "groups", projectIds: ["web"], ids: [] },
+  ])("should change nothing without $name", async ({ projectIds, ids }) => {
+    const insert = vi.fn<ClickhouseConnection["insert"]>();
+
+    expect(
+      await updateErrorGroupStatus({
+        audit: {
+          actor: { type: "system", id: "system", label: "System" },
+          organizationId: "organization",
+          oauthClient: null,
+          source: "web",
+          ip: null,
+          userAgent: null,
+          requestId: null,
+        },
+        cache: { invalidate: vi.fn<ReadCache["invalidate"]>() },
+        clickhouse: { insert },
+        database,
+        ids,
+        projectIds,
+        status: "resolved",
+      }),
+    ).toEqual([]);
+    expect(insert).not.toHaveBeenCalled();
+  });
+
   it("should return the updated groups when writing to ClickHouse fails", async () => {
     const { rows } = await update({
       actor: await userActor(),

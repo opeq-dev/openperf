@@ -50,4 +50,22 @@ describe("useWaterfallNavigation", () => {
       unregister[2]?.();
     });
   });
+
+  it("should keep the active row when focus moves past the last row", () => {
+    const element = document.createElement("div");
+    document.body.append(element);
+    const { result } = renderHook(() => useWaterfallNavigation());
+
+    act(() => {
+      result.current.registerRow("a", element);
+    });
+
+    let moved = true;
+
+    act(() => {
+      moved = result.current.moveFocus("a", 1);
+    });
+
+    expect({ activeId: result.current.activeId, moved }).toEqual({ activeId: "a", moved: false });
+  });
 });

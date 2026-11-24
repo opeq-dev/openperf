@@ -3,9 +3,12 @@ import { afterAll, describe, expect, it } from "bun:test";
 import type { AuditEvent } from "@openperf/server/audit";
 import { createTestClickhouse, createTestDatabase } from "@openperf/server/testing";
 
+import { ORGANIZATION_HEADER } from "../../common/auth";
 import {
+  bindTestRequest,
   createTestApiToken,
   createTestApp,
+  createTestOrganization,
   createTestTenant,
   seedTestTelemetry,
   TEST_API_CLICKHOUSE_DATABASE,
@@ -25,7 +28,7 @@ const owner = await createTestTenant(app);
 const other = await createTestTenant(app);
 await seedTestTelemetry({ clickhouse, database, projectId: owner.projectId });
 
-const listEnvironments = (tenant: typeof owner) =>
+const listEnvironments = (tenant: Pick<typeof owner, "request">) =>
   tenant.request({
     url: "/api/v1/environments",
     query: {
@@ -71,6 +74,20 @@ describe("environments api", () => {
       payload: { values: ["canary"] },
     });
     expect(response.json()).toEqual({ hidden: ["canary"] });
+  });
+
+  it("should list no environments for an organization without projects", async () => {
+    const response = await listEnvironments({
+      request: bindTestRequest({
+        app,
+        headers: {
+          cookie: owner.cookie,
+          [ORGANIZATION_HEADER]: await createTestOrganization({ app, cookie: owner.cookie }),
+        },
+      }),
+    });
+
+    expect(response.json()).toEqual({ environments: [], hidden: [] });
   });
 
   it("should keep hidden environments per organization", async () => {

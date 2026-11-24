@@ -16,4 +16,11 @@ describe("RateLimiter", () => {
     await limiter.consume(key);
     expect(await limiter.getRetryDelay(key)).toBeGreaterThan(59_000);
   });
+
+  it("should never block a key when the limit is zero", async () => {
+    const limiter = new RateLimiter({ redis, prefix: "test", limit: 0, windowMs: 60_000 });
+    const key = `auth-failure:${crypto.randomUUID()}`;
+    expect(await limiter.consume(key)).toBeNull();
+    expect(await limiter.getRetryDelay(key)).toBeNull();
+  });
 });

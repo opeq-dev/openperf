@@ -127,6 +127,21 @@ describe("symbolicateErrors", () => {
     expect(findSourceMaps).not.toHaveBeenCalled();
   });
 
+  it("should keep a frame the source map has no position for and pass through an error without a release", async () => {
+    const unmapped = buildError({
+      stack: "TypeError: boom\n    at a (https://app.test/assets/app.js:1:5)",
+    });
+    const unreleased = buildError({ resourceAttributes: {} });
+    const [first, second] = await symbolicateErrors({
+      projectId: "p1",
+      errors: [unmapped, unreleased],
+      resolver: createResolver().resolver,
+      timeoutMs: 1000,
+    });
+    expect(first?.stack).toBe(unmapped.stack);
+    expect(second).toBe(unreleased);
+  });
+
   it("should keep the minified stack and mark the error when source maps take longer than the budget", async () => {
     const download = Promise.withResolvers<string>();
     const { resolver } = createResolver({ readSourceMap: () => download.promise });

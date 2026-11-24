@@ -63,4 +63,13 @@ describe("buildTraceFilters", () => {
         .parameters,
     ).toMatchObject({ minDurationUs: 1235 });
   });
+
+  it("should bind the environments and platforms the trace must have touched", () => {
+    expect(
+      buildTraceFilters({
+        projectIds: ["p1"],
+        filter: { ...window, environment: ["production"], platform: ["browser"] },
+      }).traces.parameters,
+    ).toMatchObject({ environment: ["production"], platform: ["browser"] });
+  });
 });

@@ -1,5 +1,7 @@
 export { acmeOrganization } from "./acmeOrganization";
 export { createTestProviders } from "./createTestProviders";
+export { hideWindow } from "./hideWindow";
+export { runOnClient } from "./isomorphic";
 export { mockFetch } from "./mockFetch";
 export { renderHookAtRoute } from "./renderHookAtRoute";
 export { renderHookInRouter } from "./renderHookInRouter";

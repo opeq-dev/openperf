@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "bun:test";
 
 import { act, renderHook } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 
 import { useFullscreen } from "./useFullscreen";
 
 const setFullscreenElement = (element: Element | null) => {
   Object.defineProperty(document, "fullscreenElement", { configurable: true, value: element });
 };
+
+const FullscreenState = () => String(useFullscreen(null).active);
 
 afterEach(() => {
   Reflect.deleteProperty(document, "fullscreenElement");
@@ -51,5 +54,10 @@ describe("useFullscreen", () => {
     });
 
     expect(result.current.active).toBe(true);
+  });
+
+  it("should report no fullscreen while rendering on the server", () => {
+    setFullscreenElement(document.createElement("div"));
+    expect(renderToString(<FullscreenState />)).toBe("false");
   });
 });

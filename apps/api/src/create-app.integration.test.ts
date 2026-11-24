@@ -81,6 +81,18 @@ describe("createApp", () => {
     );
   });
 
+  it("should hand a plain text body to better-auth, which accepts only JSON", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/auth/sign-out",
+      headers: { "content-type": "text/plain", origin: "http://localhost:3000" },
+      payload: "sign me out",
+    });
+
+    expect(response.statusCode).toBe(415);
+    expect(response.json()).toMatchObject({ code: "UNSUPPORTED_MEDIA_TYPE" });
+  });
+
   it.each([
     "/.well-known/oauth-authorization-server",
     "/.well-known/oauth-authorization-server/api/auth",

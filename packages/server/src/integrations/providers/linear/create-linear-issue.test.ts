@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "bun:test";
 
+import { InvalidInputLinearError } from "@linear/sdk";
+
 import { createFakeLinearClient } from "../../libs/testing";
 import { createLinearIssue } from "./create-linear-issue";
 import type { LinearApi } from "./types";
@@ -66,5 +68,17 @@ describe("createLinearIssue", () => {
       }),
     ).rejects.toMatchObject({ kind: "rejected", message: "linear did not create the issue" });
     expect(createAttachment).not.toHaveBeenCalled();
+  });
+
+  it("should translate a Linear API failure into an integration error", async () => {
+    await expect(
+      createLinearIssue({
+        ...params,
+        createClient: () =>
+          buildClient({
+            createIssue: () => Promise.reject(new InvalidInputLinearError()),
+          }),
+      }),
+    ).rejects.toMatchObject({ kind: "rejected" });
   });
 });

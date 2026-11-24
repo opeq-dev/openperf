@@ -82,6 +82,13 @@ describe("useBulkActions", () => {
     expect(result.current.count).toBe(0);
   });
 
+  it("should clear the selection on request", () => {
+    const { result } = renderBulk({ items: rows("a", "b") });
+    act(() => result.current.selection.onChange(new Set(["a", "b"])));
+    act(() => result.current.clear());
+    expect(result.current.count).toBe(0);
+  });
+
   it("should not run an action without targets", () => {
     const { onRun, result } = renderBulk({ items: rows("a") });
     act(() => result.current.runSelected(resolve));
@@ -101,5 +108,17 @@ describe("useBulkActions", () => {
     expect(onRun).not.toHaveBeenCalled();
     act(() => open.mock.lastCall?.[0].onConfirm());
     expect(onRun.mock.lastCall?.[0]).toMatchObject({ action: archive, items: rows("a") });
+  });
+
+  it("should close the confirmation once the confirmed run reports done", () => {
+    const { onRun, result } = renderBulk({ items: rows("a") });
+    const { confirmHandle } = result.current;
+    const open = vi.spyOn(confirmHandle, "openWithPayload").mockReturnValue();
+    Object.defineProperty(confirmHandle, "isOpen", { value: true });
+    const close = vi.spyOn(confirmHandle, "close").mockReturnValue();
+    act(() => result.current.trigger(archive, rows("a")));
+    act(() => open.mock.lastCall?.[0].onConfirm());
+    act(() => onRun.mock.lastCall?.[0].done());
+    expect(close).toHaveBeenCalledTimes(1);
   });
 });

@@ -32,6 +32,7 @@ export const renderHookAtRoute = async <Result,>(params: RenderHookAtRouteParams
 
   const rootRoute = createRootRoute();
   const router = createRouter({
+    defaultNotFoundComponent: () => null,
     routeTree: rootRoute.addChildren([
       createRoute({ getParentRoute: () => rootRoute, path: params.path, component: Probe }),
     ]),

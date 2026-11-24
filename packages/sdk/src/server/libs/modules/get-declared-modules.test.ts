@@ -21,14 +21,21 @@ describe("getDeclaredModules", () => {
     await mkdir(join(root, "monorepo", "node_modules"), { recursive: true });
     await writeManifest(join(root, "monorepo", "apps", "api"));
     await writeManifest(join(root, "bundle"));
-    await mkdir(join(root, "monorepo", "apps", "api", "dist", "broken"), { recursive: true });
+    await Promise.all(
+      [
+        { directory: "broken", manifest: "{oops" },
+        { directory: "scalar", manifest: "null" },
+      ].map(async ({ directory, manifest }) => {
+        await mkdir(join(root, "monorepo", "apps", "api", "dist", directory), { recursive: true });
+        await writeFile(
+          join(root, "monorepo", "apps", "api", "dist", directory, "package.json"),
+          manifest,
+        );
+      }),
+    );
     await writeFile(
       join(root, "monorepo", "apps", "api", "dist", "package.json"),
       '{"type":"module"}',
-    );
-    await writeFile(
-      join(root, "monorepo", "apps", "api", "dist", "broken", "package.json"),
-      "{oops",
     );
   });
 
@@ -45,14 +52,20 @@ describe("getDeclaredModules", () => {
     ).toEqual(["express", "http", "pg"]);
   });
 
-  it("should read the packages declared above a nested or unreadable package.json", () => {
-    expect(
-      getDeclaredModules({
-        names: ["express", "http", "pg"],
-        root: join(root, "monorepo", "apps", "api", "dist", "broken"),
-      }),
-    ).toEqual(["express", "http", "pg"]);
-  });
+  it.each([
+    { what: "unreadable", directory: "broken" },
+    { what: "not an object", directory: "scalar" },
+  ])(
+    "should read the packages declared above a nested package.json and one that is $what",
+    ({ directory }) => {
+      expect(
+        getDeclaredModules({
+          names: ["express", "http", "pg"],
+          root: join(root, "monorepo", "apps", "api", "dist", directory),
+        }),
+      ).toEqual(["express", "http", "pg"]);
+    },
+  );
 
   it("should keep only built-in modules when the app has no node_modules", () => {
     expect(getDeclaredModules({ names: ["express", "http"], root: join(root, "bundle") })).toEqual([

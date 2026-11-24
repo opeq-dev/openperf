@@ -71,6 +71,12 @@ describe("fetchCursorPage", () => {
     });
   });
 
+  it("should place a key without a microsecond time at the epoch", async () => {
+    const { read, reads } = fakeRead([[{ id: "a" }], [{ id: "a" }]]);
+    await page({ read, projectIds: ["p1"] });
+    expect(reads[1]?.parameters).toMatchObject({ oldestUs: "0", newestUs: "0", pageUs: [0] });
+  });
+
   it("should load the rows of the page with the same filters but without the cursor", async () => {
     const first = fakeRead([
       [key(3_000_000, "c"), key(2_000_000, "b"), key(1_000_000, "a")],

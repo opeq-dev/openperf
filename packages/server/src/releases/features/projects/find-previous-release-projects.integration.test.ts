@@ -1,50 +1,21 @@
 import { afterAll, describe, expect, it } from "bun:test";
 
-import { release, releaseProject } from "../../../platform/postgres";
 import { createTestDatabase, insertTestProject } from "../../../testing";
+import { insertTestReleaseProject } from "../../libs/testing";
 import { findPreviousReleaseProjects } from "./find-previous-release-projects";
 
 const { client, database } = createTestDatabase();
 
 afterAll(() => client.close());
 
-interface ShipParams {
-  createdAt: string;
-  id?: string;
-  projectId: string;
-  version: string;
-}
-
-const ship = async ({ projectId, version, createdAt, id }: ShipParams) => {
-  const [created] = await database
-    .insert(release)
-    .values({ organizationId: projectId, version })
-    .onConflictDoUpdate({ target: [release.organizationId, release.version], set: { version } })
-    .returning({ id: release.id });
-
-  if (!created) {
-    throw new Error("Expected a release");
-  }
-
-  const [component] = await database
-    .insert(releaseProject)
-    .values({
-      ...(id ? { id } : {}),
-      releaseId: created.id,
-      projectId,
-      version,
-      createdAt: new Date(createdAt),
-    })
-    .returning();
-
-  if (!component) {
-    throw new Error("Expected a release component");
-  }
-
-  return component;
-};
+const ship = (params: Parameters<typeof insertTestReleaseProject>[1]) =>
+  insertTestReleaseProject(database, params);
 
 describe("findPreviousReleaseProjects", () => {
+  it("should return an empty map without components", async () => {
+    expect(await findPreviousReleaseProjects({ database, components: [] })).toEqual(new Map());
+  });
+
   it("should find the release shipped just before a component in its project", async () => {
     const projectId = await insertTestProject(database);
     await ship({ projectId, version: "1.0.0", createdAt: "2026-09-01T00:00:00Z" });

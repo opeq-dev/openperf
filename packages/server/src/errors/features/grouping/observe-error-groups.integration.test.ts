@@ -153,6 +153,21 @@ describe("observeErrorGroups", () => {
     expect(publishSignals.mock.calls[0]?.[1]).toMatchObject([{ projectId: state.projectId }]);
   });
 
+  it.each([
+    { name: "no observations", observations: () => [] },
+    {
+      name: "only deleted projects",
+      observations: () => [observe({ projectId: crypto.randomUUID() })],
+    },
+  ])("should fold nothing for $name", async ({ observations }) => {
+    const publishSignals = vi.fn<PublishIssueSignals>(() => Promise.resolve());
+
+    expect(
+      await observeErrorGroups({ database, publishSignals, observations: observations() }),
+    ).toEqual(new Map());
+    expect(publishSignals).not.toHaveBeenCalled();
+  });
+
   it("should roll the new group back when publishing its signal fails", async () => {
     await expect(
       observeErrorGroups({

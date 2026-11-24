@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, mock } from "bun:test";
 import { ATTR_URL_PATH } from "@openperf/shared/attributes";
 import type { MetricType } from "web-vitals";
 
-import { createTestClient } from "../testing";
+import { createTestClient, registerDom } from "../testing";
+
+registerDom();
 
 interface Navigation {
   id: number;
@@ -110,5 +112,16 @@ describe("trackWebVitals", () => {
       ["/orders/42", { inp: 90, lcp: 300 }],
       ["/cart", { cls: 0.2 }],
     ]);
+  });
+
+  it("should send nothing while the page stays visible", async () => {
+    const { client, readExport } = createTestClient();
+    trackWebVitals({ client, pageload: startPageload(client) });
+
+    report("LCP", 1800);
+    document.dispatchEvent(new Event("visibilitychange"));
+    const { spans } = await readExport();
+
+    expect(spans).toEqual([]);
   });
 });

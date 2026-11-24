@@ -79,4 +79,19 @@ describe("Transaction", () => {
 
     expect(await readDurationsMs()).toEqual([30_000]);
   });
+
+  it("should send the span once when an activity finishes after the transaction ended", async () => {
+    const { readDurationsMs, transaction } = startTransaction();
+    const done = transaction.startActivity();
+
+    vi.advanceTimersByTime(300);
+    await Promise.resolve();
+    transaction.end();
+    done();
+    transaction.cancel();
+    vi.advanceTimersByTime(30_000);
+    await Promise.resolve();
+
+    expect(await readDurationsMs()).toEqual([300]);
+  });
 });

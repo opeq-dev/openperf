@@ -42,6 +42,18 @@ describe("ReadCache", () => {
     expect(remember).toHaveBeenCalledWith(expect.objectContaining({ ttlMs: 600_000 }));
   });
 
+  it("should cache a read that covers no projects or tags without reading versions", async () => {
+    const { cache: values } = createFakeCache();
+    const readVersions = vi.spyOn(values, "readVersions");
+    const { clickhouse, reads } = createFakeClickhouse();
+    const cache = new ReadCache({ cache: values, clickhouse, now });
+    const window = cache.resolveWindow(closed);
+    await cache.read({ sql, projectIds: [], window });
+    await cache.read({ sql, projectIds: [], window });
+    expect(reads).toHaveLength(1);
+    expect(readVersions).not.toHaveBeenCalled();
+  });
+
   it("should read clickhouse directly while tag versions cannot be read", async () => {
     const { cache: values } = createFakeCache();
     vi.spyOn(values, "readVersions").mockResolvedValue(undefined);

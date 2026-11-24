@@ -31,4 +31,11 @@ describe("readMetricBreach", () => {
       breached: null,
     });
   });
+
+  it("should leave the breach unknown for a rule without a threshold", async () => {
+    const { clickhouse } = createReadStub([{ total: "3", value: "812" }]);
+    await expect(
+      readMetricBreach({ clickhouse, rule: { ...rule, threshold: null }, now }),
+    ).resolves.toEqual({ value: 812, breached: null });
+  });
 });

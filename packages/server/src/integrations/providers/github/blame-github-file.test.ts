@@ -87,4 +87,25 @@ describe("blameGithubFile", () => {
       ).result,
     ).rejects.toMatchObject({ kind: "rate_limited" });
   });
+
+  it("should refuse a query GitHub rejects for another reason", async () => {
+    await expect(
+      blame(
+        Response.json({
+          data: null,
+          errors: [{ type: "FORBIDDEN", message: "Resource not accessible by integration" }],
+        }),
+      ).result,
+    ).rejects.toMatchObject({ kind: "rejected" });
+  });
+
+  it("should refuse a response of an unexpected shape", async () => {
+    await expect(
+      blame(Response.json({ data: { repository: { object: { blame: { ranges: [{}] } } } } }))
+        .result,
+    ).rejects.toMatchObject({
+      kind: "rejected",
+      message: "github returned an unexpected blame response",
+    });
+  });
 });

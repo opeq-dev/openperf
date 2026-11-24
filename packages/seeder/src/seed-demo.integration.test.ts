@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "bun:test";
+import { afterAll, describe, expect, it, vi } from "bun:test";
 
 import { demoServices, ingestQueueOptions, ingestQueues } from "@openperf/server/ingest";
 import { project } from "@openperf/server/postgres";
@@ -102,4 +102,33 @@ describe("seedDemo", () => {
       expect(await readDemoStates(organizationId)).toEqual([demo]);
     },
   );
+
+  it("should mark the demo ready and clean up a project deleted while it was seeding", async () => {
+    const organizationId = await insertDemoProjects(demoServices);
+    const [deleted] = await database
+      .select({ id: project.id })
+      .from(project)
+      .where(and(eq(project.organizationId, organizationId), isNotNull(project.demo)))
+      .limit(1);
+    const deleteRows = vi.spyOn(clickhouse, "command").mockResolvedValue();
+
+    await seedDemo({
+      cache: {
+        invalidateProjects: async () => {
+          await database.delete(project).where(eq(project.id, deleted?.id ?? ""));
+        },
+      },
+      connection: clickhouse,
+      database,
+      organizationId,
+      retryCount: 0,
+      storage: null,
+    });
+    const parameters = deleteRows.mock.calls.map(([, bound]) => bound);
+    deleteRows.mockRestore();
+
+    expect(await readDemoStates(organizationId)).toEqual(["ready"]);
+    expect(parameters.length).toBeGreaterThan(0);
+    expect(parameters).toEqual(parameters.map(() => ({ projectId: deleted?.id })));
+  });
 });

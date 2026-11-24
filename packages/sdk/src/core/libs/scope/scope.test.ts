@@ -48,7 +48,9 @@ describe("Scope", () => {
       "started",
       "select orders",
     ]);
+    expect(clone.getUser()).toEqual({ id: "user-1" });
     expect(scope.getAttributes()).toEqual({ region: "us", "user.id": "admin" });
+    expect(scope.getUser()).toEqual({ id: "admin" });
     expect(scope.getBreadcrumbs()).toHaveLength(1);
   });
 });

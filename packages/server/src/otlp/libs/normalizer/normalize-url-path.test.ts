@@ -10,6 +10,7 @@ describe("normalizeUrlPath", () => {
     ["https://shop.example.com/products/17?ref=home", "/products/:id"],
     ["/products/blue-shoes", "/products/blue-shoes"],
     ["https://shop.example.com", "/"],
+    ["checkout/42?step=2", "checkout/:id"],
   ])("should normalize %s to %s", (url, expected) => {
     expect(normalizeUrlPath(url)).toBe(expected);
   });

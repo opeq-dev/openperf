@@ -115,6 +115,27 @@ describe("dedupeSpanErrors", () => {
     });
   });
 
+  it("should blame the segment transaction for an exception without a stack on a layer", async () => {
+    const { json } = await buildTraceFixture({
+      resource,
+      record: (tracer) => {
+        const server = tracer.startSpan("GET", {
+          kind: SpanKind.SERVER,
+          attributes: { [ATTR_HTTP_REQUEST_METHOD]: "GET", [ATTR_HTTP_ROUTE]: "/boom" },
+        });
+        const handler = tracer.startSpan(
+          "request handler - /boom",
+          { kind: SpanKind.INTERNAL },
+          trace.setSpan(context.active(), server),
+        );
+        handler.recordException({ name: "Error", message: "boom" });
+        [handler, server].forEach((span) => span.end());
+      },
+    });
+    const { errors } = await ingest(json);
+    expect(errors).toMatchObject([{ transaction: "GET /boom", culprit: "GET /boom" }]);
+  });
+
   it("should keep different exceptions of one request apart", async () => {
     const { json } = await buildTraceFixture({
       resource,

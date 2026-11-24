@@ -154,6 +154,32 @@ describe("error issues", () => {
     expect(create).toHaveBeenCalledTimes(1);
   });
 
+  it("should refuse an issue that another request linked meanwhile", async () => {
+    const groupId = await seedGroup();
+    stubIssues().mockImplementation(async (params) => {
+      await database.insert(errorGroupIssue).values({
+        errorGroupId: groupId,
+        integrationId: linearId,
+        provider: "linear",
+        externalId: crypto.randomUUID(),
+        identifier: "ENG-2",
+        title: "Linked meanwhile",
+        url: "https://linear.test/ENG-2",
+        createdBy: owner.userId,
+      });
+      return { id: crypto.randomUUID(), identifier: "ENG-1", title: params.title, url: "" };
+    });
+    const response = await createIssue({ groupId });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({ code: "ERROR_ISSUE_EXISTS" });
+    expect(
+      await database
+        .select({ identifier: errorGroupIssue.identifier })
+        .from(errorGroupIssue)
+        .where(eq(errorGroupIssue.errorGroupId, groupId)),
+    ).toEqual([{ identifier: "ENG-2" }]);
+  });
+
   it("should report a missing issue on removal", async () => {
     const response = await removeIssue({ groupId: await seedGroup() });
     expect(response.statusCode).toBe(404);

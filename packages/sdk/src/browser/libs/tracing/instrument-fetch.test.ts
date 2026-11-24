@@ -3,8 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { ATTR_URL_FULL } from "@openperf/shared/attributes";
 
 import { unwrapProperty } from "../../../core";
-import { createTestClient } from "../testing";
+import { createTestClient, registerDom } from "../testing";
 import { instrumentFetch } from "./instrument-fetch";
+
+registerDom();
 
 const appFetch = vi.fn<typeof fetch>();
 const originalFetch = globalThis.fetch;
@@ -123,5 +125,17 @@ describe("instrumentFetch", () => {
     const { spans } = await readExport();
 
     expect(spans[0]?.attributes[ATTR_URL_FULL]).toBe("https://cdn.test/assets/data.json");
+  });
+
+  it("should pass a request that is not over HTTP to the app fetch untraced", async () => {
+    const { client, readExport } = createTestClient();
+    appFetch.mockResolvedValue(new Response("hi"));
+    instrumentFetch({ client, tracePropagationTargets: [/./u] });
+
+    await fetch("data:text/plain,hi");
+    const { spans } = await readExport();
+
+    expect(appFetch.mock.calls).toEqual([["data:text/plain,hi", undefined]]);
+    expect(spans).toEqual([]);
   });
 });

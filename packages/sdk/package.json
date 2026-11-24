@@ -39,8 +39,8 @@
   },
   "scripts": {
     "build": "tsdown",
-    "test": "bun test --parallel --timeout=15000 --path-ignore-patterns='src/browser/**' && bun test --parallel --preload ../../tools/testing/preload-browser.ts src/browser",
-    "test:coverage": "bun test --parallel --timeout=15000 --coverage --path-ignore-patterns='src/browser/**' && bun test --parallel --preload ../../tools/testing/preload-browser.ts --coverage --coverage-dir=coverage-browser src/browser"
+    "test": "bun test --parallel --timeout=15000",
+    "test:coverage": "bun test --parallel --timeout=15000 --coverage"
   },
   "dependencies": {
     "@opentelemetry/api": "catalog:",
@@ -61,6 +61,7 @@
   },
   "devDependencies": {
     "@fastify/otel": "1.0.1",
+    "@happy-dom/global-registrator": "catalog:",
     "@openperf/server": "workspace:*",
     "@openperf/shared": "workspace:*",
     "@openperf/stacktrace": "workspace:*",

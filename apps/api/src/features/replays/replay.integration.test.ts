@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "bun:test";
 
 import { REPLAY_SEGMENTS_TABLE, serializeReplaySegment } from "@openperf/server/replays";
 import { createObjectStorage } from "@openperf/server/storage";
-import { createTestClickhouse } from "@openperf/server/testing";
+import { buildTestLogRow, buildTestSpanRow, createTestClickhouse } from "@openperf/server/testing";
 
 import {
   createTestApp,
@@ -61,6 +61,27 @@ await clickhouse.insert({
   values: [row],
 });
 
+const sessionTraceId = crypto.randomUUID().replaceAll("-", "");
+const loggedAt = new Date(startedAt).toISOString().replace("Z", "000Z");
+const span = buildTestSpanRow({
+  project_id: owner.projectId,
+  trace_id: sessionTraceId,
+  span_id: crypto.randomUUID().slice(0, 16),
+  start_time: loggedAt,
+  end_time: loggedAt,
+  attributes: { "session.id": sessionId },
+});
+const log = buildTestLogRow({
+  id: crypto.randomUUID(),
+  project_id: owner.projectId,
+  trace_id: sessionTraceId,
+  timestamp: loggedAt,
+  observed_at: loggedAt,
+});
+
+await clickhouse.insert({ table: "spans", columns: Object.keys(span), values: [span] });
+await clickhouse.insert({ table: "logs", columns: Object.keys(log), values: [log] });
+
 const window = new URLSearchParams({
   from: new Date(startedAt - 60 * 60_000).toISOString(),
   to: new Date(Date.now() + 60_000).toISOString(),
@@ -72,6 +93,17 @@ describe("replays", () => {
     const foreign = await outsider.request({ url: `/api/v1/replays?${window}` });
 
     expect(own.json()).toMatchObject({ data: [expect.objectContaining({ sessionId })] });
+    expect(foreign.json()).toMatchObject({ data: [] });
+  });
+
+  it("should list the logs of a session only to its own organization", async () => {
+    const url = `/api/v1/logs?${window}&sessionId=${sessionId}`;
+    const own = await owner.request({ url });
+    const foreign = await outsider.request({ url });
+
+    expect(own.json()).toMatchObject({
+      data: [expect.objectContaining({ traceId: sessionTraceId })],
+    });
     expect(foreign.json()).toMatchObject({ data: [] });
   });
 

@@ -1,10 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, setSystemTime, vi } from "bun:test";
 
 import { act, renderHook } from "@testing-library/react";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+
+import { hideWindow } from "@/testing";
 
 import { useNow } from "./useNow";
 
 const start = Date.parse("2026-11-20T12:00:00.000Z");
+
+const Clock = () => useNow();
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -38,5 +44,11 @@ describe("useNow", () => {
     expect(vi.getTimerCount()).toBe(1);
     second.unmount();
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("should read the clock on every server render", () => {
+    hideWindow();
+    setSystemTime(start + 5000);
+    expect(renderToString(createElement(Clock))).toBe(String(start + 5000));
   });
 });

@@ -254,6 +254,12 @@ describe("mcpRoute", () => {
     ).toMatchObject({ structuredContent: { data: [expect.objectContaining(item)] } });
   });
 
+  it("should list releases of every project when no project is given", async () => {
+    expect(await callTool({ token: otherToken, name: "list_releases" })).toMatchObject({
+      structuredContent: { data: [expect.objectContaining({ id: otherRelease.id })], total: 1 },
+    });
+  });
+
   it("should list the organization's audit events to an owner", async () => {
     expect(await callTool({ token: "owner", name: "list_audit_events" })).toMatchObject({
       structuredContent: { data: expect.any(Array) },
@@ -288,6 +294,35 @@ describe("mcpRoute", () => {
       .where(eq(errorGroup.id, otherGroupId));
 
     expect(row?.status).toBe("unresolved");
+  });
+
+  it("should change the status of the organization's own error group", async () => {
+    const [group] = await database
+      .insert(errorGroup)
+      .values({
+        projectId: own,
+        fingerprint: crypto.randomUUID(),
+        type: "TypeError",
+        message: "boom",
+        level: "error",
+        platform: "browser",
+        status: "unresolved",
+        firstSeenAt: new Date("2026-10-01T00:00:00.000Z"),
+      })
+      .returning({ id: errorGroup.id });
+
+    expect(
+      await callTool({
+        token: writeToken,
+        name: "update_error_group_status",
+        args: { ids: [group?.id], status: "resolved" },
+      }),
+    ).toMatchObject({
+      structuredContent: {
+        data: [expect.objectContaining({ id: group?.id, status: "resolved" })],
+        notFoundIds: [],
+      },
+    });
   });
 
   it("should list only the projects of the token's organization", async () => {

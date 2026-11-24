@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it } from "bun:test";
 
+import { PUBLIC_ENV_GLOBAL } from "@/libs/public-env";
+import { runOnClient } from "@/testing";
+
 import { readPublicEnv } from "./readPublicEnv.isomorph";
 
 const keys = [
@@ -20,6 +23,7 @@ const setEnv = (env: Partial<Record<(typeof keys)[number], string>>) => {
 };
 
 afterEach(() => {
+  Reflect.deleteProperty(globalThis, PUBLIC_ENV_GLOBAL);
   originalEnv.forEach(([key, value]) => {
     if (value === undefined) {
       delete Bun.env[key];
@@ -55,5 +59,16 @@ describe("readPublicEnv", () => {
       ingestOrigin: "http://localhost:4100",
       mcpOrigin: "http://localhost:4500",
     });
+  });
+
+  it("should read the env the server put on the page in the browser", () => {
+    const env = {
+      apiOrigin: "https://api.openperf.dev",
+      appOrigin: "https://app.openperf.dev",
+      ingestOrigin: "https://ingest.openperf.dev",
+      mcpOrigin: "https://mcp.openperf.dev",
+    };
+    Reflect.set(globalThis, PUBLIC_ENV_GLOBAL, env);
+    expect(runOnClient(() => readPublicEnv())).toEqual(env);
   });
 });

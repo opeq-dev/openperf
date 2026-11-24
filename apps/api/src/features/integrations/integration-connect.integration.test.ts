@@ -126,6 +126,15 @@ describe("integration connect callback", () => {
     expect(location.searchParams.get("error")).toBe("installation_forbidden");
   });
 
+  it("should redirect with the error the provider sends back to the callback", async () => {
+    const response = await owner.request({
+      url: "/api/v1/integrations/github/callback?setup_action=request",
+    });
+    const location = new URL(response.headers.location ?? "", "http://invalid");
+    expect(location.pathname).toMatch(/\/settings\/organization\/integrations\/github$/u);
+    expect(location.searchParams.get("error")).toBe("install_requested");
+  });
+
   it("should accept a connection token only once", async () => {
     stubCallback(() => Promise.resolve(buildChannel()));
     vi.spyOn(app.get(JobQueueService), "send").mockResolvedValue(null);

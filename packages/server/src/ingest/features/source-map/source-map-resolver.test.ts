@@ -157,6 +157,23 @@ describe("SourceMapResolver", () => {
     expect(hasSourceMaps).toHaveBeenCalledTimes(2);
   });
 
+  it("should resolve no maps and look them up again when the lookup failed", async () => {
+    const { resolver, findSourceMaps } = createResolver({ rows: [row("~/app.js")] });
+    findSourceMaps.mockRejectedValueOnce(new Error("postgres is down"));
+    const failed = await resolve(resolver, ["~/app.js"]);
+    const recovered = await resolve(resolver, ["~/app.js"]);
+    expect(failed.size).toBe(0);
+    expect(recovered.size).toBe(1);
+  });
+
+  it("should answer that a project has no source maps and ask again when the check failed", async () => {
+    const { resolver, hasSourceMaps } = createResolver();
+    hasSourceMaps.mockRejectedValueOnce(new Error("postgres is down"));
+    expect(await resolver.hasSourceMaps("p1")).toBe(false);
+    expect(await resolver.hasSourceMaps("p1")).toBe(true);
+    expect(hasSourceMaps).toHaveBeenCalledTimes(2);
+  });
+
   it("should reuse a downloaded map when its stored revision has not changed after a minute", async () => {
     let now = 1;
     const { resolver, findSourceMaps, readSourceMap } = createResolver({

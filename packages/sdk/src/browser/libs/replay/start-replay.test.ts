@@ -2,8 +2,10 @@ import { describe, expect, it, mock } from "bun:test";
 
 import { REPLAY_INGEST_PATH } from "@openperf/shared/replays";
 
-import { createTestClient, readReplaySegment } from "../testing";
+import { createTestClient, readReplaySegment, registerDom } from "../testing";
 import type { RecordFunction, RecordOptions } from "./types";
+
+registerDom();
 
 const record: RecordFunction = Object.assign(
   ({ emit }: RecordOptions) => {

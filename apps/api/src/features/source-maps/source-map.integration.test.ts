@@ -75,6 +75,14 @@ describe("source maps api", () => {
     expect(await storage?.exists(storageKey ?? "")).toBe(true);
   });
 
+  it("should answer the uploaded source maps ordered by file", async () => {
+    const uploaded = await upload({ "b.js.map": sourceMapJson, "a.js.map": sourceMapJson });
+    expect(uploaded.json<{ file: string }[]>().map((summary) => summary.file)).toEqual([
+      "~/a.js",
+      "~/b.js",
+    ]);
+  });
+
   it.each([
     { files: { "app.js": "console.log(1)" }, code: "SOURCE_MAP_INVALID_EXTENSION" },
     { files: { "broken.js.map": "not a map" }, code: "SOURCE_MAP_INVALID" },

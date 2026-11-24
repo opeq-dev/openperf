@@ -17,6 +17,13 @@ describe("getSourceMapCandidates", () => {
     ]);
   });
 
+  it("should keep a path that is not valid percent-encoding as it is", () => {
+    expect(getSourceMapCandidates("https://app.test/100%25/%E0%A4%A.js")).toEqual([
+      "https://app.test/100%25/%E0%A4%A.js",
+      "~/100%25/%E0%A4%A.js",
+    ]);
+  });
+
   it.each([
     ["capacitor://localhost/assets/app.js", "capacitor://localhost/assets/app.js"],
     ["tauri://localhost/assets/app.js", "tauri://localhost/assets/app.js"],

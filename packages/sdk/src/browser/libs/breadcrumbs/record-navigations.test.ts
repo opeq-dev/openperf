@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it } from "bun:test";
 
 import { HistoryObserver } from "../history";
-import { createTestClient } from "../testing";
+import { createTestClient, registerDom } from "../testing";
 import { recordNavigations } from "./record-navigations";
+
+registerDom();
 
 let history: HistoryObserver | undefined;
 

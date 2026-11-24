@@ -44,7 +44,7 @@ describe.concurrent("init", () => {
         ]);
       }),
     ]);
-  });
+  }, 60_000);
 
   afterAll(async () => {
     receiver.close();

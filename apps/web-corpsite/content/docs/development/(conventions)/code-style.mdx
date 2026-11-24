@@ -26,15 +26,15 @@ description: OpenPerf rules for code and tests, on top of the shared rules in AG
 
 Every fix starts with a test that fails on the old code. Run SDK tests with `bun run --cwd packages/sdk test`.
 
-| Area         | How                                                                        | Helpers                                   |
-| ------------ | -------------------------------------------------------------------------- | ----------------------------------------- |
-| `core`       | Plain unit tests                                                           |                                           |
-| `server`     | `initServer` with `dsn: receiver.dsn`, then assert `receiver.readExport()` | `startOtlpReceiver`                       |
-| `bun`        | Real `Bun.serve({ port: 0 })` and `fetch` in the test process              | `getBun`, `listenLocally`                 |
-| Bun process  | `runProcess` with `bun --preload instrument.ts app`                        | `runProcess`, `bun/libs/testing/fixtures` |
-| Node process | Bundle the fixture with `bun build`, then run it with `node --import`      | `runProcess`, `findNode`                  |
-| `browser`    | The `@openperf/sdk:dom` project: happy-dom, fake timers, fake fetch        | `createTestClient` and its `readExport`   |
-| `cli`        | `runCli` against a local `node:http` server and a temp directory           | `listenLocally`                           |
+| Area         | How                                                                          | Helpers                                   |
+| ------------ | ---------------------------------------------------------------------------- | ----------------------------------------- |
+| `core`       | Plain unit tests                                                             |                                           |
+| `server`     | `initServer` with `dsn: receiver.dsn`, then assert `receiver.readExport()`   | `startOtlpReceiver`                       |
+| `bun`        | Real `Bun.serve({ port: 0 })` and `fetch` in the test process                | `getBun`, `listenLocally`                 |
+| Bun process  | `runProcess` with `bun --preload instrument.ts app`                          | `runProcess`, `bun/libs/testing/fixtures` |
+| Node process | Bundle the fixture with `bun build`, then run it with `node --import`        | `runProcess`, `findNode`                  |
+| `browser`    | `registerDom()` in files that need a DOM: happy-dom, fake timers, fake fetch | `createTestClient` and its `readExport`   |
+| `cli`        | `runCli` against a local `node:http` server and a temp directory             | `listenLocally`                           |
 
 - One `initServer` per file, because the OpenTelemetry provider is global. A different config
   gets its own file, like `init-server.unsampled.test.ts`.

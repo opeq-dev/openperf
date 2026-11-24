@@ -92,7 +92,7 @@ describe("runCli", () => {
         });
         response
           .writeHead(reply.status, { "content-type": "application/json", ...reply.headers })
-          .end(JSON.stringify(reply.body));
+          .end(typeof reply.body === "string" ? reply.body : JSON.stringify(reply.body));
       });
     });
     url = (await listenLocally(server)).href;
@@ -209,6 +209,11 @@ describe("runCli", () => {
       what: "the HTTP status",
       reply: { status: 502, body: { error: "Bad gateway" } },
       printed: "Error: OpenPerf API responded with HTTP 502 (UNEXPECTED_RESPONSE)",
+    },
+    {
+      what: "the HTTP status of a page that is not JSON",
+      reply: { status: 504, body: "<html>Gateway Timeout</html>" },
+      printed: "Error: OpenPerf API responded with HTTP 504 (UNEXPECTED_RESPONSE)",
     },
   ])("should report $what and fail when the API rejects the request", async (scenario) => {
     reply = scenario.reply;

@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "bun:test";
 
 import type { AuditEvent } from "@openperf/server/audit";
-import { webhookDelivery } from "@openperf/server/postgres";
+import { errorGroup, webhookDelivery } from "@openperf/server/postgres";
 import { createTestClickhouse, createTestDatabase } from "@openperf/server/testing";
 import { eq } from "drizzle-orm";
 
@@ -359,4 +359,50 @@ describe("release telemetry", () => {
       expect(response.json()).toMatchObject({ data: [{ fingerprint: seeded.fingerprint }] });
     },
   );
+
+  it("should name the release an error was first and last seen in", async () => {
+    const response = await team.request({ url: `/api/v1/errors/${seeded.groupId}/releases` });
+    const seen = { id: releaseId, version: "telemetry-1.0.0", projectVersion: "telemetry-web" };
+    expect(response.json()).toMatchObject({ first: seen, last: seen });
+  });
+
+  it("should name the earliest and the latest release an error was seen in", async () => {
+    const projectId = await createProject();
+    const error = {
+      type: "RangeError",
+      message: "Stock is negative",
+      stack: "RangeError: Stock is negative\n    at reserve (/app/src/stock.ts:4:1)",
+    };
+    const earlierId = await shipTeamRelease({ version: `${projectId}-1`, projectId });
+    const laterId = await shipTeamRelease({ version: `${projectId}-2`, projectId });
+    const { groupId } = await seedTestTelemetry({
+      at: new Date(Date.now() - 7_200_000),
+      clickhouse,
+      database,
+      projectId,
+      version: `${projectId}-1`,
+      error,
+    });
+    await seedTestTelemetry({ clickhouse, database, projectId, version: `${projectId}-2`, error });
+    const response = await team.request({ url: `/api/v1/errors/${groupId}/releases` });
+    expect(response.json()).toMatchObject({ first: { id: earlierId }, last: { id: laterId } });
+  });
+
+  it("should name no release for an error with no events", async () => {
+    const [group] = await database
+      .insert(errorGroup)
+      .values({
+        projectId: telemetryProjectId,
+        fingerprint: crypto.randomUUID(),
+        type: "TypeError",
+        message: "boom",
+        level: "error",
+        platform: "server",
+        status: "unresolved",
+        firstSeenAt: new Date(),
+      })
+      .returning({ id: errorGroup.id });
+    const response = await team.request({ url: `/api/v1/errors/${group?.id ?? ""}/releases` });
+    expect(response.json()).toEqual({ first: null, last: null });
+  });
 });

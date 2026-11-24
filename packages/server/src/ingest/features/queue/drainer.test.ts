@@ -764,4 +764,62 @@ describe("Drainer", () => {
       await drainer.stop();
     }
   });
+
+  it("should sleep until the first paused table resumes once every table is paused", async () => {
+    const { connection } = unreachable();
+    const { drainer, claim } = drainerOver({
+      connection,
+      batches: { logs: [batchOf([entry(1, 1)])] },
+    });
+    const drainOnce = vi.spyOn(drainer, "drainOnce");
+    drainer.start();
+    try {
+      while (claim.mock.calls.length === 0) {
+        await Bun.sleep(1);
+      }
+      await Bun.sleep(50);
+      expect(drainOnce).toHaveBeenCalledTimes(2);
+    } finally {
+      await drainer.stop();
+    }
+  });
+
+  it("should leave a claimed batch untouched when the drainer stops while claiming it", async () => {
+    const { connection, insert } = connectionWith();
+    const { drainer, claim, settle } = drainerOver({ connection, batches: {} });
+    const claimed = Promise.withResolvers<QueueBatch | undefined>();
+    claim.mockReturnValueOnce(claimed.promise);
+    drainer.start();
+    while (claim.mock.calls.length === 0) {
+      await Bun.sleep(1);
+    }
+    const stopping = drainer.stop();
+    claimed.resolve(batchOf([entry(1, 1)]));
+    await stopping;
+    expect(insert).not.toHaveBeenCalled();
+    expect(settle).not.toHaveBeenCalled();
+  });
+
+  it("should leave a batch unsettled when shutdown aborts the preparation of its rows", async () => {
+    const { connection, insert } = connectionWith();
+    const started = Promise.withResolvers<void>();
+    const { drainer, settle } = drainerOver({
+      connection,
+      tables: ["intake"],
+      batches: { intake: [batchOf([entry(1, 1)])] },
+      config: { shutdownMs: 10 },
+      prepare: (_rows, signal) => {
+        started.resolve();
+        return new Promise((_resolve, reject) => {
+          signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+        });
+      },
+    });
+    drainer.start();
+    await started.promise;
+    await drainer.stop();
+    await Bun.sleep(1);
+    expect(insert).not.toHaveBeenCalled();
+    expect(settle).not.toHaveBeenCalled();
+  });
 });

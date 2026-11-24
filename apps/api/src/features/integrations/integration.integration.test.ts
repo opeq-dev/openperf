@@ -1,7 +1,11 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "bun:test";
 
 import type { AuditEvent } from "@openperf/server/audit";
-import { type CodeRuntime, IntegrationError } from "@openperf/server/integrations";
+import {
+  type CodeRuntime,
+  IntegrationError,
+  type IssuesRuntime,
+} from "@openperf/server/integrations";
 import { integration, repository } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
 import { eq } from "drizzle-orm";
@@ -79,6 +83,50 @@ describe("integrations api", () => {
     expect(listed.find((item) => item.id === withoutTeam)?.settings).toEqual({
       defaultTeamId: null,
     });
+  });
+
+  it("should count the alert rules that notify each integration", async () => {
+    const [used, unused] = [await connect(), await connect()];
+    await Promise.all(
+      ["First", "Second"].map((name) =>
+        owner.request({
+          method: "POST",
+          url: "/api/v1/alert-rules",
+          payload: { projectId: owner.projectId, name, kind: "new_issue", integrationIds: [used] },
+        }),
+      ),
+    );
+    const listed = (await owner.request({ url: "/api/v1/integrations" })).json<
+      { id: string; ruleCount: number }[]
+    >();
+    expect(listed.find((item) => item.id === used)?.ruleCount).toBe(2);
+    expect(listed.find((item) => item.id === unused)?.ruleCount).toBe(0);
+  });
+
+  it("should list the providers this instance offers", async () => {
+    const response = await owner.request({ url: "/api/v1/integrations/providers" });
+    expect(response.json()).toContainEqual({
+      provider: "linear",
+      connect: "oauth",
+      capabilities: ["issues"],
+    });
+  });
+
+  it("should list the teams with refreshed credentials and keep them", async () => {
+    const listTeams = vi.fn<IssuesRuntime["listTeams"]>(() =>
+      Promise.resolve([{ id: "team-1", key: "ENG", name: "Engineering" }]),
+    );
+    vi.spyOn(integrations, "issues").mockReturnValue({
+      provider: "linear",
+      createIssue: vi.fn<IssuesRuntime["createIssue"]>(),
+      listTeams,
+      refreshCredentials: () => Promise.resolve("refreshed"),
+    });
+    const id = await connect("linear");
+    const response = await owner.request({ url: `/api/v1/integrations/${id}/teams` });
+    expect(response.json()).toEqual([{ id: "team-1", key: "ENG", name: "Engineering" }]);
+    expect(listTeams).toHaveBeenCalledWith("refreshed");
+    expect((await findIntegration(id))?.credentials).toBe("refreshed");
   });
 
   it("should let only the owning organization disconnect an integration", async () => {
