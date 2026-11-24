@@ -94,4 +94,4 @@ Background jobs live in PostgreSQL, in the `pgboss` schema, and survive restarts
 
 Each ClickHouse table sets its retention as a `TTL`: 180 days for logs, spans and error events. Change it with a new `ALTER TABLE … MODIFY TTL` migration. Fired alert events are kept for `ALERT_EVENT_RETENTION_DAYS`.
 
-Deleting a project removes its ClickHouse rows and its source maps through a `project-cleanup` job.
+Deleting a project, or the organization that owns it, removes its ClickHouse rows, replays and source maps through a `project-cleanup` job.

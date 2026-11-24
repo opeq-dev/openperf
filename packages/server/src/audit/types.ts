@@ -46,6 +46,10 @@ export interface AuditFilter {
   to?: string | undefined;
 }
 
+export interface AuditOrganizationPurgeJob {
+  organizationId: string;
+}
+
 interface AuditTarget {
   id: string;
   label: string;
