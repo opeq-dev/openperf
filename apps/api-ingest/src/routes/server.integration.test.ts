@@ -37,6 +37,7 @@ const server = createServer({
   postgres: () => Promise.reject(new Error("postgres is down")),
   redis,
   replayLimiter: limiter,
+  replayRateLimiter: limiter,
   resolveKey: () => Promise.resolve(null),
   storage: null,
 });
@@ -78,4 +79,56 @@ describe("ingest server", () => {
       expect(response.headers.get("access-control-allow-methods")).toBe("POST, OPTIONS");
     },
   );
+
+  it("should isolate replay project rate limits from OTLP logs and traces", async () => {
+    const projectId = crypto.randomUUID();
+    const isolatedServer = createServer({
+      clickhouse: { ping: () => Promise.resolve() },
+      deduplicator: new IngestDeduplicator({ redis, windowMs: 0 }),
+      ingest: {
+        ingestLogs: () => Promise.resolve({ rejectedLogRecords: 0 }),
+        ingestReplay: () => Promise.resolve(),
+        ingestTraces: () => Promise.resolve({ rejectedSpans: 0 }),
+      },
+      ipLimiter: limiter,
+      limiter: new RateLimiter({ redis, prefix: "test:otlp", limit: 1, windowMs: 60_000 }),
+      pipeline,
+      postgres: () => Promise.resolve(),
+      redis,
+      replayLimiter: limiter,
+      replayRateLimiter: new RateLimiter({
+        redis,
+        prefix: "test:replay",
+        limit: 1,
+        windowMs: 60_000,
+      }),
+      resolveKey: () => {
+        return Promise.resolve({
+          allowedOrigins: [],
+          filteredQueryParams: null,
+          inboundFilters: [],
+          projectId,
+        });
+      },
+      storage: { write: () => Promise.resolve(0) },
+    });
+
+    try {
+      const send = (path: string, body: string) => {
+        return fetch(new URL(path, isolatedServer.url), {
+          body,
+          headers: { authorization: "Bearer opf_test" },
+          method: "POST",
+        });
+      };
+
+      expect((await send("/v1/replays", "segment")).status).toBe(204);
+      expect((await send("/v1/replays", "segment")).status).toBe(429);
+
+      expect((await send("/v1/logs", "{}")).status).toBe(200);
+      expect((await send("/v1/traces", "{}")).status).toBe(429);
+    } finally {
+      await isolatedServer.stop(true);
+    }
+  });
 });

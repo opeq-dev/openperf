@@ -1,3 +1,4 @@
+import { REPLAY_LABEL_MAX_LENGTH, REPLAY_URL_MAX_LENGTH } from "@openperf/shared/replays";
 import { z } from "zod";
 
 import { REPLAY_MAX_SEGMENT, REPLAY_MAX_SEGMENT_SPAN_MS } from "./constants";
@@ -5,9 +6,9 @@ import { replaySessionIdSchema } from "./replay-session-id-schema";
 
 const count = z.number().int().min(0).max(1_000_000);
 
-const label = z.string().max(256);
+const label = z.string().max(REPLAY_LABEL_MAX_LENGTH);
 
-const address = z.string().max(2048);
+const address = z.string().max(REPLAY_URL_MAX_LENGTH);
 
 export const replaySegmentHeaderSchema = z.object({
   activeMs: z.number().int().min(0).max(REPLAY_MAX_SEGMENT_SPAN_MS),

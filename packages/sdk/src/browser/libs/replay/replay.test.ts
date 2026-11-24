@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import type { Session, SessionMode } from "../session";
 import { Replay } from "./replay";
 import type {
+  ReplayContext,
   ReplayEvent,
   ReplayRecorder,
   ReplaySendResult,
@@ -20,7 +21,18 @@ const click = (timestamp: number): ReplayEvent => {
   return { data: { source: 2, type: 2 }, timestamp, type: 3 };
 };
 
-const createReplay = (mode: SessionMode, results: ReplaySendResult[] = []) => {
+interface CreateReplayOptions {
+  context?: ReplayContext;
+  results?: ReplaySendResult[];
+}
+
+const createReplay = (mode: SessionMode, options: CreateReplayOptions = {}) => {
+  const results = [...(options.results ?? [])];
+  const context = options.context ?? {
+    environment: "test",
+    release: undefined,
+    user: { id: "user-1" },
+  };
   const session: Session = { id: "a".repeat(32), mode, seenAtMs: 0, segment: 0, startedAtMs: 0 };
   const starts: StartRecorderParams[] = [];
   const sent: SendReplayParams[] = [];
@@ -38,13 +50,13 @@ const createReplay = (mode: SessionMode, results: ReplaySendResult[] = []) => {
     takeFullSnapshot,
   };
   const replay = new Replay({
-    getContext: () => ({ environment: "test", release: undefined, user: { id: "user-1" } }),
+    getContext: () => context,
     recorder,
     session,
     transport: {
       send: (params) => {
         sent.push(params);
-        return Promise.resolve(results.shift() ?? "sent");
+        return Promise.resolve(results.shift() ?? { status: "sent" });
       },
     },
   });
@@ -267,7 +279,9 @@ describe("Replay", () => {
   });
 
   it("should stop recording for the session when ingest rejects a segment", async () => {
-    const { emit, replay, sent, stop } = createReplay("session", ["rejected"]);
+    const { emit, replay, sent, stop } = createReplay("session", {
+      results: [{ status: "rejected" }],
+    });
     emit(meta(1000));
     emit(snapshot(1010));
     await replay.flush(false);
@@ -281,7 +295,9 @@ describe("Replay", () => {
   });
 
   it("should send nothing and take no snapshot while the page stays idle after a segment fails to send", async () => {
-    const { emit, replay, sent, takeFullSnapshot } = createReplay("session", ["failed"]);
+    const { emit, replay, sent, takeFullSnapshot } = createReplay("session", {
+      results: [{ status: "failed" }],
+    });
     emit(meta(1000));
     emit(snapshot(1010));
     await replay.flush(false);
@@ -294,7 +310,9 @@ describe("Replay", () => {
   });
 
   it("should start over from a fresh snapshot on the first change after the wait when a segment fails to send", async () => {
-    const { emit, replay, sent, takeFullSnapshot } = createReplay("session", ["failed"]);
+    const { emit, replay, sent, takeFullSnapshot } = createReplay("session", {
+      results: [{ status: "failed" }],
+    });
     emit(meta(1000));
     emit(snapshot(1010));
     await replay.flush(false);
@@ -317,7 +335,7 @@ describe("Replay", () => {
   });
 
   it("should send an error reported during the wait with the fresh snapshot and count it", async () => {
-    const { emit, replay, sent } = createReplay("session", ["failed"]);
+    const { emit, replay, sent } = createReplay("session", { results: [{ status: "failed" }] });
     emit(meta(1000));
     emit(snapshot(1010));
     await replay.flush(false);
@@ -341,10 +359,9 @@ describe("Replay", () => {
   ])(
     "should wait $waitMs ms before starting over after failure $failures in a row",
     async ({ failures, waitMs }) => {
-      const { emit, replay, takeFullSnapshot } = createReplay(
-        "session",
-        Array.from({ length: failures }, () => "failed"),
-      );
+      const { emit, replay, takeFullSnapshot } = createReplay("session", {
+        results: Array.from({ length: failures }, () => ({ status: "failed" })),
+      });
       emit(meta(0));
       emit(snapshot(0));
       await replay.flush(false);
@@ -369,12 +386,14 @@ describe("Replay", () => {
   );
 
   it("should return to the shortest wait when a segment is sent after failed ones", async () => {
-    const { emit, replay, takeFullSnapshot } = createReplay("session", [
-      "failed",
-      "failed",
-      "sent",
-      "failed",
-    ]);
+    const { emit, replay, takeFullSnapshot } = createReplay("session", {
+      results: [
+        { status: "failed" },
+        { status: "failed" },
+        { status: "sent" },
+        { status: "failed" },
+      ],
+    });
     emit(meta(0));
     emit(snapshot(0));
     await replay.flush(false);
@@ -393,7 +412,9 @@ describe("Replay", () => {
   });
 
   it("should wait once when segments sent together fail", async () => {
-    const { emit, replay, takeFullSnapshot } = createReplay("session", ["failed", "failed"]);
+    const { emit, replay, takeFullSnapshot } = createReplay("session", {
+      results: [{ status: "failed" }, { status: "failed" }],
+    });
     emit(meta(0));
     emit(snapshot(0));
     const first = replay.flush(false);
@@ -403,6 +424,82 @@ describe("Replay", () => {
     emit(click(5000));
 
     expect(takeFullSnapshot).toHaveBeenCalledOnce();
+  });
+
+  it("should wait for the server retry delay without taking snapshots early when rate limited", async () => {
+    const { emit, replay, sent, takeFullSnapshot } = createReplay("session", {
+      results: [{ retryAfterMs: 30_000, status: "failed" }],
+    });
+    emit(meta(1000));
+    emit(snapshot(1010));
+    await replay.flush(false);
+
+    vi.setSystemTime(29_999);
+    emit(click(29_999));
+
+    expect(takeFullSnapshot).not.toHaveBeenCalled();
+
+    vi.setSystemTime(30_000);
+    emit(click(30_000));
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(takeFullSnapshot).toHaveBeenCalledOnce();
+    expect(sent).toHaveLength(2);
+    expect(readStoredSession()).toMatchObject({ mode: "session" });
+  });
+
+  it("should keep the longest retry delay when segments sent together fail", async () => {
+    const { emit, replay, takeFullSnapshot } = createReplay("session", {
+      results: [{ status: "failed" }, { retryAfterMs: 30_000, status: "failed" }],
+    });
+    emit(meta(0));
+    emit(snapshot(0));
+    const first = replay.flush(false);
+    emit(click(100));
+    await Promise.all([first, replay.flush(false)]);
+
+    vi.setSystemTime(29_999);
+    emit(click(29_999));
+
+    expect(takeFullSnapshot).not.toHaveBeenCalled();
+
+    vi.setSystemTime(30_000);
+    emit(click(30_000));
+
+    expect(takeFullSnapshot).toHaveBeenCalledOnce();
+  });
+
+  it("should truncate oversized header strings after filtering query parameters", async () => {
+    const longUrl = `https://app.test/reset?token=secret&q=${"x".repeat(3000)}`;
+    const { emit, replay, sent } = createReplay("session", {
+      context: {
+        environment: "e".repeat(300),
+        release: "r".repeat(300),
+        user: {
+          avatar: `https://cdn.test/${"a".repeat(2500)}`,
+          email: `${"m".repeat(300)}@app.test`,
+          id: "i".repeat(300),
+          name: "n".repeat(300),
+          url: `https://app.test/u/${"p".repeat(2500)}`,
+        },
+      },
+    });
+    emit(meta(1000, longUrl));
+    emit(snapshot(1010));
+    await replay.flush(false);
+
+    expect(sent[0]?.header).toMatchObject({
+      environment: "e".repeat(256),
+      release: "r".repeat(256),
+      url: `https://app.test/reset?token=FILTERED&q=${"x".repeat(2048 - "https://app.test/reset?token=FILTERED&q=".length)}`,
+      user: {
+        avatar: `https://cdn.test/${"a".repeat(2048 - "https://cdn.test/".length)}`,
+        email: "m".repeat(256),
+        id: "i".repeat(256),
+        name: "n".repeat(256),
+        url: `https://app.test/u/${"p".repeat(2048 - "https://app.test/u/".length)}`,
+      },
+    });
   });
 
   it("should stop recording when the session is older than an hour", async () => {

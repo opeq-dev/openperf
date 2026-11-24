@@ -12,7 +12,10 @@ describe("SendPause", () => {
   });
 
   it("should not be active before ingest asks to wait", () => {
-    expect(new SendPause().isActive()).toBe(false);
+    const pause = new SendPause();
+
+    expect(pause.isActive()).toBe(false);
+    expect(pause.getRemainingMs()).toBe(0);
   });
 
   it.each([
@@ -29,10 +32,14 @@ describe("SendPause", () => {
     const pause = new SendPause();
     pause.start(read());
 
+    expect(pause.getRemainingMs()).toBe(seconds * 1000);
+
     vi.advanceTimersByTime(seconds * 1000 - 1);
     expect(pause.isActive()).toBe(true);
+    expect(pause.getRemainingMs()).toBe(1);
 
     vi.advanceTimersByTime(1);
     expect(pause.isActive()).toBe(false);
+    expect(pause.getRemainingMs()).toBe(0);
   });
 });
