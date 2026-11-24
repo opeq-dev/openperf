@@ -43,9 +43,6 @@ describe("deleteProjectRows", () => {
     const tables = await deleteProjectRows({ connection, projectId: deleted });
 
     expect(tables).toBeGreaterThan(1);
-    while ((await countLogs(deleted)) > 0) {
-      await Bun.sleep(50);
-    }
     expect(await countLogs(deleted)).toBe(0);
     expect(await countLogs(kept)).toBe(1);
   }, 20_000);
