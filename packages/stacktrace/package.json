@@ -10,6 +10,6 @@
   },
   "scripts": {
     "test": "bun test --parallel --timeout=15000",
-    "test:coverage": "bun test --parallel --timeout=15000 --coverage --coverage-reporter=lcov"
+    "test:coverage": "bun test --parallel --timeout=15000 --coverage"
   }
 }

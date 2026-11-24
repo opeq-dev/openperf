@@ -10,7 +10,7 @@
   "scripts": {
     "seed": "bun src/cli.ts",
     "test": "bun test --parallel --timeout=15000 --path-ignore-patterns='**/*.integration.test.ts'",
-    "test:coverage": "bun test --parallel=2 --timeout=30000 --coverage --coverage-reporter=lcov",
+    "test:coverage": "bun test --parallel=2 --timeout=30000 --coverage",
     "test:integration": "bun test --parallel=2 --timeout=30000 .integration.test.ts"
   },
   "dependencies": {

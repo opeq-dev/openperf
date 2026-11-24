@@ -10,7 +10,7 @@
     "i18n:check": "lingui extract --clean && git diff --exit-code -- src/libs/i18n/locales",
     "i18n:extract": "lingui extract --clean",
     "test": "bun test --parallel",
-    "test:coverage": "bun test --parallel --coverage --coverage-reporter=lcov"
+    "test:coverage": "bun test --parallel --coverage"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

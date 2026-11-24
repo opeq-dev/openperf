@@ -10,7 +10,7 @@
     "openapi": "bun src/openapi.ts",
     "start": "bun src/main.ts",
     "test": "bun test --parallel --timeout=15000 --path-ignore-patterns='**/*.integration.test.ts'",
-    "test:coverage": "bun src/testing/setup-integration.ts && bun test --parallel=4 --timeout=30000 --coverage --coverage-reporter=lcov",
+    "test:coverage": "bun src/testing/setup-integration.ts && bun test --parallel=4 --timeout=30000 --coverage",
     "test:integration": "bun src/testing/setup-integration.ts && bun test --parallel=4 --timeout=30000 .integration.test.ts"
   },
   "dependencies": {

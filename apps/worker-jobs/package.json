@@ -8,7 +8,7 @@
     "dev": "bun --no-env-file ../../tools/worktree/dev.ts worker-jobs",
     "start": "bun src/main.ts",
     "test": "bun test --parallel --timeout=15000",
-    "test:coverage": "bun test --parallel --timeout=15000 --coverage --coverage-reporter=lcov"
+    "test:coverage": "bun test --parallel --timeout=15000 --coverage"
   },
   "dependencies": {
     "@openperf/seeder": "workspace:*",

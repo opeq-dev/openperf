@@ -11,7 +11,7 @@
   "scripts": {
     "tables": "cn build --css src/styles/index.css --content 'src/**/*.{ts,tsx}' --out src/libs/tailwind/cnTables.gen.ts --quiet",
     "test": "bun test --parallel",
-    "test:coverage": "bun test --parallel --coverage --coverage-reporter=lcov"
+    "test:coverage": "bun test --parallel --coverage"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

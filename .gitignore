@@ -11,6 +11,7 @@ dist/
 .idea/
 .turbo/
 coverage/
+coverage-browser/
 .octocov/
 
 tools/e2e/.artifacts/

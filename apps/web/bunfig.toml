@@ -1,2 +1,4 @@
 [test]
 preload = ["../../tools/testing/preload-dom.ts"]
+coverageReporter = ["text", "lcov"]
+coveragePathIgnorePatterns = ["**/*.tsx", "**/testing/**", "**/generated/**", "**/*.gen.ts"]
