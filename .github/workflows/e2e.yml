@@ -13,38 +13,22 @@ on:
         type: string
         required: false
   pull_request:
-    paths:
-      - apps/api/**
-      - apps/api-ingest/**
-      - apps/mcp/**
-      - apps/web/**
-      - apps/worker-*/**
-      - packages/deft/**
-      - packages/sdk/**
-      - packages/seeder/**
-      - packages/server/**
-      - packages/shared/**
-      - packages/stacktrace/**
-      - config/clickhouse/**
-      - tools/e2e/**
-      - docker-compose.yml
-      - bun.lock
-      - bunfig.toml
-      - package.json
-      - tsconfig.base.json
-      - .github/workflows/e2e.yml
+    types: [labeled, synchronize, reopened]
 
 permissions:
   contents: read
   packages: read
 
-concurrency:
-  group: e2e-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   e2e:
     name: e2e
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'e2e') ||
+      (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'e2e'))
+    concurrency:
+      group: e2e-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 30
     env:
