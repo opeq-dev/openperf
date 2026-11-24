@@ -14,8 +14,12 @@ const readRetryAfterMs = (retryAfter: null | string) => {
 export class SendPause {
   private untilMs = 0;
 
+  getRemainingMs(): number {
+    return Math.max(0, this.untilMs - performance.now());
+  }
+
   isActive(): boolean {
-    return performance.now() < this.untilMs;
+    return this.getRemainingMs() > 0;
   }
 
   start(retryAfter: null | string): void {

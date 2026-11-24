@@ -1,11 +1,15 @@
 import {
   REPLAY_EVENT_TAGS,
+  REPLAY_LABEL_MAX_LENGTH,
   REPLAY_MAX_SESSION_MS,
+  REPLAY_URL_MAX_LENGTH,
   type ReplayBreadcrumbPayload,
   type ReplayErrorPayload,
+  type ReplaySegmentHeader,
 } from "@openperf/shared/replays";
 import { filterUrl } from "@openperf/shared/url-filter";
 
+import type { User } from "../../../core";
 import { type Session, type SessionMode, writeSession } from "../session";
 import {
   EVENT_TYPE_CUSTOM,
@@ -20,6 +24,22 @@ import { readEventField } from "./read-event-field";
 import type { ReplayTransport } from "./replay-transport";
 import { scrubEvent } from "./scrub-event";
 import type { ReplayContext, ReplayEvent, ReplayRecorder } from "./types";
+
+const truncateUser = (user: User): ReplaySegmentHeader["user"] => {
+  const truncated = {
+    ...(typeof user.avatar === "string"
+      ? { avatar: user.avatar.slice(0, REPLAY_URL_MAX_LENGTH) }
+      : {}),
+    ...(typeof user.email === "string"
+      ? { email: user.email.slice(0, REPLAY_LABEL_MAX_LENGTH) }
+      : {}),
+    ...(typeof user.id === "string" ? { id: user.id.slice(0, REPLAY_LABEL_MAX_LENGTH) } : {}),
+    ...(typeof user.name === "string" ? { name: user.name.slice(0, REPLAY_LABEL_MAX_LENGTH) } : {}),
+    ...(typeof user.url === "string" ? { url: user.url.slice(0, REPLAY_URL_MAX_LENGTH) } : {}),
+  };
+
+  return Object.keys(truncated).length > 0 ? truncated : undefined;
+};
 
 export interface ReplayParams {
   getContext: () => ReplayContext;
@@ -147,14 +167,17 @@ export class Replay {
     writeSession(this.session);
   }
 
-  private suspend(): void {
+  private suspend(retryAfterMs = 0): void {
     clearTimeout(this.timer);
     this.timer = undefined;
     this.events = this.events.filter((event) => event.type === EVENT_TYPE_CUSTOM);
     this.hasSnapshot = false;
     this.resumeAtMs =
       Date.now() +
-      Math.min(REPLAY_FLUSH_INTERVAL_MS * 2 ** this.failures, REPLAY_MAX_RESUME_DELAY_MS);
+      Math.max(
+        Math.min(REPLAY_FLUSH_INTERVAL_MS * 2 ** this.failures, REPLAY_MAX_RESUME_DELAY_MS),
+        retryAfterMs,
+      );
     this.failures += 1;
     this.gaps += 1;
   }
@@ -193,6 +216,7 @@ export class Replay {
     const gaps = this.gaps;
     const measure = measureSegment({ events, lastInteractionMs: this.lastInteractionMs });
     const { environment, release, user } = this.params.getContext();
+    const headerUser = user ? truncateUser(user) : undefined;
     const href = events
       .filter((event) => event.type === EVENT_TYPE_META)
       .map((event) => readEventField(event, "href"))
@@ -215,31 +239,40 @@ export class Replay {
         activeMs: measure.activeMs,
         clicks: measure.clicks,
         endedAt: last.timestamp,
-        ...(environment === undefined ? {} : { environment }),
+        ...(environment === undefined
+          ? {}
+          : { environment: environment.slice(0, REPLAY_LABEL_MAX_LENGTH) }),
         errors: events.filter((event) => {
           return readEventField(event, "tag") === REPLAY_EVENT_TAGS.error;
         }).length,
-        ...(release === undefined ? {} : { release }),
+        ...(release === undefined ? {} : { release: release.slice(0, REPLAY_LABEL_MAX_LENGTH) }),
         segment,
         sessionId: this.session.id,
         startedAt: first.timestamp,
-        url: href ?? filterUrl({ filteredQueryParams: null, url: location.href }),
-        ...(user ? { user } : {}),
+        url: (href ?? filterUrl({ filteredQueryParams: null, url: location.href })).slice(
+          0,
+          REPLAY_URL_MAX_LENGTH,
+        ),
+        ...(headerUser ? { user: headerUser } : {}),
         viewport: { height: innerHeight, width: innerWidth },
       },
       keepalive,
     });
 
-    if (result === "rejected") {
+    if (result.status === "rejected") {
       this.stop();
     }
 
-    if (result === "sent") {
+    if (result.status === "sent") {
       this.failures = 0;
     }
 
-    if (result === "failed" && gaps === this.gaps && this.mode === "session") {
-      this.suspend();
+    if (result.status === "failed" && this.mode === "session") {
+      if (gaps === this.gaps) {
+        this.suspend(result.retryAfterMs);
+      } else if (result.retryAfterMs !== undefined && this.resumeAtMs !== undefined) {
+        this.resumeAtMs = Math.max(this.resumeAtMs, Date.now() + result.retryAfterMs);
+      }
     }
   }
 

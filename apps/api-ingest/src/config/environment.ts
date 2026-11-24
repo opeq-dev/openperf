@@ -24,6 +24,7 @@ const environmentSchema = z.object({
   INGEST_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(0).default(10_000),
   INGEST_IP_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(0).default(10_000),
   INGEST_IDEMPOTENCY_WINDOW_MS: z.coerce.number().int().min(0).default(900_000),
+  INGEST_REPLAY_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(0).default(60_000),
   INGEST_REPLAY_BYTES_PER_MINUTE: z.coerce
     .number()
     .int()

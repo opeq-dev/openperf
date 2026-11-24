@@ -65,7 +65,10 @@ export interface ReplayRecorder {
   takeFullSnapshot(): void;
 }
 
-export type ReplaySendResult = "failed" | "rejected" | "sent";
+export type ReplaySendResult =
+  | { retryAfterMs?: number; status: "failed" }
+  | { status: "rejected" }
+  | { status: "sent" };
 
 export interface SendReplayParams {
   events: ReplayEvent[];

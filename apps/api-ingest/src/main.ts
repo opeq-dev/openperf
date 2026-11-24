@@ -58,6 +58,13 @@ const ipLimiter = new RateLimiter({
   windowMs: 60_000,
 });
 
+const replayRateLimiter = new RateLimiter({
+  redis,
+  prefix: "ingest:replay-ratelimit",
+  limit: environment.INGEST_REPLAY_RATE_LIMIT_PER_MINUTE,
+  windowMs: 60_000,
+});
+
 const replayLimiter = new RateLimiter({
   redis,
   prefix: "ingest:replay-bytes",
@@ -77,6 +84,7 @@ const server = createServer({
   ipLimiter,
   limiter,
   replayLimiter,
+  replayRateLimiter,
   storage: createObjectStorage(environment),
   resolveKey: createProjectKeyResolver({
     cache,

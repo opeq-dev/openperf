@@ -13,11 +13,12 @@ import { replayRoute, type ReplayRouteDeps } from "./replay-route";
 
 interface ServerDeps extends HealthChecks {
   deduplicator: IngestDeduplicator;
-  ingest: IngestService;
+  ingest: Pick<IngestService, "ingestLogs" | "ingestReplay" | "ingestTraces">;
   ipLimiter: RateLimiter;
   limiter: RateLimiter;
   pipeline: Pick<IngestPipeline, "stats">;
   replayLimiter: RateLimiter;
+  replayRateLimiter: RateLimiter;
   resolveKey: ProjectKeyResolver;
   storage: ReplayRouteDeps["storage"];
 }
@@ -46,6 +47,7 @@ export const createServer = (deps: ServerDeps) => {
             POST: replayRoute({
               ...routes,
               ingest: deps.ingest,
+              limiter: deps.replayRateLimiter,
               replayLimiter: deps.replayLimiter,
               storage: deps.storage,
             }),

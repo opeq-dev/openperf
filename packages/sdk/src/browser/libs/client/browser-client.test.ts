@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import type { CapturedError } from "../../types";
 import { createTestClient } from "../testing";
 import { getNowMs } from "../time";
+import { BrowserClient } from "./browser-client";
 
 describe("BrowserClient", () => {
   beforeEach(() => {
@@ -279,5 +280,69 @@ describe("BrowserClient", () => {
 
     expect(beforeSend).toHaveBeenCalledOnce();
     expect([...logErrors, ...spanErrors]).toEqual([]);
+  });
+
+  it("should keep replay and OTLP pauses separate when either endpoint answers 429", async () => {
+    const requests: string[] = [];
+    let rateLimitedPath = "/v1/traces";
+    const client = new BrowserClient({
+      errorCapture: {},
+      fetch: (url) => {
+        requests.push(url);
+        const isLimited = url.endsWith(rateLimitedPath);
+        return Promise.resolve(
+          new Response(null, {
+            headers: isLimited ? { "retry-after": "30" } : {},
+            status: isLimited ? 429 : 204,
+          }),
+        );
+      },
+      options: {
+        endpoint: "https://ingest.test",
+        environment: "test",
+        release: "1.2.0",
+        token: "opf_test",
+        tracesSampleRate: 1,
+      },
+      sessionId: undefined,
+    });
+    const segment = {
+      events: [{ data: { href: "https://app.test/" }, timestamp: 1000, type: 4 }],
+      header: {
+        activeMs: 0,
+        clicks: 0,
+        endedAt: 2000,
+        errors: 0,
+        segment: 0,
+        sessionId: "a".repeat(32),
+        startedAt: 1000,
+        url: "https://app.test/",
+        viewport: { height: 800, width: 1280 },
+      },
+      keepalive: false,
+    };
+
+    client.startSpan({ name: "checkout" }, () => undefined);
+    await client.flush();
+
+    await expect(client.replayTransport.send(segment)).resolves.toEqual({ status: "sent" });
+
+    vi.advanceTimersByTime(30_000);
+    rateLimitedPath = "/v1/replays";
+
+    await expect(client.replayTransport.send(segment)).resolves.toEqual({
+      retryAfterMs: 30_000,
+      status: "failed",
+    });
+
+    client.captureException(new Error("payment failed"), { handled: true });
+    await client.flush();
+
+    expect(requests).toEqual([
+      "https://ingest.test/v1/traces",
+      "https://ingest.test/v1/replays",
+      "https://ingest.test/v1/replays",
+      "https://ingest.test/v1/logs",
+    ]);
   });
 });

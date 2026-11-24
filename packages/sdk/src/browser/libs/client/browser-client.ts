@@ -106,7 +106,7 @@ export class BrowserClient implements Client {
     this.replayTransport = new ReplayTransport({
       fetch: params.fetch,
       keepaliveBudget,
-      pause,
+      pause: new SendPause(),
       token: params.options.token,
       url: `${params.options.endpoint}${REPLAY_INGEST_PATH}`,
     });

@@ -1,5 +1,5 @@
 import { gunzipSync } from "fflate";
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { createFakeFetch, type FakeRequest } from "../testing";
 import { KeepaliveBudget, SendPause } from "../transport";
@@ -44,12 +44,18 @@ const readSegment = async (request: FakeRequest | undefined) => {
 };
 
 describe("ReplayTransport", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it.each([{ keepalive: false }, { keepalive: true }])(
     "should send the header line and gzip events with the token when keepalive is $keepalive",
     async ({ keepalive }) => {
       const { requests, transport } = createTransport();
 
-      await expect(transport.send({ events, header, keepalive })).resolves.toBe("sent");
+      await expect(transport.send({ events, header, keepalive })).resolves.toEqual({
+        status: "sent",
+      });
 
       expect(requests[0]).toMatchObject({
         headers: { authorization: "Bearer opf_test", "content-type": "application/octet-stream" },
@@ -72,28 +78,44 @@ describe("ReplayTransport", () => {
   });
 
   it.each([
-    { expected: "rejected", name: "replays are not enabled", status: 404 },
-    { expected: "rejected", name: "the token is not accepted", status: 401 },
-    { expected: "failed", name: "the server fails", status: 503 },
-  ])("should report $expected when $name", async ({ expected, status }) => {
+    { expected: { status: "rejected" }, name: "the token is not accepted", status: 401 },
+    { expected: { status: "rejected" }, name: "the origin is not allowed", status: 403 },
+    { expected: { status: "rejected" }, name: "replays are not enabled", status: 404 },
+    { expected: { status: "failed" }, name: "the segment header is malformed", status: 400 },
+    { expected: { status: "failed" }, name: "the request times out", status: 408 },
+    { expected: { status: "failed" }, name: "the segment is too large", status: 413 },
+    { expected: { status: "failed" }, name: "the server fails", status: 503 },
+  ])("should report $expected.status when $name", async ({ expected, status }) => {
     const { transport } = createTransport(() => new Response(null, { status }));
 
-    await expect(transport.send({ events, header, keepalive: false })).resolves.toBe(expected);
+    await expect(transport.send({ events, header, keepalive: false })).resolves.toEqual(expected);
   });
 
   it("should report failed when the request never reaches the server", async () => {
     const { transport } = createTransport(() => Promise.reject(new TypeError("offline")));
 
-    await expect(transport.send({ events, header, keepalive: false })).resolves.toBe("failed");
+    await expect(transport.send({ events, header, keepalive: false })).resolves.toEqual({
+      status: "failed",
+    });
   });
 
-  it("should pause all sending and reject later segments when ingest answers 429", async () => {
+  it("should pause replay sending and report failed with the remaining wait when ingest answers 429", async () => {
+    vi.useFakeTimers();
     const { pause, requests, transport } = createTransport(() => {
       return new Response(null, { headers: { "retry-after": "30" }, status: 429 });
     });
 
-    await expect(transport.send({ events, header, keepalive: false })).resolves.toBe("rejected");
-    await expect(transport.send({ events, header, keepalive: false })).resolves.toBe("rejected");
+    await expect(transport.send({ events, header, keepalive: false })).resolves.toEqual({
+      retryAfterMs: 30_000,
+      status: "failed",
+    });
+
+    vi.advanceTimersByTime(10_000);
+
+    await expect(transport.send({ events, header, keepalive: false })).resolves.toEqual({
+      retryAfterMs: 20_000,
+      status: "failed",
+    });
 
     expect(pause.isActive()).toBe(true);
     expect(requests).toHaveLength(1);
