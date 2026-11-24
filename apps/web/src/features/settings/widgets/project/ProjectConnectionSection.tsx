@@ -23,7 +23,7 @@ export const ProjectConnectionSection = ({ project }: ProjectConnectionSectionPr
           <CopyValue label="DSN" value={`${protocol}//${project.dsn}@${host}`} variant="field" />
         </List.Field>
         <List.Field label={t`Endpoint`}>
-          <CopyValue label={t`Endpoint`} value={`${origin}/v1`} variant="field" />
+          <CopyValue label={t`Endpoint`} value={origin} variant="field" />
         </List.Field>
       </List.Root>
     </Section.Root>

@@ -8,7 +8,7 @@ OpenPerf accepts OTLP over HTTP, so an app in any language can send data with a 
 
 ## Configure the exporter
 
-Open the project under **Settings → Projects** and copy the **DSN** from the **Connection** section. In `https://opf_…@ingest.example.com`, the `opf_…` part is the project key and the rest is the ingest host.
+Open the project under **Settings → Projects** and find the **Connection** section. Copy **Endpoint** for `OTEL_EXPORTER_OTLP_ENDPOINT`, and take the `opf_…` project key from the **DSN** (`https://opf_…@ingest.example.com`).
 
 Set the standard OpenTelemetry variables before the app starts:
 
@@ -22,7 +22,7 @@ export OTEL_METRICS_EXPORTER="none"
 export OTEL_RESOURCE_ATTRIBUTES="service.version=1.4.0,deployment.environment.name=production"
 ```
 
-- The exporter adds `/v1/traces` and `/v1/logs` to the endpoint. The **Endpoint** value in **Connection** already ends in `/v1`, so leave that part out here.
+- The exporter appends `/v1/traces` and `/v1/logs` to `OTEL_EXPORTER_OTLP_ENDPOINT`.
 - `%20` is the URL-encoded space after `Bearer`.
 - OpenPerf has no metrics endpoint, so the metrics exporter is off.
 - `service.version` becomes the [release](/docs/sdk/releases) and `deployment.environment.name` the [environment](/docs/sdk/environments).
