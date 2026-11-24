@@ -1,5 +1,6 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { SQL } from "bun";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { TEST_DATABASE_URL } from "../../../../testing";
 import { recordLogs } from "../../../logging/libs/testing";

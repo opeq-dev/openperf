@@ -1,6 +1,7 @@
+import { afterAll, describe, expect, it, vi } from "bun:test";
+
 import type { ErrorGroupStatus } from "@openperf/shared";
 import { eq } from "drizzle-orm";
-import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 
 import type { AuditActor } from "../../../audit";
 import type { ClickhouseConnection, ReadCache } from "../../../platform/clickhouse";

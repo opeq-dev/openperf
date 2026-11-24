@@ -1,7 +1,7 @@
+import { describe, expect, it } from "bun:test";
 import { crc32, deflateSync } from "node:zlib";
 
 import { Image } from "bun";
-import { describe, expect, it } from "vite-plus/test";
 
 import { optimizeImage } from "./optimize-image";
 

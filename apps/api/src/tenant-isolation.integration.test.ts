@@ -1,5 +1,6 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { createTestClickhouse, createTestDatabase } from "@openperf/server/testing";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import {
   createTestApp,

@@ -1,7 +1,7 @@
 import {
   ATTR_DB_OPERATION_NAME,
   ATTR_DB_SYSTEM_NAME,
-  ATTR_MESSAGING_SYSTEM,
+  ATTR_MESSAGING_SYSTEM_NAME,
   ATTR_RPC_SYSTEM_NAME,
   CACHE_ATTR,
 } from "@openperf/shared/attributes";
@@ -51,7 +51,7 @@ export const getClientOp = ({ name, values }: GetClientOpParams) => {
     return "db";
   }
 
-  if (readOptionalText(values[ATTR_MESSAGING_SYSTEM])) {
+  if (readOptionalText(values[ATTR_MESSAGING_SYSTEM_NAME] ?? values["messaging.system"])) {
     return "queue.receive";
   }
 

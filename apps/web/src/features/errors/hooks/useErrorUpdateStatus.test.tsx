@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { act } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import { renderHookWithProviders } from "@/testing";
@@ -19,7 +20,11 @@ const target = (id: string, status: ErrorTriageTarget["status"]): ErrorTriageTar
 });
 
 const mockStatusApi = () =>
-  vi.spyOn(globalThis, "fetch").mockImplementation(() => Promise.resolve(Response.json([])));
+  vi.spyOn(globalThis, "fetch").mockImplementation(
+    Object.assign(() => Promise.resolve(Response.json([])), {
+      preconnect: globalThis.fetch.preconnect,
+    }),
+  );
 
 const statusCall = z.object({ ids: z.array(z.string()), status: z.string() });
 

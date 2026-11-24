@@ -1,7 +1,8 @@
+import { describe, expect, it } from "bun:test";
+
 import { SourceMapResolver, symbolicateErrors } from "@openperf/server/ingest";
 import { ATTR_SERVICE_VERSION } from "@openperf/shared/attributes";
 import { parseJavaScriptStackTrace } from "@openperf/stacktrace/javascript";
-import { describe, expect, it } from "vite-plus/test";
 
 import { buildSeedFixture, normalizeSeedFixture } from "../testing";
 import { buildSourceMap } from "./build-source-map";

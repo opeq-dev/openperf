@@ -1,6 +1,7 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import type { QueueRedis } from "@openperf/server/ingest";
 import type { NormalizedError } from "@openperf/server/otlp";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { buildNormalizedError } from "../testing/build-normalized-error";
 import { createMemoryRedis } from "../testing/create-memory-redis";

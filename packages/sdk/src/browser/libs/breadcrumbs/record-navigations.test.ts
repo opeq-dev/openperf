@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it } from "bun:test";
 
 import { HistoryObserver } from "../history";
 import { createTestClient } from "../testing";

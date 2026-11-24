@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, describe, expect, it } from "bun:test";
 
 import { createTestClickhouse } from "../testing";
 import { findAuditEvent } from "./find-audit-event";

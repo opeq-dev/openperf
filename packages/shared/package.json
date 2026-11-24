@@ -12,6 +12,10 @@
     "./source-maps": "./src/libs/source-maps/constants.ts",
     "./url-filter": "./src/libs/url-filter/index.ts"
   },
+  "scripts": {
+    "test": "bun test --parallel --timeout=15000",
+    "test:coverage": "bun test --parallel --timeout=15000 --coverage --coverage-reporter=lcov"
+  },
   "dependencies": {
     "@opentelemetry/semantic-conventions": "catalog:",
     "radashi": "catalog:",

@@ -1,3 +1,5 @@
+import { describe, expect, it } from "bun:test";
+
 import {
   ATTR_BROWSER_LANGUAGE,
   ATTR_CLIENT_ADDRESS,
@@ -11,7 +13,6 @@ import {
   ATTR_USER_NAME,
   OPENPERF_ATTR,
 } from "@openperf/shared/attributes";
-import { describe, expect, it } from "vite-plus/test";
 
 import { getContexts } from "./getContexts";
 

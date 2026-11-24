@@ -1,9 +1,10 @@
+import { describe, expect, it } from "bun:test";
+
 import {
   ATTR_HTTP_REQUEST_METHOD,
   ATTR_HTTP_ROUTE,
   ATTR_URL_FULL,
 } from "@openperf/shared/attributes";
-import { describe, expect, it } from "vite-plus/test";
 
 import { getTransactionName } from "./get-transaction-name";
 

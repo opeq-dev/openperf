@@ -43,7 +43,7 @@ Valid types are `feat`, `fix`, `docs`, `chore`, `refactor`, and `test`. Scopes a
 ## Tests
 
 - Name unit tests `should + <behavior> + <condition>` in plain English, describing behavior rather than implementation.
-- Write tests with Vitest, importing from `vite-plus/test`. They run under the Bun runtime, so Bun APIs stay available.
+- Write tests with `bun:test`.
 - Don't test zod schemas: DTOs, response schemas, search-param schemas, and schema factories.
 
 ## OpenPerf

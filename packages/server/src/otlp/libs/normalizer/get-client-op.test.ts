@@ -1,12 +1,13 @@
+import { describe, expect, it } from "bun:test";
+
 import {
   ATTR_DB_OPERATION_NAME,
   ATTR_DB_SYSTEM_NAME,
   ATTR_HTTP_REQUEST_METHOD,
-  ATTR_MESSAGING_SYSTEM,
+  ATTR_MESSAGING_SYSTEM_NAME,
   ATTR_RPC_SYSTEM_NAME,
   CACHE_ATTR,
 } from "@openperf/shared/attributes";
-import { describe, expect, it } from "vite-plus/test";
 
 import { getClientOp } from "./get-client-op";
 
@@ -56,7 +57,7 @@ describe("getClientOp", () => {
   });
 
   it("should classify a messaging system as queue.receive", () => {
-    expect(getClientOp({ name: "poll", values: { [ATTR_MESSAGING_SYSTEM]: "kafka" } })).toBe(
+    expect(getClientOp({ name: "poll", values: { [ATTR_MESSAGING_SYSTEM_NAME]: "kafka" } })).toBe(
       "queue.receive",
     );
   });

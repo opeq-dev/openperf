@@ -1,5 +1,6 @@
+import { vi } from "bun:test";
+
 import type { QueueRedis } from "@openperf/server/ingest";
-import { vi } from "vite-plus/test";
 
 export const createMemoryRedis = () => {
   const keys = new Set<string>();

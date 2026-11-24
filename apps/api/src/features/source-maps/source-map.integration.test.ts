@@ -1,9 +1,10 @@
+import { afterAll, describe, expect, it, vi } from "bun:test";
+
 import { sourceMap } from "@openperf/server/postgres";
 import { createObjectStorage } from "@openperf/server/storage";
 import { createTestDatabase } from "@openperf/server/testing";
 import type { S3Client } from "bun";
 import { eq } from "drizzle-orm";
-import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { OBJECT_STORAGE } from "../../common/stores";
 import {

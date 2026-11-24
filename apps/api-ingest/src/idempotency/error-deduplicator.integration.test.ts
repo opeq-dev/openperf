@@ -1,5 +1,6 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { RedisClient } from "bun";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { buildNormalizedError } from "../testing/build-normalized-error";
 import { TEST_INGEST_REDIS_URL } from "../testing/constants";

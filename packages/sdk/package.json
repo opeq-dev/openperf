@@ -38,7 +38,9 @@
     "access": "public"
   },
   "scripts": {
-    "build": "vp pack"
+    "build": "vp pack",
+    "test": "bun test --parallel --timeout=15000 --path-ignore-patterns='src/browser/**' && bun test --parallel --preload ../../tools/testing/preload-browser.ts src/browser",
+    "test:coverage": "bun test --parallel --timeout=15000 --coverage --coverage-reporter=lcov --path-ignore-patterns='src/browser/**' && bun test --parallel --preload ../../tools/testing/preload-browser.ts --coverage --coverage-reporter=lcov --coverage-dir=coverage/browser src/browser"
   },
   "dependencies": {
     "@opentelemetry/api": "catalog:",

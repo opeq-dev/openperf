@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { ClickHouseError } from "@clickhouse/client";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { ClickhouseConnection } from "../../../platform/clickhouse";
 import { recordLogs } from "../../../platform/logging/libs/testing";
@@ -554,7 +555,9 @@ describe("Drainer", () => {
     });
     const pending = drainer.drainOnce();
     try {
-      await expect.poll(() => renew.mock.calls.length).toBeGreaterThan(0);
+      while (renew.mock.calls.length === 0) {
+        await Bun.sleep(1);
+      }
       expect(renew).toHaveBeenCalledWith("logs", batch);
       delivery.resolve();
       await pending;
@@ -575,7 +578,9 @@ describe("Drainer", () => {
     renew.mockResolvedValue(false);
     const pending = drainer.drainOnce();
     try {
-      await expect.poll(() => insert.mock.calls[0]?.[0].signal?.aborted).toBe(true);
+      while (insert.mock.calls[0]?.[0].signal?.aborted !== true) {
+        await Bun.sleep(1);
+      }
       delivery.resolve();
       await pending;
       expect(settle).not.toHaveBeenCalled();
@@ -594,7 +599,9 @@ describe("Drainer", () => {
     });
     drainer.start();
     try {
-      await expect.poll(() => insert.mock.calls.length).toBe(1);
+      while (insert.mock.calls.length === 0) {
+        await Bun.sleep(1);
+      }
       await drainer.stop();
       expect(insert.mock.calls[0]?.[0].signal?.aborted).toBe(true);
       delivery.resolve();
@@ -666,12 +673,13 @@ describe("Drainer", () => {
     });
     drainer.start();
     try {
-      await expect
-        .poll(() => readLogs().map((record) => [record["level"], record["policy"]]))
-        .toEqual([
-          ["error", "allkeys-lru"],
-          ["warn", undefined],
-        ]);
+      while (readLogs().length < 2) {
+        await Bun.sleep(1);
+      }
+      expect(readLogs().map((record) => [record["level"], record["policy"]])).toEqual([
+        ["error", "allkeys-lru"],
+        ["warn", undefined],
+      ]);
     } finally {
       await drainer.stop();
     }
@@ -683,7 +691,9 @@ describe("Drainer", () => {
     const { drainer, claim } = drainerOver({ connection, batches: {} });
     drainer.start();
     try {
-      await expect.poll(() => claim.mock.calls.length).toBeGreaterThan(0);
+      while (claim.mock.calls.length === 0) {
+        await Bun.sleep(1);
+      }
       expect(readLogs()).toEqual([]);
     } finally {
       await drainer.stop();

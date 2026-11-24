@@ -1,7 +1,8 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { webhookDelivery } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
 import { eq } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { createTestApp, createTestTenant, TEST_API_DATABASE_URL } from "../../testing";
 

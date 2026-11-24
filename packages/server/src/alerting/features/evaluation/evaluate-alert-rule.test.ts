@@ -1,34 +1,30 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
 
 import type { AlertRule } from "../../../platform/postgres";
-import { findAlertRule } from "../../libs/rules";
+import * as rules from "../../libs/rules";
 import {
   buildTestAlertRule,
   testBoss,
   testClickhouseConnection,
   testDatabase,
 } from "../../libs/testing";
-import { evaluateAlertRule } from "./evaluate-alert-rule";
-import { evaluateMetricRule } from "./evaluate-metric-rule";
-import { evaluateSpikeRule } from "./evaluate-spike-rule";
+import type { evaluateMetricRule as evaluateMetricRuleFn } from "./evaluate-metric-rule";
+import type { evaluateSpikeRule as evaluateSpikeRuleFn } from "./evaluate-spike-rule";
 
-vi.mock(import("../../libs/rules"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  findAlertRule: vi.fn<typeof findAlertRule>(),
-}));
+const findAlertRule = mock<typeof rules.findAlertRule>();
+const evaluateMetricRule = mock<typeof evaluateMetricRuleFn>(() => Promise.resolve(null));
+const evaluateSpikeRule = mock<typeof evaluateSpikeRuleFn>(() => Promise.resolve(0));
 
-vi.mock("./evaluate-metric-rule", () => ({
-  evaluateMetricRule: vi.fn<typeof evaluateMetricRule>(() => Promise.resolve(null)),
-}));
+await mock.module("../../libs/rules", () => ({ ...rules, findAlertRule }));
+await mock.module("./evaluate-metric-rule", () => ({ evaluateMetricRule }));
+await mock.module("./evaluate-spike-rule", () => ({ evaluateSpikeRule }));
 
-vi.mock("./evaluate-spike-rule", () => ({
-  evaluateSpikeRule: vi.fn<typeof evaluateSpikeRule>(() => Promise.resolve(0)),
-}));
+const { evaluateAlertRule } = await import("./evaluate-alert-rule");
 
 const now = new Date("2026-10-02T12:00:00.000Z");
 
 const evaluateWith = async (rule: AlertRule | null) => {
-  vi.mocked(findAlertRule).mockResolvedValueOnce(rule && { rule, projectName: "Checkout" });
+  findAlertRule.mockResolvedValueOnce(rule && { rule, projectName: "Checkout" });
 
   await evaluateAlertRule({
     boss: testBoss,
@@ -41,8 +37,8 @@ const evaluateWith = async (rule: AlertRule | null) => {
 
 describe("evaluateAlertRule", () => {
   beforeEach(() => {
-    vi.mocked(evaluateMetricRule).mockClear();
-    vi.mocked(evaluateSpikeRule).mockClear();
+    evaluateMetricRule.mockClear();
+    evaluateSpikeRule.mockClear();
   });
 
   it("should still evaluate a rule whose mute has expired", async () => {

@@ -1,6 +1,7 @@
+import { describe, expect, it } from "bun:test";
+
 import { faker } from "@faker-js/faker/locale/en";
 import { ATTR_USER_AGENT_ORIGINAL } from "@openperf/shared/attributes";
-import { describe, expect, it } from "vite-plus/test";
 
 import { buildScenario } from "./build-scenario";
 import { DAY_MS, HOUR_MS } from "./constants";

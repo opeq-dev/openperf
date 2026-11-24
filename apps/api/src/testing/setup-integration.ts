@@ -6,9 +6,8 @@ import {
   TEST_API_REDIS_URL,
 } from "./constants";
 
-export default () =>
-  setupTestInfrastructure({
-    databaseUrl: TEST_API_DATABASE_URL,
-    clickhouseDatabase: TEST_API_CLICKHOUSE_DATABASE,
-    redisUrl: TEST_API_REDIS_URL,
-  });
+await setupTestInfrastructure({
+  databaseUrl: TEST_API_DATABASE_URL,
+  clickhouseDatabase: TEST_API_CLICKHOUSE_DATABASE,
+  redisUrl: TEST_API_REDIS_URL,
+});

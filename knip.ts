@@ -65,11 +65,6 @@ export default {
     "tools/e2e": {
       entry: ["src/**/*.e2e.test.ts", "src/testing/setup-e2e.ts"],
     },
-    "tools/load": {
-      entry: ["src/k6/*.ts"],
-      includeEntryExports: false,
-      ignoreDependencies: ["k6"],
-    },
     "tools/e2e/sample-apps/*": {
       entry: ["*.ts"],
     },

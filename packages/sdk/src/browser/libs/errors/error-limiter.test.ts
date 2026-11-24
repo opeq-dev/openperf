@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it, setSystemTime, vi } from "bun:test";
 
 import { ErrorLimiter } from "./error-limiter";
 
 describe("ErrorLimiter", () => {
   afterEach(() => {
+    setSystemTime();
     vi.useRealTimers();
   });
 
@@ -14,8 +15,9 @@ describe("ErrorLimiter", () => {
       return limiter.admit({ "exception.message": `checkout failed ${index}` });
     });
 
-    vi.setSystemTime(Date.now() - 3_600_000);
-    await vi.advanceTimersByTimeAsync(60_000);
+    setSystemTime(Date.now() - 3_600_000);
+    vi.advanceTimersByTime(60_000);
+    await Promise.resolve();
 
     expect(limiter.admit({ "exception.message": "cart failed" })).toBe(true);
   });

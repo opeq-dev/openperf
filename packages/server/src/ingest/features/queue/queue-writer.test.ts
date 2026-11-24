@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "bun:test";
 
 import { decodeEntry } from "./decode-entry";
 import { IngestProjectQuotaError } from "./ingest-project-quota-error";

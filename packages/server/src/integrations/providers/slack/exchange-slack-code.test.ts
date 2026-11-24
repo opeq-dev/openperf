@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { createFetchMock } from "../../libs/testing";
 import { exchangeSlackCode } from "./exchange-slack-code";

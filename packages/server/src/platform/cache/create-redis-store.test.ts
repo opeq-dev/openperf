@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "bun:test";
 
 import { createRedisStore } from "./create-redis-store";
 
@@ -44,7 +44,8 @@ describe("createRedisStore", () => {
     const { client, store } = setup("up");
     const value = new Uint8Array([1]);
     await store.set({ key: "k", value, ttlMs: 1500.4 });
-    expect(client.set).toHaveBeenCalledExactlyOnceWith("k", value, "PX", 1501);
+    expect(client.set).toHaveBeenCalledTimes(1);
+    expect(client.set).toHaveBeenCalledWith("k", value, "PX", 1501);
   });
 
   it("should read a value as bytes", async () => {
@@ -55,7 +56,8 @@ describe("createRedisStore", () => {
   it("should read every version in one command", async () => {
     const { client, store } = setup("up");
     await expect(store.getMany(["a", "b"])).resolves.toEqual(["v1", undefined]);
-    expect(client.mget).toHaveBeenCalledExactlyOnceWith("a", "b");
+    expect(client.mget).toHaveBeenCalledTimes(1);
+    expect(client.mget).toHaveBeenCalledWith("a", "b");
   });
 
   it("should write every version with its ttl", async () => {
@@ -101,7 +103,8 @@ describe("createRedisStore", () => {
     await store.get("k");
     setMode("up");
     await store.delete("k");
-    expect(client.del).toHaveBeenCalledExactlyOnceWith("k");
+    expect(client.del).toHaveBeenCalledTimes(1);
+    expect(client.del).toHaveBeenCalledWith("k");
   });
 
   it("should reach redis again once the cooldown has passed", async () => {

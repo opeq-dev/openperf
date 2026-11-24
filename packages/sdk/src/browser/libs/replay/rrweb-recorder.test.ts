@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "bun:test";
 
 import { RrwebRecorder } from "./rrweb-recorder";
 import type { RecordFunction, RecordOptions } from "./types";
@@ -26,7 +26,8 @@ describe("RrwebRecorder", () => {
     recorder.takeFullSnapshot();
 
     expect(start.mock.calls[0]?.[0]).toMatchObject({ maskAllInputs: true });
-    expect(takeFullSnapshot).toHaveBeenCalledExactlyOnceWith(true);
+    expect(takeFullSnapshot).toHaveBeenCalledTimes(1);
+    expect(takeFullSnapshot).toHaveBeenCalledWith(true);
   });
 
   it("should not start recording when it was stopped before the recorder loaded", async () => {

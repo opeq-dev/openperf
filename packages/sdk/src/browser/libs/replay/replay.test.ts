@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, setSystemTime, vi } from "bun:test";
 
 import type { Session, SessionMode } from "../session";
 import { Replay } from "./replay";
@@ -76,11 +76,12 @@ const readTimes = (segment: SendReplayParams | undefined) => {
 describe("Replay", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.setSystemTime(0);
+    setSystemTime(0);
     sessionStorage.clear();
   });
 
   afterEach(() => {
+    setSystemTime();
     vi.useRealTimers();
   });
 
@@ -91,7 +92,8 @@ describe("Replay", () => {
     emit(click(2000));
     emit(click(3500));
 
-    await vi.advanceTimersByTimeAsync(5000);
+    vi.advanceTimersByTime(5000);
+    await Promise.resolve();
 
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({
@@ -142,9 +144,9 @@ describe("Replay", () => {
     const { emit, replay, sent } = createReplay("session");
     emit(meta(1000));
     emit(snapshot(1010));
-    vi.setSystemTime(2000);
+    setSystemTime(2000);
     replay.addBreadcrumb({ category: "ui.click", data: {}, level: "info", message: "button" });
-    vi.setSystemTime(2500);
+    setSystemTime(2500);
     replay.captureError({ message: "card declined", type: "Error" });
     await replay.flush(false);
     emit(click(9500));
@@ -170,25 +172,27 @@ describe("Replay", () => {
 
   it("should hold what happens while the page loads and send it with the first snapshot", async () => {
     const { emit, replay, sent } = createReplay("session");
-    vi.setSystemTime(500);
+    setSystemTime(500);
     replay.addBreadcrumb({ category: "fetch", data: {}, level: "info", message: "" });
-    await vi.advanceTimersByTimeAsync(6000);
+    vi.advanceTimersByTime(6000);
+    await Promise.resolve();
     await replay.flush(true);
 
     expect(sent).toEqual([]);
 
     emit(meta(7000));
     emit(snapshot(7010));
-    await vi.advanceTimersByTimeAsync(5000);
+    vi.advanceTimersByTime(5000);
+    await Promise.resolve();
 
     expect(readTimes(sent[0])).toEqual([500, 7000, 7010]);
   });
 
   it("should keep only the last minute of what happened before the first snapshot", async () => {
     const { emit, replay, sent } = createReplay("session");
-    vi.setSystemTime(500);
+    setSystemTime(500);
     replay.addBreadcrumb({ category: "fetch", data: {}, level: "info", message: "" });
-    vi.setSystemTime(70_000);
+    setSystemTime(70_000);
     replay.addBreadcrumb({ category: "fetch", data: {}, level: "info", message: "" });
     emit(meta(71_000));
     emit(snapshot(71_010));
@@ -203,7 +207,8 @@ describe("Replay", () => {
     emit(snapshot(1010));
     emit(click(2000));
     emit(click(700_000));
-    await vi.advanceTimersByTimeAsync(5000);
+    vi.advanceTimersByTime(5000);
+    await Promise.resolve();
 
     expect(sent.map((segment) => readTimes(segment))).toEqual([[1000, 1010, 2000], [700_000]]);
   });
@@ -212,10 +217,11 @@ describe("Replay", () => {
     const { emit, replay, sent } = createReplay("error");
     emit(meta(1000));
     emit(snapshot(1010));
-    vi.setSystemTime(2000);
+    setSystemTime(2000);
     replay.addBreadcrumb({ category: "ui.click", data: {}, level: "info", message: "button" });
 
-    await vi.advanceTimersByTimeAsync(120_000);
+    vi.advanceTimersByTime(120_000);
+    await Promise.resolve();
     await replay.flush(true);
 
     expect(sent).toEqual([]);
@@ -226,15 +232,16 @@ describe("Replay", () => {
     emit(meta(1000));
     emit(snapshot(1010));
     emit(click(30_000));
-    vi.setSystemTime(62_000);
+    setSystemTime(62_000);
     emit(click(62_000));
     emit(click(100_000));
-    vi.setSystemTime(123_000);
+    setSystemTime(123_000);
     emit(click(123_000));
-    vi.setSystemTime(124_000);
+    setSystemTime(124_000);
 
     replay.captureError({ message: "card declined", type: "Error" });
-    await vi.advanceTimersByTimeAsync(0);
+    vi.advanceTimersByTime(0);
+    await Promise.resolve();
 
     expect(readTimes(sent[0])).toEqual([
       62_000, 62_000, 100_000, 123_000, 123_000, 123_000, 124_000,
@@ -245,7 +252,8 @@ describe("Replay", () => {
     expect(readStoredSession()).toMatchObject({ mode: "session" });
 
     emit(click(130_000));
-    await vi.advanceTimersByTimeAsync(5000);
+    vi.advanceTimersByTime(5000);
+    await Promise.resolve();
 
     expect(sent[1]?.header.segment).toBe(1);
   });
@@ -254,10 +262,11 @@ describe("Replay", () => {
     const { emit, replay, sent } = createReplay("error");
     emit(meta(1000));
     emit(snapshot(1010));
-    vi.setSystemTime(901_000);
+    setSystemTime(901_000);
 
     replay.captureError({ message: "card declined", type: "Error" });
-    await vi.advanceTimersByTimeAsync(0);
+    vi.advanceTimersByTime(0);
+    await Promise.resolve();
 
     expect(readTimes(sent[0])).toEqual([901_000, 901_000, 901_000]);
     expect(sent[0]?.header).toMatchObject({ endedAt: 901_000, startedAt: 901_000 });
@@ -267,12 +276,13 @@ describe("Replay", () => {
     const { emit, replay, sent, takeFullSnapshot } = createReplay("error");
     emit(meta(1000));
     emit(snapshot(1010));
-    vi.setSystemTime(901_000);
+    setSystemTime(901_000);
     emit(click(901_000));
-    vi.setSystemTime(902_000);
+    setSystemTime(902_000);
 
     replay.captureError({ message: "card declined", type: "Error" });
-    await vi.advanceTimersByTimeAsync(0);
+    vi.advanceTimersByTime(0);
+    await Promise.resolve();
 
     expect(takeFullSnapshot).toHaveBeenCalledOnce();
     expect(readTimes(sent[0])).toEqual([901_000, 901_000, 902_000]);
@@ -287,7 +297,8 @@ describe("Replay", () => {
     await replay.flush(false);
     emit(click(2000));
     replay.captureError({ message: "card declined", type: "Error" });
-    await vi.advanceTimersByTimeAsync(5000);
+    vi.advanceTimersByTime(5000);
+    await Promise.resolve();
 
     expect(stop).toHaveBeenCalledOnce();
     expect(sent).toHaveLength(1);
@@ -302,7 +313,8 @@ describe("Replay", () => {
     emit(snapshot(1010));
     await replay.flush(false);
 
-    await vi.advanceTimersByTimeAsync(600_000);
+    vi.advanceTimersByTime(600_000);
+    await Promise.resolve();
     await replay.flush(true);
 
     expect(sent).toHaveLength(1);
@@ -316,15 +328,16 @@ describe("Replay", () => {
     emit(meta(1000));
     emit(snapshot(1010));
     await replay.flush(false);
-    vi.setSystemTime(4999);
+    setSystemTime(4999);
     emit(click(4999));
 
     expect(takeFullSnapshot).not.toHaveBeenCalled();
 
-    vi.setSystemTime(5000);
+    setSystemTime(5000);
     emit(click(5000));
     emit(click(6000));
-    await vi.advanceTimersByTimeAsync(5000);
+    vi.advanceTimersByTime(5000);
+    await Promise.resolve();
 
     expect(takeFullSnapshot).toHaveBeenCalledOnce();
     expect(sent.map((segment) => readTimes(segment))).toEqual([
@@ -339,9 +352,9 @@ describe("Replay", () => {
     emit(meta(1000));
     emit(snapshot(1010));
     await replay.flush(false);
-    vi.setSystemTime(2000);
+    setSystemTime(2000);
     replay.captureError({ message: "card declined", type: "Error" });
-    vi.setSystemTime(5000);
+    setSystemTime(5000);
     emit(click(5000));
     await replay.flush(false);
 
@@ -367,18 +380,18 @@ describe("Replay", () => {
       await replay.flush(false);
 
       for (const failure of Array.from({ length: failures - 1 }, (_, index) => index + 1)) {
-        vi.setSystemTime(failure * 300_000);
+        setSystemTime(failure * 300_000);
         emit(click(failure * 300_000));
         await replay.flush(false);
       }
 
       const failedAtMs = (failures - 1) * 300_000;
-      vi.setSystemTime(failedAtMs + waitMs - 1);
+      setSystemTime(failedAtMs + waitMs - 1);
       emit(click(failedAtMs + waitMs - 1));
 
       expect(takeFullSnapshot).toHaveBeenCalledTimes(failures - 1);
 
-      vi.setSystemTime(failedAtMs + waitMs);
+      setSystemTime(failedAtMs + waitMs);
       emit(click(failedAtMs + waitMs));
 
       expect(takeFullSnapshot).toHaveBeenCalledTimes(failures);
@@ -397,15 +410,15 @@ describe("Replay", () => {
     emit(meta(0));
     emit(snapshot(0));
     await replay.flush(false);
-    vi.setSystemTime(300_000);
+    setSystemTime(300_000);
     emit(click(300_000));
     await replay.flush(false);
-    vi.setSystemTime(600_000);
+    setSystemTime(600_000);
     emit(click(600_000));
     await replay.flush(false);
     emit(click(601_000));
     await replay.flush(false);
-    vi.setSystemTime(606_000);
+    setSystemTime(606_000);
     emit(click(606_000));
 
     expect(takeFullSnapshot).toHaveBeenCalledTimes(3);
@@ -420,7 +433,7 @@ describe("Replay", () => {
     const first = replay.flush(false);
     emit(click(100));
     await Promise.all([first, replay.flush(false)]);
-    vi.setSystemTime(5000);
+    setSystemTime(5000);
     emit(click(5000));
 
     expect(takeFullSnapshot).toHaveBeenCalledOnce();
@@ -506,7 +519,8 @@ describe("Replay", () => {
     const { emit, sent, stop } = createReplay("session");
     emit(click(60 * 60 * 1000 + 1));
 
-    await vi.advanceTimersByTimeAsync(5000);
+    vi.advanceTimersByTime(5000);
+    await Promise.resolve();
 
     expect(stop).toHaveBeenCalledOnce();
     expect(sent).toEqual([]);

@@ -1,3 +1,5 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { seedTestTelemetry } from "@openperf/seeder/testing";
 import { createCache } from "@openperf/server/cache";
 import { ReadCache } from "@openperf/server/clickhouse";
@@ -10,7 +12,6 @@ import {
 import { MCP_READ_SCOPE, MCP_WRITE_SCOPE } from "@openperf/shared";
 import { RedisClient } from "bun";
 import { eq } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import {

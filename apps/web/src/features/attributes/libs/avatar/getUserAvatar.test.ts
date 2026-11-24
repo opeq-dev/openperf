@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { getSha256 } from "./getSha256";
 import { getUserAvatar } from "./getUserAvatar";

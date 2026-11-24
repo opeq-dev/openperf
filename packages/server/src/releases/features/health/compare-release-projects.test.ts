@@ -1,43 +1,33 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, mock } from "bun:test";
 
 import { createTestTelemetryContext } from "../../../platform/clickhouse/libs/testing";
 import { buildTestReleaseComponent } from "../../libs/testing";
-import { countReleaseNewIssues } from "../issues";
-import { readReleaseMetrics } from "../metrics";
-import { compareReleaseProjects } from "./compare-release-projects";
+import * as issues from "../issues";
+import * as metrics from "../metrics";
 
-vi.mock(import("../metrics"), async (importOriginal) => {
-  const original = await importOriginal();
+const readReleaseMetrics = mock<typeof metrics.readReleaseMetrics>(() =>
+  Promise.resolve(
+    new Map([
+      [
+        metrics.getReleaseKey({ projectId: "web", version: "2.0.0" }),
+        metrics.toReleaseMetrics({ errors: { errors: "8" }, transactions: undefined }),
+      ],
+      [
+        metrics.getReleaseKey({ projectId: "web", version: "1.0.0" }),
+        metrics.toReleaseMetrics({ errors: { errors: "2" }, transactions: undefined }),
+      ],
+    ]),
+  ),
+);
 
-  return {
-    ...original,
-    readReleaseMetrics: vi.fn<typeof original.readReleaseMetrics>(() =>
-      Promise.resolve(
-        new Map([
-          [
-            original.getReleaseKey({ projectId: "web", version: "2.0.0" }),
-            original.toReleaseMetrics({ errors: { errors: "8" }, transactions: undefined }),
-          ],
-          [
-            original.getReleaseKey({ projectId: "web", version: "1.0.0" }),
-            original.toReleaseMetrics({ errors: { errors: "2" }, transactions: undefined }),
-          ],
-        ]),
-      ),
-    ),
-  };
-});
+const countReleaseNewIssues = mock<typeof issues.countReleaseNewIssues>(() =>
+  Promise.resolve(new Map([["web-2.0.0", 3]])),
+);
 
-vi.mock(import("../issues"), async (importOriginal) => {
-  const original = await importOriginal();
+await mock.module("../metrics", () => ({ ...metrics, readReleaseMetrics }));
+await mock.module("../issues", () => ({ ...issues, countReleaseNewIssues }));
 
-  return {
-    ...original,
-    countReleaseNewIssues: vi.fn<typeof original.countReleaseNewIssues>(() =>
-      Promise.resolve(new Map([["web-2.0.0", 3]])),
-    ),
-  };
-});
+const { compareReleaseProjects } = await import("./compare-release-projects");
 
 const current = buildTestReleaseComponent({ version: "2.0.0" });
 const prior = buildTestReleaseComponent({ version: "1.0.0" });
@@ -55,12 +45,12 @@ describe("compareReleaseProjects", () => {
       ]),
       environment: ["production"],
     });
-    expect(vi.mocked(readReleaseMetrics)).toHaveBeenLastCalledWith({
+    expect(readReleaseMetrics).toHaveBeenLastCalledWith({
       context,
       refs: [current, first, prior],
       environment: ["production"],
     });
-    expect(vi.mocked(countReleaseNewIssues)).toHaveBeenLastCalledWith(
+    expect(countReleaseNewIssues).toHaveBeenLastCalledWith(
       expect.objectContaining({ components: [current, first, prior], environment: ["production"] }),
     );
   });

@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import type { RedisClient } from "bun";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { RateLimiter } from "./rate-limiter";
 

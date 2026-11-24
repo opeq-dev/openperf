@@ -1,5 +1,6 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { sql } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { createTestDatabase } from "../../../../testing";
 import { buildContainsPattern } from "./build-contains-pattern";
@@ -32,6 +33,6 @@ describe("buildContainsPattern", () => {
     { search: "a\\b", expected: ["a\\b"] },
     { search: "cart", expected: ["Cart"] },
   ])("should match $search literally in PostgreSQL", async ({ search, expected }) => {
-    expect(await readMatches(search)).toStrictEqual(expected);
+    expect(await readMatches(search)).toStrictEqual([...expected]);
   });
 });

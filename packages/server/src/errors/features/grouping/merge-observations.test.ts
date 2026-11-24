@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { buildTestErrorObservation } from "../../libs/testing";
 import { mergeObservations } from "./merge-observations";

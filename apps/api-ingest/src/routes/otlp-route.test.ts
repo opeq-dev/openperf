@@ -1,3 +1,5 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import {
   IngestProjectQuotaError,
   IngestQueueFullError,
@@ -10,7 +12,6 @@ import {
   UnsupportedOtlpEncodingError,
 } from "@openperf/server/otlp";
 import { inboundFilters } from "@openperf/shared";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { BodyTooLargeError } from "../http/body-too-large-error";
 import { MalformedContentEncodingError } from "../http/malformed-content-encoding-error";
@@ -19,7 +20,7 @@ import { IngestDeduplicator } from "../idempotency/ingest-deduplicator";
 import { createMemoryRedis } from "../testing/create-memory-redis";
 import { otlpRoute, type RouteDeps } from "./otlp-route";
 
-const createDeps = (overrides: Partial<RouteDeps> = {}): RouteDeps => ({
+const createDeps = (overrides: Partial<RouteDeps> = {}) => ({
   deduplicator: new IngestDeduplicator({ redis: createMemoryRedis(), windowMs: 900_000 }),
   ingest: {
     ingestLogs: vi.fn<RouteDeps["ingest"]["ingestLogs"]>(() =>
@@ -188,7 +189,16 @@ describe("OTLP route", () => {
   });
 
   it("should ingest the same body from different projects", async () => {
+    const ingestTraces = vi.fn<RouteDeps["ingest"]["ingestTraces"]>(() =>
+      Promise.resolve({ rejectedSpans: 0 }),
+    );
     const deps = createDeps({
+      ingest: {
+        ingestLogs: vi.fn<RouteDeps["ingest"]["ingestLogs"]>(() =>
+          Promise.resolve({ rejectedLogRecords: 0 }),
+        ),
+        ingestTraces,
+      },
       resolveKey: vi
         .fn<RouteDeps["resolveKey"]>()
         .mockResolvedValueOnce({
@@ -206,9 +216,10 @@ describe("OTLP route", () => {
     });
     await send(deps);
     await send(deps);
-    expect(
-      vi.mocked(deps.ingest.ingestTraces).mock.calls.map(([payload]) => payload.projectId),
-    ).toEqual(["first", "second"]);
+    expect(ingestTraces.mock.calls.map(([payload]) => payload.projectId)).toEqual([
+      "first",
+      "second",
+    ]);
   });
 
   it("should still answer success when marking the body as delivered fails", async () => {

@@ -1,6 +1,5 @@
+import { describe, expect, it } from "bun:test";
 import { randomBytes } from "node:crypto";
-
-import { describe, expect, it } from "vite-plus/test";
 
 import { sealSecret } from "../platform/secrets";
 import { createIntegrations } from "./create-integrations";

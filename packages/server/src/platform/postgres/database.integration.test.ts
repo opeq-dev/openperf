@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { TEST_DATABASE_URL } from "../../testing";
 import { createDatabase } from "./database";

@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import { createDatabase } from "@openperf/server/postgres";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { AuditService } from "../../common/audit";
 import { ImageStorageService } from "../../common/images";

@@ -1,7 +1,6 @@
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
-
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { EXIT_FLUSH_TIMEOUT_MS } from "../../constants";
 import { listenLocally, type OtlpReceiver, runProcess, startOtlpReceiver } from "../testing";

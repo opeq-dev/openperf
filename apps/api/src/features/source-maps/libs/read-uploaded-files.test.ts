@@ -1,7 +1,8 @@
+import { describe, expect, it } from "bun:test";
+
 import fastifyMultipart from "@fastify/multipart";
 import { HttpException } from "@nestjs/common";
 import Fastify from "fastify";
-import { describe, expect, it } from "vite-plus/test";
 
 import { readUploadedFiles } from "./read-uploaded-files";
 

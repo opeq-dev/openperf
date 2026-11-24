@@ -1,6 +1,7 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { resolveProjectKey } from "@openperf/server/ingest";
 import { createTestDatabase } from "@openperf/server/testing";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { ORGANIZATION_HEADER } from "../../common/auth";
 import {

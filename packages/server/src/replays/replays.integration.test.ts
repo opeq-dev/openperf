@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 
 import { listLogs } from "../logs";
 import { createCache } from "../platform/cache";
@@ -243,7 +243,7 @@ describe("replays", () => {
     { name: "a page address", filter: { query: "/SEARCH" }, expected: ["search"] },
     { name: "a window before the sessions", filter: { to: at(-60) }, expected: [] },
   ])("should narrow the list to $name", async ({ expected, filter }) => {
-    expect((await list(filter)).data.map((replay) => replay.sessionId)).toEqual(expected);
+    expect((await list(filter)).data.map((replay) => replay.sessionId)).toEqual([...expected]);
   });
 
   it("should describe one session with its segments in order and the errors raised in it", async () => {

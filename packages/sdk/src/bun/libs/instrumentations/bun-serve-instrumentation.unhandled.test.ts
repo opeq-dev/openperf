@@ -1,6 +1,5 @@
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { fileURLToPath } from "node:url";
-
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { type OtlpReceiver, runProcess, startOtlpReceiver } from "../../../server/libs/testing";
 

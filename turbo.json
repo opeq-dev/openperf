@@ -1,0 +1,58 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "ui": "tui",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".tanstack/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["*"]
+    },
+    "test": {
+      "outputs": []
+    },
+    "test:coverage": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "@openperf/seeder#test:coverage": {
+      "dependsOn": ["@openperf/server#test:coverage"],
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "test:integration": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "@openperf/seeder#test:integration": {
+      "dependsOn": ["@openperf/server#test:integration"],
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "test:e2e": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "seed": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "db:migrate": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "db:generate": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "i18n:check": {
+      "outputs": []
+    },
+    "i18n:extract": {
+      "cache": false
+    }
+  }
+}

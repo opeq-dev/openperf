@@ -14,12 +14,14 @@ const serverModules = [
 
 export const overrides = [
   {
-    files: ["**/*.test.ts"],
+    files: ["**/*.test.ts", "**/*.test.tsx"],
     plugins: ["vitest"],
     rules: {
       "eslint/max-lines": "off",
       "eslint/max-lines-per-function": "off",
       "typescript/await-thenable": "off",
+      "typescript/no-unsafe-argument": "off",
+      "typescript/no-unsafe-assignment": "off",
       "vitest/consistent-test-it": ["error", { fn: "it" }],
       "vitest/no-identical-title": "error",
       "vitest/valid-title": ["error", { mustMatch: { it: "^should " } }],
@@ -158,17 +160,10 @@ export const overrides = [
       "apps/api/src/openapi.ts",
       "packages/sdk/src/cli/libs/command/run-cli.ts",
       "packages/seeder/src/cli.ts",
-      "scripts/**",
-      "tools/load/src/cli.ts",
+      "tools/worktree/**",
     ],
     rules: {
       "eslint/no-console": "off",
-    },
-  },
-  {
-    files: ["tools/load/src/k6/**"],
-    rules: {
-      "local/no-multiple-function-exports": "off",
     },
   },
   {

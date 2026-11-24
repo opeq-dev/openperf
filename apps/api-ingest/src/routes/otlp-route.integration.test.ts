@@ -1,3 +1,5 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { createCache } from "@openperf/server/cache";
 import { RateLimiter } from "@openperf/server/http";
 import {
@@ -14,7 +16,6 @@ import {
   insertTestProject,
 } from "@openperf/server/testing";
 import { RedisClient } from "bun";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { ErrorDeduplicator } from "../idempotency/error-deduplicator";
 import { IngestDeduplicator } from "../idempotency/ingest-deduplicator";

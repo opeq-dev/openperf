@@ -1,6 +1,7 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import { OPENPERF_ATTR } from "@openperf/shared/attributes";
 import { parseStackTrace } from "@openperf/stacktrace";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { createFingerprint, type NormalizedError } from "../../../otlp";
 import { buildTestErrorEvent } from "../../../testing";

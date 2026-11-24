@@ -6,9 +6,8 @@ import {
   TEST_MCP_REDIS_URL,
 } from "./constants";
 
-export default () =>
-  setupTestInfrastructure({
-    databaseUrl: TEST_MCP_DATABASE_URL,
-    clickhouseDatabase: TEST_MCP_CLICKHOUSE_DATABASE,
-    redisUrl: TEST_MCP_REDIS_URL,
-  });
+await setupTestInfrastructure({
+  databaseUrl: TEST_MCP_DATABASE_URL,
+  clickhouseDatabase: TEST_MCP_CLICKHOUSE_DATABASE,
+  redisUrl: TEST_MCP_REDIS_URL,
+});

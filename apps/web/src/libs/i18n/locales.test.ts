@@ -1,5 +1,7 @@
+import { describe, expect, it } from "bun:test";
+import { readFile } from "node:fs/promises";
+
 import { formatter } from "@lingui/format-po";
-import { describe, expect, it } from "vite-plus/test";
 
 import { availableLocales, defaultLocale } from "./constants";
 
@@ -7,7 +9,7 @@ const readCatalog = async (locale: string) => {
   const filename = new URL(`./locales/${locale}.po`, import.meta.url).pathname;
 
   return (
-    (await formatter().parse(await Bun.file(filename).text(), {
+    (await formatter().parse(await readFile(filename, "utf8"), {
       locale,
       sourceLocale: defaultLocale,
       filename,

@@ -1,3 +1,5 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { demoServices, ingestQueueOptions, ingestQueues } from "@openperf/server/ingest";
 import { project } from "@openperf/server/postgres";
 import {
@@ -6,7 +8,6 @@ import {
   insertTestProject,
 } from "@openperf/server/testing";
 import { and, eq, isNotNull } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { createTestSeederClickhouse } from "./libs/testing";
 import { seedDemo } from "./seed-demo";

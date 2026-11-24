@@ -1,3 +1,5 @@
+import { describe, expect, it } from "bun:test";
+
 import {
   AuthenticationLinearError,
   ForbiddenLinearError,
@@ -7,7 +9,6 @@ import {
   NetworkLinearError,
   RatelimitedLinearError,
 } from "@linear/sdk";
-import { describe, expect, it } from "vite-plus/test";
 
 import { toLinearIntegrationError } from "./to-linear-integration-error";
 

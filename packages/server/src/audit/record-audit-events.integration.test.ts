@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it, vi } from "vite-plus/test";
+import { afterAll, describe, expect, it } from "bun:test";
 
 import { createTestClickhouse } from "../testing";
 import { AUDIT_EVENTS_TABLE } from "./constants";
@@ -43,8 +43,9 @@ describe("recordAuditEvents", () => {
       ],
     });
 
-    await vi.waitFor(async () => expect(await countEvents(organizationId)).toBe(1), {
-      timeout: 10_000,
-    });
+    while ((await countEvents(organizationId)) < 1) {
+      await Bun.sleep(50);
+    }
+    expect(await countEvents(organizationId)).toBe(1);
   });
 });

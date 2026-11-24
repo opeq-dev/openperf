@@ -1,3 +1,5 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import {
   ERROR_INTAKE_TABLE,
   type IngestPipeline,
@@ -9,7 +11,6 @@ import { DEFAULT_OTLP_LIMITS } from "@openperf/server/otlp";
 import { REPLAY_SEGMENTS_TABLE } from "@openperf/server/replays";
 import { inboundFilters } from "@openperf/shared";
 import { ATTR_CLIENT_ADDRESS } from "@openperf/shared/attributes";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { ErrorDeduplicator } from "../idempotency/error-deduplicator";
 import { createMemoryRedis } from "../testing/create-memory-redis";

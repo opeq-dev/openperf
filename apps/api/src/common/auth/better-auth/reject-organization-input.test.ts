@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { rejectOrganizationInput } from "./reject-organization-input";
 
@@ -15,8 +15,8 @@ describe("rejectOrganizationInput", () => {
   it.each(["invite", "oauth", "onboarding", "organizations", "sign-in"])(
     "should reject the reserved slug %s",
     async (slug) => {
-      await expect(async () =>
-        rejectOrganizationInput({ organization: { slug } }),
+      await expect(
+        Promise.try(() => rejectOrganizationInput({ organization: { slug } })),
       ).rejects.toMatchObject({
         body: { code: "ORGANIZATION_SLUG_RESERVED" },
       });

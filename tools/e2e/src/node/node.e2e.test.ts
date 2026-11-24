@@ -1,10 +1,11 @@
-import { describe, expect, inject, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { createTraceparent } from "../libs/api";
 import { requestApp } from "../libs/apps";
 import { runCompose } from "../libs/stack";
 import { waitForError, waitForTrace } from "../libs/telemetry";
 import { BUN_APP_URL, NODE_APP_URL } from "../testing/constants";
+import { getE2eContext } from "../testing/get-e2e-context";
 
 describe("node express app", () => {
   it("should record a server span with route and resource attributes when a request is traced", async () => {
@@ -16,11 +17,11 @@ describe("node express app", () => {
     );
 
     expect(trace.spans.find((span) => span.kind === "server")).toMatchObject({
-      projectId: inject("e2e").projects.node.id,
+      projectId: getE2eContext().projects.node.id,
       environment: "e2e",
       httpRoute: "/users/:id",
       httpStatusCode: 200,
-      resourceAttributes: { "service.version": inject("e2e").release },
+      resourceAttributes: { "service.version": getE2eContext().release },
     });
   });
 
@@ -34,7 +35,11 @@ describe("node express app", () => {
     );
 
     expect(errors).toMatchObject([
-      { message: `node captured ${id}`, handled: true, projectId: inject("e2e").projects.node.id },
+      {
+        message: `node captured ${id}`,
+        handled: true,
+        projectId: getE2eContext().projects.node.id,
+      },
     ]);
     expect(errors[0]?.stack).toContain("app.ts");
   });
@@ -47,7 +52,7 @@ describe("node express app", () => {
     const { errors } = await waitForTrace(traceId, (trace) => trace.errors.length > 0);
 
     expect(errors).toMatchObject([
-      { message: `node thrown ${id}`, projectId: inject("e2e").projects.node.id },
+      { message: `node thrown ${id}`, projectId: getE2eContext().projects.node.id },
     ]);
   });
 
@@ -59,7 +64,7 @@ describe("node express app", () => {
     const { logs } = await waitForTrace(traceId, (trace) => trace.logs.length > 0);
 
     expect(logs).toMatchObject([
-      { body: `node log ${id}`, projectId: inject("e2e").projects.node.id },
+      { body: `node log ${id}`, projectId: getE2eContext().projects.node.id },
     ]);
   });
 
@@ -69,9 +74,9 @@ describe("node express app", () => {
     await fetch(`${BUN_APP_URL}/flush`, { method: "POST" });
 
     const expected = [
-      `${inject("e2e").projects.node.id}:server`,
-      `${inject("e2e").projects.node.id}:client`,
-      `${inject("e2e").projects.bun.id}:server`,
+      `${getE2eContext().projects.node.id}:server`,
+      `${getE2eContext().projects.node.id}:client`,
+      `${getE2eContext().projects.bun.id}:server`,
     ];
     const { spans } = await waitForTrace(traceId, (trace) =>
       expected.every((key) => trace.spans.some((span) => `${span.projectId}:${span.kind}` === key)),
@@ -104,7 +109,7 @@ describe("node express app", () => {
     expect(await waitForError(`node crashed ${id}`)).toMatchObject({
       level: "fatal",
       handled: false,
-      projectId: inject("e2e").projects.node.id,
+      projectId: getE2eContext().projects.node.id,
     });
   });
 });

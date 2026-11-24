@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { accentPalettes, palettes } from "@openperf/deft";
-import { describe, expect, it } from "vite-plus/test";
 
 import { preferencesSchema } from "./preferencesSchema";
 import { toThemeColors } from "./toThemeColors";

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "bun:test";
 
 import { checkPostgresAvailability } from "./check-postgres-availability";
 
@@ -9,9 +9,9 @@ describe("checkPostgresAvailability", () => {
       const query = Promise.withResolvers<unknown>();
       const cancel = vi.fn<() => void>(() => query.reject(new Error("cancelled")));
       const pending = checkPostgresAvailability(() => Object.assign(query.promise, { cancel }));
-      await vi.advanceTimersByTimeAsync(2000);
+      vi.advanceTimersByTime(2000);
       expect(await pending).toBe(false);
-      expect(cancel).toHaveBeenCalledOnce();
+      expect(cancel).toHaveBeenCalledTimes(1);
     } finally {
       vi.useRealTimers();
     }

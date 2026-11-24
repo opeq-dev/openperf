@@ -2,7 +2,7 @@ import { faker } from "@faker-js/faker/locale/en";
 import type { DemoService } from "@openperf/server/ingest";
 import {
   ATTR_MESSAGING_DESTINATION_NAME,
-  ATTR_MESSAGING_SYSTEM,
+  ATTR_MESSAGING_SYSTEM_NAME,
 } from "@openperf/shared/attributes";
 
 import { createDbChildren } from "./create-db-children";
@@ -20,7 +20,7 @@ interface BuildQueueSpecParams {
 
 export const buildQueueSpec = ({ common, queue, resourceFor }: BuildQueueSpecParams): ChildSpec => {
   const attributes = {
-    [ATTR_MESSAGING_SYSTEM]: queue.system,
+    [ATTR_MESSAGING_SYSTEM_NAME]: queue.system,
     [ATTR_MESSAGING_DESTINATION_NAME]: queue.destination,
   };
 

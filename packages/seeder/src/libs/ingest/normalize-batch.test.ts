@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { errorEvent, logEvent, span } from "@openperf/server/otlp";
-import { describe, expect, it } from "vite-plus/test";
 
 import type { SeedPlatform } from "../constants";
 import { listTelemetryViolations } from "../list-telemetry-violations";

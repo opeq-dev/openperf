@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { OPENPERF_ATTR } from "@openperf/shared/attributes";
-import { describe, expect, it } from "vite-plus/test";
 
 import { getErrorClaimKey } from "./get-error-claim-key";
 

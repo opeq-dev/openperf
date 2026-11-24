@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { buildTestAlertRule, createReadStub } from "../../libs/testing";
 import { readMetricValue } from "./read-metric-value";

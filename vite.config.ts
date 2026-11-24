@@ -4,8 +4,6 @@ import { defineConfig } from "vite-plus";
 
 import { overrides, rules } from "./config/oxlint";
 import {
-  buildCoverage,
-  buildTestProjects,
   corpsiteStylesheet,
   deftPreviewFiles,
   deftStylesheet,
@@ -13,20 +11,7 @@ import {
   stylesheet,
 } from "./config/vite";
 
-const integration = process.env.TEST_SUITE === "integration";
-
 export default defineConfig({
-  test: {
-    fsModuleCache: !integration,
-    projects: buildTestProjects(integration),
-    globalSetup: integration
-      ? [fileURLToPath(new URL("./scripts/testing/setup-integration.ts", import.meta.url))]
-      : [],
-    passWithNoTests: true,
-    silent: "passed-only",
-    slowTestThreshold: 1000,
-    coverage: buildCoverage(integration),
-  },
   fmt: {
     semi: true,
     singleQuote: false,

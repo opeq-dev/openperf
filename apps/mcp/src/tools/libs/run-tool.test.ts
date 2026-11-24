@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import type { ClickhouseConnection } from "@openperf/server/clickhouse";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { TOOL_RESULT_MAX_BYTES, TOOL_TEXT_MAX_LENGTH } from "./constants";
 import { runTool } from "./run-tool";

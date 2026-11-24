@@ -1,7 +1,8 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import { IngestQueueFullError } from "@openperf/server/ingest";
 import { MalformedReplayError, ReplayTooLargeError } from "@openperf/server/replays";
 import { inboundFilters } from "@openperf/shared";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { replayRoute, type ReplayRouteDeps } from "./replay-route";
 

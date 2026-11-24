@@ -1,3 +1,5 @@
+import { describe, expect, it } from "bun:test";
+
 import {
   ATTR_HTTP_REQUEST_METHOD,
   ATTR_HTTP_ROUTE,
@@ -5,7 +7,6 @@ import {
   ATTR_USER_ID,
 } from "@openperf/shared/attributes";
 import { context, SpanKind, trace, type Tracer } from "@opentelemetry/api";
-import { describe, expect, it } from "vite-plus/test";
 
 import { buildTraceFixture } from "../../libs/testing";
 import { DEFAULT_OTLP_LIMITS } from "../codec/constants";

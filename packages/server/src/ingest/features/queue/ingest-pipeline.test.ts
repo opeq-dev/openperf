@@ -1,13 +1,17 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
 
 import { ClickhouseConnection } from "../../../platform/clickhouse";
 import { ingestEnvSchema } from "../../config";
-import { createDrainer } from "./create-drainer";
-import { IngestPipeline } from "./ingest-pipeline";
+import type { createDrainer as createDrainerFn } from "./create-drainer";
 
-const drainer = vi.hoisted(() => ({ start: vi.fn<() => void>() }));
+const drainer = { start: mock<() => void>() };
+const createDrainer = mock<(...args: Parameters<typeof createDrainerFn>) => typeof drainer>(
+  () => drainer,
+);
 
-vi.mock("./create-drainer", () => ({ createDrainer: vi.fn<() => typeof drainer>(() => drainer) }));
+await mock.module("./create-drainer", () => ({ createDrainer }));
+
+const { IngestPipeline } = await import("./ingest-pipeline");
 
 const createPipeline = () =>
   new IngestPipeline({
@@ -24,14 +28,14 @@ const createPipeline = () =>
         maxMemoryUsage: 1,
       },
     }),
-    redis: { send: vi.fn<(command: string, args: readonly string[]) => Promise<unknown>>() },
+    redis: { send: mock<(command: string, args: readonly string[]) => Promise<unknown>>() },
   });
 
 const serialize = (row: Record<string, unknown>) => row;
 
 describe("IngestPipeline", () => {
   beforeEach(() => {
-    vi.mocked(createDrainer).mockClear();
+    createDrainer.mockClear();
     drainer.start.mockClear();
   });
 
@@ -64,6 +68,6 @@ describe("IngestPipeline", () => {
     pipeline.registerUndrained("intake", serialize);
     pipeline.register("spans", serialize);
     pipeline.start();
-    expect(vi.mocked(createDrainer).mock.lastCall?.[0].tables).toEqual(["logs", "spans"]);
+    expect(createDrainer.mock.lastCall?.[0].tables).toEqual(["logs", "spans"]);
   });
 });

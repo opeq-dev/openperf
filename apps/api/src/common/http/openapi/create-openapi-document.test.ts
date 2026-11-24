@@ -1,9 +1,10 @@
 import "reflect-metadata";
+import { describe, expect, it } from "bun:test";
+
 import { All, Controller, Get, Post, Version, VersioningType } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { FastifyAdapter } from "@nestjs/platform-fastify";
 import { ApiOperation } from "@nestjs/swagger";
-import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { AllowApiToken } from "../../auth/access/allow-api-token.decorator";

@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, describe, expect, it } from "bun:test";
 
 import {
   buildTestImageUpload,
@@ -49,8 +49,10 @@ describe("organization limits", () => {
   });
 });
 
-describe("organization logo", async () => {
-  const owner = await createTestTenant(app);
+const logoOwner = await createTestTenant(app);
+
+describe("organization logo", () => {
+  const owner = logoOwner;
 
   const uploadLogo = async () =>
     new URL(

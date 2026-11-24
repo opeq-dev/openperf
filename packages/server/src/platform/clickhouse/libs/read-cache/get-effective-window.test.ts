@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { LIVE_THRESHOLD_MS } from "./constants";
 import { getEffectiveWindow } from "./get-effective-window";

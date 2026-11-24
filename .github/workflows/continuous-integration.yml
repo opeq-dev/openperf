@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: 1.4.2
+          bun-version: 1.4.5
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Format, lint and type check
@@ -51,7 +51,7 @@ jobs:
           fi
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: 1.4.2
+          bun-version: 1.4.5
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 22
@@ -59,17 +59,11 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Find unused code
         run: bun run knip
-      - name: Find duplicated code
-        run: bun run jscpd
 
   tests:
-    name: tests (${{ matrix.shard }}/2)
+    name: tests
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
     services:
       postgres:
         image: postgres:18-alpine
@@ -141,7 +135,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: 1.4.2
+          bun-version: 1.4.5
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24
@@ -149,24 +143,13 @@ jobs:
         run: docker exec ${{ job.services.redis.id }} valkey-cli config set maxmemory 512mb
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Restore the Vitest module cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: node_modules/.vitest-cache
-          key: vitest-${{ matrix.shard }}-${{ hashFiles('bun.lock') }}-${{ github.sha }}
-          restore-keys: vitest-${{ matrix.shard }}-${{ hashFiles('bun.lock') }}-
       - name: Create the storage bucket
         run: >-
           curl -fsS -X PUT http://localhost:${{ job.services.rustfs.ports['9000'] }}/openperf
           --aws-sigv4 aws:amz:us-east-1:s3
           --user openperf:openperf-secret
       - name: Run tests with coverage
-        run: >-
-          bun run test:coverage
-          --shard=${{ matrix.shard }}/2
-          --coverage.thresholds=false
-          --reporter=default --reporter=blob
-          --outputFile.blob=.vitest-reports/blob-${{ matrix.shard }}.json
+        run: bun run test:coverage
         env:
           TEST_DATABASE_URL: postgresql://openperf:openperf@localhost:${{ job.services.postgres.ports['5432'] }}/openperf_test
           TEST_API_DATABASE_URL: postgresql://openperf:openperf@localhost:${{ job.services.postgres.ports['5432'] }}/openperf_api_test
@@ -181,9 +164,8 @@ jobs:
           TEST_STORAGE_S3_ENDPOINT: http://localhost:${{ job.services.rustfs.ports['9000'] }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: vitest-blob-${{ matrix.shard }}
-          path: .vitest-reports
-          include-hidden-files: true
+          name: coverage-lcov
+          path: coverage/lcov.info
           if-no-files-found: error
 
   coverage:
@@ -198,20 +180,10 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-        with:
-          bun-version: 1.4.2
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          pattern: vitest-blob-*
-          path: .vitest-reports
-          merge-multiple: true
-      - name: Merge coverage
-        run: bun --bun vitest run --merge-reports=.vitest-reports --coverage
-        env:
-          TEST_SUITE: integration
+          name: coverage-lcov
+          path: coverage
       - name: Report coverage
         uses: k1LoW/octocov-action@a167dc0dee441b7ffc45e1b862ab55ec0d87f278
         with:

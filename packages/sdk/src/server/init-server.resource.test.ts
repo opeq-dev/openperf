@@ -1,17 +1,16 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 
 import { startSpan } from "../core";
 import { initServer } from "./init-server";
 import { type OtlpReceiver, startOtlpReceiver } from "./libs/testing";
 
 let receiver: OtlpReceiver;
+const originalResourceAttributes = Bun.env.OTEL_RESOURCE_ATTRIBUTES;
 
 describe("initServer when OTEL_RESOURCE_ATTRIBUTES describes the deployment too", () => {
   beforeAll(async () => {
-    vi.stubEnv(
-      "OTEL_RESOURCE_ATTRIBUTES",
-      "deployment.environment.name=prod,service.version=0f3c2a1,team=payments",
-    );
+    Bun.env.OTEL_RESOURCE_ATTRIBUTES =
+      "deployment.environment.name=prod,service.version=0f3c2a1,team=payments";
     receiver = await startOtlpReceiver();
 
     initServer({
@@ -26,7 +25,11 @@ describe("initServer when OTEL_RESOURCE_ATTRIBUTES describes the deployment too"
   });
 
   afterAll(() => {
-    vi.unstubAllEnvs();
+    if (originalResourceAttributes === undefined) {
+      delete Bun.env.OTEL_RESOURCE_ATTRIBUTES;
+    } else {
+      Bun.env.OTEL_RESOURCE_ATTRIBUTES = originalResourceAttributes;
+    }
     receiver.close();
   });
 

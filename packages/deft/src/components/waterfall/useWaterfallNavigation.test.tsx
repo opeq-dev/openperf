@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it } from "bun:test";
+
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { useWaterfallNavigation } from "./useWaterfallNavigation";
 
@@ -30,7 +31,7 @@ describe("useWaterfallNavigation", () => {
     });
 
     expect(result.current.activeId).toBe("b");
-    expect(document.activeElement).toBe(rows[1]?.element);
+    expect(document.activeElement).toBe(rows[1]?.element ?? null);
 
     const removeActive = unregister[1];
 

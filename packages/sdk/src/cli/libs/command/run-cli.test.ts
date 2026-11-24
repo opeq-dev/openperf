@@ -1,8 +1,3 @@
-import { mkdir, mkdtemp, rm, truncate, writeFile } from "node:fs/promises";
-import { createServer, type Server } from "node:http";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
 import {
   afterAll,
   afterEach,
@@ -11,9 +6,13 @@ import {
   describe,
   expect,
   it,
-  type MockInstance,
+  type Mock,
   vi,
-} from "vite-plus/test";
+} from "bun:test";
+import { mkdir, mkdtemp, rm, truncate, writeFile } from "node:fs/promises";
+import { createServer, type Server } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { listenLocally } from "../../../server/libs/testing";
 import { runCli } from "./run-cli";
@@ -29,7 +28,7 @@ interface ReceivedRequest {
 let root: string;
 let server: Server;
 let url: string;
-let printError: MockInstance<typeof console.error>;
+let printError: Mock<typeof console.error>;
 let received: ReceivedRequest[] = [];
 let reply: { body: unknown; headers?: Record<string, string>; status: number } = {
   status: 200,

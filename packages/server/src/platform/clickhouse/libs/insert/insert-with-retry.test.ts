@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import { ClickHouseError } from "@clickhouse/client";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { type InsertBatch, insertWithRetry } from "./insert-with-retry";
 

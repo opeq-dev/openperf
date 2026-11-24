@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { setupI18n } from "@lingui/core";
-import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { configureZod } from "./configureZod";

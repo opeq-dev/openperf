@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { buildReleaseTimeline } from "./build-release-timeline";
 import type { SeedWindow } from "./resolve-window";

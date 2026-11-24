@@ -1,10 +1,11 @@
+import { afterAll, afterEach, describe, expect, it, vi } from "bun:test";
+
 import { hashApiToken } from "@openperf/server/access";
 import type { AuditEvent } from "@openperf/server/audit";
 import { integrationQueues, type SealedChannel } from "@openperf/server/integrations";
 import { integration, integrationConnection, member } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
 import { and, eq } from "drizzle-orm";
-import { afterAll, afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { JobQueueService } from "../../common/jobs";
 import {
@@ -180,15 +181,15 @@ describe("integration connect callback", () => {
       const events = (
         await owner.request({ url: "/api/v1/audit-log/events?action=integration.connected" })
       ).json<{ data: AuditEvent[] }>().data;
-      expect(events.map((event) => event.target?.id)).toContain(id);
+      expect(events.map((event) => event.target?.id)).toContain(id ?? "");
       expect(send.mock.calls).toEqual(
         row.queued
           ? [
               [
                 {
                   name: integrationQueues.repositorySync,
-                  data: { integrationId: id, organizationId: owner.organizationId },
-                  options: { singletonKey: id },
+                  data: { integrationId: id ?? "", organizationId: owner.organizationId },
+                  options: { singletonKey: id ?? "" },
                 },
               ],
             ]

@@ -1,23 +1,20 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, mock } from "bun:test";
 
 import * as errors from "../../../errors";
 import { createCache } from "../../../platform/cache";
 import { ReadCache } from "../../../platform/clickhouse";
 import type { ReleaseProjectRow } from "../../types";
 import * as metrics from "../metrics";
-import { listReleaseNewIssues } from "./list-release-new-issues";
 
-vi.mock("../../../errors", async (importOriginal) => ({
-  ...(await importOriginal<typeof errors>()),
-  listErrorGroups: vi.fn<typeof errors.listErrorGroups>(() =>
-    Promise.resolve({ data: [], total: 0 }),
-  ),
-}));
+const listErrorGroups = mock<typeof errors.listErrorGroups>(() =>
+  Promise.resolve({ data: [], total: 0 }),
+);
+const listReleaseFirstSeen = mock<typeof metrics.listReleaseFirstSeen>();
 
-vi.mock("../metrics", async (importOriginal) => ({
-  ...(await importOriginal<typeof metrics>()),
-  listReleaseFirstSeen: vi.fn<typeof metrics.listReleaseFirstSeen>(),
-}));
+await mock.module("../../../errors", () => ({ ...errors, listErrorGroups }));
+await mock.module("../metrics", () => ({ ...metrics, listReleaseFirstSeen }));
+
+const { listReleaseNewIssues } = await import("./list-release-new-issues");
 
 const read = () => Promise.resolve([]);
 
@@ -46,7 +43,7 @@ const api = createComponent("api", "1.8.0");
 const components = [web, api];
 
 const mockFirstSeen = () =>
-  vi.mocked(metrics.listReleaseFirstSeen).mockResolvedValueOnce(
+  listReleaseFirstSeen.mockResolvedValueOnce(
     new Map([
       [metrics.getReleaseKey(web), { firstSeenAt: "2026-09-28T10:00:00.000Z" }],
       [metrics.getReleaseKey(api), { firstSeenAt: "2026-09-27T10:00:00.000Z" }],
@@ -57,7 +54,7 @@ describe("listReleaseNewIssues", () => {
   it("should list groups first seen after each version started, newest first", async () => {
     mockFirstSeen();
     await listReleaseNewIssues({ context, components, limit: 20, offset: 40 });
-    expect(vi.mocked(errors.listErrorGroups).mock.lastCall?.[0]).toMatchObject({
+    expect(listErrorGroups.mock.lastCall?.[0]).toMatchObject({
       projectIds: ["web", "api"],
       filter: {
         from: "2026-09-27T10:00:00.000Z",
@@ -77,12 +74,12 @@ describe("listReleaseNewIssues", () => {
   });
 
   it("should list nothing when no version of the release was seen", async () => {
-    vi.mocked(metrics.listReleaseFirstSeen).mockResolvedValueOnce(new Map());
-    vi.mocked(errors.listErrorGroups).mockClear();
+    listReleaseFirstSeen.mockResolvedValueOnce(new Map());
+    listErrorGroups.mockClear();
     expect(await listReleaseNewIssues({ context, components, limit: 20, offset: 0 })).toEqual({
       data: [],
       total: 0,
     });
-    expect(errors.listErrorGroups).not.toHaveBeenCalled();
+    expect(listErrorGroups).not.toHaveBeenCalled();
   });
 });

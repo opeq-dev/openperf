@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 
 import { createHealthz } from "./create-healthz";
 import type { HealthChecks } from "./types";
@@ -153,16 +153,20 @@ describe("createHealthz", () => {
     checks.redis.send.mockReturnValueOnce(new Promise(() => {}));
     const getHealth = createHealthz({ checks, cacheMs: 2000 });
     const first = ask(getHealth);
-    await vi.advanceTimersByTimeAsync(1999);
+    vi.advanceTimersByTime(1999);
+    await Promise.resolve();
     const second = ask(getHealth);
     expect(checks.redis.send).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(1);
+    vi.advanceTimersByTime(1);
+    await Promise.resolve();
     expect((await first).status).toBe(503);
     expect((await second).status).toBe(503);
-    await vi.advanceTimersByTimeAsync(1999);
+    vi.advanceTimersByTime(1999);
+    await Promise.resolve();
     expect((await ask(getHealth)).status).toBe(503);
     expect(checks.redis.send).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(1);
+    vi.advanceTimersByTime(1);
+    await Promise.resolve();
     expect((await ask(getHealth)).status).toBe(200);
     expect(checks.redis.send).toHaveBeenCalledTimes(2);
   });

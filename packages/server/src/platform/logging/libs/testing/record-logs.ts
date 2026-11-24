@@ -1,4 +1,5 @@
-import { onTestFinished, vi } from "vite-plus/test";
+import { onTestFinished, vi } from "bun:test";
+
 import { z } from "zod";
 
 import { destination } from "../../destination";

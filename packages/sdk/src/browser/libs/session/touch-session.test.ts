@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it } from "bun:test";
 
 import { SESSION_STORAGE_KEY } from "./constants";
 import { resolveSession } from "./resolve-session";

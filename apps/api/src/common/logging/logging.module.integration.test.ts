@@ -1,6 +1,7 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { recordLogs } from "@openperf/server/logging/testing";
 import { DrizzleQueryError } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { createApp } from "../../create-app";
 import { createTestApp, createTestEnvironment, createTestTenant } from "../../testing";

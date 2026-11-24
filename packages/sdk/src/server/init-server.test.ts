@@ -1,3 +1,4 @@
+import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "bun:test";
 import { setTimeout } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
 
@@ -8,7 +9,6 @@ import {
   OPENPERF_ATTR,
 } from "@openperf/shared/attributes";
 import { logs } from "@opentelemetry/api";
-import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 
 import { addBreadcrumb, captureException, getClient, setTag, setUser, startSpan } from "../core";
 import { initServer } from "./init-server";

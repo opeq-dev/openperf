@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { ClickHouseError } from "@clickhouse/client";
-import { describe, expect, it } from "vite-plus/test";
 
 import { isTransientInsertError } from "./is-transient-insert-error";
 import { TableShapeError } from "./table-shape-error";

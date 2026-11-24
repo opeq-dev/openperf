@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { createFetchRouter } from "../../libs/testing";
 import { GithubOctokit } from "./constants";
@@ -59,6 +59,14 @@ describe("exchangeGithubInstallation", () => {
     { name: "has repositories hidden from the user", admin: [true], installed: 2 },
     { name: "has no repositories", admin: [], installed: 0 },
   ])("should refuse an installation that $name", async (row) => {
-    await expect(exchange(row).result).resolves.toEqual({ error: "installation_forbidden" });
+    await expect(
+      exchange({
+        admin: [...row.admin],
+        installed: row.installed,
+        ...("installationId" in row && row.installationId !== undefined
+          ? { installationId: row.installationId }
+          : {}),
+      }).result,
+    ).resolves.toEqual({ error: "installation_forbidden" });
   });
 });

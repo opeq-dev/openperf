@@ -1,7 +1,8 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import { createCache } from "@openperf/server/cache";
 import { ReadCache } from "@openperf/server/clickhouse";
 import { createDatabase } from "@openperf/server/postgres";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { mcpRoute, type McpRouteDeps } from "./mcp-route";
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { quoteToken } from "./quoteToken";
 import { unquoteToken } from "./unquoteToken";

@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import { LoggerProvider, type LogRecordProcessor } from "@opentelemetry/sdk-logs";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { INSTRUMENTATION_SCOPE } from "../../../core";
 import { RouteLogRecordProcessor } from "./route-log-record-processor";

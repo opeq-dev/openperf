@@ -1,8 +1,9 @@
+import { afterAll, describe, expect, it, vi } from "bun:test";
+
 import { createCache } from "@openperf/server/cache";
 import { ReadCache } from "@openperf/server/clickhouse";
 import { createIntegrations } from "@openperf/server/integrations";
 import { createTestDatabase, insertTestProject } from "@openperf/server/testing";
-import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { AuditService } from "../../common/audit";
 import { ClickhouseConnection } from "../../common/stores";

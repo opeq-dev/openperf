@@ -1,9 +1,10 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { listAuditEvents } from "@openperf/server/audit";
 import { member } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
 import type { AuditAction } from "@openperf/shared";
 import { and, eq } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import {

@@ -1,6 +1,7 @@
+import { describe, expect, it } from "bun:test";
+
 import { createProxyTrust } from "@openperf/server/http";
 import { recordLogs } from "@openperf/server/logging/testing";
-import { describe, expect, it } from "vite-plus/test";
 
 import { warnUntrustedForwarding } from "./warn-untrusted-forwarding";
 

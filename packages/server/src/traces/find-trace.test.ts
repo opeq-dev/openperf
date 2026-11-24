@@ -1,21 +1,19 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, mock } from "bun:test";
 
+import * as errorsModule from "../errors";
 import { TelemetryError } from "../platform/clickhouse";
 import { createTestTelemetryContext } from "../platform/clickhouse/libs/testing";
 import { createDatabase } from "../platform/postgres";
 import { buildTestErrorRow, buildTestLogRow, buildTestSpanRow } from "../testing";
-import { findTrace } from "./find-trace";
 
-vi.mock(import("../errors"), async (importOriginal) => {
-  const original = await importOriginal();
+await mock.module("../errors", () => ({
+  ...errorsModule,
+  findErrorGroupIds: mock<typeof errorsModule.findErrorGroupIds>(() =>
+    Promise.resolve(new Map([["web:f1", "group-1"]])),
+  ),
+}));
 
-  return {
-    ...original,
-    findErrorGroupIds: vi.fn<typeof original.findErrorGroupIds>(() =>
-      Promise.resolve(new Map([["web:f1", "group-1"]])),
-    ),
-  };
-});
+const { findTrace } = await import("./find-trace");
 
 const { database } = createDatabase({ url: "postgresql://test:test@127.0.0.1:1/test" });
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "bun:test";
 
 import { registerWebhooks } from "./register-webhooks";
 
@@ -14,7 +14,8 @@ describe("registerWebhooks", () => {
       },
     });
 
-    expect(register).toHaveBeenCalledExactlyOnceWith(
+    expect(register).toHaveBeenCalledTimes(1);
+    expect(register).toHaveBeenCalledWith(
       "https://api.example.com/api/v1/integrations/telegram/webhook",
     );
   });

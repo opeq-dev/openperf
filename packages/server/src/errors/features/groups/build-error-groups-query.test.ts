@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { createCache } from "../../../platform/cache";
 import { ReadCache } from "../../../platform/clickhouse";
@@ -30,7 +30,7 @@ describe("buildErrorGroupsQuery", () => {
     { name: "the release resolves to no version", overrides: { release: [] } },
     { name: "no project has a first seen bound", overrides: { since: new Map() } },
   ])("should match nothing when $name", ({ overrides, projectIds }) => {
-    expect(build(overrides, projectIds)).toBeNull();
+    expect(build(overrides, projectIds ? [...projectIds] : undefined)).toBeNull();
   });
 
   it("should bind every placeholder it references", () => {

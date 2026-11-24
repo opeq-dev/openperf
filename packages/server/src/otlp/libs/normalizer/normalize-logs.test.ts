@@ -1,3 +1,5 @@
+import { describe, expect, it } from "bun:test";
+
 import {
   ATTR_DEPLOYMENT_ENVIRONMENT_NAME,
   ATTR_EXCEPTION_MESSAGE,
@@ -12,7 +14,6 @@ import {
   TELEMETRY_SDK_LANGUAGE_VALUE_WEBJS,
 } from "@openperf/shared/attributes";
 import { context, SeverityNumber, trace } from "@opentelemetry/api";
-import { describe, expect, it } from "vite-plus/test";
 
 import { buildLogsFixture } from "../../libs/testing";
 import type { IExportLogsServiceRequest } from "../../wire";

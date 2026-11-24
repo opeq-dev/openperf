@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "bun:test";
 
 import { MAX_CONSOLE_MESSAGE_LENGTH } from "./constants";
 import { describeConsoleMessage } from "./describe-console-message";

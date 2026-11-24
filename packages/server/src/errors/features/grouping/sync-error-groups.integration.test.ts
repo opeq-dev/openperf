@@ -1,5 +1,6 @@
+import { afterAll, beforeEach, describe, expect, it } from "bun:test";
+
 import { eq } from "drizzle-orm";
-import { afterAll, beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { errorGroup, syncCursor } from "../../../platform/postgres";
 import { createTestClickhouse, createTestDatabase, insertTestProject } from "../../../testing";

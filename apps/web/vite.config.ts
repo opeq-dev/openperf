@@ -10,11 +10,6 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 const workspace = fileURLToPath(new URL("../..", import.meta.url));
 
 export default defineConfig(({ command }) => ({
-  test: {
-    fsModuleCache: true,
-    isolate: false,
-    include: ["src/**/*.test.ts"],
-  },
   build: {
     rolldownOptions: {
       output: {

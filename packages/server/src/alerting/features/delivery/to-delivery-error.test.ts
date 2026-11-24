@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { DEFAULT_RETRY_AFTER_SECONDS, IntegrationError } from "../../../integrations";
 import { EmailDeliveryError } from "../../../platform/email";

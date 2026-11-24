@@ -4,10 +4,10 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "test": "bun --bun vitest run"
+    "test:e2e": "bun src/testing/setup-e2e.ts"
   },
   "devDependencies": {
-    "playwright": "1.65.0",
+    "playwright": "1.65.1",
     "zod": "catalog:"
   }
 }

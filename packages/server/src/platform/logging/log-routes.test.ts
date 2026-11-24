@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished } from "vite-plus/test";
+import { describe, expect, it, onTestFinished } from "bun:test";
 
 import { recordLogs } from "./libs/testing";
 import { logRoutes } from "./log-routes";

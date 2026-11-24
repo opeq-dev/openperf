@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { IconDeviceDesktop, IconDeviceMobile, IconDeviceTablet } from "@tabler/icons-react";
-import { describe, expect, it } from "vite-plus/test";
 
 import { getDeviceTypeIcon } from "./getDeviceTypeIcon";
 

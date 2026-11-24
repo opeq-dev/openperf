@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { webhookQueues } from "@openperf/server/webhooks";
-import { describe, expect, it } from "vite-plus/test";
 
 import { createFakeBoss } from "../testing";
 import { registerWebhookWorkers } from "./register-webhook-workers";
@@ -17,6 +18,6 @@ describe("registerWebhookWorkers", () => {
 
     await registerWebhookWorkers({ boss, database, deliveryConcurrency: 1, encryptionKey });
 
-    expect(getQueues()).toEqual(queues);
+    expect(getQueues()).toEqual([...queues]);
   });
 });

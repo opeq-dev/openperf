@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 
 import { createTestClient } from "../testing";
 import { IDLE_TIMEOUT_MS } from "../transactions/constants";
@@ -9,23 +9,28 @@ const readDurationMs = async (readExport: () => Promise<{ spans: { durationNs: n
   return spans.map((span) => span.durationNs / 1e6);
 };
 
-const stubNavigationEntries = (entries: object[]) => {
+const stubNavigationEntries = (entries: readonly object[]) => {
   Object.defineProperty(performance, "getEntriesByType", {
     configurable: true,
     value: (type: string) => (type === "navigation" ? entries : []),
   });
 };
 
+const stubReadyState = (value: DocumentReadyState) => {
+  Object.defineProperty(document, "readyState", { configurable: true, value });
+};
+
 describe("startPageload", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    Reflect.deleteProperty(document, "readyState");
     Reflect.deleteProperty(performance, "getEntriesByType");
   });
 
   it("should end the span at the navigation load end when the page has already loaded", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    vi.spyOn(document, "readyState", "get").mockReturnValue("complete");
+    vi.useFakeTimers();
+    stubReadyState("complete");
     const loadEventEnd = Math.floor(performance.now() / 2);
     stubNavigationEntries([{ loadEventEnd }]);
     const { client, readExport } = createTestClient();
@@ -42,8 +47,8 @@ describe("startPageload", () => {
     { when: "the navigation entry has no load end", entries: [{ loadEventEnd: 0 }] },
     { when: "the browser has no navigation entry", entries: [] },
   ])("should end the span now when the page has already loaded and $when", async ({ entries }) => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    vi.spyOn(document, "readyState", "get").mockReturnValue("complete");
+    vi.useFakeTimers();
+    stubReadyState("complete");
     stubNavigationEntries(entries);
     const { client, readExport } = createTestClient();
     const beforeMs = performance.now();
@@ -58,8 +63,8 @@ describe("startPageload", () => {
   });
 
   it("should keep the span open until the load event when the page is still loading", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    vi.spyOn(document, "readyState", "get").mockReturnValue("interactive");
+    vi.useFakeTimers();
+    stubReadyState("interactive");
     const { client, readExport } = createTestClient();
 
     startPageload(client);

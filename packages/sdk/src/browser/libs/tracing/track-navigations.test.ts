@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it } from "bun:test";
+
 import { ATTR_URL_PATH, OPENPERF_ATTR } from "@openperf/shared/attributes";
-import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { HistoryObserver } from "../history";
 import { createTestClient } from "../testing";

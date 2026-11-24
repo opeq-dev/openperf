@@ -1,5 +1,6 @@
+import { afterEach, beforeEach, describe, expect, it, setSystemTime, vi } from "bun:test";
+
 import { ATTR_URL_PATH, OPENPERF_ATTR } from "@openperf/shared/attributes";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { CapturedError } from "../../types";
 import { createTestClient } from "../testing";
@@ -12,6 +13,7 @@ describe("BrowserClient", () => {
   });
 
   afterEach(() => {
+    setSystemTime();
     vi.useRealTimers();
   });
 
@@ -104,10 +106,12 @@ describe("BrowserClient", () => {
     });
     transaction.startActivity();
     client.startSpan({ name: "hydrate" }, () => undefined);
-    await vi.advanceTimersByTimeAsync(3000);
+    vi.advanceTimersByTime(3000);
+    await Promise.resolve();
 
     client.flushOnPageHide();
-    await vi.advanceTimersByTimeAsync(0);
+    vi.advanceTimersByTime(0);
+    await Promise.resolve();
     const sent = requests.length;
 
     const { spans } = await readExport();
@@ -130,7 +134,8 @@ describe("BrowserClient", () => {
       startTimeMs: getNowMs(),
     });
     const finishLoading = transaction.startActivity();
-    await vi.advanceTimersByTimeAsync(400);
+    vi.advanceTimersByTime(400);
+    await Promise.resolve();
     finishLoading();
 
     client.flushOnPageHide();
@@ -153,9 +158,11 @@ describe("BrowserClient", () => {
     };
 
     captureRenderError();
-    await vi.advanceTimersByTimeAsync(59_999);
+    vi.advanceTimersByTime(59_999);
+    await Promise.resolve();
     captureRenderError();
-    await vi.advanceTimersByTimeAsync(1);
+    vi.advanceTimersByTime(1);
+    await Promise.resolve();
     captureRenderError();
     const { logErrors } = await readExport();
 
@@ -171,7 +178,8 @@ describe("BrowserClient", () => {
     };
 
     captureErrors("first minute");
-    await vi.advanceTimersByTimeAsync(60_000);
+    vi.advanceTimersByTime(60_000);
+    await Promise.resolve();
     captureErrors("second minute");
     const { logErrors } = await readExport();
 
@@ -219,7 +227,7 @@ describe("BrowserClient", () => {
     const { client, readExport } = createTestClient();
 
     client.startSpan({ name: "load cart" }, () => {
-      vi.setSystemTime(Date.now() + 8 * 3_600_000);
+      setSystemTime(Date.now() + 8 * 3_600_000);
     });
     const { spans } = await readExport();
 

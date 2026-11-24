@@ -1,2 +1,0 @@
-pre-start = "bun run wt:setup"
-pre-remove = "bun run wt:teardown"

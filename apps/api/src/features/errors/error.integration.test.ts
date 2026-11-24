@@ -1,8 +1,9 @@
+import { afterAll, afterEach, describe, expect, it, vi } from "bun:test";
+
 import type { IssuesRuntime } from "@openperf/server/integrations";
 import { errorGroupIssue } from "@openperf/server/postgres";
 import { createTestClickhouse, createTestDatabase } from "@openperf/server/testing";
 import { eq } from "drizzle-orm";
-import { afterAll, afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import {

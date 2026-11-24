@@ -1,11 +1,13 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { ATTR_URL_FULL } from "@openperf/shared/attributes";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { unwrapProperty } from "../../../core";
 import { createTestClient } from "../testing";
 import { instrumentFetch } from "./instrument-fetch";
 
 const appFetch = vi.fn<typeof fetch>();
+const originalFetch = globalThis.fetch;
 
 const readTraceparent = (call: number) => {
   return new Headers(appFetch.mock.calls[call]?.[1]?.headers).get("traceparent");
@@ -14,12 +16,12 @@ const readTraceparent = (call: number) => {
 describe("instrumentFetch", () => {
   beforeEach(() => {
     appFetch.mockReset();
-    vi.stubGlobal("fetch", appFetch);
+    globalThis.fetch = Object.assign(appFetch, { preconnect: originalFetch.preconnect });
   });
 
   afterEach(() => {
     unwrapProperty({ name: "fetch", target: globalThis });
-    vi.unstubAllGlobals();
+    globalThis.fetch = originalFetch;
   });
 
   it("should send the traceparent to the listed targets only and keep the request headers", async () => {
@@ -84,9 +86,9 @@ describe("instrumentFetch", () => {
     expect(Number(durationMs)).toBeGreaterThanOrEqual(0);
     expect(request).toEqual({
       method: "GET",
-      span_id: spans[0]?.spanId,
+      span_id: spans[0]?.spanId ?? "",
       status_code: "200",
-      trace_id: spans[0]?.traceId,
+      trace_id: spans[0]?.traceId ?? "",
       url: "https://api.test/orders",
     });
   });

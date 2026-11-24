@@ -1,8 +1,9 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import type { AuditEvent } from "@openperf/server/audit";
 import { webhookDelivery } from "@openperf/server/postgres";
 import { createTestClickhouse, createTestDatabase } from "@openperf/server/testing";
 import { eq } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import {
   createTestApp,
@@ -309,21 +310,24 @@ describe("release list", () => {
   });
 });
 
-describe("release telemetry", async () => {
-  const projectId = await createProject();
-  const releaseId = await shipTeamRelease({
-    version: "telemetry-1.0.0",
-    projectId,
-    payload: {
-      version: "telemetry-web",
-    },
-  });
-  const seeded = await seedTestTelemetry({
-    clickhouse,
-    database,
-    projectId,
+const telemetryProjectId = await createProject();
+const telemetryReleaseId = await shipTeamRelease({
+  version: "telemetry-1.0.0",
+  projectId: telemetryProjectId,
+  payload: {
     version: "telemetry-web",
-  });
+  },
+});
+const telemetrySeeded = await seedTestTelemetry({
+  clickhouse,
+  database,
+  projectId: telemetryProjectId,
+  version: "telemetry-web",
+});
+
+describe("release telemetry", () => {
+  const releaseId = telemetryReleaseId;
+  const seeded = telemetrySeeded;
 
   it("should count the errors of a release in its series", async () => {
     const response = await team.request({

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { createFakeFetch, readRequestBody } from "../testing";
 import { KEEPALIVE_BUDGET_BYTES, MAX_BATCH_SIZE } from "./constants";
@@ -51,7 +51,8 @@ describe("Transport", () => {
     transport.add(1);
     transport.add(2);
 
-    await vi.advanceTimersByTimeAsync(5000);
+    vi.advanceTimersByTime(5000);
+    await Promise.resolve();
 
     expect(requests).toHaveLength(1);
     expect(requests[0]?.headers).toMatchObject({
@@ -67,7 +68,8 @@ describe("Transport", () => {
     const { requests, transport } = createTransport();
 
     Array.from({ length: MAX_BATCH_SIZE }, (_, index) => transport.add(index));
-    await vi.advanceTimersByTimeAsync(0);
+    vi.advanceTimersByTime(0);
+    await Promise.resolve();
 
     expect(requests).toHaveLength(1);
   });
@@ -93,7 +95,8 @@ describe("Transport", () => {
     transport.add(1);
     await transport.flush();
 
-    await vi.advanceTimersByTimeAsync(60_000);
+    vi.advanceTimersByTime(60_000);
+    await Promise.resolve();
 
     expect(requests).toHaveLength(1);
   });
@@ -149,9 +152,11 @@ describe("Transport", () => {
 
     logs.transport.add(2);
     traces.transport.add(3);
-    await vi.advanceTimersByTimeAsync(29_000);
+    vi.advanceTimersByTime(29_000);
+    await Promise.resolve();
     traces.transport.add(4);
-    await vi.advanceTimersByTimeAsync(6000);
+    vi.advanceTimersByTime(6000);
+    await Promise.resolve();
 
     expect(logs.requests).toHaveLength(1);
     expect(await Promise.all(traces.requests.map((request) => readRequestBody(request)))).toEqual([

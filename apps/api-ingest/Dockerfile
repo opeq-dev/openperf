@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.20
-FROM oven/bun:1.4.4-debian AS manifests
+FROM oven/bun:1.4.5-debian AS manifests
 
 WORKDIR /app
 
@@ -22,7 +22,7 @@ COPY packages packages
 COPY apps/api-ingest apps/api-ingest
 RUN bun run --cwd apps/api-ingest build
 
-FROM oven/bun:1.4.4-debian
+FROM oven/bun:1.4.5-debian
 
 WORKDIR /app
 ENV NODE_ENV=production

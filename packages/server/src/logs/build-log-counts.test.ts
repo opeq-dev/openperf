@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { HOUR_SECONDS } from "../platform/clickhouse";
 import { buildLogCounts } from "./build-log-counts";

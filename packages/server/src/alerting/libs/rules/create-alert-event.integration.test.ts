@@ -1,5 +1,6 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "bun:test";
+
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
 import {
   type AlertRule,
@@ -65,7 +66,7 @@ const linkIntegration = async (rule: AlertRule, provider: "github" | "linear" | 
     .insert(alertRuleIntegration)
     .values({ ruleId: rule.id, integrationId: linked?.id ?? "" });
 
-  return linked?.id;
+  return linked?.id ?? null;
 };
 
 describe("createAlertEvent", () => {

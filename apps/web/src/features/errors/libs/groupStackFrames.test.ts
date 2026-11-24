@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import type { StackFrame } from "@openperf/stacktrace";
-import { describe, expect, it } from "vite-plus/test";
 
 import { groupStackFrames } from "./groupStackFrames";
 

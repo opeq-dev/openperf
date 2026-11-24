@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { createProxyTrust } from "./create-proxy-trust";
 import { isTrustedRequest } from "./is-trusted-request";

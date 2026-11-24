@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { createTestClient } from "../testing";
 import { getNowMs } from "../time";
@@ -31,12 +31,15 @@ describe("Transaction", () => {
     const { readDurationsMs, transaction } = startTransaction();
     const done = transaction.startActivity();
 
-    await vi.advanceTimersByTimeAsync(400);
+    vi.advanceTimersByTime(400);
+    await Promise.resolve();
     done();
-    await vi.advanceTimersByTimeAsync(999);
+    vi.advanceTimersByTime(999);
+    await Promise.resolve();
     expect(await readDurationsMs()).toEqual([]);
 
-    await vi.advanceTimersByTimeAsync(1);
+    vi.advanceTimersByTime(1);
+    await Promise.resolve();
     expect(await readDurationsMs()).toEqual([400]);
   });
 
@@ -45,12 +48,15 @@ describe("Transaction", () => {
     const load = transaction.startActivity();
     transaction.startActivity(15_000);
 
-    await vi.advanceTimersByTimeAsync(2000);
+    vi.advanceTimersByTime(2000);
+    await Promise.resolve();
     load();
-    await vi.advanceTimersByTimeAsync(13_999);
+    vi.advanceTimersByTime(13_999);
+    await Promise.resolve();
     expect(await readDurationsMs()).toEqual([]);
 
-    await vi.advanceTimersByTimeAsync(1001);
+    vi.advanceTimersByTime(1001);
+    await Promise.resolve();
     expect(await readDurationsMs()).toEqual([2000]);
   });
 
@@ -58,7 +64,8 @@ describe("Transaction", () => {
     const { readDurationsMs, transaction } = startTransaction();
     transaction.startActivity(15_000);
 
-    await vi.advanceTimersByTimeAsync(16_000);
+    vi.advanceTimersByTime(16_000);
+    await Promise.resolve();
 
     expect(await readDurationsMs()).toEqual([15_000]);
   });
@@ -67,7 +74,8 @@ describe("Transaction", () => {
     const { readDurationsMs, transaction } = startTransaction();
     transaction.startActivity();
 
-    await vi.advanceTimersByTimeAsync(30_000);
+    vi.advanceTimersByTime(30_000);
+    await Promise.resolve();
 
     expect(await readDurationsMs()).toEqual([30_000]);
   });

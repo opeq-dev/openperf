@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { SiGooglechrome, SiOpera, SiOperagx, SiSafari } from "@icons-pack/react-simple-icons";
-import { describe, expect, it } from "vite-plus/test";
 
 import { browserIcons, osIcons, runtimeIcons } from "./constants";
 import { findBrandIcon } from "./findBrandIcon";

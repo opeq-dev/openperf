@@ -1,6 +1,7 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "bun:test";
+
 import { eq } from "drizzle-orm";
 import { ulid } from "ulid";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
 import type { IssueSignal } from "../../../errors";
 import { createBoss, errorGroup, project, webhookDelivery } from "../../../platform/postgres";
@@ -113,7 +114,7 @@ describe("publishIssueSignalWebhooks", () => {
     { name: "when no webhook subscribes", events: ["release.created" as const], withSignal: true },
   ])("should not open a transaction $name", async ({ events, withSignal }) => {
     const signal = await insertSignal();
-    await insertTestWebhook(database, { organizationId: signal.projectId, events });
+    await insertTestWebhook(database, { organizationId: signal.projectId, events: [...events] });
     const transaction = vi.spyOn(database, "transaction");
 
     await publish(withSignal ? [signal] : []);

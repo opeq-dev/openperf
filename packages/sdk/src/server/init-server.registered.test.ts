@@ -1,6 +1,7 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "bun:test";
+
 import { trace } from "@opentelemetry/api";
 import { TracerProvider } from "@opentelemetry/sdk-trace";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { captureException, setUser, startSpan } from "../core";
 import { initServer } from "./init-server";

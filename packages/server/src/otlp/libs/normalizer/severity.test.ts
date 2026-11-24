@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { SeverityNumber } from "@opentelemetry/api";
-import { describe, expect, it } from "vite-plus/test";
 
 import { readSeverity } from "./severity";
 

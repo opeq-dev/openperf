@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { accentPalettes } from "./accentPalettes";
 import { hues, type PaletteTokenName } from "./constants";

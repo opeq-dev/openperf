@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { recordLogs } from "@openperf/server/logging/testing";
-import { describe, expect, it } from "vite-plus/test";
 
 import { authLogger } from "./auth-logger";
 

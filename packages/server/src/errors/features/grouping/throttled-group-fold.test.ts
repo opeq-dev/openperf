@@ -1,5 +1,6 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import type { ErrorGroupStatus } from "@openperf/shared";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { KNOWN_GROUPS_LIMIT } from "../../constants";
 import { buildTestErrorGroup, buildTestErrorObservation } from "../../libs/testing";

@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, describe, expect, it } from "bun:test";
 
 import { type AlertRule, alertRule } from "../../../platform/postgres";
 import { createTestDatabase, insertTestProject } from "../../../testing";

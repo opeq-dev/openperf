@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { keepOuterLines } from "./keep-outer-lines";
 
@@ -16,7 +16,7 @@ describe("keepOuterLines", () => {
   ])(
     "should keep the first and the last lines of 10 under a limit of $limit",
     ({ limit, kept }) => {
-      expect(keepOuterLines(numberLines(10), limit).split("\n")).toEqual(kept);
+      expect(keepOuterLines(numberLines(10), limit).split("\n")).toEqual([...kept]);
     },
   );
 

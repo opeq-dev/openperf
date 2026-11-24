@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { ProtobufLogsSerializer, ProtobufTraceSerializer } from "@opentelemetry/otlp-transformer";
-import { describe, expect, it } from "vite-plus/test";
 
 import { encodePartialSuccess } from "./encode-partial-success";
 

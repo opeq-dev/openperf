@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { msg } from "@lingui/core/macro";
-import { describe, expect, it } from "vite-plus/test";
 
 import { createI18n } from "./createI18n";
 

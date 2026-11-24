@@ -1,28 +1,32 @@
+import { beforeEach, describe, expect, it, mock } from "bun:test";
+
+import * as integrations from "@openperf/server/integrations";
 import {
   type CodeRuntime,
   createIntegrations,
-  findCodeIntegration,
   IntegrationError,
   integrationQueues,
-  syncRepositories,
 } from "@openperf/server/integrations";
 import { recordLogs } from "@openperf/server/logging/testing";
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { createFakeBoss } from "../testing";
-import { registerIntegrationWorkers } from "./register-integration-workers";
 
-vi.mock(import("@openperf/server/integrations"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  findCodeIntegration: vi.fn<typeof findCodeIntegration>(),
-  syncRepositories: vi.fn<typeof syncRepositories>(),
+const findCodeIntegration = mock<typeof integrations.findCodeIntegration>();
+const syncRepositories = mock<typeof integrations.syncRepositories>();
+
+await mock.module("@openperf/server/integrations", () => ({
+  ...integrations,
+  findCodeIntegration,
+  syncRepositories,
 }));
 
+const { registerIntegrationWorkers } = await import("./register-integration-workers");
+
 const code: CodeRuntime = {
-  blameFile: vi.fn<CodeRuntime["blameFile"]>(),
-  buildFileUrl: vi.fn<CodeRuntime["buildFileUrl"]>(),
-  compareCommits: vi.fn<CodeRuntime["compareCommits"]>(),
-  listRepositories: vi.fn<CodeRuntime["listRepositories"]>(),
+  blameFile: mock<CodeRuntime["blameFile"]>(),
+  buildFileUrl: mock<CodeRuntime["buildFileUrl"]>(),
+  compareCommits: mock<CodeRuntime["compareCommits"]>(),
+  listRepositories: mock<CodeRuntime["listRepositories"]>(),
   provider: "github",
 };
 
@@ -66,8 +70,8 @@ const runRepositorySync = async () => {
 
 describe("registerIntegrationWorkers", () => {
   beforeEach(() => {
-    vi.mocked(findCodeIntegration).mockResolvedValue({ code, found });
-    vi.mocked(syncRepositories).mockReset();
+    findCodeIntegration.mockResolvedValue({ code, found });
+    syncRepositories.mockReset();
   });
 
   it("should enqueue webhook registration when it starts", async () => {
@@ -80,7 +84,7 @@ describe("registerIntegrationWorkers", () => {
     "should log and drop the job when the sync fails with a $kind integration error",
     async ({ kind }) => {
       const readLogs = recordLogs();
-      vi.mocked(syncRepositories).mockRejectedValue(new IntegrationError(kind, "revoked"));
+      syncRepositories.mockRejectedValue(new IntegrationError(kind, "revoked"));
 
       await runRepositorySync();
 
@@ -97,7 +101,7 @@ describe("registerIntegrationWorkers", () => {
     { reason: "a retryable integration error", error: new IntegrationError("retryable", "down") },
     { reason: "an unexpected error", error: new Error("boom") },
   ])("should fail the job when the sync fails with $reason", async ({ error }) => {
-    vi.mocked(syncRepositories).mockRejectedValue(error);
+    syncRepositories.mockRejectedValue(error);
 
     await expect(runRepositorySync()).rejects.toBe(error);
   });
@@ -106,7 +110,7 @@ describe("registerIntegrationWorkers", () => {
     { when: "the integration is missing", target: null },
     { when: "the provider has no code capability", target: { code: null, found } },
   ])("should skip the sync when $when", async ({ target }) => {
-    vi.mocked(findCodeIntegration).mockResolvedValue(target);
+    findCodeIntegration.mockResolvedValue(target);
 
     await runRepositorySync();
 

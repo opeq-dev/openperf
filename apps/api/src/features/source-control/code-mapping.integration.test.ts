@@ -1,6 +1,7 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { repository } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import {
   createTestApp,

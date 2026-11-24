@@ -16,10 +16,10 @@
     "@lingui/react": "catalog:",
     "@openperf/deft": "workspace:*",
     "@tabler/icons-react": "catalog:",
-    "@tailwindcss/vite": "4.3.3",
+    "@tailwindcss/vite": "4.3.5",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
-    "@tanstack/start-static-server-functions": "1.167.42",
+    "@tanstack/start-static-server-functions": "1.167.44",
     "cn": "catalog:",
     "fumadocs-core": "16.19.7",
     "fumadocs-mdx": "15.6.4",
@@ -28,7 +28,7 @@
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.19.7",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -38,10 +38,10 @@
     "@types/mdx": "2.0.14",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@vitejs/plugin-react": "6.1.2",
+    "@vitejs/plugin-react": "6.3.0",
     "typescript": "catalog:web",
     "vite": "catalog:",
     "vite-plus": "catalog:",
-    "wrangler": "4.157.0"
+    "wrangler": "4.167.0"
   }
 }

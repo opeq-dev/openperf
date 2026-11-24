@@ -1,9 +1,10 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { HttpException } from "@nestjs/common";
 import { IntegrationError } from "@openperf/server/integrations";
 import { integration } from "@openperf/server/postgres";
 import { createTestDatabase, insertTestProject } from "@openperf/server/testing";
 import { eq } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { insertTestIntegration, TEST_API_DATABASE_URL } from "../../../testing";
 import { runIntegrationCall } from "./run-integration-call";

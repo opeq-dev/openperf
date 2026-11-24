@@ -158,7 +158,7 @@ services:
     build:
       context: sample-apps/bun-server
       additional_contexts: { sdk: .artifacts }
-      args: { BUN_VERSION: "${E2E_BUN_VERSION:-1.4.4}" }
+      args: { BUN_VERSION: "${E2E_BUN_VERSION:-1.4.5}" }
     image: openperf-e2e/bun-app
     environment:
       <<: *app-environment

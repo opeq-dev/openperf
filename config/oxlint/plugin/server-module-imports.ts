@@ -41,7 +41,7 @@ export const serverModuleImports = defineRule({
       return {};
     }
 
-    const test = /\.(?:bench|test)\.ts$|\/libs\/testing\//u.test(context.filename);
+    const test = /\.test\.ts$|\/libs\/testing\//u.test(context.filename);
 
     const isAllowed = (to: { name: string; platform: boolean }) => {
       if (from.name === to.name || from.name === "testing") {

@@ -22,8 +22,8 @@ interface SetupTestInfrastructureParams {
   redisUrl: string;
 }
 
-export const setupTestInfrastructure = async (params: SetupTestInfrastructureParams) => {
-  const url = new URL(params.databaseUrl);
+const setupPostgres = async (databaseUrl: string) => {
+  const url = new URL(databaseUrl);
   const name = url.pathname.slice(1);
   const postgres = new SQL({ url: Object.assign(new URL(url), { pathname: "/postgres" }).href });
 
@@ -31,7 +31,7 @@ export const setupTestInfrastructure = async (params: SetupTestInfrastructurePar
   await postgres.unsafe(`CREATE DATABASE "${name}"`);
   await postgres.close();
 
-  const { client, database } = createDatabase({ url: params.databaseUrl });
+  const { client, database } = createDatabase({ url: databaseUrl });
   await runPostgresMigrations(database);
   const boss = createBoss({ client });
   await boss.start();
@@ -48,20 +48,32 @@ export const setupTestInfrastructure = async (params: SetupTestInfrastructurePar
   });
   await boss.stop({ graceful: false });
   await client.close();
+};
 
-  const redis = new RedisClient(params.redisUrl);
+const setupRedis = async (redisUrl: string) => {
+  const redis = new RedisClient(redisUrl);
   await redis.send("FLUSHDB", []);
   redis.close();
+};
 
+const setupClickhouse = async (clickhouseDatabase: string) => {
   const admin = createTestClickhouse("default");
-  await admin.command(`DROP DATABASE IF EXISTS ${params.clickhouseDatabase} SYNC`);
-  await admin.command(`CREATE DATABASE ${params.clickhouseDatabase}`);
+  await admin.command(`DROP DATABASE IF EXISTS ${clickhouseDatabase} SYNC`);
+  await admin.command(`CREATE DATABASE ${clickhouseDatabase}`);
   await admin.close();
 
   await runClickhouseMigrations({
     url: TEST_CLICKHOUSE_URL,
-    database: params.clickhouseDatabase,
+    database: clickhouseDatabase,
     username: TEST_CLICKHOUSE_USER,
     password: TEST_CLICKHOUSE_PASSWORD,
   });
+};
+
+export const setupTestInfrastructure = async (params: SetupTestInfrastructureParams) => {
+  await Promise.all([
+    setupPostgres(params.databaseUrl),
+    setupRedis(params.redisUrl),
+    setupClickhouse(params.clickhouseDatabase),
+  ]);
 };

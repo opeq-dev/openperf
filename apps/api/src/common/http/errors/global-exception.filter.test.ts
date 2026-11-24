@@ -1,8 +1,9 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import { BadRequestException, HttpException, HttpStatus } from "@nestjs/common";
 import { ExecutionContextHost } from "@nestjs/core/helpers/execution-context-host";
 import { AuditError } from "@openperf/server/audit";
 import { TelemetryError } from "@openperf/server/clickhouse";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { GlobalExceptionFilter } from "./global-exception.filter";
 

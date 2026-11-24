@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { InvalidSourceMapError } from "./invalid-source-map-error";
 import { parseSourceMap } from "./parse-source-map";
@@ -36,7 +36,7 @@ describe("parseSourceMap", () => {
             },
           ],
         }),
-      ),
+      ) as Record<string, unknown>,
     ).toEqual({
       version: 3,
       sections: [
@@ -74,7 +74,7 @@ describe("parseSourceMap", () => {
     expect(
       parseSourceMap(
         JSON.stringify({ version: 3, sources: ["a.ts"], mappings: "AAAA", sourcesContent }),
-      ),
+      ) as Record<string, unknown>,
     ).toEqual({ version: 3, sources: ["a.ts"], mappings: "AAAA" });
   });
 });

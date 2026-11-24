@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { gunzipSync } from "fflate";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { createFakeFetch, type FakeRequest } from "../testing";
 import { KeepaliveBudget, SendPause } from "../transport";
@@ -68,7 +69,10 @@ describe("ReplayTransport", () => {
 
   it("should send without keepalive when the segment exceeds the keepalive budget", async () => {
     const { requests, transport } = createTransport();
-    const noise = Array.from(crypto.getRandomValues(new Uint8Array(90_000)), (byte) => {
+    const bytes = new Uint8Array(90_000);
+    crypto.getRandomValues(bytes.subarray(0, 65_536));
+    crypto.getRandomValues(bytes.subarray(65_536));
+    const noise = Array.from(bytes, (byte) => {
       return { data: byte, timestamp: 1000, type: 3 };
     });
 

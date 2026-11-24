@@ -1,9 +1,8 @@
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { type OtlpReceiver, runProcess, startOtlpReceiver } from "../server/libs/testing";
 
@@ -45,27 +44,35 @@ describe.concurrent("init", () => {
       traceId: client?.traceId,
     });
     expect(server?.resourceAttributes).toMatchObject({ "process.runtime.name": "bun" });
-    expect(spans.filter((span) => span.name === "request handler - /users/:id")).toHaveLength(1);
+    expect(
+      spans.filter(
+        (span) =>
+          span.kind === "internal" &&
+          span.name.startsWith("request handler") &&
+          span.httpRoute === "/users/:id",
+      ),
+    ).toHaveLength(1);
     expect(logErrors.find((error) => error.message === "profile is incomplete")).toMatchObject({
       transaction: "GET /users/:id",
     });
   });
 
-  it("should record one server span per request after bun --hot runs the app again", async ({
-    onTestFinished,
-  }) => {
+  it("should record one server span per request after bun --hot runs the app again", async () => {
     const dir = await mkdtemp(join(tmpdir(), "openperf-hot-"));
-    onTestFinished(() => rm(dir, { force: true, recursive: true }));
-    const app = join(dir, "app.ts");
-    await writeFile(app, `import ${JSON.stringify(toPath("libs/testing/fixtures/hot.ts"))};\n`);
+    try {
+      const app = join(dir, "app.ts");
+      await writeFile(app, `import ${JSON.stringify(toPath("libs/testing/fixtures/hot.ts"))};\n`);
 
-    await runBun(["--hot", app]);
+      await runBun(["--hot", app]);
 
-    const { spans } = await receiver.readExport();
+      const { spans } = await receiver.readExport();
 
-    expect(spans.filter((span) => span.urlPath === "/hot" && span.kind === "server")).toHaveLength(
-      1,
-    );
+      expect(
+        spans.filter((span) => span.urlPath === "/hot" && span.kind === "server"),
+      ).toHaveLength(1);
+    } finally {
+      await rm(dir, { force: true, recursive: true });
+    }
   });
 
   it("should record an unhandled rejection and keep running with exit code 1", async () => {

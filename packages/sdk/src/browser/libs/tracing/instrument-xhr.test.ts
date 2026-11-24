@@ -1,12 +1,13 @@
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from "bun:test";
+
 import { ATTR_URL_FULL } from "@openperf/shared/attributes";
-import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vite-plus/test";
 
 import { unwrapProperty } from "../../../core";
 import { createTestClient } from "../testing";
 import { instrumentXhr } from "./instrument-xhr";
 
-let open: MockInstance<XMLHttpRequest["open"]>;
-let setRequestHeader: MockInstance<XMLHttpRequest["setRequestHeader"]>;
+let open: Mock<XMLHttpRequest["open"]>;
+let setRequestHeader: Mock<XMLHttpRequest["setRequestHeader"]>;
 
 describe("instrumentXhr", () => {
   beforeEach(() => {

@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { PgDialect } from "drizzle-orm/pg-core";
-import { describe, expect, it } from "vite-plus/test";
 
 import { buildTextArray } from "./build-text-array";
 

@@ -1,7 +1,6 @@
+import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "bun:test";
 import { createServer } from "node:http";
 import { setTimeout } from "node:timers/promises";
-
-import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 
 import { captureException } from "../../../core";
 import { initServer } from "../../../server";
@@ -158,11 +157,11 @@ describe("BunServeInstrumentation", () => {
     await response.body?.getReader().read();
     disconnect.abort();
 
-    const span = await vi.waitFor(async () => {
-      const live = await receiver.findSpan("/events/live");
-      expect(live).toBeDefined();
-      return live;
-    });
+    let span = await receiver.findSpan("/events/live");
+    while (!span) {
+      await Bun.sleep(20);
+      span = await receiver.findSpan("/events/live");
+    }
 
     expect(span).toMatchObject({ status: "unset" });
   });

@@ -1,9 +1,10 @@
+import { afterAll, afterEach, describe, expect, it, vi } from "bun:test";
+
 import type { AuditEvent } from "@openperf/server/audit";
 import { IntegrationError } from "@openperf/server/integrations";
 import { integration } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
 import { eq } from "drizzle-orm";
-import { afterAll, afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { ENVIRONMENT, type Environment } from "../../config";
 import {

@@ -1,22 +1,33 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 
 import { captureException, startSpan } from "../core";
 import { initServer } from "./init-server";
 import { type OtlpReceiver, startOtlpReceiver } from "./libs/testing";
 
 let receiver: OtlpReceiver;
+const originalHeaders = Bun.env.OTEL_EXPORTER_OTLP_HEADERS;
+const originalTimeout = Bun.env.OTEL_EXPORTER_OTLP_TIMEOUT;
 
 describe("initServer when OTLP variables configure another backend", () => {
   beforeAll(async () => {
-    vi.stubEnv("OTEL_EXPORTER_OTLP_HEADERS", "x-honeycomb-team=other-vendor-key");
-    vi.stubEnv("OTEL_EXPORTER_OTLP_TIMEOUT", "1");
+    Bun.env.OTEL_EXPORTER_OTLP_HEADERS = "x-honeycomb-team=other-vendor-key";
+    Bun.env.OTEL_EXPORTER_OTLP_TIMEOUT = "1";
     receiver = await startOtlpReceiver();
 
     initServer({ env: {}, instrumentations: () => [], options: { dsn: receiver.dsn } });
   });
 
   afterAll(() => {
-    vi.unstubAllEnvs();
+    if (originalHeaders === undefined) {
+      delete Bun.env.OTEL_EXPORTER_OTLP_HEADERS;
+    } else {
+      Bun.env.OTEL_EXPORTER_OTLP_HEADERS = originalHeaders;
+    }
+    if (originalTimeout === undefined) {
+      delete Bun.env.OTEL_EXPORTER_OTLP_TIMEOUT;
+    } else {
+      Bun.env.OTEL_EXPORTER_OTLP_TIMEOUT = originalTimeout;
+    }
     receiver.close();
   });
 

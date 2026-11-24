@@ -1,31 +1,31 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, mock, vi } from "bun:test";
 
 import { getClient } from "../core";
-import { init } from "./init";
-import { instrumentFetch } from "./libs/tracing";
+import * as errorsModule from "./libs/errors";
+import * as tracingModule from "./libs/tracing";
 
-vi.mock("./libs/breadcrumbs", () => {
-  return {
-    recordClicks: vi.fn<() => void>(),
-    recordConsole: vi.fn<() => void>(),
-    recordNavigations: vi.fn<() => void>(),
-  };
-});
-vi.mock(import("./libs/errors"), async (importOriginal) => {
-  return { ...(await importOriginal()), instrumentErrors: vi.fn<() => void>() };
-});
-vi.mock("./libs/history", () => ({ HistoryObserver: class {} }));
-vi.mock(import("./libs/tracing"), async (importOriginal) => {
-  const original = await importOriginal();
-  return {
-    ...original,
-    instrumentFetch: vi.fn<typeof original.instrumentFetch>(),
-    instrumentXhr: vi.fn<typeof original.instrumentXhr>(),
-    startPageload: vi.fn<typeof original.startPageload>(),
-    trackNavigations: vi.fn<typeof original.trackNavigations>(),
-    trackWebVitals: vi.fn<typeof original.trackWebVitals>(),
-  };
-});
+const instrumentFetch = vi.fn<typeof tracingModule.instrumentFetch>();
+
+await mock.module("./libs/breadcrumbs", () => ({
+  recordClicks: vi.fn<() => void>(),
+  recordConsole: vi.fn<() => void>(),
+  recordNavigations: vi.fn<() => void>(),
+}));
+await mock.module("./libs/errors", () => ({
+  ...errorsModule,
+  instrumentErrors: vi.fn<() => void>(),
+}));
+await mock.module("./libs/history", () => ({ HistoryObserver: class {} }));
+await mock.module("./libs/tracing", () => ({
+  ...tracingModule,
+  instrumentFetch,
+  instrumentXhr: vi.fn<typeof tracingModule.instrumentXhr>(),
+  startPageload: vi.fn<typeof tracingModule.startPageload>(),
+  trackNavigations: vi.fn<typeof tracingModule.trackNavigations>(),
+  trackWebVitals: vi.fn<typeof tracingModule.trackWebVitals>(),
+}));
+
+const { init } = await import("./init");
 
 describe("init", () => {
   it("should do nothing without a DSN and ignore a call after the first one with a DSN", () => {

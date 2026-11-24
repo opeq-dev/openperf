@@ -1,7 +1,8 @@
+import { afterAll, describe, expect, it, vi } from "bun:test";
+
 import { oauthClient } from "@openperf/server/postgres";
 import { createTestDatabase, insertTestProject } from "@openperf/server/testing";
 import { MCP_READ_SCOPE, MCP_WRITE_SCOPE } from "@openperf/shared";
-import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { insertTestApiToken, insertTestMember, TEST_MCP_DATABASE_URL } from "../testing";
 import type { VerifyAccessToken } from "../types";
@@ -82,7 +83,7 @@ describe("authenticate", () => {
     { scopes: [MCP_READ_SCOPE, MCP_WRITE_SCOPE], writable: true },
   ])("should allow changes from an OAuth token with $scopes: $writable", async (row) => {
     expect(
-      await authenticateOAuth({ userId, clientId, organizationId, scopes: row.scopes }),
+      await authenticateOAuth({ userId, clientId, organizationId, scopes: [...row.scopes] }),
     ).toEqual({
       id: `user:${userId}`,
       actor: { type: "user", id: userId, label: userId },

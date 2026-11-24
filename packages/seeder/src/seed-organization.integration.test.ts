@@ -1,8 +1,9 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { errorGroup, member, project } from "@openperf/server/postgres";
 import { createObjectStorage } from "@openperf/server/storage";
 import { createTestDatabase, insertTestProject, insertTestUser } from "@openperf/server/testing";
 import { eq, inArray } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { createTestSeederClickhouse, TEST_SEEDER_STORAGE } from "./libs/testing";
 import { seedOrganization } from "./seed-organization";

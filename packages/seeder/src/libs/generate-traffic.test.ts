@@ -1,3 +1,5 @@
+import { describe, expect, it } from "bun:test";
+
 import { sanitizeDbQuery } from "@openperf/server/otlp";
 import {
   ATTR_DB_COLLECTION_NAME,
@@ -5,7 +7,6 @@ import {
   ATTR_DB_QUERY_TEXT,
   ATTR_URL_FULL,
 } from "@openperf/shared/attributes";
-import { describe, expect, it } from "vite-plus/test";
 
 import type { SeedPlatform } from "./constants";
 import { generateTraffic } from "./generate-traffic";

@@ -1,7 +1,8 @@
+import { describe, expect, it } from "bun:test";
+
 import { ATTR_HTTP_ROUTE, ATTR_SERVICE_NAME } from "@openperf/shared/attributes";
 import { SpanKind } from "@opentelemetry/api";
 import { Writer } from "protobufjs";
-import { describe, expect, it } from "vite-plus/test";
 
 import { buildTraceFixture } from "../../libs/testing";
 import type { IExportTraceServiceRequest } from "../../wire";

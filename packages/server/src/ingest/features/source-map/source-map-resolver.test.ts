@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import { originalPositionFor } from "@jridgewell/trace-mapping";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { buildTestSourceMap } from "../../libs/testing";
 import { SourceMapResolver } from "./source-map-resolver";
@@ -61,7 +62,8 @@ describe("SourceMapResolver", () => {
     expect(first.get("~/app.js")).toBeDefined();
     expect(second.get("~/app.js")).toBe(first.get("~/app.js"));
     expect(findSourceMaps).toHaveBeenCalledTimes(1);
-    expect(readSourceMap).toHaveBeenCalledExactlyOnceWith("key/~/app.js");
+    expect(readSourceMap).toHaveBeenCalledTimes(1);
+    expect(readSourceMap).toHaveBeenCalledWith("key/~/app.js");
   });
 
   it("should look up every missing file of a version in one query", async () => {
@@ -70,7 +72,8 @@ describe("SourceMapResolver", () => {
     });
     const maps = await resolve(resolver, ["~/app.js", "~/vendor.js", "~/app.js"]);
     expect([...maps.keys()]).toEqual(["~/app.js", "~/vendor.js"]);
-    expect(findSourceMaps).toHaveBeenCalledExactlyOnceWith({
+    expect(findSourceMaps).toHaveBeenCalledTimes(1);
+    expect(findSourceMaps).toHaveBeenCalledWith({
       projectId: "p1",
       version: "1.0.0",
       files: ["~/app.js", "~/vendor.js"],

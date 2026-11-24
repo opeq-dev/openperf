@@ -1,5 +1,6 @@
+import { vi } from "bun:test";
+
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
-import { vi } from "vite-plus/test";
 
 import { JobQueueService } from "../common/jobs";
 

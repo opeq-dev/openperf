@@ -1,6 +1,7 @@
+import { afterAll, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import type { ErrorGroupStatus } from "@openperf/shared";
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { errorGroup, project } from "../../../platform/postgres";
 import { createTestDatabase, insertTestProject } from "../../../testing";
@@ -63,10 +64,10 @@ describe("observeErrorGroups", () => {
       {
         kind: "new",
         projectId: state.projectId,
-        groupId: group?.id,
+        groupId: group?.id ?? "",
         fingerprint: "f1",
         environments: ["staging", "prod"],
-        changedAt: group?.statusChangedAt.toISOString(),
+        changedAt: group?.statusChangedAt.toISOString() ?? "",
       },
     ]);
   });
@@ -196,15 +197,15 @@ describe("observeErrorGroups", () => {
       "unresolved",
     ]);
     expect(publishSignals.mock.calls[0]?.[1]).toEqual(
-      ["new", "regressed"].map((fingerprint) => {
+      (["new", "regressed"] as const).map((fingerprint) => {
         const group = groups.get(getGroupKey(state.projectId, fingerprint));
         return {
           kind: fingerprint,
           projectId: state.projectId,
-          groupId: group?.id,
+          groupId: group?.id ?? "",
           fingerprint,
           environments: [fingerprint === "new" ? "staging" : "prod"],
-          changedAt: group?.statusChangedAt.toISOString(),
+          changedAt: group?.statusChangedAt.toISOString() ?? "",
         };
       }),
     );

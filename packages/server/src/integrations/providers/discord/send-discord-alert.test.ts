@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { buildTestAlertMessage, createFetchMock } from "../../libs/testing";
 import { sendDiscordAlert } from "./send-discord-alert";

@@ -1,1 +1,1 @@
-export const PROCESS_TIMEOUT_MS = 4000;
+export const PROCESS_TIMEOUT_MS = 10_000;

@@ -1,6 +1,7 @@
+import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "bun:test";
+
 import { context } from "@opentelemetry/api";
 import { suppressTracing } from "@opentelemetry/core";
-import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "vite-plus/test";
 
 import { startSpan } from "../../../core";
 import { initServer } from "../../../server";
@@ -100,7 +101,7 @@ describe("BunFetchInstrumentation", () => {
 
     expect(await response.text()).toBe("payload");
     expect(readHeaders(response)).toMatchObject({ "x-request": "3" });
-    expect(response.headers.get("traceparent")).toContain(client?.spanId);
+    expect(response.headers.get("traceparent")).toContain(client?.spanId ?? "");
     expect(client).toMatchObject({ httpMethod: "POST" });
   });
 

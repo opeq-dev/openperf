@@ -1,4 +1,4 @@
-import { vi } from "vite-plus/test";
+import { vi } from "bun:test";
 
 import type { Integrations } from "../../../integrations";
 

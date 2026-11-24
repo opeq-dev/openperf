@@ -1,3 +1,5 @@
+import { describe, expect, it } from "bun:test";
+
 import {
   type DynamicModule,
   type ForwardReference,
@@ -11,7 +13,6 @@ import {
   ROUTE_ARGS_METADATA,
 } from "@nestjs/common/constants";
 import { Reflector } from "@nestjs/core";
-import { describe, expect, it } from "vite-plus/test";
 
 import { AppModule } from "./app.module";
 import { Access, AllowApiToken, Public } from "./common/auth";

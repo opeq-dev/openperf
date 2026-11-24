@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, describe, expect, it } from "bun:test";
 
 import { createTestRedis } from "../../testing";
 import { RateLimiter } from "./rate-limiter";

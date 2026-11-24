@@ -1,6 +1,7 @@
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+
 import { eq } from "drizzle-orm";
 import { ulid } from "ulid";
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { alertEvent, createBoss, notificationDelivery } from "../../../platform/postgres";
 import { createTestDatabase } from "../../../testing";

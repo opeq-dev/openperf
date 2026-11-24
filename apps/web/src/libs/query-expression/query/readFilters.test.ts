@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import type { QueryFieldSchema } from "../fields";
 import { readFilters } from "./readFilters";
