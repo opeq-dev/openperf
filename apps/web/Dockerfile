@@ -21,5 +21,8 @@ ENV NODE_ENV=production
 
 COPY --from=build /app/apps/web/dist dist
 
+USER bun
 EXPOSE 3000
+HEALTHCHECK --interval=10s --timeout=3s --start-period=180s --retries=3 \
+  CMD ["bun", "-e", "const r = await fetch(`http://127.0.0.1:${process.env.PORT ?? 3000}/health/live`); process.exit(r.ok ? 0 : 1)"]
 CMD ["bun", "run", "dist/server/server.js"]

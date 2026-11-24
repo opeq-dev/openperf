@@ -202,17 +202,6 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
           BETTER_AUTH_COOKIE_DOMAIN: ${BETTER_AUTH_COOKIE_DOMAIN}
           INTEGRATIONS_ENCRYPTION_KEY: ${INTEGRATIONS_ENCRYPTION_KEY}
         ports: ["127.0.0.1:4000:4000"]
-        healthcheck:
-          test:
-            [
-              "CMD",
-              "bun",
-              "-e",
-              "const r = await fetch('http://127.0.0.1:4000/health/ready'); process.exit(r.ok ? 0 : 1)",
-            ]
-          interval: 10s
-          timeout: 3s
-          retries: 20
         depends_on:
           postgres: { condition: service_healthy }
           clickhouse: { condition: service_healthy }
@@ -228,17 +217,6 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
           <<: *common-env
           PORT: "4100"
         ports: ["127.0.0.1:4100:4100"]
-        healthcheck:
-          test:
-            [
-              "CMD",
-              "bun",
-              "-e",
-              "const r = await fetch('http://127.0.0.1:4100/healthz'); process.exit(r.ok ? 0 : 1)",
-            ]
-          interval: 10s
-          timeout: 3s
-          retries: 20
         depends_on:
           api: { condition: service_healthy }
         restart: unless-stopped
@@ -248,17 +226,6 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
         environment:
           <<: *common-env
           PORT: "4400"
-        healthcheck:
-          test:
-            [
-              "CMD",
-              "bun",
-              "-e",
-              "const r = await fetch('http://127.0.0.1:4400/healthz'); process.exit(r.ok ? 0 : 1)",
-            ]
-          interval: 10s
-          timeout: 3s
-          retries: 20
         depends_on:
           api-ingest: { condition: service_healthy }
         restart: unless-stopped
@@ -273,17 +240,6 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
           INTEGRATIONS_ENCRYPTION_KEY: ${INTEGRATIONS_ENCRYPTION_KEY}
           RESEND_API_KEY: ${RESEND_API_KEY}
           EMAIL_FROM: ${EMAIL_FROM}
-        healthcheck:
-          test:
-            [
-              "CMD",
-              "bun",
-              "-e",
-              "const r = await fetch('http://127.0.0.1:4200/healthz'); process.exit(r.ok ? 0 : 1)",
-            ]
-          interval: 10s
-          timeout: 3s
-          retries: 20
         depends_on:
           api-ingest: { condition: service_healthy }
         restart: unless-stopped
@@ -299,17 +255,6 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
           INGEST_ORIGIN: ${INGEST_ORIGIN}
           MCP_ORIGIN: ${MCP_ORIGIN}
         ports: ["127.0.0.1:3000:3000"]
-        healthcheck:
-          test:
-            [
-              "CMD",
-              "bun",
-              "-e",
-              "const r = await fetch('http://127.0.0.1:3000/health/live'); process.exit(r.ok ? 0 : 1)",
-            ]
-          interval: 10s
-          timeout: 3s
-          retries: 20
         depends_on:
           api: { condition: service_healthy }
         restart: unless-stopped
@@ -322,17 +267,6 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
           API_ORIGIN: ${API_ORIGIN}
           MCP_ORIGIN: ${MCP_ORIGIN}
         ports: ["127.0.0.1:4500:4500"]
-        healthcheck:
-          test:
-            [
-              "CMD",
-              "bun",
-              "-e",
-              "const r = await fetch('http://127.0.0.1:4500/healthz'); process.exit(r.ok ? 0 : 1)",
-            ]
-          interval: 10s
-          timeout: 3s
-          retries: 20
         depends_on:
           api-ingest: { condition: service_healthy }
         restart: unless-stopped
