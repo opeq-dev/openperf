@@ -19,3 +19,7 @@ export const PRESENCE_CAPACITY = 10_000;
 export const MISSING_TTL_MS = 60_000;
 
 export const MISSING_CAPACITY = 10_000;
+
+export const JSON_CONTAINER_LIMIT = 1_000_000;
+
+export const JSON_ELEMENT_LIMIT = 10_000_000;

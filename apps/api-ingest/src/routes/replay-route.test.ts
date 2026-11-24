@@ -84,7 +84,10 @@ describe("replay route", () => {
   it("should accept and drop a segment from a web crawler", async () => {
     const deps = createDeps();
     const response = await send(deps, {
-      headers: { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)" },
+      headers: {
+        origin: "https://shop.test",
+        "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)",
+      },
     });
 
     expect(response.status).toBe(204);

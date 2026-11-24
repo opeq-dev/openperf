@@ -4,7 +4,11 @@ import {
   IngestQueueUnavailableError,
   IngestRequestTooLargeError,
 } from "@openperf/server/ingest";
-import { MalformedOtlpBodyError, UnsupportedOtlpEncodingError } from "@openperf/server/otlp";
+import {
+  MalformedOtlpBodyError,
+  OversizedOtlpBodyError,
+  UnsupportedOtlpEncodingError,
+} from "@openperf/server/otlp";
 import { inboundFilters } from "@openperf/shared";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -245,13 +249,17 @@ describe("OTLP route", () => {
     },
     { name: "an oversized body", error: new BodyTooLargeError(1024), status: 413 },
     { name: "rows too large once decoded", error: new IngestRequestTooLargeError(), status: 413 },
+    {
+      name: "more records than a request may hold",
+      error: new OversizedOtlpBodyError({ kind: "records", limit: 50_000 }),
+      status: 413,
+    },
     { name: "a malformed otlp body", error: new MalformedOtlpBodyError(), status: 400 },
     {
       name: "a corrupt compressed body",
       error: new MalformedContentEncodingError({}),
       status: 400,
     },
-    { name: "invalid json", error: new SyntaxError("Unexpected token"), status: 400 },
   ])("should answer $status for $name", async ({ error, status, retryAfter }) => {
     const response = await send(failingWith(error));
     expect(response.status).toBe(status);

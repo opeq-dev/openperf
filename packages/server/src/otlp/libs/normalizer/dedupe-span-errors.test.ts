@@ -8,6 +8,7 @@ import { context, SpanKind, trace, type Tracer } from "@opentelemetry/api";
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildTraceFixture } from "../../libs/testing";
+import { DEFAULT_OTLP_LIMITS } from "../codec/constants";
 import { decodeOtlpBody } from "../codec/decode-otlp-body";
 import { assignSegmentIds } from "./assign-segment-ids";
 import { dedupeSpanErrors } from "./dedupe-span-errors";
@@ -23,7 +24,12 @@ const boom = {
 
 const ingest = (body: Uint8Array) => {
   const { spans, errors } = normalizeTraces(
-    decodeOtlpBody({ body, contentType: "application/json", signal: "traces" }),
+    decodeOtlpBody({
+      body,
+      contentType: "application/json",
+      limits: DEFAULT_OTLP_LIMITS,
+      signal: "traces",
+    }),
   );
   assignSegmentIds(spans);
   return { spans, errors: dedupeSpanErrors({ errors, spans }) };

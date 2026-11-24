@@ -1,23 +1,8 @@
+import { gunzipBytes, limitBytes } from "@openperf/server/payload";
+
 import { BodyTooLargeError } from "./body-too-large-error";
 import { MalformedContentEncodingError } from "./malformed-content-encoding-error";
 import { UnsupportedContentEncodingError } from "./unsupported-content-encoding-error";
-
-const readLimited = async (stream: ReadableStream<Uint8Array>, maxBytes: number) => {
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-
-  for await (const chunk of stream) {
-    size += chunk.byteLength;
-
-    if (size > maxBytes) {
-      throw new BodyTooLargeError(maxBytes);
-    }
-
-    chunks.push(chunk);
-  }
-
-  return new Uint8Array(Bun.concatArrayBuffers(chunks));
-};
 
 export const decompressBody = async (
   request: Request,
@@ -33,17 +18,20 @@ export const decompressBody = async (
     return new Uint8Array();
   }
 
-  if (encoding !== "gzip") {
-    return readLimited(request.body, maxBytes);
-  }
+  const createTooLarge = () => new BodyTooLargeError(maxBytes);
 
-  try {
-    return await readLimited(request.body.pipeThrough(new DecompressionStream("gzip")), maxBytes);
-  } catch (error) {
-    if (error instanceof TypeError) {
-      throw new MalformedContentEncodingError({ cause: error });
-    }
-
-    throw error;
-  }
+  return new Uint8Array(
+    Bun.concatArrayBuffers(
+      await Array.fromAsync(
+        encoding === "gzip"
+          ? gunzipBytes({
+              createMalformed: (cause) => new MalformedContentEncodingError(cause),
+              createTooLarge,
+              maxBytes,
+              stream: request.body,
+            })
+          : limitBytes({ createError: createTooLarge, maxBytes, stream: request.body }),
+      ),
+    ),
+  );
 };

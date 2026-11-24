@@ -36,6 +36,10 @@ const cache = createCache({
 });
 const ingest = new IngestService({
   pipeline,
+  limits: {
+    attributes: environment.OTLP_MAX_ATTRIBUTES,
+    records: environment.OTLP_MAX_RECORDS,
+  },
   errorDeduplicator: new ErrorDeduplicator({
     redis,
     windowMs: environment.INGEST_IDEMPOTENCY_WINDOW_MS,

@@ -10,16 +10,13 @@ const queryTextKeys = new Set<string>(QUERY_TEXT_KEYS);
 interface SanitizeSpanAttributesParams {
   attributes: Record<string, unknown>;
   filteredQueryParams: null | readonly string[];
-  resource: Record<string, unknown>;
 }
 
 export const sanitizeSpanAttributes = ({
   attributes,
   filteredQueryParams,
-  resource,
 }: SanitizeSpanAttributesParams) => {
-  const values = { ...resource, ...attributes };
-  const system = readOptionalText(values[ATTR_DB_SYSTEM_NAME] ?? values["db.system"]);
+  const system = readOptionalText(attributes[ATTR_DB_SYSTEM_NAME] ?? attributes["db.system"]);
 
   return filterUrlAttributes({
     attributes: Object.fromEntries(

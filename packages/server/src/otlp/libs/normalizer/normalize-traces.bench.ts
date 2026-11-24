@@ -12,6 +12,7 @@ import {
 import { context, SpanKind, trace } from "@opentelemetry/api";
 import { expect, test } from "vite-plus/test";
 
+import { DEFAULT_OTLP_LIMITS } from "../codec/constants";
 import { decodeOtlpBody } from "../codec/decode-otlp-body";
 import { buildTraceFixture } from "../testing";
 import { normalizeTraces } from "./normalize-traces";
@@ -66,13 +67,19 @@ test("should decode and normalize a batch of 500 spans", async ({ bench }) => {
         decodeOtlpBody({
           body: fixture.protobuf,
           contentType: "application/x-protobuf",
+          limits: DEFAULT_OTLP_LIMITS,
           signal: "traces",
         }),
       ).spans.length;
     }),
     bench("json", () => {
       spans += normalizeTraces(
-        decodeOtlpBody({ body: fixture.json, contentType: "application/json", signal: "traces" }),
+        decodeOtlpBody({
+          body: fixture.json,
+          contentType: "application/json",
+          limits: DEFAULT_OTLP_LIMITS,
+          signal: "traces",
+        }),
       ).spans.length;
     }),
   );

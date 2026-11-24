@@ -1,11 +1,16 @@
 import { Reader, Writer } from "protobufjs";
 import { describe, expect, it } from "vite-plus/test";
 
+import { DEFAULT_OTLP_LIMITS } from "./constants";
+import { createOtlpBudget } from "./create-otlp-budget";
 import { readAnyValue } from "./read-any-value";
 
 const read = (writer: Writer) => {
   const bytes = writer.finish();
-  return readAnyValue(Reader.create(bytes), bytes.length);
+  return readAnyValue(
+    Reader.create(Writer.create().bytes(bytes).finish()),
+    createOtlpBudget(DEFAULT_OTLP_LIMITS),
+  );
 };
 
 describe("readAnyValue", () => {
