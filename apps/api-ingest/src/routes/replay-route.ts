@@ -1,17 +1,13 @@
 import type { RateLimiter } from "@openperf/server/http";
-import { assignLogContext } from "@openperf/server/logging";
-import { isCrawler } from "@openperf/server/otlp";
-import { MalformedReplayError, ReplayTooLargeError } from "@openperf/server/replays";
 import type { S3Client } from "bun";
 
 import type { ProjectKeyResolver } from "../auth/project-key";
-import { BodyTooLargeError } from "../http/body-too-large-error";
 import { createJsonError } from "../http/create-json-error";
 import { decompressBody } from "../http/decompress-body";
 import { getCorsHeaders } from "../http/get-cors-headers";
 import type { IngestService } from "../ingest/ingest.service";
 import { admitRequest } from "./admit-request";
-import { mapQueueError } from "./map-queue-error";
+import { mapIngestError } from "./map-ingest-error";
 
 export interface ReplayRouteDeps {
   ingest: Pick<IngestService, "ingestReplay">;
@@ -23,25 +19,6 @@ export interface ReplayRouteDeps {
   resolveKey: ProjectKeyResolver;
   storage: null | Pick<S3Client, "write">;
 }
-
-const mapError = (error: unknown, request: Request): Response => {
-  const queueError = mapQueueError(error, request);
-
-  if (queueError) {
-    return queueError;
-  }
-
-  if (error instanceof BodyTooLargeError || error instanceof ReplayTooLargeError) {
-    return createJsonError({ status: 413, message: error.message, request });
-  }
-
-  if (error instanceof MalformedReplayError) {
-    return createJsonError({ status: 400, message: error.message, request });
-  }
-
-  assignLogContext({ err: error });
-  return createJsonError({ status: 500, message: "Ingestion failed", request });
-};
 
 export const replayRoute = (deps: ReplayRouteDeps) => {
   return async (
@@ -65,7 +42,7 @@ export const replayRoute = (deps: ReplayRouteDeps) => {
         });
       }
 
-      if (!(identity.inboundFilters.includes("web_crawlers") && isCrawler(context.userAgent))) {
+      if (!admitted.isCrawler) {
         const body = await decompressBody(request, deps.maxBodyBytes);
         const retryAfterMs = await deps.replayLimiter.consume(identity.projectId, body.byteLength);
 
@@ -89,7 +66,7 @@ export const replayRoute = (deps: ReplayRouteDeps) => {
 
       return new Response(null, { status: 204, headers: getCorsHeaders(request) });
     } catch (error) {
-      return mapError(error, request);
+      return mapIngestError(error, request);
     }
   };
 };

@@ -72,6 +72,14 @@ describe("replay route", () => {
     expect(deps.ingest.ingestReplay).not.toHaveBeenCalled();
   });
 
+  it("should answer 401 without charging the replay quota when the key is unknown", async () => {
+    const deps = createDeps({ resolveKey: () => Promise.resolve(null) });
+
+    expect((await send(deps)).status).toBe(401);
+    expect(deps.replayLimiter.consume).not.toHaveBeenCalled();
+    expect(deps.ingest.ingestReplay).not.toHaveBeenCalled();
+  });
+
   it("should reject a project over its replay byte quota until the window resets", async () => {
     const deps = createDeps({ replayLimiter: { consume: () => Promise.resolve(12_300) } });
     const response = await send(deps);
@@ -84,7 +92,10 @@ describe("replay route", () => {
   it("should accept and drop a segment from a web crawler", async () => {
     const deps = createDeps();
     const response = await send(deps, {
-      headers: { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)" },
+      headers: {
+        origin: "https://shop.test",
+        "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)",
+      },
     });
 
     expect(response.status).toBe(204);

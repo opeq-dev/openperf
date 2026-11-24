@@ -24,10 +24,10 @@ export const githubIntegration = defineIntegration({
       request: new GithubOctokit({ request: { fetch: context.fetch } }).request,
     });
 
-    const openClient = (sealed: string) =>
+    const createInstallationClient = (installationId: string) =>
       auth({
         type: "installation",
-        installationId: Number(context.open(sealed).installationId),
+        installationId: Number(installationId),
         factory: (options) =>
           new GithubOctokit({
             authStrategy: createAppAuth,
@@ -35,6 +35,9 @@ export const githubIntegration = defineIntegration({
             request: { fetch: context.fetch },
           }),
       });
+
+    const openClient = (sealed: string) =>
+      createInstallationClient(context.open(sealed).installationId);
 
     return {
       connect: {
@@ -54,17 +57,18 @@ export const githubIntegration = defineIntegration({
             ? callback
             : {
                 state: callback.state,
-                complete: async () =>
-                  sealChannel(
-                    await exchangeGithubInstallation({
-                      ...callback,
-                      requestUserToken: async (code) =>
-                        (await auth({ type: "oauth-user", code })).token,
-                      createClient: (token) =>
-                        new GithubOctokit({ auth: token, request: { fetch: context.fetch } }),
-                    }),
-                    context,
-                  ),
+                complete: async () => {
+                  const channel = await exchangeGithubInstallation({
+                    ...callback,
+                    createInstallationClient,
+                    requestUserToken: async (code) =>
+                      (await auth({ type: "oauth-user", code })).token,
+                    createUserClient: (token) =>
+                      new GithubOctokit({ auth: token, request: { fetch: context.fetch } }),
+                  });
+
+                  return "error" in channel ? channel : sealChannel(channel, context);
+                },
               };
         },
       },

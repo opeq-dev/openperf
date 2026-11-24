@@ -1,6 +1,7 @@
+import { REPLAY_SEGMENT_BATCH_BYTES, REPLAY_SEGMENT_BATCH_COUNT } from "@openperf/shared/replays";
+
 import type { ReplayDetail } from "@/libs/api";
 
-import { SEGMENT_BATCH_BYTES, SEGMENT_BATCH_COUNT } from "../constants";
 import type { SegmentRange } from "./types";
 
 interface Batch extends SegmentRange {
@@ -14,8 +15,9 @@ export const buildSegmentBatches = (segments: ReplayDetail["segments"]): Segment
 
       if (
         last &&
-        last.bytes + sizeBytes <= SEGMENT_BATCH_BYTES &&
-        segment - last.from < SEGMENT_BATCH_COUNT
+        segment === last.to + 1 &&
+        last.bytes + sizeBytes <= REPLAY_SEGMENT_BATCH_BYTES &&
+        segment - last.from < REPLAY_SEGMENT_BATCH_COUNT
       ) {
         last.to = segment;
         last.bytes += sizeBytes;

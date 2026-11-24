@@ -66,6 +66,22 @@ describe("githubIntegration", () => {
             total_count: 1,
             installations: [{ id: 42, account: { login: "acme", type: "Organization" } }],
           }),
+        "GET /user/installations/42/repositories": () =>
+          Response.json({
+            total_count: 1,
+            repositories: [{ id: 1, permissions: { admin: true } }],
+          }),
+        "POST /app/installations/42/access_tokens": () =>
+          Response.json(
+            {
+              token: "ghs_installation",
+              expires_at: "2099-01-01T00:00:00Z",
+              permissions: { contents: "read" },
+              repository_selection: "all",
+            },
+            { status: 201 },
+          ),
+        "GET /installation/repositories": () => Response.json({ total_count: 1, repositories: [] }),
       }),
     );
     const callback = integrations.connect("github")?.callback?.({
@@ -74,7 +90,9 @@ describe("githubIntegration", () => {
     });
     const channel = callback && "complete" in callback ? await callback.complete() : undefined;
     expect(channel).toMatchObject({ externalId: "42", name: "acme" });
-    expect(openCredentials(channel?.credentials)).toEqual({ installationId: "42" });
+    expect(
+      openCredentials(channel && "credentials" in channel ? channel.credentials : undefined),
+    ).toEqual({ installationId: "42" });
   });
 
   it("should pass a callback error through", () => {

@@ -42,7 +42,7 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
     openssl rand -base64 32  # INTEGRATIONS_ENCRYPTION_KEY
     ```
 
-    Save the shared values in `.env.production` next to your Compose file. Replace every placeholder domain, secret and password:
+    Save the values in `.env.production` next to your Compose file. Compose reads it for the `${...}` placeholders, and every backend service loads it as its environment. Replace every placeholder domain, secret and password:
 
     ```dotenv title=".env.production"
     APP_DASHBOARD_ORIGIN=https://openperf.example.com
@@ -64,7 +64,7 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
     EMAIL_FROM=OpenPerf <alerts@example.com>
     ```
 
-    Leave optional variables out rather than empty (`KEY=` fails validation). To use GitHub or Google sign-in instead of email codes, add the OAuth variables from [`api`](/docs/self-hosting/services/api#sign-in).
+    Add any other variable from [Configuration](/docs/self-hosting/configuration), [Integrations](/docs/self-hosting/integrations) or a service page to this file. Leave optional variables out rather than empty (`KEY=` fails validation). To use GitHub or Google sign-in instead of email codes, remove `RESEND_API_KEY` and `EMAIL_FROM` and add the OAuth variables from [`api`](/docs/self-hosting/services/api#sign-in).
 
   </Step>
   <Step>
@@ -81,16 +81,12 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
       DATABASE_URL: postgresql://openperf:${POSTGRES_PASSWORD}@postgres:5432/openperf
       CLICKHOUSE_URL: http://clickhouse:8123
       CLICKHOUSE_USER: openperf
-      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
       CLICKHOUSE_DATABASE: openperf
       REDIS_STATE_URL: redis://redis:6379
       REDIS_CACHE_URL: redis://redis-cache:6379
       STORAGE_S3_ENDPOINT: http://rustfs:9000
       STORAGE_S3_BUCKET: openperf
       STORAGE_S3_REGION: us-east-1
-      STORAGE_S3_ACCESS_KEY_ID: ${STORAGE_S3_ACCESS_KEY_ID}
-      STORAGE_S3_SECRET_ACCESS_KEY: ${STORAGE_S3_SECRET_ACCESS_KEY}
-      TRUSTED_PROXIES: ${TRUSTED_PROXIES}
 
     services:
       postgres:
@@ -192,27 +188,11 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
       api:
         build: { context: ., dockerfile: apps/api/Dockerfile }
         command: ["sh", "-c", "bun dist/db/migrate.js && exec bun dist/main.js"]
+        env_file: .env.production
         environment:
           <<: *common-env
           PORT: "4000"
-          API_ORIGIN: ${API_ORIGIN}
-          APP_DASHBOARD_ORIGIN: ${APP_DASHBOARD_ORIGIN}
-          MCP_ORIGIN: ${MCP_ORIGIN}
-          BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
-          BETTER_AUTH_COOKIE_DOMAIN: ${BETTER_AUTH_COOKIE_DOMAIN}
-          INTEGRATIONS_ENCRYPTION_KEY: ${INTEGRATIONS_ENCRYPTION_KEY}
         ports: ["127.0.0.1:4000:4000"]
-        healthcheck:
-          test:
-            [
-              "CMD",
-              "bun",
-              "-e",
-              "const r = await fetch('http://127.0.0.1:4000/health/ready'); process.exit(r.ok ? 0 : 1)",
-            ]
-          interval: 10s
-          timeout: 3s
-          retries: 20
         depends_on:
           postgres: { condition: service_healthy }
           clickhouse: { condition: service_healthy }
@@ -224,66 +204,31 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
       api-ingest:
         build: { context: ., dockerfile: apps/api-ingest/Dockerfile }
         command: ["sh", "-c", "bun dist/db/migrate.js && exec bun dist/main.js"]
+        env_file: .env.production
         environment:
           <<: *common-env
           PORT: "4100"
         ports: ["127.0.0.1:4100:4100"]
-        healthcheck:
-          test:
-            [
-              "CMD",
-              "bun",
-              "-e",
-              "const r = await fetch('http://127.0.0.1:4100/healthz'); process.exit(r.ok ? 0 : 1)",
-            ]
-          interval: 10s
-          timeout: 3s
-          retries: 20
         depends_on:
           api: { condition: service_healthy }
         restart: unless-stopped
 
       worker-errors:
         build: { context: ., dockerfile: apps/worker-errors/Dockerfile }
+        env_file: .env.production
         environment:
           <<: *common-env
           PORT: "4400"
-        healthcheck:
-          test:
-            [
-              "CMD",
-              "bun",
-              "-e",
-              "const r = await fetch('http://127.0.0.1:4400/healthz'); process.exit(r.ok ? 0 : 1)",
-            ]
-          interval: 10s
-          timeout: 3s
-          retries: 20
         depends_on:
           api-ingest: { condition: service_healthy }
         restart: unless-stopped
 
       worker-jobs:
         build: { context: ., dockerfile: apps/worker-jobs/Dockerfile }
+        env_file: .env.production
         environment:
           <<: *common-env
           PORT: "4200"
-          API_ORIGIN: ${API_ORIGIN}
-          APP_DASHBOARD_ORIGIN: ${APP_DASHBOARD_ORIGIN}
-          INTEGRATIONS_ENCRYPTION_KEY: ${INTEGRATIONS_ENCRYPTION_KEY}
-          RESEND_API_KEY: ${RESEND_API_KEY}
-          EMAIL_FROM: ${EMAIL_FROM}
-        healthcheck:
-          test:
-            [
-              "CMD",
-              "bun",
-              "-e",
-              "const r = await fetch('http://127.0.0.1:4200/healthz'); process.exit(r.ok ? 0 : 1)",
-            ]
-          interval: 10s
-          timeout: 3s
-          retries: 20
         depends_on:
           api-ingest: { condition: service_healthy }
         restart: unless-stopped
@@ -299,40 +244,17 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
           INGEST_ORIGIN: ${INGEST_ORIGIN}
           MCP_ORIGIN: ${MCP_ORIGIN}
         ports: ["127.0.0.1:3000:3000"]
-        healthcheck:
-          test:
-            [
-              "CMD",
-              "bun",
-              "-e",
-              "const r = await fetch('http://127.0.0.1:3000/health/live'); process.exit(r.ok ? 0 : 1)",
-            ]
-          interval: 10s
-          timeout: 3s
-          retries: 20
         depends_on:
           api: { condition: service_healthy }
         restart: unless-stopped
 
       mcp:
         build: { context: ., dockerfile: apps/mcp/Dockerfile }
+        env_file: .env.production
         environment:
           <<: *common-env
           PORT: "4500"
-          API_ORIGIN: ${API_ORIGIN}
-          MCP_ORIGIN: ${MCP_ORIGIN}
         ports: ["127.0.0.1:4500:4500"]
-        healthcheck:
-          test:
-            [
-              "CMD",
-              "bun",
-              "-e",
-              "const r = await fetch('http://127.0.0.1:4500/healthz'); process.exit(r.ok ? 0 : 1)",
-            ]
-          interval: 10s
-          timeout: 3s
-          retries: 20
         depends_on:
           api-ingest: { condition: service_healthy }
         restart: unless-stopped
@@ -344,7 +266,7 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
       rustfs-data:
     ```
 
-    Notice `web` sets `API_ORIGIN` to the internal address `http://api:4000` for server-side rendering and `PUBLIC_API_ORIGIN` to the public HTTPS URL for the browser and CSP header.
+    The backend services load `.env.production` through `env_file`, so a variable you add there reaches them without editing this file; the `environment` block only wires them to the stores inside the Compose network. `web` lists its variables instead: it sets `API_ORIGIN` to the internal address `http://api:4000` for server-side rendering and `PUBLIC_API_ORIGIN` to the public HTTPS URL for the browser and CSP header.
 
     To use external AWS S3, Cloudflare R2 or MinIO instead of RustFS, remove `rustfs` and `rustfs-bucket` and point `STORAGE_S3_*` at your bucket.
 

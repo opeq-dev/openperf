@@ -14,6 +14,8 @@ description: Health checks, logs, queues, scaling and retention.
 | `worker-jobs`   | `/healthz` on `:4200` | PostgreSQL                    | `/health/live` |
 | `web`           | —                     | —                             | `/health/live` |
 
+Each image declares a Docker `HEALTHCHECK` on its readiness endpoint, `web` on liveness, at the port in `PORT`. The services run as the non-root `bun` user.
+
 `api-ingest` stays ready while PostgreSQL or ClickHouse is down: the queue holds telemetry until ClickHouse returns, and cached project keys keep accepting requests. `/healthz` still reports both.
 
 `/healthz` of `api-ingest` and `worker-errors` also reports the queue: pending, retrying, in-flight and dead entries, the bytes the dead letters hold, the lag of the oldest entry, how long draining has been paused, the rows and bytes written since start, and the used and maximum memory of the state Redis.
@@ -94,4 +96,4 @@ Background jobs live in PostgreSQL, in the `pgboss` schema, and survive restarts
 
 Each ClickHouse table sets its retention as a `TTL`: 180 days for logs, spans and error events. Change it with a new `ALTER TABLE … MODIFY TTL` migration. Fired alert events are kept for `ALERT_EVENT_RETENTION_DAYS`.
 
-Deleting a project removes its ClickHouse rows and its source maps through a `project-cleanup` job.
+Deleting a project, or the organization that owns it, removes its ClickHouse rows, replays and source maps through a `project-cleanup` job.

@@ -1,6 +1,7 @@
-export class UnsupportedOtlpEncodingError extends Error {
+import { PayloadError } from "../../../platform/payload";
+
+export class UnsupportedOtlpEncodingError extends PayloadError {
   constructor(contentType: string) {
-    super(`Unsupported OTLP content type: ${contentType}`);
-    this.name = "UnsupportedOtlpEncodingError";
+    super({ reason: "unsupported", message: `Unsupported OTLP content type: ${contentType}` });
   }
 }

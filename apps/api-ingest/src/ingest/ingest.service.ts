@@ -11,6 +11,7 @@ import {
   type NormalizedSpan,
   normalizeLogs,
   normalizeTraces,
+  type OtlpLimits,
   type RequestContext,
   type Span,
 } from "@openperf/server/otlp";
@@ -32,6 +33,7 @@ const logLog = logger.child({ module: "log-ingest" });
 
 interface IngestServiceParams {
   errorDeduplicator: Pick<ErrorDeduplicator, "claim" | "release">;
+  limits: OtlpLimits;
   pipeline: Pick<IngestPipeline, "append" | "register" | "registerUndrained">;
 }
 
@@ -106,7 +108,12 @@ export class IngestService {
     contentType,
     context,
   }: OtlpPayload) {
-    const document = decodeOtlpBody({ body, contentType, signal: "logs" });
+    const document = decodeOtlpBody({
+      body,
+      contentType,
+      limits: this.params.limits,
+      signal: "logs",
+    });
     const { logs, errors, rejectedLogRecords, noiseErrors } = normalizeLogs(document, {
       filteredQueryParams,
       inboundFilters,
@@ -147,7 +154,12 @@ export class IngestService {
     contentType,
     context,
   }: OtlpPayload) {
-    const document = decodeOtlpBody({ body, contentType, signal: "traces" });
+    const document = decodeOtlpBody({
+      body,
+      contentType,
+      limits: this.params.limits,
+      signal: "traces",
+    });
     const { spans, errors, rejectedSpans, noiseErrors } = normalizeTraces(document, {
       filteredQueryParams,
       inboundFilters,

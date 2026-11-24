@@ -29,7 +29,11 @@ An on-error session keeps the last minute or two in memory and sends nothing unt
 
 ## Hide content
 
-By default nothing a user types or reads leaves the browser: every text and every input value turn into asterisks, and images, video, audio, canvas and SVG become empty boxes of the same size. To show more, pass `replay`:
+By default all text on the page turns into asterisks, and so does the value of every text field, select and textarea. Images, video, audio, canvas and SVG become empty boxes of the same size.
+
+The rest is recorded as it is: attributes such as `placeholder`, `title`, `aria-label`, `href` and `data-*`, the values of hidden inputs, checkboxes and radio buttons, the name of a chosen file, the captions of `input` buttons and the prefilled value of a field the user has emptied. Block an element that keeps private data in any of these.
+
+To block elements or to show more, pass `replay`:
 
 ```ts title="main.ts"
 init({

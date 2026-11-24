@@ -1,3 +1,3 @@
 export { ImageStorageService } from "./image-storage.service";
 export { ImageModule } from "./image.module";
-export { readUploadedImage, sendImage } from "./libs";
+export { getOrganizationLogoPrefix, readUploadedImage, sendImage } from "./libs";

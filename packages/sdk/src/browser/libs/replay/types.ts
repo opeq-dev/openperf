@@ -46,7 +46,7 @@ export interface ReplayOptions {
   /** CSS selectors of elements whose text is replaced with asterisks. */
   mask?: string[];
   /**
-   * Replaces the value of every input with asterisks.
+   * Replaces the value of every text field, select and textarea with asterisks.
    *
    * @default true
    */

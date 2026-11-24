@@ -7,6 +7,7 @@ import {
   IngestPipeline,
   resolveProjectKey,
 } from "@openperf/server/ingest";
+import { DEFAULT_OTLP_LIMITS } from "@openperf/server/otlp";
 import {
   createTestClickhouse,
   createTestDatabase,
@@ -39,6 +40,7 @@ const createTracesRoute = (ingestPipeline: IngestPipeline) =>
       deduplicator: new IngestDeduplicator({ redis, windowMs: 900_000 }),
       ingest: new IngestService({
         pipeline: ingestPipeline,
+        limits: DEFAULT_OTLP_LIMITS,
         errorDeduplicator: new ErrorDeduplicator({ redis, windowMs: 900_000 }),
       }),
       ipLimiter: new RateLimiter({ redis, prefix: "test", limit: 0, windowMs: 60_000 }),

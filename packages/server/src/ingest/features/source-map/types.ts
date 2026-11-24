@@ -30,6 +30,16 @@ export interface PreparedSourceMap {
   storageKey: string;
 }
 
+export interface RejectedSourceMap {
+  isOversized: boolean;
+  storageKey: string;
+}
+
+export interface ResolvedSourceMaps {
+  maps: Map<string, IndexedSourceMap>;
+  oversized: Set<string>;
+}
+
 export interface SourceMapRow {
   file: string;
   storageKey: string;

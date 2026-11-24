@@ -1,6 +1,10 @@
-export class IngestRequestTooLargeError extends Error {
+import { PayloadError } from "../../../platform/payload";
+
+export class IngestRequestTooLargeError extends PayloadError {
   constructor() {
-    super("INGEST_REQUEST_TOO_LARGE");
-    this.name = "IngestRequestTooLargeError";
+    super({
+      reason: "too_large",
+      message: "Telemetry in the request is too large once decoded",
+    });
   }
 }

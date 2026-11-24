@@ -1,4 +1,5 @@
 import { recordLogs } from "@openperf/server/logging/testing";
+import { DrizzleQueryError } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { createApp } from "../../create-app";
@@ -79,5 +80,29 @@ describe("LoggingModule", () => {
       status: 500,
       err: { message: "auth handler failed" },
     });
+  });
+
+  it("should hide the query values of a failed request", async () => {
+    const raw = await createApp(createTestEnvironment());
+    raw
+      .getHttpAdapter()
+      .getInstance()
+      .get("/query-failure", () => {
+        throw new DrizzleQueryError('insert into "users" ("email") values ($1)', [
+          "ada@example.com",
+        ]);
+      });
+    await raw.init();
+    const readLogs = recordLogs();
+
+    await raw.inject({ method: "GET", url: "/query-failure" });
+    await raw.close();
+
+    expect(readLogs().find((record) => record.module === "http")).toMatchObject({
+      err: {
+        message: 'Failed query: insert into "users" ("email") values ($1)\nparams: [REDACTED]',
+      },
+    });
+    expect(JSON.stringify(readLogs())).not.toContain("ada@example.com");
   });
 });

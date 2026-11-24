@@ -3,7 +3,7 @@ import { Reader } from "protobufjs";
 import type { IInstrumentationScope, Resource } from "../../wire";
 import { readKeyValue } from "./read-key-value";
 import { readMessage } from "./read-message";
-import type { ReadField, SignalLayout } from "./types";
+import type { OtlpBudget, ReadField, SignalLayout } from "./types";
 
 interface CreateProtobufDecoderParams extends SignalLayout {
   readItem: ReadField;
@@ -11,7 +11,7 @@ interface CreateProtobufDecoderParams extends SignalLayout {
 
 const readResource = readMessage<Resource>(
   {
-    1: ["attributes", readKeyValue, true],
+    1: ["attributes", readKeyValue, "attributes"],
     2: ["droppedAttributesCount", (reader) => reader.uint32()],
   },
   () => ({ attributes: [], droppedAttributesCount: 0 }),
@@ -29,7 +29,7 @@ export const createProtobufDecoder = (params: CreateProtobufDecoderParams) => {
   const readScopeGroup = readMessage<Record<string, unknown>>(
     {
       1: ["scope", readScope],
-      2: [params.itemKey, params.readItem, true],
+      2: [params.itemKey, params.readItem, "records"],
       3: ["schemaUrl", (reader) => reader.string()],
     },
     () => ({ [params.itemKey]: [] }),
@@ -38,19 +38,27 @@ export const createProtobufDecoder = (params: CreateProtobufDecoderParams) => {
   const readResourceGroup = readMessage<Record<string, unknown>>(
     {
       1: ["resource", readResource],
-      2: [params.scopeKey, readScopeGroup, true],
+      2: [params.scopeKey, readScopeGroup, "records"],
       3: ["schemaUrl", (reader) => reader.string()],
     },
     () => ({ [params.scopeKey]: [] }),
   );
 
-  const readDocument = readMessage<Record<string, unknown>>(
-    { 1: [params.resourceKey, readResourceGroup, true] },
-    () => ({ [params.resourceKey]: [] }),
-  );
-
-  return (bytes: Uint8Array) => {
+  return (bytes: Uint8Array, budget: OtlpBudget) => {
     const reader = Reader.create(bytes);
-    return readDocument(reader, reader.len);
+    const groups: unknown[] = [];
+
+    while (reader.pos < reader.len) {
+      const tag = reader.uint32();
+
+      if (tag >>> 3 === 1) {
+        budget.take("records");
+        groups.push(readResourceGroup(reader, budget));
+      } else {
+        reader.skipType(tag & 7);
+      }
+    }
+
+    return { [params.resourceKey]: groups };
   };
 };

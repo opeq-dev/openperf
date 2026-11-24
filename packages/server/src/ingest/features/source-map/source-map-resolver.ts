@@ -8,11 +8,15 @@ import {
   PRESENCE_CAPACITY,
   PRESENCE_TTL_MS,
 } from "./constants";
+import { InvalidSourceMapError } from "./invalid-source-map-error";
 import { loadSourceMap } from "./load-source-map";
+import { OversizedSourceMapError } from "./oversized-source-map-error";
 import type {
   CachedSourceMap,
   FindSourceMapsParams,
   IndexedSourceMap,
+  RejectedSourceMap,
+  ResolvedSourceMaps,
   SourceMapRow,
 } from "./types";
 
@@ -32,6 +36,7 @@ const toKey = (params: Omit<FindSourceMapsParams, "files">, file: string) =>
 export class SourceMapResolver {
   private readonly presence: LRUCache<string, Promise<boolean>>;
   private readonly missing: LRUCache<string, true>;
+  private readonly rejected: LRUCache<string, RejectedSourceMap>;
   private readonly maps: LRUCache<string, CachedSourceMap>;
   private readonly loading = new Map<string, Promise<IndexedSourceMap | null>>();
 
@@ -39,6 +44,12 @@ export class SourceMapResolver {
     const clock = { perf: { now: params.now ?? Date.now }, ttlResolution: 0 };
     this.presence = new LRUCache({ max: PRESENCE_CAPACITY, ttl: PRESENCE_TTL_MS, ...clock });
     this.missing = new LRUCache({ max: MISSING_CAPACITY, ttl: MISSING_TTL_MS, ...clock });
+    this.rejected = new LRUCache({
+      max: MISSING_CAPACITY,
+      ttl: MISSING_TTL_MS,
+      noDeleteOnStaleGet: true,
+      ...clock,
+    });
     this.maps = new LRUCache({
       maxSize: params.maxBytes,
       ttl: MAP_TTL_MS,
@@ -50,7 +61,15 @@ export class SourceMapResolver {
   private async load(key: string, row: SourceMapRow | undefined) {
     if (!row) {
       this.maps.delete(key);
+      this.rejected.delete(key);
       this.missing.set(key, true);
+      return null;
+    }
+
+    const rejected = this.rejected.peek(key, { allowStale: true });
+
+    if (rejected?.storageKey === row.storageKey) {
+      this.rejected.set(key, rejected);
       return null;
     }
 
@@ -63,7 +82,7 @@ export class SourceMapResolver {
 
     try {
       const loaded = {
-        ...loadSourceMap(await this.params.readSourceMap(row.storageKey)),
+        ...loadSourceMap(await this.params.readSourceMap(row.storageKey), this.params.maxBytes),
         storageKey: row.storageKey,
       };
 
@@ -74,11 +93,25 @@ export class SourceMapResolver {
         );
       }
 
+      this.rejected.delete(key);
       this.maps.set(key, loaded, { size: loaded.size });
 
       return loaded;
     } catch (error) {
-      log.warn({ storageKey: row.storageKey, err: error }, "Could not read a source map");
+      if (error instanceof OversizedSourceMapError || error instanceof InvalidSourceMapError) {
+        this.maps.delete(key);
+        this.rejected.set(key, {
+          isOversized: error instanceof OversizedSourceMapError,
+          storageKey: row.storageKey,
+        });
+        log.warn(
+          { storageKey: row.storageKey, err: error },
+          "A source map is left unused until it is uploaded again: it is not a source map, or too large for SOURCE_MAP_CACHE_BYTES",
+        );
+      } else {
+        log.warn({ storageKey: row.storageKey, err: error }, "Could not read a source map");
+      }
+
       return null;
     }
   }
@@ -138,12 +171,17 @@ export class SourceMapResolver {
     return value;
   }
 
-  async resolve(params: FindSourceMapsParams): Promise<Map<string, IndexedSourceMap>> {
+  async resolve(params: FindSourceMapsParams): Promise<ResolvedSourceMaps> {
     const files = [...new Set(params.files)];
 
     const fresh = files.filter((file) => {
       const key = toKey(params, file);
-      return !this.maps.has(key) && !this.loading.has(key) && !this.missing.has(key);
+      return (
+        !this.maps.has(key) &&
+        !this.loading.has(key) &&
+        !this.missing.has(key) &&
+        !this.rejected.has(key)
+      );
     });
 
     if (fresh.length > 0) {
@@ -157,8 +195,13 @@ export class SourceMapResolver {
       }),
     );
 
-    return new Map(
-      resolved.filter((entry): entry is [string, IndexedSourceMap] => entry[1] !== null),
-    );
+    return {
+      maps: new Map(
+        resolved.filter((entry): entry is [string, IndexedSourceMap] => entry[1] !== null),
+      ),
+      oversized: new Set(
+        files.filter((file) => this.rejected.get(toKey(params, file))?.isOversized === true),
+      ),
+    };
   }
 }

@@ -4,7 +4,6 @@ import {
   ATTR_EXCEPTION_STACKTRACE,
   ATTR_EXCEPTION_TYPE,
   ATTR_TELEMETRY_SDK_LANGUAGE,
-  ATTR_USER_ID,
   OPENPERF_ATTR,
 } from "@openperf/shared/attributes";
 import { limitStackTrace } from "@openperf/stacktrace";
@@ -24,28 +23,29 @@ import {
 import { createCulprit } from "./create-culprit";
 import { createFingerprint } from "./create-fingerprint";
 import { isNoiseError } from "./is-noise-error";
+import { readUserId } from "./read-user-id";
 
 export type NormalizedError = Omit<ErrorEvent, "projectId">;
 
 interface ExtractErrorParams {
+  attributes: Record<string, unknown>;
   breadcrumbs: Breadcrumb[];
-  context: ResourceContext;
+  exception: Record<string, unknown>;
   fallbackMessage: string;
   id: string;
   inboundFilters: readonly InboundFilter[];
   level: ErrorLevel;
-  own: Record<string, unknown>;
+  resource: ResourceContext;
   spanId: null | string;
   timestamp: string;
   traceId: null | string;
   transaction: null | string;
-  values: Record<string, unknown>;
 }
 
 export const extractError = ({
-  values,
-  own,
-  context,
+  attributes,
+  exception,
+  resource,
   timestamp,
   level,
   transaction,
@@ -56,22 +56,21 @@ export const extractError = ({
   id,
   inboundFilters,
 }: ExtractErrorParams): NormalizedError | null => {
-  const type = readAttributeText(values[ATTR_EXCEPTION_TYPE] ?? "Error").slice(
+  const type = readAttributeText(exception[ATTR_EXCEPTION_TYPE] ?? "Error").slice(
     0,
     ERROR_TYPE_MAX_LENGTH,
   );
-  const message = readAttributeText(values[ATTR_EXCEPTION_MESSAGE] ?? fallbackMessage).slice(
+  const message = readAttributeText(exception[ATTR_EXCEPTION_MESSAGE] ?? fallbackMessage).slice(
     0,
     ERROR_MESSAGE_MAX_LENGTH,
   );
-  const resourceAttributes = buildAttributeMap(context.values);
-  const sentStack = readOptionalText(values[ATTR_EXCEPTION_STACKTRACE]);
+  const sentStack = readOptionalText(exception[ATTR_EXCEPTION_STACKTRACE]);
   const limited =
     sentStack === null
       ? null
       : limitStackTrace({
           stack: sentStack,
-          language: resourceAttributes[ATTR_TELEMETRY_SDK_LANGUAGE],
+          language: resource.attributes[ATTR_TELEMETRY_SDK_LANGUAGE],
           maxCauses: STACK_CAUSE_LIMIT,
           maxLines: STACK_LINE_LIMIT,
           headLines: STACK_HEAD_LINES,
@@ -79,8 +78,8 @@ export const extractError = ({
         });
   const stack = limited?.stack ?? null;
   const frames = limited?.trace.frames ?? [];
-  const explicit = readOptionalText(values[OPENPERF_ATTR.errorFingerprint]);
-  const handled = values[OPENPERF_ATTR.errorHandled];
+  const explicit = readOptionalText(attributes[OPENPERF_ATTR.errorFingerprint]);
+  const handled = attributes[OPENPERF_ATTR.errorHandled];
 
   const error = {
     id,
@@ -92,8 +91,8 @@ export const extractError = ({
       ...(explicit ? { explicit } : {}),
     }),
     timestamp,
-    environment: context.environment,
-    platform: context.platform,
+    environment: resource.environment,
+    platform: resource.platform,
     level,
     handled: typeof handled === "boolean" ? handled : null,
     type,
@@ -104,9 +103,9 @@ export const extractError = ({
     transaction,
     traceId,
     spanId,
-    userId: readOptionalText(values[ATTR_USER_ID]),
-    attributes: buildAttributeMap(own),
-    resourceAttributes,
+    userId: readUserId({ attributes, resource }),
+    attributes: buildAttributeMap(attributes),
+    resourceAttributes: resource.attributes,
     breadcrumbs,
   };
 

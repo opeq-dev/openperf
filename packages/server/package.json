@@ -20,6 +20,7 @@
     "./logging/testing": "./src/platform/logging/libs/testing/index.ts",
     "./logs": "./src/logs/index.ts",
     "./otlp": "./src/otlp/index.ts",
+    "./payload": "./src/platform/payload/index.ts",
     "./performance": "./src/performance/index.ts",
     "./postgres": "./src/platform/postgres/index.ts",
     "./releases": "./src/releases/index.ts",

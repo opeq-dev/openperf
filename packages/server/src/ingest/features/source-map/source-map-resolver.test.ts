@@ -45,8 +45,11 @@ const createResolver = (params: CreateResolverParams = {}) => {
   return { resolver, findSourceMaps, readSourceMap, hasSourceMaps };
 };
 
-const resolve = (resolver: SourceMapResolver, files: string[]) =>
+const resolveAll = (resolver: SourceMapResolver, files: string[]) =>
   resolver.resolve({ projectId: "p1", version: "1.0.0", files });
+
+const resolve = async (resolver: SourceMapResolver, files: string[]) =>
+  (await resolveAll(resolver, files)).maps;
 
 describe("SourceMapResolver", () => {
   it("should download a source map once for requests that need it at the same time", async () => {
@@ -99,12 +102,37 @@ describe("SourceMapResolver", () => {
     ]);
   });
 
-  it("should read a map larger than the whole cache again for every request", async () => {
-    const { resolver, readSourceMap } = createResolver({ rows: [row("~/app.js")], maxBytes: 100 });
+  it("should read a map that decodes but does not fit the cache again for every request", async () => {
+    const { resolver, readSourceMap } = createResolver({ rows: [row("~/app.js")], maxBytes: 300 });
     const first = await resolve(resolver, ["~/app.js"]);
     const second = await resolve(resolver, ["~/app.js"]);
     expect([first.size, second.size]).toEqual([1, 1]);
     expect(readSourceMap).toHaveBeenCalledTimes(2);
+  });
+
+  it("should name a map too large to decode and download it once while its stored revision stays", async () => {
+    let now = 1;
+    const { resolver, findSourceMaps, readSourceMap } = createResolver({
+      rows: [row("~/app.js")],
+      maxBytes: 100,
+      now: () => now,
+    });
+    const first = await resolveAll(resolver, ["~/app.js"]);
+    now = 60_002;
+    const second = await resolveAll(resolver, ["~/app.js"]);
+    expect([first.maps.size, second.maps.size]).toEqual([0, 0]);
+    expect([...second.oversized]).toEqual(["~/app.js"]);
+    expect(findSourceMaps).toHaveBeenCalledTimes(2);
+    expect(readSourceMap).toHaveBeenCalledTimes(1);
+  });
+
+  it("should download a file that is not a source map once while its stored revision stays", async () => {
+    const { resolver, readSourceMap } = createResolver({ rows: [row("~/app.js")] });
+    readSourceMap.mockResolvedValue("not a map");
+    const first = await resolveAll(resolver, ["~/app.js"]);
+    const second = await resolveAll(resolver, ["~/app.js"]);
+    expect([first.maps.size, second.maps.size, second.oversized.size]).toEqual([0, 0, 0]);
+    expect(readSourceMap).toHaveBeenCalledTimes(1);
   });
 
   it("should try a source map again after the storage failed to read it", async () => {

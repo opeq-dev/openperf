@@ -10,7 +10,7 @@ export const readLogRecord = readMessage<ILogRecord>(
     2: ["severityNumber", (reader) => reader.int32()],
     3: ["severityText", (reader) => reader.string()],
     5: ["body", readAnyValue],
-    6: ["attributes", readKeyValue, true],
+    6: ["attributes", readKeyValue, "attributes"],
     7: ["droppedAttributesCount", (reader) => reader.uint32()],
     8: ["flags", (reader) => reader.fixed32()],
     9: ["traceId", (reader) => reader.bytes()],

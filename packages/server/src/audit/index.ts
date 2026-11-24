@@ -7,4 +7,10 @@ export { listAuditEvents } from "./list-audit-events";
 export { recordAuditEvents } from "./record-audit-events";
 export { recordExpiredApiTokens } from "./record-expired-api-tokens";
 export { scheduleAuditQueues } from "./schedule-audit-queues";
-export type { AuditActor, AuditClient, AuditContext, AuditEventInput } from "./types";
+export type {
+  AuditActor,
+  AuditClient,
+  AuditContext,
+  AuditEventInput,
+  AuditOrganizationPurgeJob,
+} from "./types";

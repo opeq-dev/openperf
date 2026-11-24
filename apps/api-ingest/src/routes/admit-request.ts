@@ -1,7 +1,7 @@
 import type { RateLimiter } from "@openperf/server/http";
 import type { ProjectKeyResolution } from "@openperf/server/ingest";
 import { assignLogContext } from "@openperf/server/logging";
-import type { RequestContext } from "@openperf/server/otlp";
+import { isCrawler, type RequestContext } from "@openperf/server/otlp";
 
 import { authenticateProjectKey, type ProjectKeyResolver } from "../auth/project-key";
 import { createJsonError } from "../http/create-json-error";
@@ -22,6 +22,7 @@ export interface AdmitRequestParams {
 export interface AdmittedRequest {
   context: RequestContext;
   identity: ProjectKeyResolution;
+  isCrawler: boolean;
 }
 
 export const admitRequest = async ({
@@ -65,5 +66,14 @@ export const admitRequest = async ({
     });
   }
 
-  return { context, identity };
+  const isCrawlerRequest =
+    identity.inboundFilters.includes("web_crawlers") &&
+    request.headers.has("origin") &&
+    isCrawler(context.userAgent);
+
+  if (isCrawlerRequest) {
+    assignLogContext({ crawler: true });
+  }
+
+  return { context, identity, isCrawler: isCrawlerRequest };
 };
