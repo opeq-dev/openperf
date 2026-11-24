@@ -12,6 +12,7 @@ export const API_TOKEN_EXPIRY_CURSOR = "api_token_expiry";
 
 export const auditQueues = {
   maintenance: "audit-maintenance",
+  organizationPurge: "audit-organization-purge",
 } as const;
 
 export const auditQueueOptions = {
@@ -21,5 +22,12 @@ export const auditQueueOptions = {
     retryDelay: 300,
     retryBackoff: true,
     expireInSeconds: 1800,
+  },
+  [auditQueues.organizationPurge]: {
+    retryLimit: 10,
+    retryDelay: 30,
+    retryBackoff: true,
+    retryDelayMax: 3600,
+    expireInSeconds: 900,
   },
 } satisfies Record<(typeof auditQueues)[keyof typeof auditQueues], QueueOptions>;

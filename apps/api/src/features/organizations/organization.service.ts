@@ -6,9 +6,9 @@ import { eq } from "drizzle-orm";
 
 import { AuditService, buildChanges } from "../../common/audit";
 import { buildApiError, requireFound } from "../../common/http";
-import { ImageStorageService } from "../../common/images";
+import { getOrganizationLogoPrefix, ImageStorageService } from "../../common/images";
 import { ENVIRONMENT, type Environment } from "../../config";
-import { getOrganizationLogoPrefix, getOrganizationLogoUrl } from "./libs";
+import { getOrganizationLogoUrl } from "./libs";
 
 interface OrganizationLogoParams {
   organizationId: string;

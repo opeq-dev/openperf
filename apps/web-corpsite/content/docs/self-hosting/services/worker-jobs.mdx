@@ -20,21 +20,22 @@ Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/d
 
 ## Jobs
 
-| Queue                     | What it does                                                                             |
-| ------------------------- | ---------------------------------------------------------------------------------------- |
-| `alert-evaluate-tick`     | Every minute, queues an evaluation for each enabled, unmuted rule.                       |
-| `alert-evaluate-rule`     | Evaluates one metric or spike rule against ClickHouse.                                   |
-| `alert-issue-signals`     | Fires issue rules and webhooks for new and regressed error groups.                       |
-| `alert-deliver`           | Sends one notification to email, Slack, Discord or Telegram, with retries.               |
-| `alert-send-test`         | Sends a rule's test notification.                                                        |
-| `alert-cleanup`           | Nightly, drops alert events older than `ALERT_EVENT_RETENTION_DAYS`.                     |
-| `webhook-deliver`         | Sends one signed [webhook](/docs/respond/webhooks). Needs `INTEGRATIONS_ENCRYPTION_KEY`. |
-| `webhook-cleanup`         | Nightly, drops webhook deliveries older than 30 days.                                    |
-| `project-cleanup`         | Deletes a removed project's source maps, replays and ClickHouse rows.                    |
-| `replay-cleanup`          | Nightly, deletes replay segments older than 30 days from object storage.                 |
-| `demo-project-seed`       | Fills a new demo project with three days of sample telemetry.                            |
-| `repository-sync`         | Lists a code integration's repositories after it connects.                               |
-| `webhook-registration`    | On start, registers the integrations' inbound webhooks, such as Telegram's.              |
-| `email-send`              | Sends an email through Resend. Without `RESEND_API_KEY` or `EMAIL_FROM`, logs a skip.    |
-| `audit-maintenance`       | Nightly, records expired API tokens in the audit log.                                    |
-| `integration-maintenance` | Nightly, drops expired links for connecting an integration.                              |
+| Queue                      | What it does                                                                             |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| `alert-evaluate-tick`      | Every minute, queues an evaluation for each enabled, unmuted rule.                       |
+| `alert-evaluate-rule`      | Evaluates one metric or spike rule against ClickHouse.                                   |
+| `alert-issue-signals`      | Fires issue rules and webhooks for new and regressed error groups.                       |
+| `alert-deliver`            | Sends one notification to email, Slack, Discord or Telegram, with retries.               |
+| `alert-send-test`          | Sends a rule's test notification.                                                        |
+| `alert-cleanup`            | Nightly, drops alert events older than `ALERT_EVENT_RETENTION_DAYS`.                     |
+| `webhook-deliver`          | Sends one signed [webhook](/docs/respond/webhooks). Needs `INTEGRATIONS_ENCRYPTION_KEY`. |
+| `webhook-cleanup`          | Nightly, drops webhook deliveries older than 30 days.                                    |
+| `project-cleanup`          | Deletes a removed project's source maps, replays and ClickHouse rows.                    |
+| `replay-cleanup`           | Nightly, deletes replay segments older than 30 days from object storage.                 |
+| `demo-project-seed`        | Fills a new demo project with three days of sample telemetry.                            |
+| `repository-sync`          | Lists a code integration's repositories after it connects.                               |
+| `webhook-registration`     | On start, registers the integrations' inbound webhooks, such as Telegram's.              |
+| `email-send`               | Sends an email through Resend. Without `RESEND_API_KEY` or `EMAIL_FROM`, logs a skip.    |
+| `audit-maintenance`        | Nightly, records expired API tokens in the audit log.                                    |
+| `audit-organization-purge` | Deletes a removed organization's audit log.                                              |
+| `integration-maintenance`  | Nightly, drops expired links for connecting an integration.                              |

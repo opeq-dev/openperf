@@ -61,10 +61,7 @@ export class ImageStorageService {
           .map((object) => storage.delete(object.key)),
       );
     } catch (error) {
-      this.logger.warn(
-        { prefix: params.prefix, err: error },
-        "Could not delete the replaced images",
-      );
+      this.logger.warn({ prefix: params.prefix, err: error }, "Could not delete the images");
     }
   }
 

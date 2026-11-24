@@ -177,21 +177,6 @@ describe("auth audit", () => {
     ]);
   });
 
-  it("should delete the audit events of a deleted organization", async () => {
-    const owner = await createTestTenant(app);
-    expect(await listEvents(owner.organizationId, "project.created")).toHaveLength(1);
-
-    const response = await postTestAuth({
-      app,
-      cookie: owner.cookie,
-      path: "/organization/delete",
-      payload: { organizationId: owner.organizationId },
-    });
-
-    expect(response.statusCode).toBe(200);
-    expect(await listEvents(owner.organizationId, "project.created")).toEqual([]);
-  });
-
   it("should record a consent only in the active organization", async () => {
     const owner = await createTestTenant(app);
     const teammate = await addTestMember({ app, owner, role: "member" });
