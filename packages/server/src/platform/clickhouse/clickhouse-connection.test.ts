@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
 
+import * as clickhouseClient from "@clickhouse/client";
+
 interface QueryResult {
   json(): Promise<{ data: unknown[] }>;
 }
@@ -12,7 +14,10 @@ const client = {
   ),
 };
 
-await mock.module("@clickhouse/client", () => ({ createClient: () => client }));
+await mock.module("@clickhouse/client", () => ({
+  ...clickhouseClient,
+  createClient: () => client,
+}));
 
 const { ClickhouseConnection } = await import("./clickhouse-connection");
 
