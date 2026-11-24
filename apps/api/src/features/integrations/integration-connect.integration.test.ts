@@ -36,7 +36,9 @@ const owner = await createTestTenant(app);
 const admin = await addTestMember({ app, owner, role: "admin" });
 const teammate = await addTestMember({ app, owner, role: "member" });
 
-const stubCallback = (complete: () => Promise<SealedChannel>) =>
+const stubCallback = (
+  complete: () => Promise<{ error: "installation_forbidden" } | SealedChannel>,
+) =>
   vi.spyOn(integrations, "connect").mockReturnValue({
     kind: "oauth",
     start: (params) => `https://provider.test/authorize?state=${params.state}`,
@@ -115,6 +117,12 @@ describe("integration connect callback", () => {
     stubCallback(() => Promise.reject(new Error("provider down")));
     const { location } = await callBack({ token: await issueToken(owner.userId) });
     expect(location.searchParams.get("error")).toBe("exchange_failed");
+  });
+
+  it("should redirect with the provider's error when it refuses the connection", async () => {
+    stubCallback(() => Promise.resolve({ error: "installation_forbidden" }));
+    const { location } = await callBack({ token: await issueToken(owner.userId) });
+    expect(location.searchParams.get("error")).toBe("installation_forbidden");
   });
 
   it("should accept a connection token only once", async () => {

@@ -90,6 +90,7 @@ export interface ConnectedChannel<TCredentials> {
 export type ConnectErrorCode =
   | "access_denied"
   | "install_requested"
+  | "installation_forbidden"
   | "missing_code"
   | "missing_installation"
   | "provider_error";
@@ -231,7 +232,7 @@ interface CompareCommitsParams {
 }
 
 type ConnectCallback =
-  | { complete(): Promise<SealedChannel>; state: string }
+  | { complete(): Promise<{ error: ConnectErrorCode } | SealedChannel>; state: string }
   | { error: ConnectErrorCode };
 
 interface ConnectCallbackParams {

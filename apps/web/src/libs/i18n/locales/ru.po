@@ -3154,6 +3154,10 @@ msgstr "Один или несколько проектов не относят�
 msgid "One per line, up to 20. Leave empty to accept any origin."
 msgstr "По одному на строку, не больше 20. Оставьте пустым, чтобы принимать любой origin."
 
+#: src/features/integrations/libs/getConnectErrorMessage.ts
+msgid "Only an admin of every repository in this GitHub installation can connect it."
+msgstr "Подключить эту установку GitHub может только администратор всех её репозиториев."
+
 #: src/features/errors/widgets/error-occurrence/StackTrace.tsx
 msgid "Only app frames"
 msgstr "Только фреймы приложения"

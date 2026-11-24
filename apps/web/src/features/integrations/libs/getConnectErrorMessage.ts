@@ -33,6 +33,12 @@ export const getConnectErrorMessage = (params: GetConnectErrorMessageParams) => 
     );
   }
 
+  if (params.error === "installation_forbidden") {
+    return params.i18n._(
+      msg`Only an admin of every repository in this GitHub installation can connect it.`,
+    );
+  }
+
   if (params.error === "missing_installation") {
     return params.i18n._(msg`GitHub didn't say which installation to connect. Try again.`);
   }

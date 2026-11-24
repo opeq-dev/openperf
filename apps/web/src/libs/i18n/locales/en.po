@@ -3154,6 +3154,10 @@ msgstr "One or more projects are outside the selected organization"
 msgid "One per line, up to 20. Leave empty to accept any origin."
 msgstr "One per line, up to 20. Leave empty to accept any origin."
 
+#: src/features/integrations/libs/getConnectErrorMessage.ts
+msgid "Only an admin of every repository in this GitHub installation can connect it."
+msgstr "Only an admin of every repository in this GitHub installation can connect it."
+
 #: src/features/errors/widgets/error-occurrence/StackTrace.tsx
 msgid "Only app frames"
 msgstr "Only app frames"
