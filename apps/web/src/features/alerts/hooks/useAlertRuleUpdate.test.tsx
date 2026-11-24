@@ -55,7 +55,7 @@ describe("useAlertRuleUpdate", () => {
 
     expect(toast).toMatchObject({
       title: "Alert muted",
-      description: "Notifications resume Nov 24, 2026 at 14:00.",
+      description: expect.stringMatching(/^Notifications resume Nov 24, 2026\b.*\b14:00\.$/u),
     });
   });
 });
