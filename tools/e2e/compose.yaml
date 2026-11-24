@@ -116,13 +116,6 @@ services:
       PORT: "4500"
     healthcheck:
       <<: *server-healthcheck
-      test:
-        [
-          "CMD",
-          "bun",
-          "-e",
-          "const r = await fetch('http://localhost:4500/healthz'); process.exit(r.ok ? 0 : 1)",
-        ]
     depends_on:
       api: { condition: service_healthy }
 
@@ -135,13 +128,6 @@ services:
       APP_DASHBOARD_ORIGIN: http://localhost:14300
     healthcheck:
       <<: *server-healthcheck
-      test:
-        [
-          "CMD",
-          "bun",
-          "-e",
-          "const r = await fetch('http://localhost:3000/health/live'); process.exit(r.ok ? 0 : 1)",
-        ]
     depends_on:
       api: { condition: service_healthy }
 
