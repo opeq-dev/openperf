@@ -62,6 +62,8 @@ Page URLs go through the project's query filter on ingest, like the URLs of span
 
 A sampled session sends a gzipped segment to `/v1/replays` on the DSN host every five seconds and when the page is hidden. If your site sets a Content Security Policy, the DSN host in `connect-src` covers it.
 
+A segment that doesn't reach ingest, because the network is down or ingest answers with a server error, is dropped and recording pauses. The first change on the page after five seconds resumes it from a fresh snapshot; what happened in between is missing from the replay. Each further failure doubles the wait, up to a minute; a segment that gets through resets it.
+
 A project can send up to 256 MiB of replay data a minute. A session that goes over it stops recording; what it sent before stays. Replays are kept for 30 days.
 
 Backend errors and logs appear in the replay when the session's requests carry the trace on. See [Distributed tracing](/docs/sdk/distributed-tracing).

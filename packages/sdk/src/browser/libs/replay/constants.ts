@@ -2,6 +2,8 @@ export const REPLAY_FLUSH_INTERVAL_MS = 5000;
 
 export const REPLAY_BUFFER_WINDOW_MS = 60_000;
 
+export const REPLAY_MAX_RESUME_DELAY_MS = 60_000;
+
 export const EVENT_TYPE_FULL_SNAPSHOT = 2;
 
 export const EVENT_TYPE_INCREMENTAL = 3;
