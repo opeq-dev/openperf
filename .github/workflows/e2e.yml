@@ -14,15 +14,24 @@ on:
         required: false
   pull_request:
     paths:
-      - packages/sdk/**
-      - packages/shared/**
-      - packages/server/src/ingest/**
-      - packages/server/src/otlp/**
+      - apps/api/**
       - apps/api-ingest/**
+      - apps/mcp/**
+      - apps/web/**
       - apps/worker-*/**
+      - packages/deft/**
+      - packages/sdk/**
+      - packages/seeder/**
+      - packages/server/**
+      - packages/shared/**
+      - packages/stacktrace/**
+      - config/clickhouse/**
       - tools/e2e/**
       - docker-compose.yml
       - bun.lock
+      - bunfig.toml
+      - package.json
+      - tsconfig.base.json
       - .github/workflows/e2e.yml
 
 permissions:

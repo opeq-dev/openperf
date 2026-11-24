@@ -108,6 +108,29 @@ services:
     depends_on:
       api-ingest: { condition: service_healthy }
 
+  mcp:
+    build: { context: ../.., dockerfile: apps/mcp/Dockerfile }
+    image: openperf-e2e/mcp
+    environment:
+      <<: *server-environment
+      PORT: "4500"
+    healthcheck:
+      <<: *server-healthcheck
+    depends_on:
+      api: { condition: service_healthy }
+
+  web:
+    build: { context: ../.., dockerfile: apps/web/Dockerfile }
+    image: openperf-e2e/web
+    environment:
+      API_ORIGIN: http://api:4000
+      PUBLIC_API_ORIGIN: http://localhost:14000
+      APP_DASHBOARD_ORIGIN: http://localhost:14300
+    healthcheck:
+      <<: *server-healthcheck
+    depends_on:
+      api: { condition: service_healthy }
+
   node-app:
     profiles: [apps]
     build:
