@@ -102,6 +102,36 @@ describe("code mappings api", () => {
     expect(response.json()).toMatchObject({ code: "REPOSITORY_NOT_FOUND" });
   });
 
+  it.each([
+    {
+      action: "creating",
+      send: async (stackRoot: string) =>
+        createMapping({
+          projectId: owner.projectId,
+          repositoryId: ownerRepositoryId,
+          stackRoot,
+          sourceRoot: "",
+        }),
+    },
+    {
+      action: "moving",
+      send: async (stackRoot: string) =>
+        owner.request({
+          method: "PATCH",
+          url: `/api/v1/code-mappings/${await mapOwnerProject(`${stackRoot}moved/`)}`,
+          payload: { repositoryId: ownerRepositoryId, stackRoot },
+        }),
+    },
+  ])("should refuse $action a mapping onto a stack root already mapped", async ({ send }) => {
+    const stackRoot = `/${crypto.randomUUID()}/`;
+    await mapOwnerProject(stackRoot);
+
+    const response = await send(stackRoot);
+
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({ code: "CODE_MAPPING_CONFLICT" });
+  });
+
   it("should let only the owning organization change or remove a mapping", async () => {
     const id = await mapOwnerProject("/srv/");
     const url = `/api/v1/code-mappings/${id}`;

@@ -1,10 +1,28 @@
-import { afterAll, describe, expect, it } from "bun:test";
+import { afterAll, afterEach, describe, expect, it, vi } from "bun:test";
 
-import { createTestApp, createTestTenant } from "../../testing";
+import type { CodeRuntime } from "@openperf/server/integrations";
+import { repository } from "@openperf/server/postgres";
+import { createTestDatabase } from "@openperf/server/testing";
+
+import {
+  createTestApp,
+  createTestTenant,
+  getTestIntegrations,
+  insertTestIntegration,
+  TEST_API_DATABASE_URL,
+} from "../../testing";
 
 const app = await createTestApp();
+const { client, database } = createTestDatabase(TEST_API_DATABASE_URL);
 
-afterAll(() => app.close());
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+afterAll(async () => {
+  await app.close();
+  await client.close();
+});
 
 const owner = await createTestTenant(app);
 const outsider = await createTestTenant(app);
@@ -41,7 +59,93 @@ const shipReleases = async ({ previous, ref }: ShipReleasesParams) => {
   return { projectId, releaseId: await ship(`${projectId}-head`) };
 };
 
+const mapRepository = async (projectId: string) => {
+  const integrationId = await insertTestIntegration({
+    database,
+    organizationId: owner.organizationId,
+    provider: "github",
+  });
+  const [created] = await database
+    .insert(repository)
+    .values({
+      organizationId: owner.organizationId,
+      integrationId,
+      provider: "github",
+      externalId: crypto.randomUUID(),
+      name: "acme/checkout",
+      url: "https://github.com/acme/checkout",
+      defaultBranch: "main",
+    })
+    .returning({ id: repository.id });
+
+  if (!created) {
+    throw new Error("Expected a repository");
+  }
+
+  await owner.request({
+    method: "POST",
+    url: "/api/v1/code-mappings",
+    payload: { projectId, repositoryId: created.id, stackRoot: "/app/", sourceRoot: "" },
+  });
+};
+
+const commit = {
+  sha: "a".repeat(40),
+  message: "Fix checkout",
+  authorName: "Ada",
+  authorEmail: null,
+  authorLogin: null,
+  authorAvatarUrl: null,
+  committedAt: null,
+  url: "https://github.com/acme/checkout/commit/aaa",
+};
+
 describe("release commits api", () => {
+  it.each([
+    {
+      when: "the provider compares the refs",
+      compared: true,
+      repositories: [
+        {
+          repository: expect.objectContaining({ name: "acme/checkout" }),
+          totalCommits: 1,
+          commits: [commit],
+        },
+      ],
+    },
+    { when: "the provider cannot compare the refs", compared: false, repositories: [] },
+  ])(
+    "should list the commits of each mapped repository when $when",
+    async ({ compared, repositories }) => {
+      const compareCommits = vi.fn<CodeRuntime["compareCommits"]>(() =>
+        Promise.resolve(compared ? { totalCommits: 1, commits: [commit] } : null),
+      );
+      vi.spyOn(getTestIntegrations(app), "code").mockReturnValue({
+        blameFile: vi.fn<CodeRuntime["blameFile"]>(),
+        buildFileUrl: vi.fn<CodeRuntime["buildFileUrl"]>(),
+        compareCommits,
+        listRepositories: vi.fn<CodeRuntime["listRepositories"]>(),
+        provider: "github",
+      });
+      const ref = "b".repeat(40);
+      const { projectId, releaseId } = await shipReleases({ previous: true, ref });
+      await mapRepository(projectId);
+
+      const response = await owner.request({
+        url: `/api/v1/releases/${releaseId}/commits`,
+        query: { projectId },
+      });
+
+      expect(response.json()).toMatchObject({ status: "ok", repositories });
+      expect(compareCommits).toHaveBeenCalledWith({
+        credentials: "unused",
+        repository: "acme/checkout",
+        base: ref,
+        head: ref,
+      });
+    },
+  );
+
   it.each([
     { status: "no_previous", previous: false, ref: "abc123" },
     { status: "no_ref", previous: true },

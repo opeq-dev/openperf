@@ -71,6 +71,7 @@ const drainerOver = ({
   config,
   prepare,
   info = memoryInfo(),
+  redis = { send: vi.fn<QueueRedis["send"]>(() => Promise.resolve(info)) },
 }: {
   batches: Record<string, QueueBatch[]>;
   clock?: () => number;
@@ -78,6 +79,7 @@ const drainerOver = ({
   connection: Pick<ClickhouseConnection, "columnNames" | "insert">;
   info?: string;
   prepare?: (rows: Row[], signal: AbortSignal) => Promise<readonly PreparedRows[]>;
+  redis?: QueueRedis;
   tables?: readonly string[];
 }) => {
   const claim = vi
@@ -99,7 +101,7 @@ const drainerOver = ({
 
   const drainer = new Drainer({
     connection,
-    redis: { send: vi.fn<QueueRedis["send"]>(() => Promise.resolve(info)) },
+    redis,
     tables,
     insertAttempts: 2,
     insertRetryBaseMs: 1,
@@ -568,14 +570,17 @@ describe("Drainer", () => {
     }
   });
 
-  it("should abort the delivery once the lease is lost", async () => {
+  it.each([
+    { lease: "is lost", renewal: () => Promise.resolve(false) },
+    { lease: "cannot be renewed", renewal: () => Promise.reject(new Error("redis down")) },
+  ])("should abort the delivery once the lease $lease", async ({ renewal }) => {
     const { delivery, insert, connection } = stalledConnection();
     const { drainer, renew, settle } = drainerOver({
       connection,
       batches: { logs: [batchOf([entry(1, 1)])] },
       config: { renewMs: 5 },
     });
-    renew.mockResolvedValue(false);
+    renew.mockImplementation(renewal);
     const pending = drainer.drainOnce();
     try {
       while (insert.mock.calls[0]?.[0].signal?.aborted !== true) {
@@ -695,6 +700,66 @@ describe("Drainer", () => {
         await Bun.sleep(1);
       }
       expect(readLogs()).toEqual([]);
+    } finally {
+      await drainer.stop();
+    }
+  });
+  it("should claim nothing when it drains no tables", async () => {
+    const { connection } = connectionWith();
+    const { drainer, claim } = drainerOver({ connection, batches: {}, tables: [] });
+
+    expect(await drainer.drainOnce()).toBe(false);
+    expect(claim).not.toHaveBeenCalled();
+  });
+
+  it("should keep draining when the memory of the state Redis cannot be read", async () => {
+    const readLogs = recordLogs();
+    const { connection } = connectionWith();
+    const { drainer, claim } = drainerOver({
+      connection,
+      batches: {},
+      redis: { send: vi.fn<QueueRedis["send"]>(() => Promise.reject(new Error("timeout"))) },
+    });
+    drainer.start();
+    try {
+      while (claim.mock.calls.length === 0) {
+        await Bun.sleep(1);
+      }
+      expect(readLogs().map((record) => record["msg"])).toEqual([
+        "Reading the memory of the state Redis failed",
+      ]);
+    } finally {
+      await drainer.stop();
+    }
+  });
+
+  it("should log a failed pass and keep draining", async () => {
+    const readLogs = recordLogs();
+    const { connection } = connectionWith();
+    const { drainer, claim } = drainerOver({ connection, batches: {} });
+    claim.mockRejectedValueOnce(new Error("redis down"));
+    drainer.start();
+    try {
+      while (claim.mock.calls.length < 2) {
+        await Bun.sleep(1);
+      }
+      expect(readLogs().map((record) => record["msg"])).toEqual(["Drain pass failed"]);
+    } finally {
+      await drainer.stop();
+    }
+  });
+
+  it("should run one drain loop when it is started twice", async () => {
+    const redis = { send: vi.fn<QueueRedis["send"]>(() => Promise.resolve(memoryInfo())) };
+    const { connection } = connectionWith();
+    const { drainer, claim } = drainerOver({ connection, batches: {}, redis });
+    drainer.start();
+    drainer.start();
+    try {
+      while (claim.mock.calls.length === 0) {
+        await Bun.sleep(1);
+      }
+      expect(redis.send).toHaveBeenCalledOnce();
     } finally {
       await drainer.stop();
     }

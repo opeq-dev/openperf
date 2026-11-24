@@ -8,6 +8,7 @@ export {
   TEST_CLICKHOUSE_USER,
   TEST_DATABASE_URL,
 } from "./constants";
+export { createFakeBoss } from "./create-fake-boss";
 export { createTestClickhouse } from "./create-test-clickhouse";
 export { createTestDatabase } from "./create-test-database";
 export { createTestRedis } from "./create-test-redis";

@@ -29,4 +29,16 @@ describe("RouteLogRecordProcessor", () => {
         .map(([name]) => name),
     ).toEqual([target]);
   });
+
+  it.each(["forceFlush", "shutdown"] as const)(
+    "should pass %s to both processors",
+    async (method) => {
+      const processors = { errors: createProcessor(), logs: createProcessor() };
+
+      await new RouteLogRecordProcessor(processors)[method]();
+
+      expect(processors.errors[method]).toHaveBeenCalledOnce();
+      expect(processors.logs[method]).toHaveBeenCalledOnce();
+    },
+  );
 });

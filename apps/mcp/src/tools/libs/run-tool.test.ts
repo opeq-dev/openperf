@@ -50,6 +50,15 @@ describe("runTool", () => {
     await expect(call({})).rejects.toThrow(ToolError);
   });
 
+  it.each([
+    { kind: "a tool error", error: new ToolError("Trace not found"), message: "Trace not found" },
+    { kind: "an unexpected error", error: new Error("socket closed"), message: "Internal error" },
+  ])("should fail with $message when the handler throws $kind", async ({ error, message }) => {
+    const call = runTool({ deps, name: "get_trace", handler: () => Promise.reject(error) });
+
+    await expect(call({})).rejects.toThrow(new ToolError(message));
+  });
+
   it("should return a write result over the size limit", async () => {
     const result = await runTool({
       deps,

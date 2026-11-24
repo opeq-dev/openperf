@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "bun:test";
 
+import { toastManager } from "@openperf/deft";
 import { act } from "@testing-library/react";
 import { z } from "zod";
 
+import { errorFindOneQueryKey } from "@/libs/api";
 import { renderHookWithProviders } from "@/testing";
 
 import type { ErrorTriageTarget } from "../types";
@@ -43,5 +45,33 @@ describe("useErrorUpdateStatus", () => {
     const targets = Array.from({ length: 201 }, (_, index) => target(`g${index}`, "unresolved"));
     await act(() => result.current.mutateAsync({ status: "resolved", targets }));
     expect((await readStatusCalls(fetch)).map((call) => call.ids.length)).toEqual([200, 1]);
+  });
+
+  it("should confirm how many errors changed status", async () => {
+    mockStatusApi();
+    const add = vi.spyOn(toastManager, "add");
+    const { result } = renderHookWithProviders(() => useErrorUpdateStatus());
+    await act(() =>
+      result.current.mutateAsync({
+        status: "ignored",
+        targets: [target("g1", "unresolved"), target("g2", "regressed")],
+      }),
+    );
+    expect(add.mock.lastCall?.[0]).toEqual({
+      id: "error-status",
+      title: "2 errors ignored",
+      description: "Hidden from the list. New events will be dropped.",
+    });
+  });
+
+  it("should mark the loaded error for a refresh once its status changes", async () => {
+    mockStatusApi();
+    const { queryClient, result } = renderHookWithProviders(() => useErrorUpdateStatus());
+    const key = errorFindOneQueryKey({ path: { id: "g1" } });
+    queryClient.setQueryData(key, null);
+    await act(() =>
+      result.current.mutateAsync({ status: "resolved", targets: [target("g1", "unresolved")] }),
+    );
+    expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true);
   });
 });

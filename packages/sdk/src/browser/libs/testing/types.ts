@@ -12,6 +12,11 @@ export interface FakeRequest extends TransportRequest {
   url: string;
 }
 
+export interface ReplaySegment {
+  events: unknown;
+  header: unknown;
+}
+
 export interface TestClient {
   client: BrowserClient;
   readExport: () => Promise<TestExport>;

@@ -8,7 +8,7 @@ import {
   ATTR_USER_ID,
   OPENPERF_ATTR,
 } from "@openperf/shared/attributes";
-import { logs } from "@opentelemetry/api";
+import { logs, trace } from "@opentelemetry/api";
 
 import { addBreadcrumb, captureException, getClient, setTag, setUser, startSpan } from "../core";
 import { initServer } from "./init-server";
@@ -101,6 +101,28 @@ describe("initServer", () => {
     });
     expect(spans.find((span) => span.name === "refund")?.attributes).not.toHaveProperty(
       ATTR_USER_ID,
+    );
+  });
+
+  it("should export an exception an instrumentation records on its span with the error id of its capture", async () => {
+    const error = new TypeError("webhook rejected");
+
+    trace
+      .getTracer("@opentelemetry/instrumentation-http")
+      .startActiveSpan("POST /hooks", (span) => {
+        span.recordException(error);
+        captureException(error);
+        span.end();
+      });
+
+    const { logErrors, spanErrors } = await receiver.readExport();
+    const spanError = spanErrors.find((item) => item.message === "webhook rejected");
+
+    expect(spanError).toMatchObject({ type: "TypeError" });
+    expect(spanError?.attributes[OPENPERF_ATTR.errorId]).toBe(
+      logErrors.find((item) => item.message === "webhook rejected")?.attributes[
+        OPENPERF_ATTR.errorId
+      ],
     );
   });
 

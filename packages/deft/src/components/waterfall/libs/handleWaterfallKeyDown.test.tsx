@@ -50,4 +50,64 @@ describe("handleWaterfallKeyDown", () => {
     expect(down.preventDefault).toHaveBeenCalledOnce();
     expect(up.preventDefault).toHaveBeenCalledOnce();
   });
+
+  it.each(["Enter", " "])("should select the row when %p is pressed on the row itself", (key) => {
+    const row = document.createElement("div");
+    const onSelect = vi.fn<() => void>();
+    const onToggle = vi.fn<() => void>();
+    const event = createKeyboardEvent({ currentTarget: row, key, target: row });
+
+    handleWaterfallKeyDown(event, { expanded: false, onMove: () => true, onSelect, onToggle });
+
+    expect(onSelect).toHaveBeenCalledOnce();
+    expect(onToggle).not.toHaveBeenCalled();
+    expect(event.preventDefault).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    { key: "ArrowRight", expanded: false },
+    { key: "ArrowLeft", expanded: true },
+  ])(
+    "should toggle the row when $key is pressed and expanded is $expanded",
+    ({ key, expanded }) => {
+      const row = document.createElement("div");
+      const onMove = vi.fn<(step: number) => boolean>(() => true);
+      const onToggle = vi.fn<() => void>();
+      const event = createKeyboardEvent({ currentTarget: row, key, target: row });
+
+      handleWaterfallKeyDown(event, { expanded, onMove, onToggle });
+
+      expect(onToggle).toHaveBeenCalledOnce();
+      expect(onMove).not.toHaveBeenCalled();
+      expect(event.preventDefault).toHaveBeenCalledOnce();
+    },
+  );
+
+  it.each([
+    { key: "ArrowRight", expanded: true },
+    { key: "ArrowLeft", expanded: false },
+    { key: "ArrowLeft", expanded: undefined },
+  ])("should leave $key to the browser when expanded is $expanded", ({ key, expanded }) => {
+    const row = document.createElement("div");
+    const onMove = vi.fn<(step: number) => boolean>(() => true);
+    const onToggle = vi.fn<() => void>();
+    const event = createKeyboardEvent({ currentTarget: row, key, target: row });
+
+    handleWaterfallKeyDown(event, { expanded, onMove, onToggle });
+
+    expect(onToggle).not.toHaveBeenCalled();
+    expect(onMove).not.toHaveBeenCalled();
+    expect(event.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it("should keep the default of an arrow when there is no row to move to", () => {
+    const row = document.createElement("div");
+    const onMove = vi.fn<(step: number) => boolean>(() => false);
+    const event = createKeyboardEvent({ currentTarget: row, key: "ArrowDown", target: row });
+
+    handleWaterfallKeyDown(event, { onMove });
+
+    expect(onMove.mock.calls).toEqual([[1]]);
+    expect(event.preventDefault).not.toHaveBeenCalled();
+  });
 });

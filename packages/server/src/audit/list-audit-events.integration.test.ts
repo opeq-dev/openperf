@@ -65,6 +65,43 @@ describe("listAuditEvents", () => {
     expect((await list({ organizationId })).data.map((event) => event.id)).toEqual(["kept"]);
   });
 
+  it.each([
+    { filter: { from: daysAgo(2.5) }, ids: ["deleted", "renamed"] },
+    { filter: { to: daysAgo(1.5) }, ids: ["renamed", "created"] },
+    { filter: { actorId: "user-2" }, ids: ["renamed"] },
+    { filter: { actions: ["project.deleted"] }, ids: ["deleted"] },
+    { filter: { sources: ["api"] }, ids: ["created"] },
+  ] as const)("should list only the events matching $filter", async ({ filter, ids }) => {
+    const organizationId = await insertTestProject(database);
+    await Promise.all([
+      insertTestAuditEvent({
+        clickhouse,
+        organizationId,
+        id: "created",
+        occurredAt: daysAgo(3),
+        source: "api",
+      }),
+      insertTestAuditEvent({
+        clickhouse,
+        organizationId,
+        id: "renamed",
+        occurredAt: daysAgo(2),
+        actorId: "user-2",
+      }),
+      insertTestAuditEvent({
+        clickhouse,
+        organizationId,
+        id: "deleted",
+        occurredAt: daysAgo(1),
+        action: "project.deleted",
+      }),
+    ]);
+
+    const page = await listAuditEvents({ clickhouse, organizationId, filter, limit: 10 });
+
+    expect(page.data.map((event) => event.id)).toEqual([...ids]);
+  });
+
   it("should reject a cursor it did not issue", async () => {
     await expect(
       list({ organizationId: crypto.randomUUID(), cursor: "not-a-cursor" }),

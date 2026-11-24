@@ -2,10 +2,13 @@ import type { ClickhouseConnection } from "../../platform/clickhouse";
 import { AUDIT_EVENTS_TABLE } from "../constants";
 
 interface InsertTestAuditEventParams {
+  action?: string;
+  actorId?: string;
   clickhouse: Pick<ClickhouseConnection, "insert">;
   id: string;
   occurredAt?: string;
   organizationId: string;
+  source?: string;
 }
 
 export const insertTestAuditEvent = (params: InsertTestAuditEventParams) =>
@@ -27,9 +30,9 @@ export const insertTestAuditEvent = (params: InsertTestAuditEventParams) =>
         occurred_at: params.occurredAt ?? new Date().toISOString(),
         id: params.id,
         actor_type: "user",
-        actor_id: "user-1",
-        source: "web",
-        action: "project.updated",
+        actor_id: params.actorId ?? "user-1",
+        source: params.source ?? "web",
+        action: params.action ?? "project.updated",
         outcome: "success",
       },
     ],

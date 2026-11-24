@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "bun:test";
 
-import { gunzipSync } from "fflate";
-
-import { createFakeFetch, type FakeRequest } from "../testing";
+import { createFakeFetch, readReplaySegment } from "../testing";
 import { KeepaliveBudget, SendPause } from "../transport";
 import { ReplayTransport } from "./replay-transport";
 
@@ -32,18 +30,6 @@ const createTransport = (respond?: () => Promise<Response> | Response) => {
   return { pause, requests: fake.requests, transport };
 };
 
-const readSegment = async (request: FakeRequest | undefined) => {
-  const bytes = new Uint8Array(await new Response(request?.body).arrayBuffer());
-  const headerEnd = bytes.indexOf(10);
-
-  const sentEvents: unknown = JSON.parse(
-    new TextDecoder().decode(gunzipSync(bytes.slice(headerEnd + 1))),
-  );
-  const sentHeader: unknown = JSON.parse(new TextDecoder().decode(bytes.slice(0, headerEnd)));
-
-  return { events: sentEvents, header: sentHeader };
-};
-
 describe("ReplayTransport", () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -63,7 +49,7 @@ describe("ReplayTransport", () => {
         keepalive,
         url: "https://ingest.test/v1/replays",
       });
-      await expect(readSegment(requests[0])).resolves.toEqual({ events, header });
+      await expect(readReplaySegment(requests[0])).resolves.toEqual({ events, header });
     },
   );
 

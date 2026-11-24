@@ -8,15 +8,18 @@ import {
   integrationQueues,
 } from "@openperf/server/integrations";
 import { recordLogs } from "@openperf/server/logging/testing";
+import { createFakeBoss } from "@openperf/server/testing";
 
-import { createFakeBoss } from "../testing";
-
+const cleanIntegrationConnections = mock<typeof integrations.cleanIntegrationConnections>();
 const findCodeIntegration = mock<typeof integrations.findCodeIntegration>();
+const registerWebhooks = mock<typeof integrations.registerWebhooks>();
 const syncRepositories = mock<typeof integrations.syncRepositories>();
 
 await mock.module("@openperf/server/integrations", () => ({
   ...integrations,
+  cleanIntegrationConnections,
   findCodeIntegration,
+  registerWebhooks,
   syncRepositories,
 }));
 
@@ -49,13 +52,15 @@ const found = {
   workspace: null,
 };
 
+const runtime = createIntegrations({ env: {} });
+
 const registerWithFakeBoss = async () => {
   const fake = createFakeBoss();
   await registerIntegrationWorkers({
     apiOrigin: "https://api.test",
     boss: fake.boss,
     database: fake.database,
-    integrations: createIntegrations({ env: {} }),
+    integrations: runtime,
   });
   return fake;
 };
@@ -78,6 +83,25 @@ describe("registerIntegrationWorkers", () => {
     const { send } = await registerWithFakeBoss();
 
     expect(send).toHaveBeenCalledWith(integrationQueues.webhookRegistration, {}, {});
+  });
+
+  it("should register webhooks for the API origin when a registration job runs", async () => {
+    const { runJob } = await registerWithFakeBoss();
+
+    await runJob(integrationQueues.webhookRegistration);
+
+    expect(registerWebhooks).toHaveBeenCalledWith({
+      apiOrigin: "https://api.test",
+      integrations: runtime,
+    });
+  });
+
+  it("should clean integration connections when a maintenance job runs", async () => {
+    const { database, runJob } = await registerWithFakeBoss();
+
+    await runJob(integrationQueues.maintenance);
+
+    expect(cleanIntegrationConnections).toHaveBeenCalledWith({ database });
   });
 
   it.each([{ kind: "permanent" as const }, { kind: "rejected" as const }])(

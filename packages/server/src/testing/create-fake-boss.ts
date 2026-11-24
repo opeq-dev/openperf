@@ -1,6 +1,6 @@
 import { vi } from "bun:test";
 
-import { createBoss, createDatabase } from "@openperf/server/postgres";
+import { createBoss, createDatabase } from "../platform/postgres";
 
 export const createFakeBoss = () => {
   const { client, database } = createDatabase({ url: "postgresql://test:test@127.0.0.1:1/test" });

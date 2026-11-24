@@ -32,4 +32,12 @@ describe("formatMetricValue", () => {
       unit: "ms",
     });
   });
+
+  it.each([
+    { unit: "percent", value: 0.0123, expected: { amount: "1.2", unit: "%" } },
+    { unit: "apdex", value: 0.934, expected: { amount: "0.93", unit: "" } },
+    { unit: "count", value: 12_345, expected: { amount: "12.3K", unit: "" } },
+  ] as const)("should show a $unit of $value as $expected.amount", ({ expected, ...params }) => {
+    expect(formatMetricValue({ i18n, ...params })).toEqual(expected);
+  });
 });

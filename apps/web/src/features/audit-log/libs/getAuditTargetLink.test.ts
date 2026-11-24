@@ -35,12 +35,91 @@ describe("getAuditTargetLink", () => {
     });
   });
 
+  it.each([
+    {
+      type: "alert_rule",
+      expected: {
+        to: "/$organizationSlug/settings/organization/alerts/$ruleId",
+        params: { organizationSlug: "acme", ruleId: "x1" },
+      },
+    },
+    {
+      type: "api_token",
+      expected: {
+        to: "/$organizationSlug/settings/organization/api",
+        params: { organizationSlug: "acme" },
+      },
+    },
+    {
+      type: "error_group",
+      expected: {
+        to: "/$organizationSlug/errors/$id",
+        params: { organizationSlug: "acme", id: "x1" },
+      },
+    },
+    {
+      type: "integration",
+      expected: {
+        to: "/$organizationSlug/settings/organization/integrations",
+        params: { organizationSlug: "acme" },
+      },
+    },
+    {
+      type: "invitation",
+      expected: {
+        to: "/$organizationSlug/settings/organization/members",
+        params: { organizationSlug: "acme" },
+      },
+    },
+    {
+      type: "user",
+      expected: {
+        to: "/$organizationSlug/settings/organization/members",
+        params: { organizationSlug: "acme" },
+      },
+    },
+    {
+      type: "organization",
+      expected: {
+        to: "/$organizationSlug/settings/organization/general",
+        params: { organizationSlug: "acme" },
+      },
+    },
+    {
+      type: "release",
+      expected: {
+        to: "/$organizationSlug/releases/$id",
+        params: { organizationSlug: "acme", id: "x1" },
+      },
+    },
+    {
+      type: "webhook",
+      expected: {
+        to: "/$organizationSlug/settings/organization/api/webhooks/$webhookId",
+        params: { organizationSlug: "acme", webhookId: "x1" },
+      },
+    },
+  ])("should link a $type target to its page", ({ type, expected }) => {
+    expect(
+      getAuditTargetLink({
+        event: toEvent("project.updated", { type, id: "x1", label: "X" }),
+        organizationSlug: "acme",
+      }),
+    ).toEqual(expected);
+  });
+
   it("should not link when the target was deleted by the event", () => {
     expect(
       getAuditTargetLink({
         event: toEvent("project.deleted", { type: "project", id: "p1", label: "Web" }),
         organizationSlug: "acme",
       }),
+    ).toBeNull();
+  });
+
+  it("should not link an event without a target", () => {
+    expect(
+      getAuditTargetLink({ event: toEvent("auth.signed_in", null), organizationSlug: "acme" }),
     ).toBeNull();
   });
 

@@ -14,7 +14,9 @@ import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { SDK_VERSION } from "../../../core";
 import { listenLocally } from "../../../server/libs/testing";
+import { USAGE } from "./constants";
 import { runCli } from "./run-cli";
 
 interface ReceivedRequest {
@@ -29,6 +31,7 @@ let root: string;
 let server: Server;
 let url: string;
 let printError: Mock<typeof console.error>;
+let printLog: Mock<typeof console.log>;
 let received: ReceivedRequest[] = [];
 let reply: { body: unknown; headers?: Record<string, string>; status: number } = {
   status: 200,
@@ -96,7 +99,7 @@ describe("runCli", () => {
   });
 
   beforeEach(() => {
-    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    printLog = vi.spyOn(console, "log").mockImplementation(() => undefined);
     printError = vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
 
@@ -183,21 +186,35 @@ describe("runCli", () => {
     );
   });
 
-  it("should report the API error code and request id and fail when the API rejects the request", async () => {
-    reply = {
-      status: 403,
-      body: {
-        code: "API_TOKEN_NOT_ALLOWED",
-        details: null,
-        message: "Read only",
-        requestId: "req-1",
+  it.each([
+    {
+      what: "the API error code and request id",
+      reply: {
+        status: 403,
+        body: {
+          code: "API_TOKEN_NOT_ALLOWED",
+          details: null,
+          message: "Read only",
+          requestId: "req-1",
+        },
       },
-    };
+      printed: "Error: Read only (API_TOKEN_NOT_ALLOWED, request req-1)",
+    },
+    {
+      what: "the API error code",
+      reply: { status: 404, body: { code: "PROJECT_NOT_FOUND", message: "No project" } },
+      printed: "Error: No project (PROJECT_NOT_FOUND)",
+    },
+    {
+      what: "the HTTP status",
+      reply: { status: 502, body: { error: "Bad gateway" } },
+      printed: "Error: OpenPerf API responded with HTTP 502 (UNEXPECTED_RESPONSE)",
+    },
+  ])("should report $what and fail when the API rejects the request", async (scenario) => {
+    reply = scenario.reply;
 
     expect(await run(["releases", "create"])).toBe(1);
-    expect(printError).toHaveBeenCalledWith(
-      "Error: Read only (API_TOKEN_NOT_ALLOWED, request req-1)",
-    );
+    expect(printError).toHaveBeenCalledWith(scenario.printed);
   });
 
   it("should fail without calling the API when the release has a slash", async () => {
@@ -244,4 +261,16 @@ describe("runCli", () => {
     expect(printError).toHaveBeenCalledWith(expect.stringContaining("Usage:"));
     expect(received).toEqual([]);
   });
+
+  it.each([
+    { shown: "the version", flag: "--version", printed: SDK_VERSION },
+    { shown: "the usage", flag: "-h", printed: USAGE },
+  ])(
+    "should print $shown and succeed without calling the API when $flag is passed",
+    async ({ flag, printed }) => {
+      expect(await run(["releases", "create", flag])).toBe(0);
+      expect(printLog.mock.calls).toEqual([[printed]]);
+      expect(received).toEqual([]);
+    },
+  );
 });
