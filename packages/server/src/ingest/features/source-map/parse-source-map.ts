@@ -1,12 +1,36 @@
 import type { SectionedSourceMapInput } from "@jridgewell/trace-mapping";
+import { z } from "zod";
+
+import { InvalidSourceMapError } from "./invalid-source-map-error";
+import { isJsonStructureBounded } from "./is-json-structure-bounded";
 
 type SourceMapDocument = Exclude<SectionedSourceMapInput, string> & Record<string, unknown>;
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
+const sourceMapSchema = z.union([
+  z.looseObject({
+    version: z.literal(3),
+    mappings: z.string(),
+    sources: z.array(z.string().nullable()),
+  }),
+  z.looseObject({
+    version: z.literal(3),
+    sections: z.array(z.looseObject({ map: z.looseObject({}) })),
+  }),
+]);
 
 const isSourceMapDocument = (value: unknown): value is SourceMapDocument =>
-  isRecord(value) && (typeof value.mappings === "string" || Array.isArray(value.sections));
+  sourceMapSchema.safeParse(value).success;
+
+const parseJson = (raw: string): unknown => {
+  try {
+    return JSON.parse(raw);
+  } catch (error) {
+    throw new InvalidSourceMapError("Source map is not JSON", { cause: error });
+  }
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
 
 const stripContentKeys = (document: Record<string, unknown>) => {
   delete document.sourcesContent;
@@ -14,21 +38,23 @@ const stripContentKeys = (document: Record<string, unknown>) => {
   delete document.x_google_ignoreList;
 
   if (Array.isArray(document.sections)) {
-    for (const section of document.sections) {
+    document.sections.forEach((section: unknown) => {
       if (isRecord(section) && isRecord(section.map)) {
-        delete section.map.sourcesContent;
-        delete section.map.ignoreList;
-        delete section.map.x_google_ignoreList;
+        stripContentKeys(section.map);
       }
-    }
+    });
   }
 };
 
-export const parseSourceMap = (raw: string): SectionedSourceMapInput => {
-  const document: unknown = JSON.parse(raw);
+export const parseSourceMap = (raw: string): SourceMapDocument => {
+  if (!isJsonStructureBounded(raw)) {
+    throw new InvalidSourceMapError("Source map holds more values than a source map can");
+  }
+
+  const document = parseJson(raw);
 
   if (!isSourceMapDocument(document)) {
-    return raw;
+    throw new InvalidSourceMapError("Source map is not a version 3 source map");
   }
 
   stripContentKeys(document);

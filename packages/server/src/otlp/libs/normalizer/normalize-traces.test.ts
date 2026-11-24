@@ -15,6 +15,7 @@ import { context, SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildTraceFixture } from "../../libs/testing";
+import { DEFAULT_OTLP_LIMITS } from "../codec/constants";
 import { decodeOtlpBody } from "../codec/decode-otlp-body";
 import { normalizeTraces } from "./normalize-traces";
 
@@ -31,6 +32,7 @@ const normalizeFixture = async (params: Parameters<typeof buildTraceFixture>[0])
     decodeOtlpBody({
       body: (await buildTraceFixture(params)).json,
       contentType: "application/json",
+      limits: DEFAULT_OTLP_LIMITS,
       signal: "traces",
     }),
   );
@@ -128,9 +130,36 @@ describe("normalizeTraces", () => {
       [
         { body: fixture.json, contentType: "application/json" },
         { body: fixture.protobuf, contentType: "application/x-protobuf" },
-      ].map((encoded) => normalizeTraces(decodeOtlpBody({ ...encoded, signal: "traces" }))),
+      ].map((encoded) =>
+        normalizeTraces(
+          decodeOtlpBody({ ...encoded, limits: DEFAULT_OTLP_LIMITS, signal: "traces" }),
+        ),
+      ),
     );
     expect(fromProtobuf?.spans).toEqual(fromJson?.spans);
+  });
+
+  it("should read an exception from its own event and not from the span or the resource", async () => {
+    const { spans, errors } = await normalizeFixture({
+      resource: { ...backendResource, [ATTR_HTTP_ROUTE]: "/resource", "db.system": "postgresql" },
+      record: (tracer) => {
+        const span = tracer.startSpan("job", {
+          attributes: {
+            "exception.type": "SpanError",
+            "exception.stacktrace": "SpanError: stale\n    at stale (/srv/stale.ts:1:1)",
+          },
+        });
+        span.addEvent("exception", { "exception.message": "amount is undefined" });
+        span.end();
+      },
+    });
+
+    expect(spans).toEqual([
+      expect.objectContaining({ transaction: "job", httpRoute: null, dbSystem: null }),
+    ]);
+    expect(errors).toEqual([
+      expect.objectContaining({ type: "Error", message: "amount is undefined", stack: null }),
+    ]);
   });
 
   it("should report an exception event as an error linked to its span", async () => {
@@ -323,6 +352,7 @@ describe("normalizeTraces", () => {
         ]),
       ),
       contentType: "application/json",
+      limits: DEFAULT_OTLP_LIMITS,
       signal: "traces",
     });
 
@@ -344,6 +374,7 @@ describe("normalizeTraces", () => {
           ]),
         ),
         contentType: "application/json",
+        limits: DEFAULT_OTLP_LIMITS,
         signal: "traces",
       }),
     );

@@ -1,5 +1,6 @@
 import { RateLimiter } from "@openperf/server/http";
 import { ingestEnvSchema, IngestPipeline } from "@openperf/server/ingest";
+import { DEFAULT_OTLP_LIMITS } from "@openperf/server/otlp";
 import { createTestClickhouse } from "@openperf/server/testing";
 import { RedisClient } from "bun";
 import { afterAll, describe, expect, it, vi } from "vite-plus/test";
@@ -27,6 +28,7 @@ const server = createServer({
   deduplicator: new IngestDeduplicator({ redis, windowMs: 900_000 }),
   ingest: new IngestService({
     errorDeduplicator: new ErrorDeduplicator({ redis, windowMs: 900_000 }),
+    limits: DEFAULT_OTLP_LIMITS,
     pipeline,
   }),
   ipLimiter: limiter,

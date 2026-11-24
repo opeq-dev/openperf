@@ -2,7 +2,7 @@ import type { Reader } from "protobufjs";
 
 import type { IAnyValue, IKeyValue } from "../../wire";
 import { readMessage } from "./read-message";
-import type { ReadField, ReadMessage } from "./types";
+import type { ReadField } from "./types";
 
 const readIntValue = (reader: Reader): IAnyValue => {
   const value = reader.int64();
@@ -14,26 +14,29 @@ const readIntValue = (reader: Reader): IAnyValue => {
 };
 
 const readValues = (key: "arrayValue" | "kvlistValue", read: ReadField): ReadField<IAnyValue> => {
-  const readList = readMessage<{ values: unknown[] }>({ 1: ["values", read, true] }, () => ({
-    values: [],
-  }));
+  const readList = readMessage<{ values: unknown[] }>(
+    { 1: ["values", read, "attributes"] },
+    () => ({
+      values: [],
+    }),
+  );
 
-  return (reader) => ({ [key]: readList(reader) });
+  return (reader, budget) => ({ [key]: readList(reader, budget) });
 };
 
-export const readAnyValue: ReadMessage<IAnyValue> = readMessage<IAnyValue>(
+export const readAnyValue: ReadField<IAnyValue> = readMessage<IAnyValue>(
   {
     1: (reader) => ({ stringValue: reader.string() }),
     2: (reader) => ({ boolValue: reader.bool() }),
     3: readIntValue,
     4: (reader) => ({ doubleValue: reader.double() }),
-    5: readValues("arrayValue", (reader) => readAnyValue(reader)),
+    5: readValues("arrayValue", (reader, budget) => readAnyValue(reader, budget)),
     6: readValues(
       "kvlistValue",
       readMessage<IKeyValue>(
         {
           1: ["key", (reader) => reader.string()],
-          2: ["value", (reader) => readAnyValue(reader)],
+          2: ["value", (reader, budget) => readAnyValue(reader, budget)],
         },
         () => ({ key: "", value: {} }),
       ),

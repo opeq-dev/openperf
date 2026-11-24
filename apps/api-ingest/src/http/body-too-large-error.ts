@@ -1,6 +1,7 @@
-export class BodyTooLargeError extends Error {
+import { PayloadError } from "@openperf/server/payload";
+
+export class BodyTooLargeError extends PayloadError {
   constructor(limit: number) {
-    super(`Body exceeds ${limit} bytes after decompression`);
-    this.name = "BodyTooLargeError";
+    super({ reason: "too_large", message: `Body exceeds ${limit} bytes after decompression` });
   }
 }

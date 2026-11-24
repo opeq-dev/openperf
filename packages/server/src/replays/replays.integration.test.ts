@@ -339,6 +339,40 @@ describe("replays", () => {
     ).rejects.toMatchObject({ code: "REPLAY_NOT_FOUND" } satisfies Partial<TelemetryError>);
   });
 
+  it("should refuse several segments that together outgrow a batch and still serve one alone", async () => {
+    const sessionId = `large-${crypto.randomUUID()}`;
+    const large = [0, 1].map((index) => {
+      return serializeReplaySegment(
+        segment({
+          sessionId,
+          segment: index,
+          storageKey: `large/${index}`,
+          sizeBytes: 3 * 1024 * 1024,
+        }),
+      );
+    });
+    await clickhouse.insert({
+      table: "replay_segments",
+      columns: Object.keys(large[0] ?? {}),
+      values: large,
+    });
+    const read = (to: number) =>
+      readReplaySegments({
+        context,
+        from: 0,
+        nowMs,
+        projectIds: [projectId],
+        sessionId,
+        storage: { file: (key: string) => ({ bytes: () => Promise.resolve(Buffer.from(key)) }) },
+        to,
+      });
+
+    await expect(read(1)).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
+    } satisfies Partial<TelemetryError>);
+    expect(Buffer.from(await read(0)).toString("latin1")).toBe("\u0000\u0000\u0000\u0007large/0");
+  });
+
   it("should return the requested segments as length-prefixed payloads in order", async () => {
     const framed = await readReplaySegments({
       context,

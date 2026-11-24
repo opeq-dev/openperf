@@ -1,4 +1,9 @@
-import { decodeOtlpBody, normalizeLogs, normalizeTraces } from "@openperf/server/otlp";
+import {
+  decodeOtlpBody,
+  DEFAULT_OTLP_LIMITS,
+  normalizeLogs,
+  normalizeTraces,
+} from "@openperf/server/otlp";
 
 import { readRequestBody } from "./read-request-body";
 import type { FakeRequest, TestExport } from "./types";
@@ -12,6 +17,7 @@ export const readExport = async (requests: FakeRequest[]): Promise<TestExport> =
           return decodeOtlpBody({
             body: await readRequestBody(request),
             contentType: "application/json",
+            limits: DEFAULT_OTLP_LIMITS,
             signal,
           });
         }),

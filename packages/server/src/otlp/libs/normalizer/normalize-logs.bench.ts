@@ -10,6 +10,7 @@ import {
 import { SeverityNumber } from "@opentelemetry/api";
 import { expect, test } from "vite-plus/test";
 
+import { DEFAULT_OTLP_LIMITS } from "../codec/constants";
 import { decodeOtlpBody } from "../codec/decode-otlp-body";
 import { buildLogsFixture } from "../testing";
 import { normalizeLogs } from "./normalize-logs";
@@ -67,6 +68,7 @@ test("should decode and normalize a batch of 500 log records", async ({ bench })
         decodeOtlpBody({
           body: plain.protobuf,
           contentType: "application/x-protobuf",
+          limits: DEFAULT_OTLP_LIMITS,
           signal: "logs",
         }),
       ).logs.length;
@@ -76,6 +78,7 @@ test("should decode and normalize a batch of 500 log records", async ({ bench })
         decodeOtlpBody({
           body: failed.protobuf,
           contentType: "application/x-protobuf",
+          limits: DEFAULT_OTLP_LIMITS,
           signal: "logs",
         }),
       ).logs.length;

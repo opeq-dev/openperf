@@ -143,6 +143,27 @@ describe("symbolicateErrors", () => {
     });
   });
 
+  it("should keep the minified stack and mark the error when its source map is too large to decode", async () => {
+    const { resolver } = createResolver({
+      readSourceMap: () => {
+        return Promise.resolve(
+          JSON.stringify({ version: 3, sources: [], names: [], mappings: ";".repeat(10_000) }),
+        );
+      },
+    });
+    const error = buildError();
+    const [result] = await symbolicateErrors({
+      projectId: "p1",
+      errors: [error],
+      resolver,
+      timeoutMs: 1000,
+    });
+    expect(result).toEqual({
+      ...error,
+      attributes: { [OPENPERF_ATTR.symbolicationError]: "source_map_too_large" },
+    });
+  });
+
   it("should symbolicate later errors with a map that finished loading after the budget", async () => {
     const download = Promise.withResolvers<string>();
     const { resolver } = createResolver({ readSourceMap: () => download.promise });

@@ -31,9 +31,10 @@ describe("buildResourceContext", () => {
 
   it("should use defaults when the resource is missing", () => {
     expect(buildResourceContext(undefined)).toEqual({
-      values: {},
+      attributes: {},
       environment: "default",
       platform: "server",
+      userId: null,
     });
   });
 });
