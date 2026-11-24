@@ -108,7 +108,7 @@ jobs:
       clickhouse:
         image: clickhouse/clickhouse-server:26.10-alpine
         env:
-          CLICKHOUSE_USER: openperf
+          CLICKHOUSE_USER: openperf_test
           CLICKHOUSE_PASSWORD: openperf
           CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
         ports:
