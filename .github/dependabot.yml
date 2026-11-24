@@ -4,10 +4,24 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
+    groups:
+      bun:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: docker
     directories:
       - /
@@ -15,9 +29,23 @@ updates:
       - /tools/e2e/sample-apps/*
     schedule:
       interval: weekly
+    groups:
+      docker:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: docker-compose
     directories:
       - /
       - /tools/e2e
     schedule:
       interval: weekly
+    groups:
+      docker-compose:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
