@@ -450,14 +450,15 @@ describe("Replay", () => {
     emit(snapshot(1010));
     await replay.flush(false);
 
-    vi.setSystemTime(29_999);
+    setSystemTime(29_999);
     emit(click(29_999));
 
     expect(takeFullSnapshot).not.toHaveBeenCalled();
 
-    vi.setSystemTime(30_000);
+    setSystemTime(30_000);
     emit(click(30_000));
-    await vi.advanceTimersByTimeAsync(5000);
+    vi.advanceTimersByTime(5000);
+    await Promise.resolve();
 
     expect(takeFullSnapshot).toHaveBeenCalledOnce();
     expect(sent).toHaveLength(2);
@@ -474,12 +475,12 @@ describe("Replay", () => {
     emit(click(100));
     await Promise.all([first, replay.flush(false)]);
 
-    vi.setSystemTime(29_999);
+    setSystemTime(29_999);
     emit(click(29_999));
 
     expect(takeFullSnapshot).not.toHaveBeenCalled();
 
-    vi.setSystemTime(30_000);
+    setSystemTime(30_000);
     emit(click(30_000));
 
     expect(takeFullSnapshot).toHaveBeenCalledOnce();
