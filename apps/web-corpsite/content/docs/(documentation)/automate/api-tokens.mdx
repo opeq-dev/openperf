@@ -18,9 +18,9 @@ An API token lets a script, CI job or AI assistant access one organization witho
   </Step>
   <Step>
 
-    ### Name the token
+    ### Configure the token
 
-    Enter a **Name** of up to 80 characters that says where the token is used, such as `GitHub Actions`. Select **Create token**.
+    Enter a **Name** of up to 80 characters that says where the token is used, such as `GitHub Actions`. Choose **Permissions**: **Read and write** or **Read only**. Choose an **Expiration**: 7, 30, 90 or 365 days, or **No expiration**. The default is 90 days. Select **Create token**.
 
   </Step>
   <Step>
@@ -64,7 +64,7 @@ Two badges can appear next to the name:
 | **Read only** | The token can read but not change data. Write requests answer `403`, and the MCP server does not offer `update_error_group_status`. |
 | **Expired**   | The token is past its expiry date. It is rejected like an unknown token, and the audit log records `api_token.expired`.             |
 
-A token with an expiry date that has not passed shows **Expires** and the time left. Tokens you create with **New token** can read and write and have no expiry date.
+A token with an expiry date that has not passed shows **Expires** and the time left.
 
 Owners also see a history button on each row. It opens the [audit log](/docs/administer/security-and-audit-log) filtered to what that token did.
 
