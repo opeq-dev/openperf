@@ -79,7 +79,7 @@ const rules: {
           .filter((span) => span.events.filter((event) => event.name === "exception").length > 1)
           .map((span) => `span ${span.spanId} raised more than one exception`),
         ...Object.entries(copies)
-          .filter(([, count]) => count > 1)
+          .filter(([, count = 0]) => count > 1)
           .map(([key]) => `error ${key} repeats within one segment`),
       ];
     },

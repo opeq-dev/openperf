@@ -1,5 +1,4 @@
 import { severities } from "@openperf/shared";
-import { objectify } from "radashi";
 
 import { readCount, readGridSeries, type TelemetryContext } from "../platform/clickhouse";
 import { buildLogCounts } from "./build-log-counts";
@@ -37,10 +36,12 @@ export const readLogSeries = ({
         parameters: counts.parameters,
       };
     },
-    toBucket: (row) =>
-      objectify(
-        severities,
-        (severity) => severity,
-        (severity) => readCount(row[severity]),
-      ),
+    toBucket: (row) => ({
+      trace: readCount(row.trace),
+      debug: readCount(row.debug),
+      info: readCount(row.info),
+      warn: readCount(row.warn),
+      error: readCount(row.error),
+      fatal: readCount(row.fatal),
+    }),
   });

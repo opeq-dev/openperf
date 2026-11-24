@@ -10,7 +10,7 @@ instance.
 npm i @openperf/sdk
 ```
 
-The server entry point needs Node.js 22.15 or later, or Bun.
+The server entry point needs Node.js 24.11.1 or later, or Bun.
 
 ## Node.js and Bun
 

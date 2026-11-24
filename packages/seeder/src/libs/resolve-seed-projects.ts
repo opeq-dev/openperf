@@ -1,7 +1,7 @@
 import { createDsn, type DemoService, demoServices } from "@openperf/server/ingest";
 import { type Database, organization, project } from "@openperf/server/postgres";
 import { and, eq, inArray, or } from "drizzle-orm";
-import { objectify } from "radashi";
+import { mapify } from "radashi";
 import { ulid } from "ulid";
 
 import type { SeedProjects } from "./types";
@@ -10,9 +10,6 @@ interface ResolveSeedProjectsParams {
   database: Database;
   reference: string;
 }
-
-const isDemoService = (slug: string): slug is DemoService =>
-  demoServices.some((service) => service.key === slug);
 
 export const resolveSeedProjects = async (params: ResolveSeedProjectsParams) => {
   const [target] = await params.database
@@ -52,12 +49,30 @@ export const resolveSeedProjects = async (params: ResolveSeedProjectsParams) => 
       ),
     );
 
+  const bySlug = mapify(
+    rows,
+    (row) => row.slug,
+    (row) => row.id,
+  );
+  const readProject = (service: DemoService) => {
+    const id = bySlug.get(service);
+
+    if (!id) {
+      throw new Error(`Demo project "${service}" not found`);
+    }
+
+    return id;
+  };
+
   return {
     organization: target,
-    projects: objectify(
-      rows.flatMap((row) => (isDemoService(row.slug) ? [{ service: row.slug, id: row.id }] : [])),
-      (row) => row.service,
-      (row) => row.id,
-    ) satisfies SeedProjects,
+    projects: {
+      api: readProject("api"),
+      inventory: readProject("inventory"),
+      orders: readProject("orders"),
+      payments: readProject("payments"),
+      web: readProject("web"),
+      worker: readProject("worker"),
+    } satisfies SeedProjects,
   };
 };

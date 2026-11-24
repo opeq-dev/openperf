@@ -5,7 +5,7 @@ import { cn } from "cn";
 import { QuickstartSnippet } from "../quickstart-snippet";
 
 const SDK_HIGHLIGHTS = [
-  "Auto-instrumentation for Browser, Node.js 22.15+ and Bun",
+  "Auto-instrumentation for Browser, Node.js 24.11.1+ and Bun",
   "Standard OTLP/HTTP ingest for Go, Rust, Python, Java and more",
   "Source map uploads and release tracking via the openperf CLI",
 ] as const;

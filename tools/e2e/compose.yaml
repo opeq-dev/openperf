@@ -113,7 +113,7 @@ services:
     build:
       context: sample-apps/node-express
       additional_contexts: { sdk: .artifacts }
-      args: { NODE_VERSION: "${E2E_NODE_VERSION:-22}" }
+      args: { NODE_VERSION: "${E2E_NODE_VERSION:-24}" }
     image: openperf-e2e/node-app
     environment:
       <<: *app-environment
@@ -156,7 +156,7 @@ services:
     build:
       context: sample-apps/browser
       additional_contexts: { sdk: .artifacts }
-      args: { NODE_VERSION: "${E2E_NODE_VERSION:-22}" }
+      args: { NODE_VERSION: "${E2E_NODE_VERSION:-24}" }
     image: openperf-e2e/browser-app
     ports: ["127.0.0.1:14300:80"]
 
@@ -166,7 +166,7 @@ services:
       context: sample-apps/browser
       target: build
       additional_contexts: { sdk: .artifacts }
-      args: { NODE_VERSION: "${E2E_NODE_VERSION:-22}" }
+      args: { NODE_VERSION: "${E2E_NODE_VERSION:-24}" }
     image: openperf-e2e/browser-build
     environment:
       OPENPERF_URL: http://api:4000
