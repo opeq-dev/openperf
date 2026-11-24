@@ -1,5 +1,0 @@
-timeout: 5min
-coverage:
-  paths:
-    - coverage/lcov.info
-  acceptable: patch >= 100%

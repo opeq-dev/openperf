@@ -2,7 +2,7 @@ timeout: 5min
 coverage:
   paths:
     - coverage/lcov.info
-  acceptable: current >= 100%
+  acceptable: current >= 100% && patch >= 100%
   badge:
     path: .octocov/badges/coverage.svg
 codeToTestRatio:
@@ -18,7 +18,8 @@ codeToTestRatio:
     path: .octocov/badges/ratio.svg
 testExecutionTime:
   steps:
-    - Run tests with coverage
+    - Run unit tests with coverage
+    - Run integration tests with coverage
   badge:
     path: .octocov/badges/time.svg
 comment:
