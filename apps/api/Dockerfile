@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.20
-FROM oven/bun:1.4.4-debian AS build
+FROM oven/bun:1.4.4-debian AS manifests
 
 WORKDIR /app
 
@@ -8,6 +8,13 @@ COPY --parents \
   apps/*/package.json \
   packages/*/package.json \
   ./
+
+FROM manifests AS deps
+
+RUN bun install --frozen-lockfile --production --filter @openperf/api
+
+FROM manifests AS build
+
 RUN bun install --frozen-lockfile
 
 COPY tsconfig.base.json ./
@@ -20,13 +27,15 @@ FROM oven/bun:1.4.4-debian
 WORKDIR /app
 ENV NODE_ENV=production
 
-COPY --from=build /app/node_modules node_modules
-COPY --from=build /app/packages packages
-COPY --from=build /app/package.json package.json
-COPY --from=build /app/apps/api/package.json apps/api/package.json
-COPY --from=build /app/apps/api/node_modules apps/api/node_modules
+COPY --from=deps /app ./
+COPY packages/server packages/server
+COPY packages/shared packages/shared
+COPY packages/stacktrace packages/stacktrace
 COPY --from=build /app/apps/api/dist apps/api/dist
 
 WORKDIR /app/apps/api
+USER bun
 EXPOSE 4000
+HEALTHCHECK --interval=10s --timeout=3s --start-period=180s --retries=3 \
+  CMD ["bun", "-e", "const r = await fetch(`http://127.0.0.1:${process.env.PORT ?? 4000}/health/ready`); process.exit(r.ok ? 0 : 1)"]
 CMD ["bun", "dist/main.js"]
