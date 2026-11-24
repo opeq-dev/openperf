@@ -304,6 +304,26 @@ describe("OTLP route", () => {
     expect(await response.json()).toMatchObject({ partialSuccess: { rejectedSpans: 2 } });
   });
 
+  it("should tell the client how many log records were rejected", async () => {
+    const deps = createDeps({
+      ingest: {
+        ingestLogs: vi.fn<RouteDeps["ingest"]["ingestLogs"]>(() =>
+          Promise.resolve({ rejectedLogRecords: 3 }),
+        ),
+        ingestTraces: vi.fn<RouteDeps["ingest"]["ingestTraces"]>(() =>
+          Promise.resolve({ rejectedSpans: 0 }),
+        ),
+      },
+    });
+    const response = await otlpRoute(deps, "logs")(
+      new Request("http://localhost/v1/logs", { method: "POST", body: "{}" }),
+      { requestIP: () => ({ address: "10.0.0.1", family: "IPv4", port: 1 }) },
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ partialSuccess: { rejectedLogRecords: 3 } });
+    expect(deps.ingest.ingestTraces).not.toHaveBeenCalled();
+  });
+
   it("should answer 500 without leaking an unexpected error", async () => {
     const response = await send(failingWith(new Error("password=hunter2")));
     expect(response.status).toBe(500);

@@ -22,6 +22,12 @@ describe("decompressBody", () => {
     expect(await decompress(filled(10), null)).toEqual(filled(10));
   });
 
+  it("should read a request without a body as empty", async () => {
+    expect(
+      await decompressBody(new Request("http://localhost/v1/logs", { method: "POST" }), 1024),
+    ).toEqual(new Uint8Array());
+  });
+
   it("should undo a gzip body up to exactly the limit", async () => {
     expect(await decompress(Bun.gzipSync(filled(1024)))).toEqual(filled(1024));
   });

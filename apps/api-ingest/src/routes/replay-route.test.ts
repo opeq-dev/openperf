@@ -72,6 +72,14 @@ describe("replay route", () => {
     expect(deps.ingest.ingestReplay).not.toHaveBeenCalled();
   });
 
+  it("should answer 401 without charging the replay quota when the key is unknown", async () => {
+    const deps = createDeps({ resolveKey: () => Promise.resolve(null) });
+
+    expect((await send(deps)).status).toBe(401);
+    expect(deps.replayLimiter.consume).not.toHaveBeenCalled();
+    expect(deps.ingest.ingestReplay).not.toHaveBeenCalled();
+  });
+
   it("should reject a project over its replay byte quota until the window resets", async () => {
     const deps = createDeps({ replayLimiter: { consume: () => Promise.resolve(12_300) } });
     const response = await send(deps);
