@@ -860,10 +860,6 @@ msgstr "Изменить почту"
 msgid "Change error status"
 msgstr "Менять статус ошибок"
 
-#: src/features/settings/widgets/notifications/NotificationUpdatesSection.tsx
-msgid "Changelog"
-msgstr "Список изменений"
-
 #: src/features/settings/hooks/useOrganizationRemoveLogo.ts
 #: src/features/settings/hooks/useOrganizationUpdate.ts
 #: src/features/settings/hooks/useOrganizationUploadLogo.ts
