@@ -22,6 +22,37 @@ description: OpenPerf rules for code and tests, on top of the shared rules in AG
 - Fold cases that differ only by input into `it.each`. Setup shared by several files goes to the module's `testing/` directory.
 - `bun run test:coverage` merges unit and integration coverage and fails when a backend package drops below its threshold in `vite.config.ts`. Raise a threshold when coverage grows.
 
+## SDK tests
+
+Every fix starts with a test that fails on the old code. Tests run under Bun:
+`bun run test --project @openperf/sdk --project @openperf/sdk:dom`.
+
+| Area         | How                                                                        | Helpers                                   |
+| ------------ | -------------------------------------------------------------------------- | ----------------------------------------- |
+| `core`       | Plain unit tests                                                           |                                           |
+| `server`     | `initServer` with `dsn: receiver.dsn`, then assert `receiver.readExport()` | `startOtlpReceiver`                       |
+| `bun`        | Real `Bun.serve({ port: 0 })` and `fetch` in the test process              | `getBun`, `listenLocally`                 |
+| Bun process  | `runProcess` with `bun --preload instrument.ts app`                        | `runProcess`, `bun/libs/testing/fixtures` |
+| Node process | Bundle the fixture with `bun build`, then run it with `node --import`      | `runProcess`, `findNode`                  |
+| `browser`    | The `@openperf/sdk:dom` project: happy-dom, fake timers, fake fetch        | `createTestClient` and its `readExport`   |
+| `cli`        | `runCli` against a local `node:http` server and a temp directory           | `listenLocally`                           |
+
+- One `initServer` per file, because the OpenTelemetry provider is global. A different config
+  gets its own file, like `init-server.unsampled.test.ts`.
+- The receiver keeps everything a file exported. Find spans and errors by a unique name or
+  path, not by index or kind alone.
+- Test exits, signals and unhandled rejections in a child process. `readExport` flushes only
+  the test process, so the child must send its data itself. Child process tests in a file run
+  with `describe.concurrent`.
+- Don't race a timer against the SDK's exit. To prove the SDK ends a process, keep the child
+  alive longer than `EXIT_FLUSH_TIMEOUT_MS`; to prove it keeps running, let the child print and
+  end on its own.
+- `bun run test` puts a `node` that runs Bun first on `PATH`. Start real Node with `findNode()`.
+- Bundle Node fixtures into `node_modules/.cache` inside this package, with `dependencies`
+  external, so Node resolves `import-in-the-middle` and OpenTelemetry.
+- Don't assert durations. Assert the cause of a slowdown, or attach a before and after
+  measurement to the PR when nothing observable changes.
+
 ## Benchmarks
 
 - A benchmark is a `*.bench.ts` file next to the code it measures: a `test` that runs the `bench` fixture, with `bench.compare` for variants of one workload. `bun run test` skips these files.
