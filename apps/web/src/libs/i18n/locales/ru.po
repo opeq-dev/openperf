@@ -1147,7 +1147,7 @@ msgstr "Копировать ID сессии"
 msgid "Copy span ID"
 msgstr "Копировать ID спана"
 
-#. placeholder {0}: created.name
+#. placeholder {0}: token.name
 #: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
 msgid "Copy the token for {0} now. You won't see it again."
 msgstr "Скопируйте токен для {0} сейчас. Больше вы его не увидите."
@@ -2045,6 +2045,10 @@ msgstr "Развернуть строку"
 msgid "Expand span"
 msgstr "Развернуть спан"
 
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+msgid "Expiration"
+msgstr "Срок действия"
+
 #: src/features/settings/widgets/api-tokens/ApiTokenListItem.tsx
 msgid "Expired"
 msgstr "Истек"
@@ -2940,6 +2944,10 @@ msgstr "В этом релизе нет ошибок"
 msgid "No errors match these filters"
 msgstr "Нет ошибок, подходящих под эти фильтры"
 
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+msgid "No expiration"
+msgstr "Бессрочный"
+
 #: src/features/replays/components/ReplaySettingsMenu.tsx
 msgid "No idle periods in this replay"
 msgstr "В этой записи нет простоев"
@@ -3436,6 +3444,10 @@ msgstr "На запрос"
 msgid "Performance"
 msgstr "Производительность"
 
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+msgid "Permissions"
+msgstr "Права доступа"
+
 #: src/widgets/settings-shell/SettingsShell.tsx
 msgid "Personal"
 msgstr "Личное"
@@ -3594,7 +3606,12 @@ msgstr "Исходный текст"
 msgid "Raw event"
 msgstr "Исходное событие"
 
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+msgid "Read and write"
+msgstr "Чтение и запись"
+
 #: src/features/settings/widgets/api-tokens/ApiTokenListItem.tsx
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
 msgid "Read only"
 msgstr "Только чтение"
 
@@ -4516,8 +4533,17 @@ msgid "The start of file paths in stack traces, such as /app/ or webpack://app/.
 msgstr "Начало путей к файлам в стектрейсах, например /app/ или webpack://app/. Оставьте пустым, чтобы подходил любой путь."
 
 #: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
-msgid "The token acts as the organization. It can manage projects, environments, releases and source maps, and use the MCP server."
-msgstr "Токен действует от имени организации. Он может управлять проектами, окружениями, релизами и source maps и работать с MCP-сервером."
+msgid "The token acts as the organization in the CLI, HTTP API and MCP server."
+msgstr "Токен действует от имени организации в CLI, HTTP API и MCP-сервере."
+
+#. placeholder {0}: formatDate({ value: getApiTokenExpiresAt({ days: value, now }), locale: i18n.locale, timeZone, })
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+msgid "The token expires on {0}."
+msgstr "Токен истечёт {0}."
+
+#: src/features/settings/widgets/api-tokens/CreateApiTokenDialog.tsx
+msgid "The token works until you revoke it."
+msgstr "Токен действует, пока вы его не отзовёте."
 
 #: src/libs/api/apiErrorMessages.ts
 msgid "The upload could not be read. Try again."
