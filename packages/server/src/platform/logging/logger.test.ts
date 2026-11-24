@@ -1,3 +1,4 @@
+import { DrizzleQueryError } from "drizzle-orm";
 import { describe, expect, it } from "vite-plus/test";
 
 import { assignLogContext } from "./assign-log-context";
@@ -8,16 +9,15 @@ import { withLogContext } from "./with-log-context";
 describe("logger", () => {
   it("should redact the query values and row details of a logged error", () => {
     const readLogs = recordLogs();
-    const failure = Object.assign(new Error("Failed query"), {
-      params: ["ada@example.com"],
-      detail: "Key (email)=(ada@example.com) already exists.",
-    });
+    const failure = Object.assign(
+      new DrizzleQueryError('insert into "users" ("email") values ($1)', ["ada@example.com"]),
+      { detail: "Key (email)=(ada@example.com) already exists." },
+    );
 
     logger.error({ err: failure }, "Insert failed");
 
-    expect(readLogs()[0]).toMatchObject({
-      err: { message: "Failed query", params: "[REDACTED]", detail: "[REDACTED]" },
-    });
+    expect(readLogs()[0]).toMatchObject({ err: { params: "[REDACTED]", detail: "[REDACTED]" } });
+    expect(JSON.stringify(readLogs())).not.toContain("ada@example.com");
   });
 
   it("should add the log context to records written inside it", async () => {
