@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.20
-FROM oven/bun:1.4.4-debian AS build
+FROM oven/bun:1.4.5-debian AS build
 WORKDIR /app
 
 COPY package.json bun.lock bunfig.toml ./
@@ -15,7 +15,7 @@ COPY packages packages
 COPY apps/web apps/web
 RUN bun run --cwd apps/web build
 
-FROM oven/bun:1.4.4-alpine
+FROM oven/bun:1.4.5-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 
