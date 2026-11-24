@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { Scope } from "./scope";
 
@@ -48,7 +48,9 @@ describe("Scope", () => {
       "started",
       "select orders",
     ]);
+    expect(clone.getUser()).toEqual({ id: "user-1" });
     expect(scope.getAttributes()).toEqual({ region: "us", "user.id": "admin" });
+    expect(scope.getUser()).toEqual({ id: "admin" });
     expect(scope.getBreadcrumbs()).toHaveLength(1);
   });
 });

@@ -1,8 +1,9 @@
+import { describe, expect, it } from "bun:test";
+
 import {
   SOURCE_MAP_UPLOAD_MAX_BYTES,
   SOURCE_MAP_UPLOAD_MAX_FILES,
 } from "@openperf/shared/source-maps";
-import { describe, expect, it } from "vite-plus/test";
 
 import { splitIntoBatches } from "./split-into-batches";
 
@@ -33,6 +34,6 @@ describe("splitIntoBatches", () => {
       splitIntoBatches(
         sizes.map((size, index) => ({ path: `${index}.js.map`, blob: { size } })),
       ).map((batch) => batch.map((file) => file.blob.size)),
-    ).toEqual(batches);
+    ).toEqual(batches.map((batch) => [...batch]));
   });
 });

@@ -14,7 +14,7 @@ performance.
 - Drizzle ORM `1.0.0-rc.5+` and PostgreSQL for organizations, projects, DSNs, and inventory
 - ClickHouse for high-volume telemetry: logs, error events and spans
 - React and TanStack Start with a compact coss ui dashboard, server-rendered by a bun SSR server
-- OXC for linting and formatting, TypeScript 7, Vite 8 via Vite+
+- Oxlint and Oxfmt for linting and formatting, TypeScript 7, Vite 8 for the web apps, tsdown for the SDK
 
 ## Layout
 
@@ -26,11 +26,11 @@ performance.
 | `apps/worker-jobs`   | Background jobs on pg-boss: alerts and their delivery, project cleanup, syncs and emails.     |
 | `apps/mcp`           | MCP server: gives AI agents access to errors, traces and logs.                                |
 | `apps/web`           | Dashboard. Server-rendered by its own bun container; the browser calls the API directly.      |
+| `apps/web-corpsite`  | Public site on Fumadocs and TanStack Start: a landing page and the documentation.             |
 | `packages/shared`    | Code the browser, the SDK and the server share: attribute keys, enums, vitals, stack parsing. |
 | `packages/server`    | Server modules behind subpaths: postgres, clickhouse, otlp, ingest, alerting, and more.       |
 | `packages/sdk`       | Published `@openperf/sdk`: the `/node` and `/browser` entry points and the `openperf` CLI.    |
 | `packages/deft`      | Design system: React components, theme and tokens. Documented in `apps/web-corpsite`.         |
-| `apps/web-corpsite`  | Public site on Fumadocs and TanStack Start: a landing page and the documentation.             |
 
 The API does not serve the dashboard. Each process starts on its own, and each has
 its own `.env` file next to it.

@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it } from "bun:test";
+
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { useWaterfallNavigation } from "./useWaterfallNavigation";
 
@@ -30,7 +31,7 @@ describe("useWaterfallNavigation", () => {
     });
 
     expect(result.current.activeId).toBe("b");
-    expect(document.activeElement).toBe(rows[1]?.element);
+    expect(document.activeElement).toBe(rows[1]?.element ?? null);
 
     const removeActive = unregister[1];
 
@@ -48,5 +49,23 @@ describe("useWaterfallNavigation", () => {
       unregister[0]?.();
       unregister[2]?.();
     });
+  });
+
+  it("should keep the active row when focus moves past the last row", () => {
+    const element = document.createElement("div");
+    document.body.append(element);
+    const { result } = renderHook(() => useWaterfallNavigation());
+
+    act(() => {
+      result.current.registerRow("a", element);
+    });
+
+    let moved = true;
+
+    act(() => {
+      moved = result.current.moveFocus("a", 1);
+    });
+
+    expect({ activeId: result.current.activeId, moved }).toEqual({ activeId: "a", moved: false });
   });
 });

@@ -4,7 +4,7 @@ description: Fill an organization with realistic, linked telemetry, and seed int
 ---
 
 ```sh
-bun run seed --organization <id|slug>
+bun run --cwd packages/seeder seed --organization <id|slug>
 ```
 
 ## How it works
@@ -101,4 +101,4 @@ const { traceId, groupId, fingerprint } = await seedTestTelemetry({
 
 - The data depends only on the project id and the moment, so two projects never share a trace.
 - `environment`, `version` and the error's `type`, `message`, `stack` and `handled` can be overridden.
-- The seeder's integration test runs after the other suites, because seeding several days uses a large share of the local ClickHouse quota of 600 selects a minute.
+- The seeder's integration test runs after the server suites, because it uses the test databases that their setup recreates.

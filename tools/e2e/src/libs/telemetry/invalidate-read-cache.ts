@@ -1,5 +1,4 @@
-import { inject } from "vite-plus/test";
-
+import { getE2eContext } from "../../testing/get-e2e-context";
 import { runCompose } from "../stack";
 
 export const invalidateReadCache = () => {
@@ -9,7 +8,7 @@ export const invalidateReadCache = () => {
     "redis-cache",
     "valkey-cli",
     "MSET",
-    ...Object.values(inject("e2e").projects).flatMap((project) => [
+    ...Object.values(getE2eContext().projects).flatMap((project) => [
       `cache:read:tag:project:${project.id}`,
       Bun.randomUUIDv7(),
     ]),

@@ -1,13 +1,18 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { repository } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
+import { ORGANIZATION_HEADER } from "../../common/auth";
 import {
+  bindTestRequest,
   createTestApp,
+  createTestOrganization,
   createTestTenant,
   insertTestIntegration,
   TEST_API_DATABASE_URL,
 } from "../../testing";
+import { CodeMappingService } from "./code-mapping.service";
 
 const app = await createTestApp();
 const { client, database } = createTestDatabase(TEST_API_DATABASE_URL);
@@ -62,7 +67,7 @@ const mapOwnerProject = async (stackRoot: string) =>
     })
   ).json<{ id: string }>().id;
 
-const listIds = async (tenant: typeof owner) =>
+const listIds = async (tenant: Pick<typeof owner, "request">) =>
   (await tenant.request({ url: "/api/v1/code-mappings" }))
     .json<{ id: string }[]>()
     .map((mapping) => mapping.id);
@@ -72,6 +77,18 @@ describe("code mappings api", () => {
     const id = await mapOwnerProject("/app/");
     expect(await listIds(owner)).toContain(id);
     expect(await listIds(outsider)).not.toContain(id);
+  });
+
+  it("should list no mappings for an organization without projects", async () => {
+    const empty = bindTestRequest({
+      app,
+      headers: {
+        cookie: owner.cookie,
+        [ORGANIZATION_HEADER]: await createTestOrganization({ app, cookie: owner.cookie }),
+      },
+    });
+
+    expect(await listIds({ request: empty })).toEqual([]);
   });
 
   it("should refuse to map a project of another organization", async () => {
@@ -101,6 +118,36 @@ describe("code mappings api", () => {
     expect(response.json()).toMatchObject({ code: "REPOSITORY_NOT_FOUND" });
   });
 
+  it.each([
+    {
+      action: "creating",
+      send: async (stackRoot: string) =>
+        createMapping({
+          projectId: owner.projectId,
+          repositoryId: ownerRepositoryId,
+          stackRoot,
+          sourceRoot: "",
+        }),
+    },
+    {
+      action: "moving",
+      send: async (stackRoot: string) =>
+        owner.request({
+          method: "PATCH",
+          url: `/api/v1/code-mappings/${await mapOwnerProject(`${stackRoot}moved/`)}`,
+          payload: { repositoryId: ownerRepositoryId, stackRoot },
+        }),
+    },
+  ])("should refuse $action a mapping onto a stack root already mapped", async ({ send }) => {
+    const stackRoot = `/${crypto.randomUUID()}/`;
+    await mapOwnerProject(stackRoot);
+
+    const response = await send(stackRoot);
+
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({ code: "CODE_MAPPING_CONFLICT" });
+  });
+
   it("should let only the owning organization change or remove a mapping", async () => {
     const id = await mapOwnerProject("/srv/");
     const url = `/api/v1/code-mappings/${id}`;
@@ -120,5 +167,20 @@ describe("code mappings api", () => {
     expect(ownUpdate.json()).toMatchObject({ id, sourceRoot: "apps/web/" });
     expect(ownRemove.statusCode).toBe(200);
     expect(await listIds(owner)).not.toContain(id);
+  });
+
+  it("should rethrow database errors that are not unique conflicts", async () => {
+    await expect(
+      app.get(CodeMappingService).create({
+        organizationId: owner.organizationId,
+        userId: owner.userId,
+        input: {
+          projectId: "missing-project",
+          repositoryId: ownerRepositoryId,
+          stackRoot: "/missing/",
+          sourceRoot: "",
+        },
+      }),
+    ).rejects.not.toMatchObject({ response: { code: "CODE_MAPPING_CONFLICT" } });
   });
 });

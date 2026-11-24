@@ -1,21 +1,19 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, mock } from "bun:test";
 
+import * as errorsModule from "../errors";
 import { TelemetryError } from "../platform/clickhouse";
 import { createTestTelemetryContext } from "../platform/clickhouse/libs/testing";
 import { createDatabase } from "../platform/postgres";
 import { buildTestErrorRow, buildTestLogRow, buildTestSpanRow } from "../testing";
-import { findTrace } from "./find-trace";
 
-vi.mock(import("../errors"), async (importOriginal) => {
-  const original = await importOriginal();
+await mock.module("../errors", () => ({
+  ...errorsModule,
+  findErrorGroupIds: mock<typeof errorsModule.findErrorGroupIds>(() =>
+    Promise.resolve(new Map([["web:f1", "group-1"]])),
+  ),
+}));
 
-  return {
-    ...original,
-    findErrorGroupIds: vi.fn<typeof original.findErrorGroupIds>(() =>
-      Promise.resolve(new Map([["web:f1", "group-1"]])),
-    ),
-  };
-});
+const { findTrace } = await import("./find-trace");
 
 const { database } = createDatabase({ url: "postgresql://test:test@127.0.0.1:1/test" });
 
@@ -93,6 +91,14 @@ describe("findTrace", () => {
       new TelemetryError("not_found", "TRACE_NOT_FOUND", "Trace not found"),
     );
     expect(reads).toHaveLength(1);
+  });
+
+  it("should report a trace as not found without reading when no project is in scope", async () => {
+    const { context, reads } = setup({});
+    await expect(findTrace({ ...request, projectIds: [], context })).rejects.toEqual(
+      new TelemetryError("not_found", "TRACE_NOT_FOUND", "Trace not found"),
+    );
+    expect(reads).toEqual([]);
   });
 
   it("should report a trace without spans, logs or errors as not found", async () => {

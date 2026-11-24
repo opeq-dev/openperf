@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { sessionQueryKey } from "@/libs/auth";
 import { createTestProviders } from "@/testing";
@@ -18,9 +19,10 @@ const SignOutButton = () => {
 };
 
 const toUrl = (input: RequestInfo | URL) => (input instanceof Request ? input.url : String(input));
+const originalFetch = globalThis.fetch;
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+  globalThis.fetch = originalFetch;
   vi.restoreAllMocks();
 });
 
@@ -30,7 +32,7 @@ describe("AuthProvider", () => {
     const fetchMock = vi.fn<(input: RequestInfo | URL) => Promise<Response>>(() =>
       Promise.resolve(Response.json({ success: true })),
     );
-    vi.stubGlobal("fetch", fetchMock);
+    globalThis.fetch = Object.assign(fetchMock, { preconnect: originalFetch.preconnect });
 
     queryClient.setQueryData(sessionQueryKey, {
       session: { id: "session-1" },

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { buildTestAlertRule, buildTestIssueSignal } from "../../libs/testing";
 import { matchIssueSignals } from "./match-issue-signals";
@@ -63,7 +63,7 @@ describe("matchIssueSignals", () => {
       groups: new Map<string, SignalGroup>(),
     },
   ])("should skip $name", ({ rules, signal, groups }) => {
-    expect(matchIssueSignals({ rules, signals: [signal], groups })).toEqual([]);
+    expect(matchIssueSignals({ rules: [...rules], signals: [signal], groups })).toEqual([]);
   });
 
   it.each([
@@ -74,7 +74,7 @@ describe("matchIssueSignals", () => {
     ({ environments, expected }) => {
       expect(
         matchIssueSignals({
-          rules: [entry({ environments })],
+          rules: [entry({ environments: [...environments] })],
           signals: [buildTestIssueSignal({ environments: ["staging", "prod"] })],
           groups: unresolved,
         }),

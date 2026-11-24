@@ -1,11 +1,15 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { ATTR_URL_FULL } from "@openperf/shared/attributes";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { unwrapProperty } from "../../../core";
-import { createTestClient } from "../testing";
+import { createTestClient, registerDom } from "../testing";
 import { instrumentFetch } from "./instrument-fetch";
 
+registerDom();
+
 const appFetch = vi.fn<typeof fetch>();
+const originalFetch = globalThis.fetch;
 
 const readTraceparent = (call: number) => {
   return new Headers(appFetch.mock.calls[call]?.[1]?.headers).get("traceparent");
@@ -14,12 +18,12 @@ const readTraceparent = (call: number) => {
 describe("instrumentFetch", () => {
   beforeEach(() => {
     appFetch.mockReset();
-    vi.stubGlobal("fetch", appFetch);
+    globalThis.fetch = Object.assign(appFetch, { preconnect: originalFetch.preconnect });
   });
 
   afterEach(() => {
     unwrapProperty({ name: "fetch", target: globalThis });
-    vi.unstubAllGlobals();
+    globalThis.fetch = originalFetch;
   });
 
   it("should send the traceparent to the listed targets only and keep the request headers", async () => {
@@ -84,9 +88,9 @@ describe("instrumentFetch", () => {
     expect(Number(durationMs)).toBeGreaterThanOrEqual(0);
     expect(request).toEqual({
       method: "GET",
-      span_id: spans[0]?.spanId,
+      span_id: spans[0]?.spanId ?? "",
       status_code: "200",
-      trace_id: spans[0]?.traceId,
+      trace_id: spans[0]?.traceId ?? "",
       url: "https://api.test/orders",
     });
   });
@@ -121,5 +125,17 @@ describe("instrumentFetch", () => {
     const { spans } = await readExport();
 
     expect(spans[0]?.attributes[ATTR_URL_FULL]).toBe("https://cdn.test/assets/data.json");
+  });
+
+  it("should pass a request that is not over HTTP to the app fetch untraced", async () => {
+    const { client, readExport } = createTestClient();
+    appFetch.mockResolvedValue(new Response("hi"));
+    instrumentFetch({ client, tracePropagationTargets: [/./u] });
+
+    await fetch("data:text/plain,hi");
+    const { spans } = await readExport();
+
+    expect(appFetch.mock.calls).toEqual([["data:text/plain,hi", undefined]]);
+    expect(spans).toEqual([]);
   });
 });

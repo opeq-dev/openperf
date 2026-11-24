@@ -27,7 +27,7 @@ export {
   sendJob,
   type SendJobParams,
 } from "./libs/boss";
-export { buildContainsPattern, buildTextArray } from "./libs/sql";
+export { buildContainsPattern, buildTextArray, readSyncCursor } from "./libs/sql";
 export { runPostgresMigrations } from "./run-postgres-migrations";
 export {
   alertEvent,

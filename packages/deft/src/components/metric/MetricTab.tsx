@@ -4,7 +4,7 @@ import { cn } from "../../libs/tailwind";
 import { MetricCard, type MetricCardProps } from "./MetricCard";
 
 export interface MetricTabProps extends MetricCardProps {
-  name: BaseTabs.Tab.Value;
+  name: string;
 }
 
 export const MetricTab = ({ className, name, ...props }: MetricTabProps) => (

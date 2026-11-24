@@ -1,6 +1,7 @@
+import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "bun:test";
+
 import { context } from "@opentelemetry/api";
 import { suppressTracing } from "@opentelemetry/core";
-import { afterAll, beforeAll, describe, expect, it, onTestFinished } from "vite-plus/test";
 
 import { startSpan } from "../../../core";
 import { initServer } from "../../../server";
@@ -9,6 +10,9 @@ import type { BunServer } from "../../types";
 import { getBun } from "../runtime";
 import { BunFetchInstrumentation } from "./bun-fetch-instrumentation";
 
+const nativeFetch = globalThis.fetch;
+
+let instrumentation: BunFetchInstrumentation;
 let receiver: OtlpReceiver;
 let target: BunServer;
 
@@ -25,10 +29,11 @@ describe("BunFetchInstrumentation", () => {
       },
       port: 0,
     });
+    instrumentation = new BunFetchInstrumentation();
 
     initServer({
       env: {},
-      instrumentations: () => [new BunFetchInstrumentation()],
+      instrumentations: () => [instrumentation],
       options: { dsn: receiver.dsn },
     });
   });
@@ -100,7 +105,7 @@ describe("BunFetchInstrumentation", () => {
 
     expect(await response.text()).toBe("payload");
     expect(readHeaders(response)).toMatchObject({ "x-request": "3" });
-    expect(response.headers.get("traceparent")).toContain(client?.spanId);
+    expect(response.headers.get("traceparent")).toContain(client?.spanId ?? "");
     expect(client).toMatchObject({ httpMethod: "POST" });
   });
 
@@ -157,5 +162,22 @@ describe("BunFetchInstrumentation", () => {
 
   it("should keep the properties of the original fetch when it wraps fetch", () => {
     expect(Reflect.get(fetch, "preconnect")).toEqual(expect.any(Function));
+  });
+
+  it("should wrap fetch once when enabled again", () => {
+    const wrapped = globalThis.fetch;
+
+    instrumentation.enable();
+
+    expect(globalThis.fetch).toBe(wrapped);
+  });
+
+  it("should restore the native fetch once when disabled twice", () => {
+    onTestFinished(() => instrumentation.enable());
+
+    instrumentation.disable();
+    instrumentation.disable();
+
+    expect(globalThis.fetch).toBe(nativeFetch);
   });
 });

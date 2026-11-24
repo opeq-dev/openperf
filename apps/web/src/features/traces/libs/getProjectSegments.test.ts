@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { createSpanFixture } from "./createSpanFixture";
 import { getProjectSegments } from "./getProjectSegments";
@@ -31,6 +31,35 @@ describe("getProjectSegments", () => {
       ["web", 200],
       ["api", 500],
       ["web", 300],
+    ]);
+  });
+
+  it("should start an overlapping call where the previous one ends", () => {
+    expect(
+      getProjectSegments([
+        createSpanFixture({ spanId: "root", projectId: "web", endTime: at(1000) }),
+        createSpanFixture({
+          spanId: "billing",
+          parentSpanId: "root",
+          isRoot: false,
+          projectId: "billing",
+          startTime: at(400),
+          endTime: at(800),
+        }),
+        createSpanFixture({
+          spanId: "api",
+          parentSpanId: "root",
+          isRoot: false,
+          projectId: "api",
+          startTime: at(200),
+          endTime: at(600),
+        }),
+      ]).map((segment) => [segment.projectId, segment.duration]),
+    ).toEqual([
+      ["web", 200],
+      ["api", 400],
+      ["billing", 200],
+      ["web", 200],
     ]);
   });
 

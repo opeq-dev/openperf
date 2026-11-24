@@ -1,6 +1,7 @@
+import { afterAll, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import type { ErrorGroupStatus } from "@openperf/shared";
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { errorGroup, project } from "../../../platform/postgres";
 import { createTestDatabase, insertTestProject } from "../../../testing";
@@ -63,10 +64,10 @@ describe("observeErrorGroups", () => {
       {
         kind: "new",
         projectId: state.projectId,
-        groupId: group?.id,
+        groupId: group?.id ?? "",
         fingerprint: "f1",
         environments: ["staging", "prod"],
-        changedAt: group?.statusChangedAt.toISOString(),
+        changedAt: group?.statusChangedAt.toISOString() ?? "",
       },
     ]);
   });
@@ -152,6 +153,21 @@ describe("observeErrorGroups", () => {
     expect(publishSignals.mock.calls[0]?.[1]).toMatchObject([{ projectId: state.projectId }]);
   });
 
+  it.each([
+    { name: "no observations", observations: () => [] },
+    {
+      name: "only deleted projects",
+      observations: () => [observe({ projectId: crypto.randomUUID() })],
+    },
+  ])("should fold nothing for $name", async ({ observations }) => {
+    const publishSignals = vi.fn<PublishIssueSignals>(() => Promise.resolve());
+
+    expect(
+      await observeErrorGroups({ database, publishSignals, observations: observations() }),
+    ).toEqual(new Map());
+    expect(publishSignals).not.toHaveBeenCalled();
+  });
+
   it("should roll the new group back when publishing its signal fails", async () => {
     await expect(
       observeErrorGroups({
@@ -196,15 +212,15 @@ describe("observeErrorGroups", () => {
       "unresolved",
     ]);
     expect(publishSignals.mock.calls[0]?.[1]).toEqual(
-      ["new", "regressed"].map((fingerprint) => {
+      (["new", "regressed"] as const).map((fingerprint) => {
         const group = groups.get(getGroupKey(state.projectId, fingerprint));
         return {
           kind: fingerprint,
           projectId: state.projectId,
-          groupId: group?.id,
+          groupId: group?.id ?? "",
           fingerprint,
           environments: [fingerprint === "new" ? "staging" : "prod"],
-          changedAt: group?.statusChangedAt.toISOString(),
+          changedAt: group?.statusChangedAt.toISOString() ?? "",
         };
       }),
     );

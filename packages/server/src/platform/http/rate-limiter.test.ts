@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import type { RedisClient } from "bun";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { RateLimiter } from "./rate-limiter";
 
@@ -7,13 +8,55 @@ const redisCounting = (count: number) => ({
   send: vi.fn<RedisClient["send"]>(() => Promise.resolve([count, 1000])),
 });
 
+const createMemoryRedis = (): Pick<RedisClient, "send"> => {
+  const entries = new Map<string, { count: number; ttlMs: number }>();
+
+  return {
+    send: vi.fn<RedisClient["send"]>((command, args) => {
+      if (command === "EVAL") {
+        const key = args[2] ?? "";
+        const windowMs = Number(args[3]);
+        const amount = Number(args[4]);
+        const current = entries.get(key);
+        const next = {
+          count: (current?.count ?? 0) + amount,
+          ttlMs: current?.ttlMs ?? windowMs,
+        };
+        entries.set(key, next);
+        return Promise.resolve([next.count, next.ttlMs]);
+      }
+
+      const entry = entries.get(args[0] ?? "");
+
+      if (command === "GET") {
+        return Promise.resolve(entry ? String(entry.count) : null);
+      }
+
+      return Promise.resolve(entry ? entry.ttlMs : -2);
+    }),
+  };
+};
+
 describe("RateLimiter", () => {
   it("should never limit nor touch redis when the limit is zero", async () => {
     const redis = redisCounting(1_000_000);
-    await expect(
-      new RateLimiter({ limit: 0, prefix: "test", redis, windowMs: 1000 }).consume("key"),
-    ).resolves.toBeNull();
+    const limiter = new RateLimiter({ limit: 0, prefix: "test", redis, windowMs: 1000 });
+    await expect(limiter.consume("key")).resolves.toBeNull();
+    await expect(limiter.getRetryDelay("key")).resolves.toBeNull();
     expect(redis.send).not.toHaveBeenCalled();
+  });
+
+  it("should report how long a key stays blocked once its failures reach the limit", async () => {
+    const limiter = new RateLimiter({
+      limit: 2,
+      prefix: "test",
+      redis: createMemoryRedis(),
+      windowMs: 60_000,
+    });
+    await limiter.consume("auth-failure");
+    expect(await limiter.getRetryDelay("auth-failure")).toBeNull();
+    await limiter.consume("auth-failure");
+    expect(await limiter.getRetryDelay("auth-failure")).toBe(60_000);
   });
 
   it.each([

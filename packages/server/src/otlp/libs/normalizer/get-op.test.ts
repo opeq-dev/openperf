@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { ATTR_HTTP_REQUEST_METHOD, OPENPERF_ATTR } from "@openperf/shared/attributes";
-import { describe, expect, it } from "vite-plus/test";
 
 import { getOp } from "./get-op";
 

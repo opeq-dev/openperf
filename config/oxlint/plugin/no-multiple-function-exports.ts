@@ -1,4 +1,4 @@
-import { defineRule, type ESTree } from "vite-plus/lint/plugins";
+import { defineRule, type ESTree } from "@oxlint/plugins";
 
 const isFunction = (node: ESTree.Node | null | undefined): node is ESTree.Node =>
   node?.type === "ArrowFunctionExpression" ||

@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { ATTR_URL_PATH } from "@openperf/shared/attributes";
-import { describe, expect, it } from "vite-plus/test";
 
 import { getContextPreviews } from "./getContextPreviews";
 

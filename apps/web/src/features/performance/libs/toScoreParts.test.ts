@@ -1,6 +1,7 @@
+import { describe, expect, it } from "bun:test";
+
 import { getLighthouseScore } from "@openperf/shared";
 import { sum } from "radashi";
-import { describe, expect, it } from "vite-plus/test";
 
 import { toScoreParts } from "./toScoreParts";
 
@@ -15,7 +16,7 @@ describe("toScoreParts", () => {
     const parts = toScoreParts(vitals);
 
     expect(Math.round(sum(Object.values(parts), (part) => part ?? 0))).toBe(
-      getLighthouseScore({ vitals }),
+      getLighthouseScore({ vitals }) ?? -1,
     );
   });
 

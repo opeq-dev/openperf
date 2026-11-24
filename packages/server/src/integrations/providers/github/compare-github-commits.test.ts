@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { createFetchMock } from "../../libs/testing";
 import { compareGithubCommits } from "./compare-github-commits";
@@ -80,6 +80,18 @@ describe("compareGithubCommits", () => {
     expect(fetch.mock.calls[1]?.[0]).toBe(
       "https://api.github.com/repos/acme/web/compare/aaa...bbb?per_page=250&page=2",
     );
+  });
+
+  it("should stop following pages once GitHub returns an empty one", async () => {
+    const { fetch, result } = compare(
+      Response.json({ total_commits: 3, commits: [buildCommit("c1", "2026-09-01T10:00:00Z")] }),
+      Response.json({ total_commits: 3, commits: [] }),
+    );
+    await expect(result).resolves.toMatchObject({
+      totalCommits: 3,
+      commits: [expect.objectContaining({ sha: "c1" })],
+    });
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 
   it("should return nothing when GitHub does not know one of the refs", async () => {

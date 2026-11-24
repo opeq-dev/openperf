@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import type { Row } from "../../../platform/clickhouse";
 import { createTestTelemetryContext } from "../../../platform/clickhouse/libs/testing";

@@ -1,3 +1,5 @@
+import { describe, expect, it } from "bun:test";
+
 import {
   ATTR_DB_QUERY_TEXT,
   ATTR_DB_SYSTEM_NAME,
@@ -12,7 +14,6 @@ import {
   OPENPERF_ATTR,
 } from "@openperf/shared/attributes";
 import { context, SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
-import { describe, expect, it } from "vite-plus/test";
 
 import { buildTraceFixture } from "../../libs/testing";
 import { DEFAULT_OTLP_LIMITS } from "../codec/constants";

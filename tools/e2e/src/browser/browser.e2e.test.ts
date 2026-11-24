@@ -1,11 +1,13 @@
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+
 import { type Browser, chromium } from "playwright";
-import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import { createTraceparent, fetchApi } from "../libs/api";
 import { collectExportedSpans, hidePage, openBrowserApp } from "../libs/browser";
 import { waitForError, waitForReplay, waitForTrace } from "../libs/telemetry";
 import { NODE_APP_URL, POLL_OPTIONS } from "../testing/constants";
+import { getE2eContext } from "../testing/get-e2e-context";
 
 describe("browser app", () => {
   let browser: Browser;
@@ -30,8 +32,8 @@ describe("browser app", () => {
 
     expect(traceId).toHaveLength(createTraceparent().traceId.length);
     const expected = [
-      `${inject("e2e").projects.browser.id}:client`,
-      `${inject("e2e").projects.node.id}:server`,
+      `${getE2eContext().projects.browser.id}:client`,
+      `${getE2eContext().projects.node.id}:server`,
     ];
     const { spans } = await waitForTrace(traceId, (trace) =>
       expected.every((key) => trace.spans.some((span) => `${span.projectId}:${span.kind}` === key)),
@@ -49,15 +51,16 @@ describe("browser app", () => {
     await page.click("h1");
     await hidePage(page);
 
-    const traceId = await vi.waitFor(() => {
-      const vitals = spans.find((span) => span.name === "web vitals");
-
-      if (!vitals) {
+    const deadline = Date.now() + POLL_OPTIONS.timeout;
+    let vitals = spans.find((span) => span.name === "web vitals");
+    while (!vitals) {
+      if (Date.now() >= deadline) {
         throw new Error("Web vitals were not exported yet");
       }
-
-      return vitals.traceId;
-    }, POLL_OPTIONS);
+      await Bun.sleep(POLL_OPTIONS.interval);
+      vitals = spans.find((span) => span.name === "web vitals");
+    }
+    const traceId = vitals.traceId;
     const trace = await waitForTrace(traceId, (candidate) =>
       candidate.spans.some((span) => span.name === "web vitals"),
     );
@@ -78,7 +81,7 @@ describe("browser app", () => {
     const error = await waitForError(`browser thrown ${id}`);
     await context.close();
 
-    expect(error).toMatchObject({ handled: false, projectId: inject("e2e").projects.browser.id });
+    expect(error).toMatchObject({ handled: false, projectId: getE2eContext().projects.browser.id });
     expect(error.stack).toContain("src/main.ts");
   });
 
@@ -99,14 +102,14 @@ describe("browser app", () => {
     const replay = await waitForReplay(sessionId, (candidate) => candidate.errorCount > 0);
     const segments = await fetchApi({
       path: `/api/v1/replays/${sessionId}/segments?from=0&to=${replay.segmentCount - 1}`,
-      session: inject("e2e"),
+      session: getE2eContext(),
     });
     await context.close();
 
     expect(replay).toMatchObject({
       environment: "e2e",
-      projectId: inject("e2e").projects.browser.id,
-      release: inject("e2e").release,
+      projectId: getE2eContext().projects.browser.id,
+      release: getE2eContext().release,
     });
     expect(replay.url).toContain(`id=${id}`);
     expect(segments.status).toBe(200);

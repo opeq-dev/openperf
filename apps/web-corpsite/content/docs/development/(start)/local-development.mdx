@@ -51,7 +51,7 @@ The stores run in Docker. Every service runs from the repository, in its own ter
 
     ### Start the services
 
-    Run `bun run dev:api-ingest`, `dev:api`, `dev:worker-errors`, `dev:worker-jobs` and `dev:web`, plus `dev:mcp` for AI assistants.
+    Run `bun run dev` (or filter a single app with `bunx turbo run dev --filter=@openperf/api`).
 
     | Service      | URL                                 |
     | ------------ | ----------------------------------- |
@@ -73,8 +73,8 @@ Services run behind [portless](https://github.com/vercel-labs/portless).
 
 ## Other commands
 
-| Command                                  | Does                                                                                                 |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `bun run seed --organization <id\|slug>` | Fills an organization with demo telemetry. See [Demo telemetry](/docs/development/seeder).           |
-| `bun run dev:web-corpsite`               | Serves this site on `http://localhost:4300`, outside portless.                                       |
-| `bun run wt:setup`                       | Prepares a linked worktree instead of `docker compose`. See [Worktrees](/docs/development/worktree). |
+| Command                                                        | Does                                                                                                 |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `bun run --cwd packages/seeder seed --organization <id\|slug>` | Fills an organization with demo telemetry. See [Demo telemetry](/docs/development/seeder).           |
+| `bun run --cwd apps/web-corpsite dev`                          | Serves this site on `http://localhost:4300`, outside portless.                                       |
+| `bun run wt:setup`                                             | Prepares a linked worktree instead of `docker compose`. See [Worktrees](/docs/development/worktree). |

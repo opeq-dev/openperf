@@ -1,3 +1,5 @@
+import { afterAll, describe, expect, it, vi } from "bun:test";
+
 import { Reflector } from "@nestjs/core";
 import { ExecutionContextHost } from "@nestjs/core/helpers/execution-context-host";
 import { RateLimiter } from "@openperf/server/http";
@@ -5,7 +7,6 @@ import { member } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
 import { and, eq } from "drizzle-orm";
 import { PinoLogger } from "nestjs-pino";
-import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 
 import {
   addTestMember,

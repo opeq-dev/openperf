@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import type { BunSqlLike } from "pg-boss";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { createBossDatabase } from "./create-boss-database";
 
@@ -53,9 +54,10 @@ describe("createBossDatabase", () => {
         }),
     });
     await expect(database.executeSql("BEGIN; SELECT 1; COMMIT;")).rejects.toThrow("deadlock");
-    await vi.waitFor(() =>
-      expect(steps).toEqual(["BEGIN; SELECT 1; COMMIT;", "ROLLBACK", "release"]),
-    );
+    while (steps.length < 3) {
+      await Bun.sleep(1);
+    }
+    expect(steps).toEqual(["BEGIN; SELECT 1; COMMIT;", "ROLLBACK", "release"]);
   });
 
   it("should release the connection even when the rollback fails", async () => {
@@ -70,6 +72,9 @@ describe("createBossDatabase", () => {
         }),
     });
     await database.executeSql("BEGIN; SELECT 1; COMMIT;");
-    await vi.waitFor(() => expect(release).toHaveBeenCalledOnce());
+    while (release.mock.calls.length === 0) {
+      await Bun.sleep(1);
+    }
+    expect(release).toHaveBeenCalledTimes(1);
   });
 });

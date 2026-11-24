@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { ATTR_SERVICE_VERSION } from "@openperf/shared/attributes";
-import { describe, expect, it } from "vite-plus/test";
 
 import { buildTelemetrySample } from "./build-telemetry-sample";
 import { normalizeBatch } from "./ingest";

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { getSourceMapCandidates } from "./get-source-map-candidates";
 
@@ -14,6 +14,13 @@ describe("getSourceMapCandidates", () => {
     expect(getSourceMapCandidates("https://app.test/my%20bundle/app.js")).toEqual([
       "https://app.test/my bundle/app.js",
       "~/my bundle/app.js",
+    ]);
+  });
+
+  it("should keep a path that is not valid percent-encoding as it is", () => {
+    expect(getSourceMapCandidates("https://app.test/100%25/%E0%A4%A.js")).toEqual([
+      "https://app.test/100%25/%E0%A4%A.js",
+      "~/100%25/%E0%A4%A.js",
     ]);
   });
 

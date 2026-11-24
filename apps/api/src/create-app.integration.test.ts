@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, describe, expect, it } from "bun:test";
 
 import { createApp } from "./create-app";
 import {
@@ -79,6 +79,18 @@ describe("createApp", () => {
     expect(response.cookies.map((cookie) => cookie.name)).toEqual(
       expect.arrayContaining(["better-auth.session_token", "better-auth.last_used_login_method"]),
     );
+  });
+
+  it("should hand a plain text body to better-auth, which accepts only JSON", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/auth/sign-out",
+      headers: { "content-type": "text/plain", origin: "http://localhost:3000" },
+      payload: "sign me out",
+    });
+
+    expect(response.statusCode).toBe(415);
+    expect(response.json()).toMatchObject({ code: "UNSUPPORTED_MEDIA_TYPE" });
   });
 
   it.each([

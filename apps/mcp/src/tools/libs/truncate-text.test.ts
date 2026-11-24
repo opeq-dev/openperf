@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { TOOL_TEXT_MAX_LENGTH } from "./constants";
 import { truncateText } from "./truncate-text";

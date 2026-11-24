@@ -1,4 +1,5 @@
-import { afterAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { z } from "zod";
 
 import { createTestRedis } from "../../../testing";
@@ -111,7 +112,11 @@ describe("DurableQueue", () => {
     const { queue, table } = await createQueue([entry("1"), entry("2")]);
     const batch = await claimBatch({ queue, table });
     expect(await listBatchKeys(table)).toHaveLength(1);
-    await queue.settle({ table, batch, ...settle });
+    await queue.settle(
+      settle.operation === "ack"
+        ? { table, batch, operation: "ack", malformed: [...settle.malformed] }
+        : { table, batch, operation: "dead", error: settle.error },
+    );
     expect(await listBatchKeys(table)).toEqual([]);
   });
 

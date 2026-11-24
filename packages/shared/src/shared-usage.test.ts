@@ -1,7 +1,7 @@
+import { describe, expect, it } from "bun:test";
 import { dirname, join, relative } from "node:path";
 
 import { Glob } from "bun";
-import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 interface ImportStatement {

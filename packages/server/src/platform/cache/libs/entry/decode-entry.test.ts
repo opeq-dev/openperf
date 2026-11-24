@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { decodeEntry } from "./decode-entry";
 import { encodeEntry } from "./encode-entry";

@@ -1,9 +1,9 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { diag } from "@opentelemetry/api";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { warmUpModules } from "./warm-up-modules";
 

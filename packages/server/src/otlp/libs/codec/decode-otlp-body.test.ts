@@ -1,7 +1,8 @@
+import { describe, expect, it } from "bun:test";
+
 import { ATTR_HTTP_ROUTE, ATTR_SERVICE_NAME } from "@openperf/shared/attributes";
 import { SpanKind } from "@opentelemetry/api";
 import { Writer } from "protobufjs";
-import { describe, expect, it } from "vite-plus/test";
 
 import { buildTraceFixture } from "../../libs/testing";
 import type { IExportTraceServiceRequest } from "../../wire";
@@ -164,6 +165,21 @@ describe("decodeOtlpBody", () => {
       name: "after",
       events: [{ droppedAttributesCount: 5 }],
     });
+  });
+
+  it("should skip a top-level field it does not know", () => {
+    const unknown = Writer.create()
+      .uint32(9 << 3)
+      .uint32(7)
+      .finish();
+    const document: IExportTraceServiceRequest = decodeOtlpBody({
+      body: new Uint8Array([...unknown, ...wrap(1, new Uint8Array())]),
+      contentType: "application/x-protobuf",
+      limits: DEFAULT_OTLP_LIMITS,
+      signal: "traces",
+    });
+
+    expect(document.resourceSpans).toHaveLength(1);
   });
 
   it("should reject a protobuf body that ends in the middle of a field", () => {

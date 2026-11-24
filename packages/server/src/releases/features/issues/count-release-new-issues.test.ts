@@ -1,21 +1,21 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, mock } from "bun:test";
 
 import * as errors from "../../../errors";
 import { createCache } from "../../../platform/cache";
 import { ReadCache } from "../../../platform/clickhouse";
 import type { ReleaseMetrics, ReleaseProjectRow } from "../../types";
 import { getReleaseKey } from "../metrics";
-import { countReleaseNewIssues } from "./count-release-new-issues";
 
-vi.mock("../../../errors", async (importOriginal) => ({
-  ...(await importOriginal<typeof errors>()),
-  countErrorGroupsByRelease: vi.fn<typeof errors.countErrorGroupsByRelease>(() =>
-    Promise.resolve([
-      { projectId: "web", version: "2.3.0", count: 4 },
-      { projectId: "web", version: "2.3.1", count: 1 },
-    ]),
-  ),
-}));
+const countErrorGroupsByRelease = mock<typeof errors.countErrorGroupsByRelease>(() =>
+  Promise.resolve([
+    { projectId: "web", version: "2.3.0", count: 4 },
+    { projectId: "web", version: "2.3.1", count: 1 },
+  ]),
+);
+
+await mock.module("../../../errors", () => ({ ...errors, countErrorGroupsByRelease }));
+
+const { countReleaseNewIssues } = await import("./count-release-new-issues");
 
 const read = () => Promise.resolve([]);
 
@@ -69,7 +69,7 @@ describe("countReleaseNewIssues", () => {
         [unseen.id, 0],
       ]),
     );
-    expect(vi.mocked(errors.countErrorGroupsByRelease).mock.lastCall?.[0].releases).toEqual([
+    expect(countErrorGroupsByRelease.mock.lastCall?.[0].releases).toEqual([
       { projectId: "web", version: "2.3.1", since: "2026-09-28T10:00:00.000Z" },
       { projectId: "web", version: "2.3.0", since: "2026-09-20T10:00:00.000Z" },
     ]);

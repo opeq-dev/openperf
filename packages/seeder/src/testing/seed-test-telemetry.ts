@@ -6,6 +6,7 @@ import { normalizeBatch, writeBatch } from "../libs/ingest";
 import { mapSeedProjects } from "../libs/testing";
 
 interface SeedTestTelemetryParams {
+  at?: Date;
   clickhouse: ClickhouseConnection;
   database: Database;
   environment?: string;

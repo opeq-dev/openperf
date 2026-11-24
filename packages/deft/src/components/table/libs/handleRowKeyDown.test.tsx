@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "bun:test";
 
 import { handleRowKeyDown } from "./handleRowKeyDown";
 
@@ -68,6 +68,20 @@ describe("handleRowKeyDown", () => {
     expect(onSelect).not.toHaveBeenCalled();
     expect(space.preventDefault).not.toHaveBeenCalled();
     expect(enter.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it("should keep focus on a row outside a table", () => {
+    document.body.innerHTML = `<a data-table-focus id="row"></a><a data-table-focus id="next"></a>`;
+    const row = document.getElementById("row");
+
+    if (!row) {
+      throw new Error("Expected a focus target");
+    }
+
+    const event = createKeyboardEvent({ currentTarget: row, key: "ArrowDown" });
+    handleRowKeyDown(event);
+
+    expect(event.preventDefault).not.toHaveBeenCalled();
   });
 
   it("should ignore arrows bubbling from nested controls", () => {

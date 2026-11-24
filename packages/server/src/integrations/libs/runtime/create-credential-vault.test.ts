@@ -1,6 +1,6 @@
+import { describe, expect, it } from "bun:test";
 import { randomBytes } from "node:crypto";
 
-import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { createCredentialVault } from "./create-credential-vault";

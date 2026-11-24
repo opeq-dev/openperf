@@ -1,8 +1,9 @@
+import { describe, expect, it } from "bun:test";
+
 import { emailQueues } from "@openperf/server/email";
 import { recordLogs } from "@openperf/server/logging/testing";
-import { describe, expect, it } from "vite-plus/test";
+import { createFakeBoss } from "@openperf/server/testing";
 
-import { createFakeBoss } from "../testing";
 import { registerEmailWorkers } from "./register-email-workers";
 
 describe("registerEmailWorkers", () => {

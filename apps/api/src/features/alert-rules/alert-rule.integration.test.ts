@@ -1,5 +1,8 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
+import { alertEvent, alertState, notificationDelivery } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
-import { afterAll, describe, expect, it } from "vite-plus/test";
+import { eq } from "drizzle-orm";
 
 import {
   createTestApp,
@@ -156,6 +159,98 @@ describe("alert rules api", () => {
       subscribers: [{ id: teammate.userId }],
     });
   });
+
+  it("should show the events of a rule with their deliveries and when it last fired", async () => {
+    const ruleId = await createRuleId();
+    const [event] = await database
+      .insert(alertEvent)
+      .values({
+        organizationId: owner.organizationId,
+        projectId: owner.projectId,
+        ruleId,
+        type: "firing",
+        dedupeKey: crypto.randomUUID(),
+        snapshot: {
+          comparison: "above",
+          environments: ["production"],
+          group: null,
+          kind: "error_count",
+          projectId: owner.projectId,
+          projectName: "Storefront",
+          ruleName: "Checkout errors",
+          threshold: 10,
+          value: 12,
+          windowMinutes: 15,
+        },
+      })
+      .returning();
+
+    if (!event) {
+      throw new Error("Expected an alert event");
+    }
+
+    await database
+      .insert(notificationDelivery)
+      .values({ eventId: event.id, channel: "email", userId: owner.userId, status: "sent" });
+
+    const detail = await owner.request({ url: `/api/v1/alert-rules/${ruleId}` });
+
+    expect(detail.json()).toMatchObject({
+      lastTriggeredAt: event.createdAt.toISOString(),
+      events: [
+        {
+          id: event.id,
+          type: "firing",
+          value: 12,
+          environments: ["production"],
+          deliveries: [expect.objectContaining({ recipient: "Test User", status: "sent" })],
+        },
+      ],
+    });
+  });
+
+  it.each([
+    {
+      change: "keeps its condition",
+      payload: { name: "Renamed" },
+      expected: { name: "Renamed" },
+      reset: false,
+    },
+    {
+      change: "changes its environments",
+      payload: { environments: ["staging", "staging"] },
+      expected: { environments: ["staging"] },
+      reset: true,
+    },
+    {
+      change: "mutes it",
+      payload: { mutedUntil: "2099-01-01T00:00:00.000Z" },
+      expected: { mutedUntil: "2099-01-01T00:00:00.000Z" },
+      reset: false,
+    },
+    {
+      change: "changes its window",
+      payload: { windowMinutes: 30 },
+      expected: { windowMinutes: 30 },
+      reset: true,
+    },
+  ])(
+    "should keep the alert state of a rule only when an update $change",
+    async ({ payload, expected, reset }) => {
+      const ruleId = await createRuleId();
+      await database.insert(alertState).values({ ruleId, phase: "firing" });
+
+      const updated = await owner.request({
+        method: "PATCH",
+        url: `/api/v1/alert-rules/${ruleId}`,
+        payload,
+      });
+      const states = await database.select().from(alertState).where(eq(alertState.ruleId, ruleId));
+
+      expect(updated.json()).toMatchObject({ windowMinutes: 15, ...expected });
+      expect(states).toHaveLength(reset ? 0 : 1);
+    },
+  );
 
   it.each([
     { method: "PATCH", path: "", payload: { name: "Hijacked" } },

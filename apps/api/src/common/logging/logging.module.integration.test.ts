@@ -1,14 +1,29 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { recordLogs } from "@openperf/server/logging/testing";
 import { DrizzleQueryError } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { createApp } from "../../create-app";
 import { createTestApp, createTestEnvironment, createTestTenant } from "../../testing";
 
 const app = await createTestApp();
+const raw = await createApp(createTestEnvironment());
+raw
+  .getHttpAdapter()
+  .getInstance()
+  .get("/raw-failure", () => {
+    throw new Error("auth handler failed");
+  })
+  .get("/query-failure", () => {
+    throw new DrizzleQueryError('insert into "users" ("email") values ($1)', ["ada@example.com"]);
+  });
+await raw.init();
 const tenant = await createTestTenant(app);
 
-afterAll(() => app.close());
+afterAll(async () => {
+  await app.close();
+  await raw.close();
+});
 
 describe("LoggingModule", () => {
   it("should log an authenticated request with its organization and user", async () => {
@@ -60,18 +75,9 @@ describe("LoggingModule", () => {
   });
 
   it("should log the error of a route registered outside Nest", async () => {
-    const raw = await createApp(createTestEnvironment());
-    raw
-      .getHttpAdapter()
-      .getInstance()
-      .get("/raw-failure", () => {
-        throw new Error("auth handler failed");
-      });
-    await raw.init();
     const readLogs = recordLogs();
 
     const response = await raw.inject({ method: "GET", url: "/raw-failure" });
-    await raw.close();
 
     expect(response.statusCode).toBe(500);
     expect(readLogs().find((record) => record.module === "http")).toMatchObject({
@@ -83,20 +89,9 @@ describe("LoggingModule", () => {
   });
 
   it("should hide the query values of a failed request", async () => {
-    const raw = await createApp(createTestEnvironment());
-    raw
-      .getHttpAdapter()
-      .getInstance()
-      .get("/query-failure", () => {
-        throw new DrizzleQueryError('insert into "users" ("email") values ($1)', [
-          "ada@example.com",
-        ]);
-      });
-    await raw.init();
     const readLogs = recordLogs();
 
     await raw.inject({ method: "GET", url: "/query-failure" });
-    await raw.close();
 
     expect(readLogs().find((record) => record.module === "http")).toMatchObject({
       err: {

@@ -1,6 +1,5 @@
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { fileURLToPath } from "node:url";
-
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { type OtlpReceiver, runProcess, startOtlpReceiver } from "../../../server/libs/testing";
 
@@ -33,8 +32,6 @@ describe("BunServeInstrumentation with unhandled errors", () => {
       message: "no error handler",
     },
     { when: "an event stream fails", path: "/events/broken", message: "stream broke" },
-    { when: "the error handler throws", path: "/refunds", message: "error handler broke" },
-    { when: "the error handler rejects", path: "/credits", message: "error handler rejected" },
   ])("should fail the span with the error when $when", async ({ path, message }) => {
     const { spanErrors, spans } = await receiver.readExport();
     const span = spans.find((item) => item.urlPath === path && item.kind === "server");

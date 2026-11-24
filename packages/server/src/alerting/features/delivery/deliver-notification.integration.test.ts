@@ -1,5 +1,6 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "bun:test";
+
 import { eq, sql } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { IntegrationError } from "../../../integrations";
 import type { EmailConfig } from "../../../platform/email";

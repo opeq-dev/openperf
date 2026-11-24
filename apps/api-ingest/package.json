@@ -4,10 +4,13 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "bun build src/main.ts src/db/migrate.ts --target=bun --packages=external --outdir=dist",
+    "build": "NODE_ENV=production bun build src/main.ts src/db/migrate.ts --target=bun --packages=external --outdir=dist",
     "db:migrate": "bun src/db/migrate.ts",
-    "dev": "bun --watch src/main.ts | pino-pretty --config ../../.pino-prettyrc",
-    "start": "bun src/main.ts"
+    "dev": "bun --no-env-file ../../tools/worktree/dev.ts api-ingest",
+    "start": "bun src/main.ts",
+    "test": "bun test --path-ignore-patterns='**/*.integration.test.ts'",
+    "test:coverage": "bun src/testing/setup-integration.ts && bun test --timeout=30000 --coverage",
+    "test:integration": "bun src/testing/setup-integration.ts && bun test --timeout=30000 .integration.test.ts"
   },
   "dependencies": {
     "@openperf/server": "workspace:*",

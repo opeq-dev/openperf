@@ -1,20 +1,23 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { installApiErrorStatus } from "@/libs/api";
 
 import { sessionQueryOptions } from "./sessionQueryOptions";
 
+const originalFetch = globalThis.fetch;
+
 const fetchSession = (response: () => Promise<Response>) => {
   installApiErrorStatus();
-  vi.stubGlobal("fetch", vi.fn(response));
+  globalThis.fetch = Object.assign(vi.fn(response), { preconnect: originalFetch.preconnect });
   return new QueryClient({ defaultOptions: { queries: { retry: false } } }).query(
     sessionQueryOptions(),
   );
 };
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+  globalThis.fetch = originalFetch;
 });
 
 describe("sessionQueryOptions", () => {

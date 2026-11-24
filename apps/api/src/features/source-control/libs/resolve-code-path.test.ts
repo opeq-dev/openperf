@@ -1,17 +1,16 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { resolveCodePath } from "./resolve-code-path";
 
-const mappings = [
-  { id: "all", stackRoot: "", sourceRoot: "" },
-  { id: "app", stackRoot: "/srv/app/", sourceRoot: "services/api" },
-  { id: "web", stackRoot: "webpack://web/", sourceRoot: "apps/web/" },
-];
+const all = { id: "all", stackRoot: "", sourceRoot: "" };
+const app = { id: "app", stackRoot: "/srv/app/", sourceRoot: "services/api" };
+const web = { id: "web", stackRoot: "webpack://web/", sourceRoot: "apps/web/" };
+const mappings = [all, app, web];
 
 describe("resolveCodePath", () => {
   it("should map the file through the mapping with the longest matching stack root", () => {
     expect(resolveCodePath({ mappings, file: "/srv/app/src/orders.ts" })).toEqual({
-      mapping: mappings[1],
+      mapping: app,
       path: "services/api/src/orders.ts",
     });
   });
@@ -24,7 +23,7 @@ describe("resolveCodePath", () => {
 
   it("should fall back to the empty stack root for files outside every other root", () => {
     expect(resolveCodePath({ mappings, file: "src/index.ts" })).toEqual({
-      mapping: mappings[0],
+      mapping: all,
       path: "src/index.ts",
     });
   });

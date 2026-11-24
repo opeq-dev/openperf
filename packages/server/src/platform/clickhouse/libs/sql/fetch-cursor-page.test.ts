@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import type { QueryParameters, Row } from "../../clickhouse-connection";
 import type { ReadRows } from "../../types";
@@ -69,6 +69,12 @@ describe("fetchCursorPage", () => {
       oldestUs: "2000000",
       newestUs: "3000000",
     });
+  });
+
+  it("should place a key without a microsecond time at the epoch", async () => {
+    const { read, reads } = fakeRead([[{ id: "a" }], [{ id: "a" }]]);
+    await page({ read, projectIds: ["p1"] });
+    expect(reads[1]?.parameters).toMatchObject({ oldestUs: "0", newestUs: "0", pageUs: [0] });
   });
 
   it("should load the rows of the page with the same filters but without the cursor", async () => {

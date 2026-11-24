@@ -1,6 +1,7 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { setupI18n } from "@lingui/core";
 import { toastManager } from "@openperf/deft";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { sessionQueryKey } from "@/libs/auth";
 
@@ -32,16 +33,18 @@ const unauthorized = {
   status: 401,
 };
 
+const originalFetch = globalThis.fetch;
+
 const stubSessionFetch = () => {
-  const fetchMock = vi.fn<(input: Request) => Promise<Response>>(() =>
+  const fetchMock = vi.fn<(input: RequestInfo | URL) => Promise<Response>>(() =>
     Promise.resolve(Response.json(null)),
   );
-  vi.stubGlobal("fetch", fetchMock);
+  globalThis.fetch = Object.assign(fetchMock, { preconnect: originalFetch.preconnect });
   return fetchMock;
 };
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+  globalThis.fetch = originalFetch;
   vi.restoreAllMocks();
 });
 
@@ -97,11 +100,12 @@ describe("createQueryClient", () => {
     await queryClient
       .query({ queryKey: ["list"], queryFn: () => Promise.reject(unauthorized) })
       .catch(() => null);
-    await vi.waitFor(() =>
-      expect(fetchMock.mock.calls.map(([request]) => request.url)).toContainEqual(
-        expect.stringContaining("/api/auth/get-session"),
-      ),
-    );
+    while (fetchMock.mock.calls.length === 0) {
+      await Bun.sleep(1);
+    }
+    expect(
+      fetchMock.mock.calls.map(([input]) => (input instanceof Request ? input.url : String(input))),
+    ).toContainEqual(expect.stringContaining("/api/auth/get-session"));
   });
 
   it("should recheck the session when a mutation is rejected as unauthenticated", async () => {
@@ -112,7 +116,10 @@ describe("createQueryClient", () => {
       .build(queryClient, { mutationFn: () => Promise.reject(unauthorized) })
       .execute(undefined)
       .catch(() => null);
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    while (fetchMock.mock.calls.length === 0) {
+      await Bun.sleep(1);
+    }
+    expect(fetchMock).toHaveBeenCalled();
   });
 
   it("should not recheck the session when a query fails for another reason", async () => {

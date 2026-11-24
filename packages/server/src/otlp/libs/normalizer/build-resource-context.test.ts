@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { ATTR_DEPLOYMENT_ENVIRONMENT_NAME } from "@openperf/shared/attributes";
-import { describe, expect, it } from "vite-plus/test";
 
 import { buildResourceContext } from "./build-resource-context";
 

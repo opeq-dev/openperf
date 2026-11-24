@@ -20,22 +20,21 @@ description: OpenPerf rules for code and tests, on top of the shared rules in AG
 - Assert results and bound parameters, not SQL text.
 - Permission checks live in `session.guard.integration.test.ts`. Feature tests cover their own rules, such as cross-organization access.
 - Fold cases that differ only by input into `it.each`. Setup shared by several files goes to the module's `testing/` directory.
-- `bun run test:coverage` merges unit and integration coverage and fails when a backend package drops below its threshold in `vite.config.ts`. Raise a threshold when coverage grows.
+- `bun run test:coverage` writes LCOV coverage for unit and integration tests.
 
 ## SDK tests
 
-Every fix starts with a test that fails on the old code. Tests run under Bun:
-`bun run test --project @openperf/sdk --project @openperf/sdk:dom`.
+Every fix starts with a test that fails on the old code. Run SDK tests with `bun run --cwd packages/sdk test`.
 
-| Area         | How                                                                        | Helpers                                   |
-| ------------ | -------------------------------------------------------------------------- | ----------------------------------------- |
-| `core`       | Plain unit tests                                                           |                                           |
-| `server`     | `initServer` with `dsn: receiver.dsn`, then assert `receiver.readExport()` | `startOtlpReceiver`                       |
-| `bun`        | Real `Bun.serve({ port: 0 })` and `fetch` in the test process              | `getBun`, `listenLocally`                 |
-| Bun process  | `runProcess` with `bun --preload instrument.ts app`                        | `runProcess`, `bun/libs/testing/fixtures` |
-| Node process | Bundle the fixture with `bun build`, then run it with `node --import`      | `runProcess`, `findNode`                  |
-| `browser`    | The `@openperf/sdk:dom` project: happy-dom, fake timers, fake fetch        | `createTestClient` and its `readExport`   |
-| `cli`        | `runCli` against a local `node:http` server and a temp directory           | `listenLocally`                           |
+| Area         | How                                                                          | Helpers                                   |
+| ------------ | ---------------------------------------------------------------------------- | ----------------------------------------- |
+| `core`       | Plain unit tests                                                             |                                           |
+| `server`     | `initServer` with `dsn: receiver.dsn`, then assert `receiver.readExport()`   | `startOtlpReceiver`                       |
+| `bun`        | Real `Bun.serve({ port: 0 })` and `fetch` in the test process                | `getBun`, `listenLocally`                 |
+| Bun process  | `runProcess` with `bun --preload instrument.ts app`                          | `runProcess`, `bun/libs/testing/fixtures` |
+| Node process | Bundle the fixture with `bun build`, then run it with `node --import`        | `runProcess`, `findNode`                  |
+| `browser`    | `registerDom()` in files that need a DOM: happy-dom, fake timers, fake fetch | `createTestClient` and its `readExport`   |
+| `cli`        | `runCli` against a local `node:http` server and a temp directory             | `listenLocally`                           |
 
 - One `initServer` per file, because the OpenTelemetry provider is global. A different config
   gets its own file, like `init-server.unsampled.test.ts`.
@@ -52,14 +51,6 @@ Every fix starts with a test that fails on the old code. Tests run under Bun:
   external, so Node resolves `import-in-the-middle` and OpenTelemetry.
 - Don't assert durations. Assert the cause of a slowdown, or attach a before and after
   measurement to the PR when nothing observable changes.
-
-## Benchmarks
-
-- A benchmark is a `*.bench.ts` file next to the code it measures: a `test` that runs the `bench` fixture, with `bench.compare` for variants of one workload. `bun run test` skips these files.
-- `bun run bench` runs them all; `bun run bench normalize` runs the files whose path contains the text.
-- The script turns off Vite's module runner: it puts a getter call on every import, which made `normalize-traces` look 1.5 times slower. Without it Vite plugins don't run, so code that needs one, such as a Lingui macro, can't be benchmarked this way.
-- Feed a batch of realistic size and assert on a count the workload returns: a fixture the code rejects then fails the run instead of looking fast.
-- Compare numbers within one run only. `.github/workflows/bench.yml` runs by hand from the Actions tab with a file filter, prints the tables and the runner's CPU in the run summary and uploads the JSON report.
 
 ## ClickHouse migrations
 

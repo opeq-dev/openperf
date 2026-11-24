@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, describe, expect, it } from "bun:test";
 
 import { createTestClickhouse } from "../../../../testing";
 import { buildContainsPattern } from "./build-contains-pattern";
@@ -26,6 +26,6 @@ describe("buildContainsPattern", () => {
     { search: "a\\b", expected: ["a\\b"] },
     { search: "cart", expected: ["Cart"] },
   ])("should match $search literally in ClickHouse", async ({ search, expected }) => {
-    expect(await readMatches(search)).toStrictEqual(expected);
+    expect(await readMatches(search)).toStrictEqual([...expected]);
   });
 });

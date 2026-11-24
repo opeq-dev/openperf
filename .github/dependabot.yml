@@ -8,8 +8,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    ignore:
-      - dependency-name: vite
   - package-ecosystem: docker
     directories:
       - /

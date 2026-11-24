@@ -1,7 +1,14 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { seedTestTelemetry } from "@openperf/seeder/testing";
 import { createCache } from "@openperf/server/cache";
 import { ReadCache } from "@openperf/server/clickhouse";
-import { errorGroup, organizationSetting, release } from "@openperf/server/postgres";
+import {
+  errorGroup,
+  organizationSetting,
+  release,
+  releaseProject,
+} from "@openperf/server/postgres";
 import {
   createTestClickhouse,
   createTestDatabase,
@@ -10,7 +17,6 @@ import {
 import { MCP_READ_SCOPE, MCP_WRITE_SCOPE } from "@openperf/shared";
 import { RedisClient } from "bun";
 import { eq } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import {
@@ -51,6 +57,14 @@ const [otherRelease] = await database
   .insert(release)
   .values({ organizationId: other, version: "1.0.0" })
   .returning({ id: release.id });
+
+if (!otherRelease) {
+  throw new Error("Expected a release");
+}
+
+await database
+  .insert(releaseProject)
+  .values({ releaseId: otherRelease.id, projectId: other, version: "1.0.0" });
 const otherTraceId = otherSeed.traceId;
 
 afterAll(async () => {
@@ -231,10 +245,32 @@ describe("mcpRoute", () => {
   });
 
   it.each([
+    { name: "list_error_groups", item: { id: otherGroupId } },
+    { name: "list_traces", item: { traceId: otherTraceId } },
+    { name: "list_releases", item: { id: otherRelease.id } },
+  ])("should list the organization's own data with $name", async ({ name, item }) => {
+    expect(
+      await callTool({ token: otherToken, name, args: { projectIds: [other] } }),
+    ).toMatchObject({ structuredContent: { data: [expect.objectContaining(item)] } });
+  });
+
+  it("should list releases of every project when no project is given", async () => {
+    expect(await callTool({ token: otherToken, name: "list_releases" })).toMatchObject({
+      structuredContent: { data: [expect.objectContaining({ id: otherRelease.id })], total: 1 },
+    });
+  });
+
+  it("should list the organization's audit events to an owner", async () => {
+    expect(await callTool({ token: "owner", name: "list_audit_events" })).toMatchObject({
+      structuredContent: { data: expect.any(Array) },
+    });
+  });
+
+  it.each([
     { name: "get_error_group", args: { id: otherGroupId }, message: "Error group not found" },
     { name: "list_error_events", args: { id: otherGroupId }, message: "Error group not found" },
     { name: "get_trace", args: { traceId: otherTraceId }, message: "Trace not found" },
-    { name: "get_release", args: { id: otherRelease?.id }, message: "Release not found" },
+    { name: "get_release", args: { id: otherRelease.id }, message: "Release not found" },
   ])("should hide another organization's data from $name", async ({ name, args, message }) => {
     expect(await callTool({ token: otherToken, name, args })).not.toMatchObject({ isError: true });
     expect(await callTool({ token: writeToken, name, args })).toEqual({
@@ -258,6 +294,35 @@ describe("mcpRoute", () => {
       .where(eq(errorGroup.id, otherGroupId));
 
     expect(row?.status).toBe("unresolved");
+  });
+
+  it("should change the status of the organization's own error group", async () => {
+    const [group] = await database
+      .insert(errorGroup)
+      .values({
+        projectId: own,
+        fingerprint: crypto.randomUUID(),
+        type: "TypeError",
+        message: "boom",
+        level: "error",
+        platform: "browser",
+        status: "unresolved",
+        firstSeenAt: new Date("2026-10-01T00:00:00.000Z"),
+      })
+      .returning({ id: errorGroup.id });
+
+    expect(
+      await callTool({
+        token: writeToken,
+        name: "update_error_group_status",
+        args: { ids: [group?.id], status: "resolved" },
+      }),
+    ).toMatchObject({
+      structuredContent: {
+        data: [expect.objectContaining({ id: group?.id, status: "resolved" })],
+        notFoundIds: [],
+      },
+    });
   });
 
   it("should list only the projects of the token's organization", async () => {

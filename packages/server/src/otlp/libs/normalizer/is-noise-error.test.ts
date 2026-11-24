@@ -1,6 +1,7 @@
+import { describe, expect, it } from "bun:test";
+
 import { type InboundFilter, inboundFilters } from "@openperf/shared";
 import { parseStackTrace } from "@openperf/stacktrace";
-import { describe, expect, it } from "vite-plus/test";
 
 import { isNoiseError } from "./is-noise-error";
 

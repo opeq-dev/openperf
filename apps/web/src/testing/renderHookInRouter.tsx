@@ -42,6 +42,7 @@ export const renderHookInRouter = async <Result,>(params: RenderHookInRouterPara
   });
 
   const router = createRouter({
+    defaultNotFoundComponent: () => null,
     routeTree: rootRoute.addChildren([
       organizationRoute.addChildren([appRoute.addChildren([pageRoute])]),
     ]),

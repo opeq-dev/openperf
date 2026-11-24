@@ -1,6 +1,7 @@
+import { afterAll, describe, expect, it, vi } from "bun:test";
+
 import type { ErrorGroupStatus } from "@openperf/shared";
 import { eq } from "drizzle-orm";
-import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 
 import type { AuditActor } from "../../../audit";
 import type { ClickhouseConnection, ReadCache } from "../../../platform/clickhouse";
@@ -135,6 +136,34 @@ describe("updateErrorGroupStatus", () => {
     const { group } = await update({ actor: await userActor(), invalidate, status: "resolved" });
 
     expect(invalidate).toHaveBeenCalledWith([`error-groups:${group.projectId}`]);
+  });
+
+  it.each([
+    { name: "projects", projectIds: [], ids: ["01M86K8KBDJFJST0YBNDM37GVF"] },
+    { name: "groups", projectIds: ["web"], ids: [] },
+  ])("should change nothing without $name", async ({ projectIds, ids }) => {
+    const insert = vi.fn<ClickhouseConnection["insert"]>();
+
+    expect(
+      await updateErrorGroupStatus({
+        audit: {
+          actor: { type: "system", id: "system", label: "System" },
+          organizationId: "organization",
+          oauthClient: null,
+          source: "web",
+          ip: null,
+          userAgent: null,
+          requestId: null,
+        },
+        cache: { invalidate: vi.fn<ReadCache["invalidate"]>() },
+        clickhouse: { insert },
+        database,
+        ids,
+        projectIds,
+        status: "resolved",
+      }),
+    ).toEqual([]);
+    expect(insert).not.toHaveBeenCalled();
   });
 
   it("should return the updated groups when writing to ClickHouse fails", async () => {

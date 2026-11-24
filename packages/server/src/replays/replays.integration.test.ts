@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 
 import { listLogs } from "../logs";
 import { createCache } from "../platform/cache";
@@ -243,7 +243,7 @@ describe("replays", () => {
     { name: "a page address", filter: { query: "/SEARCH" }, expected: ["search"] },
     { name: "a window before the sessions", filter: { to: at(-60) }, expected: [] },
   ])("should narrow the list to $name", async ({ expected, filter }) => {
-    expect((await list(filter)).data.map((replay) => replay.sessionId)).toEqual(expected);
+    expect((await list(filter)).data.map((replay) => replay.sessionId)).toEqual([...expected]);
   });
 
   it("should describe one session with its segments in order and the errors raised in it", async () => {
@@ -305,6 +305,25 @@ describe("replays", () => {
         projectIds: ["another-project"],
         sessionId: "checkout",
       }),
+    ).rejects.toMatchObject({ code: "REPLAY_NOT_FOUND" } satisfies Partial<TelemetryError>);
+  });
+
+  it("should find no sessions, segments or replay without projects", async () => {
+    const page = await listReplays({ context, filter: window, limit: 10, nowMs, projectIds: [] });
+    const segments = await readReplaySegments({
+      context,
+      from: 0,
+      nowMs,
+      projectIds: [],
+      sessionId: "checkout",
+      storage: { file: (key: string) => ({ bytes: () => Promise.resolve(Buffer.from(key)) }) },
+      to: 2,
+    });
+
+    expect(page).toEqual({ data: [], nextCursor: null });
+    expect(segments).toHaveLength(0);
+    await expect(
+      findReplay({ context, database, nowMs, projectIds: [], sessionId: "checkout" }),
     ).rejects.toMatchObject({ code: "REPLAY_NOT_FOUND" } satisfies Partial<TelemetryError>);
   });
 

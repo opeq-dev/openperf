@@ -1,0 +1,19 @@
+[test]
+preload = [
+  "./src/testing/isomorphic/preload.ts",
+  "../../tools/testing/preload-dom.ts",
+  "./src/testing/react-query/preload.ts",
+]
+coverageReporter = ["text", "lcov"]
+coveragePathIgnorePatterns = [
+  "../**",
+  "**/*.tsx",
+  "**/testing/**",
+  "**/generated/**",
+  "**/*.gen.ts",
+  "**/*-schema.ts",
+  "**/*.schema.ts",
+  "**/*Schema.ts",
+  "**/*.dto.ts",
+  "**/*.po",
+]

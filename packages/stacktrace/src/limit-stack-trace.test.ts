@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { limitStackTrace } from "./limit-stack-trace";
 import { parseStackTrace } from "./parse-stack-trace";

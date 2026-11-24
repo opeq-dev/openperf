@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { apiOrganizationId } from "@/functions/isomorphic";
 import type { Organization, Session } from "@/libs/api";

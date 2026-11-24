@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { createReadStub } from "../../libs/testing";
 import { readQueryDetail } from "./read-query-detail";
@@ -45,5 +45,9 @@ describe("readQueryDetail", () => {
       exampleText: "SELECT * FROM carts WHERE id = 1",
       summary: { count: 5 },
     });
+  });
+
+  it("should return nothing when the query was not run", async () => {
+    expect(await readDetail()).toBeNull();
   });
 });

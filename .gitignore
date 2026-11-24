@@ -9,9 +9,8 @@ dist/
 
 .DS_Store
 .idea/
+.turbo/
 coverage/
 .octocov/
-.vitest-reports/
 
 tools/e2e/.artifacts/
-tools/load/.artifacts/

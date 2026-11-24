@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { DrizzleQueryError } from "drizzle-orm";
-import { describe, expect, it } from "vite-plus/test";
 
 import { assignLogContext } from "./assign-log-context";
 import { recordLogs } from "./libs/testing";

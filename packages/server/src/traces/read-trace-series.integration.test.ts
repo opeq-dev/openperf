@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 
 import { createCache } from "../platform/cache";
 import { ReadCache } from "../platform/clickhouse";

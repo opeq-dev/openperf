@@ -1,9 +1,10 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { Cache } from "@openperf/server/cache";
 import { createProjectKeyResolver, resolveProjectKey } from "@openperf/server/ingest";
 import { member, organization, project } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
 import { eq, inArray } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import {
   buildTestImageUpload,

@@ -1,9 +1,10 @@
+import { afterAll, describe, expect, it, onTestFinished, vi } from "bun:test";
+
 import { sourceMap } from "@openperf/server/postgres";
 import { createObjectStorage } from "@openperf/server/storage";
 import { createTestDatabase } from "@openperf/server/testing";
 import type { S3Client } from "bun";
 import { eq } from "drizzle-orm";
-import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { OBJECT_STORAGE } from "../../common/stores";
 import {
@@ -13,6 +14,7 @@ import {
   TEST_API_DATABASE_URL,
   TEST_API_STORAGE,
 } from "../../testing";
+import { SourceMapService } from "./source-map.service";
 
 const app = await createTestApp();
 const { client, database } = createTestDatabase(TEST_API_DATABASE_URL);
@@ -74,6 +76,14 @@ describe("source maps api", () => {
     expect(await storage?.exists(storageKey ?? "")).toBe(true);
   });
 
+  it("should answer the uploaded source maps ordered by file", async () => {
+    const uploaded = await upload({ "b.js.map": sourceMapJson, "a.js.map": sourceMapJson });
+    expect(uploaded.json<{ file: string }[]>().map((summary) => summary.file)).toEqual([
+      "~/a.js",
+      "~/b.js",
+    ]);
+  });
+
   it.each([
     { files: { "app.js": "console.log(1)" }, code: "SOURCE_MAP_INVALID_EXTENSION" },
     { files: { "broken.js.map": "not a map" }, code: "SOURCE_MAP_INVALID" },
@@ -109,9 +119,9 @@ describe("source maps api", () => {
     "should delete the maps already written when an upload fails with $code",
     async ({ files, code }) => {
       const write = vi.spyOn(app.get<S3Client>(OBJECT_STORAGE), "write");
+      onTestFinished(() => write.mockRestore());
       const response = await upload(files);
       const keys = write.mock.calls.map(([key]) => key);
-      write.mockRestore();
       expect(response.json()).toMatchObject({ code });
       expect(keys).toHaveLength(1);
       expect(await storage?.exists(keys[0] ?? "")).toBe(false);
@@ -122,5 +132,21 @@ describe("source maps api", () => {
     const response = await upload({});
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: "SOURCE_MAP_FILES_REQUIRED" });
+  });
+
+  it("should rethrow unexpected errors while parsing an uploaded source map", async () => {
+    const content = Buffer.from(sourceMapJson);
+    vi.spyOn(content, "toString").mockImplementationOnce(() => {
+      throw new Error("decode failed");
+    });
+
+    await expect(
+      app.get(SourceMapService).upload({
+        projectId: owner.projectId,
+        version: "1.0.0",
+        urlPrefix: "~/",
+        files: [{ filename: "app.js.map", content }],
+      }),
+    ).rejects.toThrow("decode failed");
   });
 });

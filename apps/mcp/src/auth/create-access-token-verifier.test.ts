@@ -1,6 +1,7 @@
+import { describe, expect, it } from "bun:test";
+
 import { MCP_ORGANIZATION_CLAIM } from "@openperf/shared";
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
-import { describe, expect, it } from "vite-plus/test";
 
 import { createAccessTokenVerifier } from "./create-access-token-verifier";
 

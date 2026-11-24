@@ -1,8 +1,11 @@
-import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it } from "bun:test";
 
+import { registerDom } from "../testing";
 import { SESSION_STORAGE_KEY } from "./constants";
 import { resolveSession } from "./resolve-session";
 import { touchSession } from "./touch-session";
+
+registerDom();
 
 const rates = { onErrorSampleRate: 0, sessionSampleRate: 0 };
 

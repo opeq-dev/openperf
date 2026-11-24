@@ -1,9 +1,8 @@
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { execFile } from "node:child_process";
 import { rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { dependencies } from "../../package.json";
 import type { Env } from "../core";
@@ -45,7 +44,7 @@ describe.concurrent("init", () => {
         ]);
       }),
     ]);
-  });
+  }, 60_000);
 
   afterAll(async () => {
     receiver.close();

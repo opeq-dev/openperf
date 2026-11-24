@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { generateErrors } from "./generate-errors";
 import { generateLogs } from "./generate-logs";

@@ -1,3 +1,5 @@
+import { describe, expect, it } from "bun:test";
+
 import {
   ATTR_CLIENT_ADDRESS,
   ATTR_DEVICE_MANUFACTURER,
@@ -8,7 +10,6 @@ import {
   ATTR_USER_AGENT_ORIGINAL,
   OPENPERF_ATTR,
 } from "@openperf/shared/attributes";
-import { describe, expect, it } from "vite-plus/test";
 
 import type { NormalizedError } from "../normalizer/extract-error";
 import { enrichErrors } from "./enrich-errors";

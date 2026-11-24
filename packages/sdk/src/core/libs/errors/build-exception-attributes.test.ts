@@ -1,10 +1,11 @@
+import { describe, expect, it } from "bun:test";
+
 import {
   ATTR_EXCEPTION_MESSAGE,
   ATTR_EXCEPTION_STACKTRACE,
   ATTR_EXCEPTION_TYPE,
   OPENPERF_ATTR,
 } from "@openperf/shared/attributes";
-import { describe, expect, it } from "vite-plus/test";
 
 import { buildExceptionAttributes } from "./build-exception-attributes";
 import { getErrorId } from "./get-error-id";
@@ -16,7 +17,7 @@ describe("buildExceptionAttributes", () => {
     expect(buildExceptionAttributes({ error, fingerprint: "checkout", handled: false })).toEqual({
       [ATTR_EXCEPTION_TYPE]: "TypeError",
       [ATTR_EXCEPTION_MESSAGE]: "bad input",
-      [ATTR_EXCEPTION_STACKTRACE]: error.stack,
+      [ATTR_EXCEPTION_STACKTRACE]: error.stack ?? "",
       [OPENPERF_ATTR.errorId]: getErrorId(error),
       [OPENPERF_ATTR.errorHandled]: false,
       [OPENPERF_ATTR.errorFingerprint]: "checkout",

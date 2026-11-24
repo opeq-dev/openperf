@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import type { S3Client } from "bun";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { ClickhouseConnection, Row } from "../../../platform/clickhouse";
 import { cleanupProject } from "./cleanup-project";

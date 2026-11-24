@@ -1,6 +1,7 @@
+import { describe, expect, it } from "bun:test";
+
 import { DrizzleQueryError } from "drizzle-orm";
 import { stdSerializers } from "pino";
-import { describe, expect, it } from "vite-plus/test";
 
 import { redactQueryValues } from "./redact-query-values";
 

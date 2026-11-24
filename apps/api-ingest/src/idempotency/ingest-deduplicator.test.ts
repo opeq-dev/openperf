@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import type { QueueRedis } from "@openperf/server/ingest";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { IngestDeduplicator } from "./ingest-deduplicator";
 

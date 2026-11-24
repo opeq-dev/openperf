@@ -1,7 +1,9 @@
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it } from "bun:test";
 
-import { createTestClient } from "../testing";
+import { createTestClient, registerDom } from "../testing";
 import { recordClicks } from "./record-clicks";
+
+registerDom();
 
 describe("recordClicks", () => {
   afterEach(() => {

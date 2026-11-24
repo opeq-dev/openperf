@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { getVisibleWaterfallRows } from "./getVisibleWaterfallRows";
 
@@ -21,5 +21,20 @@ describe("getVisibleWaterfallRows", () => {
     const registry = new Map(rows.toReversed().map((row) => [row.id, row.element] as const));
 
     expect(getVisibleWaterfallRows(registry).map((row) => row.id)).toEqual(["a", "c"]);
+  });
+
+  it("should keep the registration order in a document without a window", () => {
+    const windowless = document.implementation.createHTMLDocument();
+    const rows = ["a", "b"].map((id) => {
+      const element = windowless.createElement("div");
+      windowless.body.append(element);
+
+      return [id, element] as const;
+    });
+
+    expect(getVisibleWaterfallRows(new Map(rows.toReversed())).map((row) => row.id)).toEqual([
+      "b",
+      "a",
+    ]);
   });
 });

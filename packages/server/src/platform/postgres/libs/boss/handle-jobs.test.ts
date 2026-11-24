@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import type { Job } from "pg-boss";
-import { describe, expect, it } from "vite-plus/test";
 
 import { recordLogs } from "../../../logging/libs/testing";
 import { handleJobs } from "./handle-jobs";

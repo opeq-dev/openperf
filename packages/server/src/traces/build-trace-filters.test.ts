@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { buildTraceFilters } from "./build-trace-filters";
 
@@ -62,5 +62,14 @@ describe("buildTraceFilters", () => {
       buildTraceFilters({ projectIds: ["p1"], filter: { ...window, minDurationMs: 1.2345 } }).traces
         .parameters,
     ).toMatchObject({ minDurationUs: 1235 });
+  });
+
+  it("should bind the environments and platforms the trace must have touched", () => {
+    expect(
+      buildTraceFilters({
+        projectIds: ["p1"],
+        filter: { ...window, environment: ["production"], platform: ["browser"] },
+      }).traces.parameters,
+    ).toMatchObject({ environment: ["production"], platform: ["browser"] });
   });
 });

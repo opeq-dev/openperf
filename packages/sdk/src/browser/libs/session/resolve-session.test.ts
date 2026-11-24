@@ -1,7 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "bun:test";
 
+import { registerDom } from "../testing";
 import { SESSION_STORAGE_KEY } from "./constants";
 import { resolveSession } from "./resolve-session";
+
+registerDom();
 
 const rates = { onErrorSampleRate: 0, sessionSampleRate: 1 };
 
@@ -81,4 +84,22 @@ describe("resolveSession", () => {
       );
     },
   );
+
+  it("should start a session when the browser blocks storage", () => {
+    const storage = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+    onTestFinished(() => {
+      Object.defineProperty(globalThis, "sessionStorage", { ...storage });
+    });
+    Object.defineProperty(globalThis, "sessionStorage", {
+      configurable: true,
+      get: () => {
+        throw new DOMException("The operation is insecure.", "SecurityError");
+      },
+    });
+
+    expect(resolveSession({ ...rates, nowMs: 1000 })).toMatchObject({
+      mode: "session",
+      seenAtMs: 1000,
+    });
+  });
 });

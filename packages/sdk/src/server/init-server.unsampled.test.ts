@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 
 import { captureException, setTag, setUser, startSpan } from "../core";
 import { initServer } from "./init-server";

@@ -6,35 +6,26 @@ import type { ErrorDefinition, ErrorOccurrence, TrafficSample } from "./types";
 
 const networkish = /connect|read |fetch|timeout|failed|aborted/iu;
 
-const variedMessage = (definition: ErrorDefinition): string => {
-  switch (definition.vary) {
-    case "code": {
-      if (!networkish.test(definition.message)) {
-        return definition.message;
-      }
-
-      return `${definition.message} (${faker.helpers.arrayElement(["ECONNRESET", "ECONNREFUSED", "ETIMEDOUT"])})`;
-    }
-    case "digits": {
-      return `${definition.message} (card ****${faker.number.int({ min: 1000, max: 9999 })})`;
-    }
-    case "none": {
-      return definition.message;
-    }
-    case "path": {
-      return `${definition.message} at ${faker.helpers.arrayElement([
+const messageVariations: Record<ErrorDefinition["vary"], (definition: ErrorDefinition) => string> =
+  {
+    code: (definition) =>
+      networkish.test(definition.message)
+        ? `${definition.message} (${faker.helpers.arrayElement(["ECONNRESET", "ECONNREFUSED", "ETIMEDOUT"])})`
+        : definition.message,
+    digits: (definition) =>
+      `${definition.message} (card ****${faker.number.int({ min: 1000, max: 9999 })})`,
+    none: (definition) => definition.message,
+    path: (definition) =>
+      `${definition.message} at ${faker.helpers.arrayElement([
         "items[0].productId",
         "items[3].quantity",
         "coupon",
         "items[7].variantId",
-      ])}`;
-    }
-    default: {
-      const exhaustive: never = definition.vary;
-      return exhaustive;
-    }
-  }
-};
+      ])}`,
+  };
+
+const variedMessage = (definition: ErrorDefinition): string =>
+  messageVariations[definition.vary](definition);
 
 interface CreateOccurrenceParams {
   definition: ErrorDefinition;

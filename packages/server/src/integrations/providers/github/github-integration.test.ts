@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import {
   createFetchRouter,
@@ -19,6 +19,17 @@ const createGithub = (fetch: Fetcher) =>
     fetch,
   });
 
+const installationToken = () =>
+  Response.json(
+    {
+      token: "ghs_installation",
+      expires_at: "2099-01-01T00:00:00Z",
+      permissions: { contents: "read" },
+      repository_selection: "all",
+    },
+    { status: 201 },
+  );
+
 const listRepositories = (fetch: Fetcher) => {
   const { integrations, sealCredentials } = createGithub(fetch);
   return integrations.code("github")?.listRepositories(sealCredentials({ installationId: "42" }));
@@ -27,16 +38,7 @@ const listRepositories = (fetch: Fetcher) => {
 describe("githubIntegration", () => {
   it("should call GitHub with a token issued for the installation", async () => {
     const fetch = createFetchRouter({
-      "POST /app/installations/42/access_tokens": () =>
-        Response.json(
-          {
-            token: "ghs_installation",
-            expires_at: "2099-01-01T00:00:00Z",
-            permissions: { contents: "read" },
-            repository_selection: "all",
-          },
-          { status: 201 },
-        ),
+      "POST /app/installations/42/access_tokens": installationToken,
       "GET /installation/repositories": () => Response.json({ total_count: 0, repositories: [] }),
     });
     await listRepositories(fetch);
@@ -71,16 +73,7 @@ describe("githubIntegration", () => {
             total_count: 1,
             repositories: [{ id: 1, permissions: { admin: true } }],
           }),
-        "POST /app/installations/42/access_tokens": () =>
-          Response.json(
-            {
-              token: "ghs_installation",
-              expires_at: "2099-01-01T00:00:00Z",
-              permissions: { contents: "read" },
-              repository_selection: "all",
-            },
-            { status: 201 },
-          ),
+        "POST /app/installations/42/access_tokens": installationToken,
         "GET /installation/repositories": () => Response.json({ total_count: 1, repositories: [] }),
       }),
     );
@@ -103,5 +96,35 @@ describe("githubIntegration", () => {
         query: { error: "access_denied" },
       }),
     ).toEqual({ error: "access_denied" });
+  });
+
+  it("should send the user to install the GitHub app with the state", () => {
+    const { integrations } = createGithub(createFetchRouter({}));
+    expect(
+      integrations.connect("github")?.start({
+        state: "state-token",
+        callbackUrl: "https://openperf.test/callback",
+      }),
+    ).toBe("https://github.com/apps/openperf/installations/new?state=state-token");
+  });
+
+  it("should blame files and compare commits with the installation client", async () => {
+    const { integrations, sealCredentials } = createGithub(
+      createFetchRouter({
+        "POST /app/installations/42/access_tokens": installationToken,
+        "POST /graphql": () => Response.json({ data: { repository: { object: null } } }),
+        "GET /repos/acme/web/compare/aaa...bbb": () =>
+          Response.json({ message: "Not Found" }, { status: 404 }),
+      }),
+    );
+    const code = integrations.code("github");
+    const credentials = sealCredentials({ installationId: "42" });
+
+    expect(
+      await code?.blameFile({ credentials, repository: "acme/web", ref: "main", path: "a.ts" }),
+    ).toBeNull();
+    expect(
+      await code?.compareCommits({ credentials, repository: "acme/web", base: "aaa", head: "bbb" }),
+    ).toBeNull();
   });
 });

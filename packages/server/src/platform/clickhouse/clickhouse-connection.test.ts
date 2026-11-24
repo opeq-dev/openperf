@@ -1,20 +1,25 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
 
-import { ClickhouseConnection } from "./clickhouse-connection";
+import * as clickhouseClient from "@clickhouse/client";
 
 interface QueryResult {
   json(): Promise<{ data: unknown[] }>;
 }
 
-const client = vi.hoisted(() => ({
-  ping: vi.fn<() => Promise<{ success: boolean }>>(),
-  query: vi.fn<() => Promise<QueryResult>>(),
-  insert: vi.fn<(params: { clickhouse_settings: Record<string, unknown> }) => Promise<void>>(() =>
+const client = {
+  ping: mock<() => Promise<{ success: boolean }>>(),
+  query: mock<() => Promise<QueryResult>>(),
+  insert: mock<(params: { clickhouse_settings: Record<string, unknown> }) => Promise<void>>(() =>
     Promise.resolve(),
   ),
+};
+
+await mock.module("@clickhouse/client", () => ({
+  ...clickhouseClient,
+  createClient: () => client,
 }));
 
-vi.mock("@clickhouse/client", () => ({ createClient: () => client }));
+const { ClickhouseConnection } = await import("./clickhouse-connection");
 
 const resultOf = (data: unknown[]): QueryResult => ({ json: () => Promise.resolve({ data }) });
 
@@ -53,11 +58,15 @@ describe("ClickhouseConnection", () => {
     );
     const connection = createConnection(1);
     const reads = [connection.read("SELECT 1"), connection.read("SELECT 2")];
-    await vi.waitFor(() => expect(pending).toHaveLength(1));
+    while (pending.length === 0) {
+      await Bun.sleep(1);
+    }
     await Promise.resolve();
     expect(client.query).toHaveBeenCalledTimes(1);
     pending[0]?.();
-    await vi.waitFor(() => expect(pending).toHaveLength(2));
+    while (pending.length < 2) {
+      await Bun.sleep(1);
+    }
     pending[1]?.();
     await expect(Promise.all(reads)).resolves.toEqual([[], []]);
   });

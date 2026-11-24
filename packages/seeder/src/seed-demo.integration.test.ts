@@ -1,3 +1,5 @@
+import { afterAll, describe, expect, it, vi } from "bun:test";
+
 import { demoServices, ingestQueueOptions, ingestQueues } from "@openperf/server/ingest";
 import { project } from "@openperf/server/postgres";
 import {
@@ -6,12 +8,11 @@ import {
   insertTestProject,
 } from "@openperf/server/testing";
 import { and, eq, isNotNull } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
-import { createTestSeederClickhouse } from "./libs/testing";
+import { createTestSeederClickhouse, TEST_SEEDER_DATABASE_URL } from "./libs/testing";
 import { seedDemo } from "./seed-demo";
 
-const { client, database } = createTestDatabase();
+const { client, database } = createTestDatabase(TEST_SEEDER_DATABASE_URL);
 const clickhouse = createTestSeederClickhouse();
 const cache = { invalidateProjects: () => Promise.resolve() };
 
@@ -101,4 +102,33 @@ describe("seedDemo", () => {
       expect(await readDemoStates(organizationId)).toEqual([demo]);
     },
   );
+
+  it("should mark the demo ready and clean up a project deleted while it was seeding", async () => {
+    const organizationId = await insertDemoProjects(demoServices);
+    const [deleted] = await database
+      .select({ id: project.id })
+      .from(project)
+      .where(and(eq(project.organizationId, organizationId), isNotNull(project.demo)))
+      .limit(1);
+    const deleteRows = vi.spyOn(clickhouse, "command").mockResolvedValue();
+
+    await seedDemo({
+      cache: {
+        invalidateProjects: async () => {
+          await database.delete(project).where(eq(project.id, deleted?.id ?? ""));
+        },
+      },
+      connection: clickhouse,
+      database,
+      organizationId,
+      retryCount: 0,
+      storage: null,
+    });
+    const parameters = deleteRows.mock.calls.map(([, bound]) => bound);
+    deleteRows.mockRestore();
+
+    expect(await readDemoStates(organizationId)).toEqual(["ready"]);
+    expect(parameters.length).toBeGreaterThan(0);
+    expect(parameters).toEqual(parameters.map(() => ({ projectId: deleted?.id })));
+  });
 });

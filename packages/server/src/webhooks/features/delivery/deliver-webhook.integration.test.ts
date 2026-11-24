@@ -1,10 +1,10 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "bun:test";
 import { randomBytes } from "node:crypto";
 
 import { MAX_WEBHOOK_FAILURES } from "@openperf/shared";
 import { eq } from "drizzle-orm";
 import type { PgBoss } from "pg-boss";
 import { ulid } from "ulid";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { createBoss, webhook, webhookDelivery } from "../../../platform/postgres";
 import { createTestDatabase, insertTestProject } from "../../../testing";

@@ -7,5 +7,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./javascript": "./src/javascript.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "test:coverage": "bun test --coverage"
   }
 }

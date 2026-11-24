@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { createTestTelemetryContext } from "../../../platform/clickhouse/libs/testing";
 import { readErrorWindowStats } from "./read-error-window-stats";

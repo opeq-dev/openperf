@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { setupI18n } from "@lingui/core";
-import { describe, expect, it } from "vite-plus/test";
 
 import { formatMetricChange } from "./formatMetricChange";
 
@@ -12,6 +13,8 @@ describe("formatMetricChange", () => {
     { unit: "count", value: 64, previous: 58, expected: "▲ 6" },
     { unit: "percent", value: 0.0084, previous: 0.0053, expected: "▲ 0.31 pp" },
     { unit: "percent", value: 0.42, previous: 0.3, expected: "▲ 12 pp" },
+    { unit: "percent", value: 0.045, previous: 0.02, expected: "▲ 2.5 pp" },
+    { unit: "score", value: 72.4, previous: 60, expected: "▲ 12 pts" },
     { unit: "apdex", value: 0.91, previous: 0.94, expected: "▼ 0.03" },
     { unit: "rate", value: 1001, previous: 1000, expected: "≈ no change" },
     { unit: "percent", value: 0.0081, previous: 0.0078, expected: "≈ no change" },
@@ -24,7 +27,10 @@ describe("formatMetricChange", () => {
     },
   );
 
-  it("should skip the change without a previous value", () => {
-    expect(formatMetricChange({ i18n, unit: "duration", value: 412, previous: null })).toBeNull();
+  it.each([
+    { value: 412, previous: null },
+    { value: null, previous: 412 },
+  ])("should skip the change from $previous to $value", (params) => {
+    expect(formatMetricChange({ i18n, unit: "duration", ...params })).toBeNull();
   });
 });

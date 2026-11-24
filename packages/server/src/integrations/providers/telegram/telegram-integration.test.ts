@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
-import { createTestIntegrations } from "../../libs/testing";
+import { createFetchMock, createTestIntegrations } from "../../libs/testing";
+
+const fetch = createFetchMock(Response.json({ ok: true }));
 
 const { integrations, openCredentials } = createTestIntegrations({
   env: {
@@ -8,6 +10,7 @@ const { integrations, openCredentials } = createTestIntegrations({
     TELEGRAM_BOT_USERNAME: "openperf_bot",
     TELEGRAM_WEBHOOK_SECRET: "webhook-secret-0000",
   },
+  fetch,
 });
 
 describe("telegramIntegration", () => {
@@ -55,5 +58,19 @@ describe("telegramIntegration", () => {
     { kind: "an unknown", update: { edited_message: { text: "hi" } }, expected: null },
   ])("should pass $kind update through unchanged", ({ update, expected }) => {
     expect(integrations.inbound("telegram")?.receive(update)).toEqual(expected);
+  });
+
+  it("should send the user to add the bot to a group with the state", () => {
+    expect(
+      integrations.connect("telegram")?.start({
+        state: "state-token",
+        callbackUrl: "https://api.test/telegram/callback",
+      }),
+    ).toBe("https://t.me/openperf_bot?startgroup=state-token");
+  });
+
+  it("should register the inbound webhook with the bot", async () => {
+    await integrations.inbound("telegram")?.register("https://api.test/telegram");
+    expect(fetch.mock.calls[0]?.[0]).toContain("/bot123:token/setWebhook");
   });
 });

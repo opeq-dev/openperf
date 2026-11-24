@@ -33,4 +33,4 @@ export const MEDIA_SELECTORS = [
   "canvas",
   "object",
   "embed",
-];
+] as const;

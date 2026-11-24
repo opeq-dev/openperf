@@ -1,2 +1,2 @@
-export { overrides } from "./overrides";
-export { rules } from "./rules";
+export { overrides } from "./overrides.ts";
+export { rules } from "./rules.ts";

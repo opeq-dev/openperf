@@ -6,6 +6,8 @@ export const ARTIFACTS_DIRECTORY = fileURLToPath(new URL("../../.artifacts", imp
 
 export const COMPOSE_ENV_FILE = `${ARTIFACTS_DIRECTORY}/compose.env`;
 
+export const CONTEXT_FILE = `${ARTIFACTS_DIRECTORY}/context.json`;
+
 export const SDK_DIRECTORY = fileURLToPath(new URL("../../../../packages/sdk", import.meta.url));
 
 export const API_URL = "http://localhost:14000";

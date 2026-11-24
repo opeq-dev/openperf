@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 
 import { clearProjectReleases } from "./clear-project-releases";
 import { MINUTE_MS, STAGING_LEAD_MS } from "./constants";
+import { requireDefined } from "./require-defined";
 import type { ScenarioRelease } from "./types";
 
 interface SeedReleasesParams {
@@ -30,35 +31,37 @@ export const seedReleases = async (params: SeedReleasesParams) => {
           })
           .onConflictDoNothing({ target: [release.organizationId, release.version] });
 
-        const [owner] = await transaction
-          .select({ id: release.id })
-          .from(release)
-          .where(
-            and(
-              eq(release.organizationId, params.organizationId),
-              eq(release.version, item.releaseVersion),
-            ),
-          )
-          .limit(1);
+        const owner = requireDefined(
+          (
+            await transaction
+              .select({ id: release.id })
+              .from(release)
+              .where(
+                and(
+                  eq(release.organizationId, params.organizationId),
+                  eq(release.version, item.releaseVersion),
+                ),
+              )
+              .limit(1)
+          )[0],
+          `Release ${item.releaseVersion} was not created`,
+        );
 
-        if (!owner) {
-          throw new Error(`Release ${item.releaseVersion} was not created`);
-        }
-
-        const [component] = await transaction
-          .insert(releaseProject)
-          .values({
-            releaseId: owner.id,
-            projectId: params.projectId,
-            version: item.version,
-            ref: `v${item.version}`,
-            createdAt,
-          })
-          .returning({ id: releaseProject.id });
-
-        if (!component) {
-          throw new Error(`Release ${item.releaseVersion} was not linked to the project`);
-        }
+        const component = requireDefined(
+          (
+            await transaction
+              .insert(releaseProject)
+              .values({
+                releaseId: owner.id,
+                projectId: params.projectId,
+                version: item.version,
+                ref: `v${item.version}`,
+                createdAt,
+              })
+              .returning({ id: releaseProject.id })
+          )[0],
+          `Release ${item.releaseVersion} was not linked to the project`,
+        );
 
         await transaction.insert(deploy).values([
           {

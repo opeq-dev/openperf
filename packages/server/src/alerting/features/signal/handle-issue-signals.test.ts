@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, mock } from "bun:test";
 
 import {
   buildTestAlertRule,
@@ -7,19 +7,22 @@ import {
   testDatabase,
 } from "../../libs/testing";
 import { MAX_ISSUE_EVENTS_PER_HOUR } from "./constants";
-import { countRecentEvents } from "./count-recent-events";
-import { createSignalEvent } from "./create-signal-event";
-import { findSignalGroups } from "./find-signal-groups";
-import { findSignalRules } from "./find-signal-rules";
-import { handleIssueSignals } from "./handle-issue-signals";
+import type { countRecentEvents as countRecentEventsFn } from "./count-recent-events";
+import type { createSignalEvent as createSignalEventFn } from "./create-signal-event";
+import type { findSignalGroups as findSignalGroupsFn } from "./find-signal-groups";
+import type { findSignalRules as findSignalRulesFn } from "./find-signal-rules";
 
-vi.mock("./find-signal-rules", () => ({ findSignalRules: vi.fn<typeof findSignalRules>() }));
+const findSignalRules = mock<typeof findSignalRulesFn>();
+const findSignalGroups = mock<typeof findSignalGroupsFn>();
+const countRecentEvents = mock<typeof countRecentEventsFn>();
+const createSignalEvent = mock<typeof createSignalEventFn>();
 
-vi.mock("./find-signal-groups", () => ({ findSignalGroups: vi.fn<typeof findSignalGroups>() }));
+await mock.module("./find-signal-rules", () => ({ findSignalRules }));
+await mock.module("./find-signal-groups", () => ({ findSignalGroups }));
+await mock.module("./count-recent-events", () => ({ countRecentEvents }));
+await mock.module("./create-signal-event", () => ({ createSignalEvent }));
 
-vi.mock("./count-recent-events", () => ({ countRecentEvents: vi.fn<typeof countRecentEvents>() }));
-
-vi.mock("./create-signal-event", () => ({ createSignalEvent: vi.fn<typeof createSignalEvent>() }));
+const { handleIssueSignals } = await import("./handle-issue-signals");
 
 const now = new Date("2026-10-02T12:00:00.000Z");
 
@@ -37,14 +40,14 @@ const signals = ["g1", "g2", "g3"].map((groupId) =>
 );
 
 const setup = (recentCount: number) => {
-  vi.mocked(findSignalRules).mockResolvedValue([
+  findSignalRules.mockResolvedValue([
     { projectName: "Checkout", rule: buildTestAlertRule({ kind: "new_issue" }) },
   ]);
-  vi.mocked(findSignalGroups).mockResolvedValue(
+  findSignalGroups.mockResolvedValue(
     new Map(signals.map((signal) => [signal.groupId, buildGroup(signal.groupId)])),
   );
-  vi.mocked(countRecentEvents).mockResolvedValue(new Map([["rule-1", recentCount]]));
-  vi.mocked(createSignalEvent).mockResolvedValue("event-1");
+  countRecentEvents.mockResolvedValue(new Map([["rule-1", recentCount]]));
+  createSignalEvent.mockResolvedValue("event-1");
 };
 
 const handle = (input = signals) =>
@@ -52,8 +55,8 @@ const handle = (input = signals) =>
 
 describe("handleIssueSignals", () => {
   beforeEach(() => {
-    vi.mocked(findSignalRules).mockReset();
-    vi.mocked(createSignalEvent).mockReset();
+    findSignalRules.mockReset();
+    createSignalEvent.mockReset();
   });
 
   it("should create an event for every matched signal", async () => {
@@ -70,7 +73,7 @@ describe("handleIssueSignals", () => {
 
   it("should not count an event that was deduplicated toward the cap", async () => {
     setup(MAX_ISSUE_EVENTS_PER_HOUR - 1);
-    vi.mocked(createSignalEvent).mockResolvedValueOnce(null);
+    createSignalEvent.mockResolvedValueOnce(null);
     await expect(handle()).resolves.toBe(1);
     expect(createSignalEvent).toHaveBeenCalledTimes(2);
   });
@@ -79,8 +82,22 @@ describe("handleIssueSignals", () => {
     { name: "without signals", input: [], rules: [] },
     { name: "when no rule listens to the projects", input: signals, rules: [] },
   ])("should create no events $name", async ({ input, rules }) => {
-    vi.mocked(findSignalRules).mockResolvedValue(rules);
-    await expect(handle(input)).resolves.toBe(0);
+    findSignalRules.mockResolvedValue([...rules]);
+    await expect(handle([...input])).resolves.toBe(0);
+    expect(createSignalEvent).not.toHaveBeenCalled();
+  });
+
+  it("should create no events when every signalled group is ignored", async () => {
+    setup(0);
+    findSignalGroups.mockResolvedValue(
+      new Map(
+        signals.map((signal) => [
+          signal.groupId,
+          { ...buildGroup(signal.groupId), status: "ignored" as const },
+        ]),
+      ),
+    );
+    await expect(handle()).resolves.toBe(0);
     expect(createSignalEvent).not.toHaveBeenCalled();
   });
 });

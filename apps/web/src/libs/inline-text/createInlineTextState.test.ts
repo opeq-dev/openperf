@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "bun:test";
 
 import { createInlineTextState } from "./createInlineTextState";
 
@@ -8,7 +8,8 @@ describe("createInlineTextState", () => {
     const onCommit = vi.fn<(next: string) => Promise<void>>().mockResolvedValue(undefined);
     field.change(" After ");
     await field.commit({ onCommit, getError: String });
-    expect(onCommit).toHaveBeenCalledExactlyOnceWith("After");
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(onCommit).toHaveBeenCalledWith("After");
     expect(field.getSnapshot()).toEqual({
       draft: "After",
       saved: "After",

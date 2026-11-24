@@ -82,7 +82,7 @@ without any warranty or condition, and no contributor
 will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim.**_
 
-## @opentelemetry/semantic-conventions 1.44.0
+## @opentelemetry/semantic-conventions 1.45.0
 
                                  Apache License
                            Version 2.0, January 2004
@@ -312,7 +312,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## brace-expansion 5.0.12
+## brace-expansion 5.1.0
 
 MIT License
 
@@ -338,7 +338,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## minimatch 11.0.5
+## minimatch 11.0.9
 
 # Blue Oak Model License
 

@@ -1,10 +1,11 @@
+import { describe, expect, it } from "bun:test";
+
 import {
   ATTR_HTTP_REQUEST_METHOD,
   ATTR_HTTP_RESPONSE_STATUS_CODE,
   ATTR_HTTP_ROUTE,
   ATTR_USER_ID,
 } from "@openperf/shared/attributes";
-import { describe, expect, it } from "vite-plus/test";
 
 import { readSpanFields } from "./read-span-fields";
 

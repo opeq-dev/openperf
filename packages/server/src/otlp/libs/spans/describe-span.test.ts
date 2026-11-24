@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { describeSpan } from "./describe-span";
 
@@ -70,6 +70,11 @@ describe("describeSpan", () => {
         values: { "rpc.service": "shop.Cart", "rpc.method": "Add" },
       }).description,
     ).toBe("shop.Cart/Add");
+    expect(
+      describeSpan({ op: "rpc", name: "rpc", values: { "rpc.method": "shop.Cart/Add" } })
+        .description,
+    ).toBe("shop.Cart/Add");
+    expect(describeSpan({ op: "rpc", name: "rpc call", values: {} }).description).toBe("rpc call");
     expect(
       describeSpan({ op: "ai.chat", name: "chat", values: { "gen_ai.request.model": "gpt-5" } }),
     ).toMatchObject({ category: "ai", description: "gpt-5" });

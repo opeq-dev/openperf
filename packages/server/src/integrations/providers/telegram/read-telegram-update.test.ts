@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { readTelegramUpdate } from "./read-telegram-update";
 
@@ -15,6 +15,26 @@ describe("readTelegramUpdate", () => {
       channel: { externalId: "-100", name: "Ops", credentials: { chatId: "-100" } },
     });
   });
+
+  it.each([
+    {
+      organizationName: "Acme",
+      text: "Connected to Acme. Alerts routed to this chat will arrive here.",
+    },
+    { organizationName: null, text: "This link has expired. Create a new one in OpenPerf." },
+  ])(
+    "should reply in the chat after connecting to $organizationName",
+    ({ organizationName, text }) => {
+      const event = readTelegramUpdate({
+        message: { chat: { id: -100, type: "group" }, text: `/start ${token}` },
+      });
+      expect(event?.type === "connect" ? event.reply(organizationName) : null).toEqual({
+        method: "sendMessage",
+        chat_id: -100,
+        text,
+      });
+    },
+  );
 
   it("should name a group without a title after Telegram", () => {
     const event = readTelegramUpdate({

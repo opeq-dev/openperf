@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { ClickHouseError } from "@clickhouse/client";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { ClickhouseConnection } from "../../../platform/clickhouse";
 import { recordLogs } from "../../../platform/logging/libs/testing";
@@ -70,6 +71,7 @@ const drainerOver = ({
   config,
   prepare,
   info = memoryInfo(),
+  redis = { send: vi.fn<QueueRedis["send"]>(() => Promise.resolve(info)) },
 }: {
   batches: Record<string, QueueBatch[]>;
   clock?: () => number;
@@ -77,6 +79,7 @@ const drainerOver = ({
   connection: Pick<ClickhouseConnection, "columnNames" | "insert">;
   info?: string;
   prepare?: (rows: Row[], signal: AbortSignal) => Promise<readonly PreparedRows[]>;
+  redis?: QueueRedis;
   tables?: readonly string[];
 }) => {
   const claim = vi
@@ -98,7 +101,7 @@ const drainerOver = ({
 
   const drainer = new Drainer({
     connection,
-    redis: { send: vi.fn<QueueRedis["send"]>(() => Promise.resolve(info)) },
+    redis,
     tables,
     insertAttempts: 2,
     insertRetryBaseMs: 1,
@@ -554,7 +557,9 @@ describe("Drainer", () => {
     });
     const pending = drainer.drainOnce();
     try {
-      await expect.poll(() => renew.mock.calls.length).toBeGreaterThan(0);
+      while (renew.mock.calls.length === 0) {
+        await Bun.sleep(1);
+      }
       expect(renew).toHaveBeenCalledWith("logs", batch);
       delivery.resolve();
       await pending;
@@ -565,17 +570,22 @@ describe("Drainer", () => {
     }
   });
 
-  it("should abort the delivery once the lease is lost", async () => {
+  it.each([
+    { lease: "is lost", renewal: () => Promise.resolve(false) },
+    { lease: "cannot be renewed", renewal: () => Promise.reject(new Error("redis down")) },
+  ])("should abort the delivery once the lease $lease", async ({ renewal }) => {
     const { delivery, insert, connection } = stalledConnection();
     const { drainer, renew, settle } = drainerOver({
       connection,
       batches: { logs: [batchOf([entry(1, 1)])] },
       config: { renewMs: 5 },
     });
-    renew.mockResolvedValue(false);
+    renew.mockImplementation(renewal);
     const pending = drainer.drainOnce();
     try {
-      await expect.poll(() => insert.mock.calls[0]?.[0].signal?.aborted).toBe(true);
+      while (insert.mock.calls[0]?.[0].signal?.aborted !== true) {
+        await Bun.sleep(1);
+      }
       delivery.resolve();
       await pending;
       expect(settle).not.toHaveBeenCalled();
@@ -594,7 +604,9 @@ describe("Drainer", () => {
     });
     drainer.start();
     try {
-      await expect.poll(() => insert.mock.calls.length).toBe(1);
+      while (insert.mock.calls.length === 0) {
+        await Bun.sleep(1);
+      }
       await drainer.stop();
       expect(insert.mock.calls[0]?.[0].signal?.aborted).toBe(true);
       delivery.resolve();
@@ -666,12 +678,13 @@ describe("Drainer", () => {
     });
     drainer.start();
     try {
-      await expect
-        .poll(() => readLogs().map((record) => [record["level"], record["policy"]]))
-        .toEqual([
-          ["error", "allkeys-lru"],
-          ["warn", undefined],
-        ]);
+      while (readLogs().length < 2) {
+        await Bun.sleep(1);
+      }
+      expect(readLogs().map((record) => [record["level"], record["policy"]])).toEqual([
+        ["error", "allkeys-lru"],
+        ["warn", undefined],
+      ]);
     } finally {
       await drainer.stop();
     }
@@ -683,10 +696,130 @@ describe("Drainer", () => {
     const { drainer, claim } = drainerOver({ connection, batches: {} });
     drainer.start();
     try {
-      await expect.poll(() => claim.mock.calls.length).toBeGreaterThan(0);
+      while (claim.mock.calls.length === 0) {
+        await Bun.sleep(1);
+      }
       expect(readLogs()).toEqual([]);
     } finally {
       await drainer.stop();
     }
+  });
+  it("should claim nothing when it drains no tables", async () => {
+    const { connection } = connectionWith();
+    const { drainer, claim } = drainerOver({ connection, batches: {}, tables: [] });
+
+    expect(await drainer.drainOnce()).toBe(false);
+    expect(claim).not.toHaveBeenCalled();
+  });
+
+  it("should keep draining when the memory of the state Redis cannot be read", async () => {
+    const readLogs = recordLogs();
+    const { connection } = connectionWith();
+    const { drainer, claim } = drainerOver({
+      connection,
+      batches: {},
+      redis: { send: vi.fn<QueueRedis["send"]>(() => Promise.reject(new Error("timeout"))) },
+    });
+    drainer.start();
+    try {
+      while (claim.mock.calls.length === 0) {
+        await Bun.sleep(1);
+      }
+      expect(readLogs().map((record) => record["msg"])).toEqual([
+        "Reading the memory of the state Redis failed",
+      ]);
+    } finally {
+      await drainer.stop();
+    }
+  });
+
+  it("should log a failed pass and keep draining", async () => {
+    const readLogs = recordLogs();
+    const { connection } = connectionWith();
+    const { drainer, claim } = drainerOver({ connection, batches: {} });
+    claim.mockRejectedValueOnce(new Error("redis down"));
+    drainer.start();
+    try {
+      while (claim.mock.calls.length < 2) {
+        await Bun.sleep(1);
+      }
+      expect(readLogs().map((record) => record["msg"])).toEqual(["Drain pass failed"]);
+    } finally {
+      await drainer.stop();
+    }
+  });
+
+  it("should run one drain loop when it is started twice", async () => {
+    const redis = { send: vi.fn<QueueRedis["send"]>(() => Promise.resolve(memoryInfo())) };
+    const { connection } = connectionWith();
+    const { drainer, claim } = drainerOver({ connection, batches: {}, redis });
+    drainer.start();
+    drainer.start();
+    try {
+      while (claim.mock.calls.length === 0) {
+        await Bun.sleep(1);
+      }
+      expect(redis.send).toHaveBeenCalledOnce();
+    } finally {
+      await drainer.stop();
+    }
+  });
+
+  it("should sleep until the first paused table resumes once every table is paused", async () => {
+    const { connection } = unreachable();
+    const { drainer, claim } = drainerOver({
+      connection,
+      batches: { logs: [batchOf([entry(1, 1)])] },
+    });
+    const drainOnce = vi.spyOn(drainer, "drainOnce");
+    drainer.start();
+    try {
+      while (claim.mock.calls.length === 0) {
+        await Bun.sleep(1);
+      }
+      await Bun.sleep(50);
+      expect(drainOnce).toHaveBeenCalledTimes(2);
+    } finally {
+      await drainer.stop();
+    }
+  });
+
+  it("should leave a claimed batch untouched when the drainer stops while claiming it", async () => {
+    const { connection, insert } = connectionWith();
+    const { drainer, claim, settle } = drainerOver({ connection, batches: {} });
+    const claimed = Promise.withResolvers<QueueBatch | undefined>();
+    claim.mockReturnValueOnce(claimed.promise);
+    drainer.start();
+    while (claim.mock.calls.length === 0) {
+      await Bun.sleep(1);
+    }
+    const stopping = drainer.stop();
+    claimed.resolve(batchOf([entry(1, 1)]));
+    await stopping;
+    expect(insert).not.toHaveBeenCalled();
+    expect(settle).not.toHaveBeenCalled();
+  });
+
+  it("should leave a batch unsettled when shutdown aborts the preparation of its rows", async () => {
+    const { connection, insert } = connectionWith();
+    const started = Promise.withResolvers<void>();
+    const { drainer, settle } = drainerOver({
+      connection,
+      tables: ["intake"],
+      batches: { intake: [batchOf([entry(1, 1)])] },
+      config: { shutdownMs: 10 },
+      prepare: (_rows, signal) => {
+        started.resolve();
+        return new Promise((_resolve, reject) => {
+          signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+        });
+      },
+    });
+    drainer.start();
+    await started.promise;
+    await drainer.stop();
+    await Bun.sleep(1);
+    expect(insert).not.toHaveBeenCalled();
+    expect(settle).not.toHaveBeenCalled();
   });
 });

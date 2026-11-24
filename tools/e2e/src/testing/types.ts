@@ -10,9 +10,3 @@ interface E2eProject {
   dsn: string;
   id: string;
 }
-
-declare module "vitest" {
-  interface ProvidedContext {
-    e2e: E2eContext;
-  }
-}

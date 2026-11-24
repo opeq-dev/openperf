@@ -1,4 +1,4 @@
-import { defineRule, type ESTree } from "vite-plus/lint/plugins";
+import { defineRule, type ESTree } from "@oxlint/plugins";
 
 const isMethod = (member: ESTree.ClassElement): member is ESTree.MethodDefinition =>
   (member.type === "MethodDefinition" || member.type === "TSAbstractMethodDefinition") &&

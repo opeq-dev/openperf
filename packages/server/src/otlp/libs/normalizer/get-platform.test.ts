@@ -1,3 +1,5 @@
+import { describe, expect, it } from "bun:test";
+
 import { OPENPERF_ATTR } from "@openperf/shared/attributes";
 import {
   ATTR_SERVICE_NAME,
@@ -5,7 +7,6 @@ import {
   TELEMETRY_SDK_LANGUAGE_VALUE_NODEJS,
   TELEMETRY_SDK_LANGUAGE_VALUE_WEBJS,
 } from "@opentelemetry/semantic-conventions";
-import { describe, expect, it } from "vite-plus/test";
 
 import { getPlatform } from "./get-platform";
 

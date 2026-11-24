@@ -1,7 +1,8 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { integration } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
 import { and, eq, inArray } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { ENVIRONMENT, type Environment } from "../../config";
 import {

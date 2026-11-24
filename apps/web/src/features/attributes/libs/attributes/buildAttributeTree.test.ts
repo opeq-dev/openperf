@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { buildAttributeTree } from "./buildAttributeTree";
 import type { AttributeTreeNode } from "./types";

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { buildTestAlertRule, createReadStub } from "../../libs/testing";
 import { readMetricBreach } from "./read-metric-breach";
@@ -30,5 +30,12 @@ describe("readMetricBreach", () => {
       value: null,
       breached: null,
     });
+  });
+
+  it("should leave the breach unknown for a rule without a threshold", async () => {
+    const { clickhouse } = createReadStub([{ total: "3", value: "812" }]);
+    await expect(
+      readMetricBreach({ clickhouse, rule: { ...rule, threshold: null }, now }),
+    ).resolves.toEqual({ value: 812, breached: null });
   });
 });

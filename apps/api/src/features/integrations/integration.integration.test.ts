@@ -1,9 +1,14 @@
+import { afterAll, afterEach, describe, expect, it, vi } from "bun:test";
+
 import type { AuditEvent } from "@openperf/server/audit";
-import { IntegrationError } from "@openperf/server/integrations";
-import { integration } from "@openperf/server/postgres";
+import {
+  type CodeRuntime,
+  IntegrationError,
+  type IssuesRuntime,
+} from "@openperf/server/integrations";
+import { integration, repository } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
 import { eq } from "drizzle-orm";
-import { afterAll, afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { ENVIRONMENT, type Environment } from "../../config";
 import {
@@ -80,6 +85,50 @@ describe("integrations api", () => {
     });
   });
 
+  it("should count the alert rules that notify each integration", async () => {
+    const [used, unused] = [await connect(), await connect()];
+    await Promise.all(
+      ["First", "Second"].map((name) =>
+        owner.request({
+          method: "POST",
+          url: "/api/v1/alert-rules",
+          payload: { projectId: owner.projectId, name, kind: "new_issue", integrationIds: [used] },
+        }),
+      ),
+    );
+    const listed = (await owner.request({ url: "/api/v1/integrations" })).json<
+      { id: string; ruleCount: number }[]
+    >();
+    expect(listed.find((item) => item.id === used)?.ruleCount).toBe(2);
+    expect(listed.find((item) => item.id === unused)?.ruleCount).toBe(0);
+  });
+
+  it("should list the providers this instance offers", async () => {
+    const response = await owner.request({ url: "/api/v1/integrations/providers" });
+    expect(response.json()).toContainEqual({
+      provider: "linear",
+      connect: "oauth",
+      capabilities: ["issues"],
+    });
+  });
+
+  it("should list the teams with refreshed credentials and keep them", async () => {
+    const listTeams = vi.fn<IssuesRuntime["listTeams"]>(() =>
+      Promise.resolve([{ id: "team-1", key: "ENG", name: "Engineering" }]),
+    );
+    vi.spyOn(integrations, "issues").mockReturnValue({
+      provider: "linear",
+      createIssue: vi.fn<IssuesRuntime["createIssue"]>(),
+      listTeams,
+      refreshCredentials: () => Promise.resolve("refreshed"),
+    });
+    const id = await connect("linear");
+    const response = await owner.request({ url: `/api/v1/integrations/${id}/teams` });
+    expect(response.json()).toEqual([{ id: "team-1", key: "ENG", name: "Engineering" }]);
+    expect(listTeams).toHaveBeenCalledWith("refreshed");
+    expect((await findIntegration(id))?.credentials).toBe("refreshed");
+  });
+
   it("should let only the owning organization disconnect an integration", async () => {
     const id = await connect();
     const url = `/api/v1/integrations/${id}`;
@@ -148,6 +197,95 @@ describe("integrations api", () => {
       { before: { defaultTeamId: null }, after: { defaultTeamId: "team-1" } },
     ]);
   });
+});
+
+const buildCode = (listRepositories: CodeRuntime["listRepositories"]): CodeRuntime => ({
+  blameFile: vi.fn<CodeRuntime["blameFile"]>(),
+  buildFileUrl: vi.fn<CodeRuntime["buildFileUrl"]>(),
+  compareCommits: vi.fn<CodeRuntime["compareCommits"]>(),
+  listRepositories,
+  provider: "github",
+});
+
+const requestRepositories = (id: string, method: "GET" | "POST") =>
+  owner.request({
+    method,
+    url: `/api/v1/integrations/${id}/repositories${method === "POST" ? "/sync" : ""}`,
+  });
+
+describe("integration repositories", () => {
+  it("should list the active repositories of an integration by name", async () => {
+    const id = await connect("github");
+    await database.insert(repository).values(
+      (
+        [
+          ["web", "active"],
+          ["api", "active"],
+          ["legacy", "removed"],
+        ] as const
+      ).map(([name, status]) => ({
+        name,
+        status,
+        organizationId: owner.organizationId,
+        integrationId: id,
+        provider: "github" as const,
+        externalId: name,
+        url: `https://github.test/acme/${name}`,
+        defaultBranch: "main",
+      })),
+    );
+
+    const response = await requestRepositories(id, "GET");
+
+    expect(response.json<{ name: string }[]>().map((item) => item.name)).toEqual(["api", "web"]);
+  });
+
+  it("should sync the repositories from the provider and list them", async () => {
+    vi.spyOn(integrations, "code").mockReturnValue(
+      buildCode(() =>
+        Promise.resolve([
+          {
+            externalId: "1",
+            name: "acme/shop",
+            url: "https://github.test/acme/shop",
+            defaultBranch: "main",
+          },
+        ]),
+      ),
+    );
+    const id = await connect("github");
+
+    const response = await requestRepositories(id, "POST");
+
+    expect(response.json()).toEqual([
+      expect.objectContaining({ integrationId: id, name: "acme/shop", defaultBranch: "main" }),
+    ]);
+  });
+
+  it("should answer the provider's refusal when a sync is rejected", async () => {
+    vi.spyOn(integrations, "code").mockReturnValue(
+      buildCode(() => Promise.reject(new IntegrationError("permanent", "token revoked"))),
+    );
+    const id = await connect("github");
+
+    const response = await requestRepositories(id, "POST");
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: "INTEGRATION_CREDENTIALS_REJECTED" });
+  });
+
+  it.each([{ method: "GET" as const }, { method: "POST" as const }])(
+    "should refuse $method repositories when the provider is not configured",
+    async ({ method }) => {
+      vi.spyOn(integrations, "code").mockReturnValue(null);
+      const id = await connect("github");
+
+      const response = await requestRepositories(id, method);
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toMatchObject({ code: "INTEGRATION_NOT_CONFIGURED" });
+    },
+  );
 });
 
 const sendTest = (id: string) =>

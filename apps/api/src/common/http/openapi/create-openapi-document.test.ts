@@ -1,9 +1,10 @@
 import "reflect-metadata";
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { All, Controller, Get, Post, Version, VersioningType } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
+import { ModulesContainer, NestFactory } from "@nestjs/core";
 import { FastifyAdapter } from "@nestjs/platform-fastify";
-import { ApiOperation } from "@nestjs/swagger";
-import { describe, expect, it } from "vite-plus/test";
+import { ApiOperation, type OpenAPIObject, SwaggerModule } from "@nestjs/swagger";
 import { z } from "zod";
 
 import { AllowApiToken } from "../../auth/access/allow-api-token.decorator";
@@ -62,6 +63,10 @@ class ItemController {
 }
 
 const testModule = { module: ItemController, controllers: [ItemController] };
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("createOpenApiDocument", () => {
   it("should derive per-route security and sort paths and schemas", async () => {
@@ -124,6 +129,50 @@ describe("createOpenApiDocument", () => {
         { cookie: [] },
       ]);
       expect(document.paths["/internal/v2/items/versioned"]?.get?.security).toEqual([]);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("should preserve non-operation path fields and skip prototype-less controllers when schemas are absent", async () => {
+    const app = await NestFactory.create(testModule, new FastifyAdapter(), {
+      logger: false,
+    });
+    const [wrapper] = Array.from(app.get(ModulesContainer).values()).flatMap((moduleRef) =>
+      Array.from(moduleRef.controllers.values()),
+    );
+    if (wrapper) {
+      wrapper.metatype = () => null;
+    }
+
+    const raw: OpenAPIObject = {
+      openapi: "3.0.0",
+      info: { title: "OpenPerf API", version: "1.0.0" },
+      paths: { "/empty": { summary: "Placeholder path" } },
+    };
+    vi.spyOn(SwaggerModule, "createDocument").mockReturnValueOnce(raw);
+
+    try {
+      expect(createOpenApiDocument(app)).toEqual(raw);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("should fail when an OpenAPI operation has no resolved security", async () => {
+    const app = await NestFactory.create(testModule, new FastifyAdapter(), {
+      logger: false,
+    });
+    vi.spyOn(SwaggerModule, "createDocument").mockReturnValueOnce({
+      openapi: "3.0.0",
+      info: { title: "OpenPerf API", version: "1.0.0" },
+      paths: { "/unsecured": { get: { responses: {} } } },
+    });
+
+    try {
+      expect(() => createOpenApiDocument(app)).toThrow(
+        'Missing OpenAPI security for operation "get"',
+      );
     } finally {
       await app.close();
     }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { createTestTelemetryContext } from "../../../platform/clickhouse/libs/testing";
 import { readReleaseSeries } from "./read-release-series";
@@ -22,5 +22,20 @@ describe("readReleaseSeries", () => {
       ...window,
     });
     expect(series.bucketSeconds).toBe(3600);
+  });
+
+  it("should count errors, transactions and failures in each bucket", async () => {
+    const { context } = createTestTelemetryContext(() => [
+      { timestamp: "2026-10-05T00:00:00.000000Z", errors: "4", transactions: "90", failed: "2" },
+    ]);
+    const series = await readReleaseSeries({
+      context,
+      refs: [{ projectId: "web", version: "1.0.0" }],
+      buckets: 24,
+      ...window,
+    });
+    expect(series.buckets).toEqual([
+      { timestamp: "2026-10-05T00:00:00.000000Z", errors: 4, transactions: 90, failed: 2 },
+    ]);
   });
 });

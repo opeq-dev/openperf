@@ -1,4 +1,4 @@
-import { type ClickHouseClient, createClient } from "@clickhouse/client";
+import { type ClickHouseClient, ClickHouseLogLevel, createClient } from "@clickhouse/client";
 import { Semaphore } from "radashi";
 
 export interface ClickhouseConfig {
@@ -41,6 +41,7 @@ export class ClickhouseConnection {
       username: config.username,
       password: config.password,
       compression: { request: true },
+      log: { level: ClickHouseLogLevel.OFF },
       clickhouse_settings: {
         date_time_input_format: "best_effort",
         date_time_output_format: "iso",

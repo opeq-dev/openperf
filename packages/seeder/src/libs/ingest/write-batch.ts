@@ -66,16 +66,9 @@ export const writeBatch = async (params: WriteBatchParams): Promise<WrittenBatch
 
   return {
     fingerprints: new Map(
-      events.flatMap((row) => {
-        const parsed = eventRow.safeParse(row);
-        return parsed.success
-          ? [
-              [
-                parsed.data.attributes[OPENPERF_ATTR.errorId] ?? "",
-                parsed.data.fingerprint,
-              ] as const,
-            ]
-          : [];
+      events.map((row) => {
+        const parsed = eventRow.parse(row);
+        return [parsed.attributes[OPENPERF_ATTR.errorId] ?? "", parsed.fingerprint] as const;
       }),
     ),
     spans: params.batch.spans.length,

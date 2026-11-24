@@ -9,6 +9,6 @@ export const TEST_CLICKHOUSE_URL = process.env.TEST_CLICKHOUSE_URL ?? "http://lo
 
 export const TEST_CLICKHOUSE_DATABASE = process.env.TEST_CLICKHOUSE_DATABASE ?? "openperf_test";
 
-export const TEST_CLICKHOUSE_USER = process.env.TEST_CLICKHOUSE_USER ?? "openperf";
+export const TEST_CLICKHOUSE_USER = process.env.TEST_CLICKHOUSE_USER ?? "openperf_test";
 
 export const TEST_CLICKHOUSE_PASSWORD = process.env.TEST_CLICKHOUSE_PASSWORD ?? "openperf";

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "bun:test";
 
 import { deleteExpiredReplays } from "./delete-expired-replays";
 import { deleteProjectReplays } from "./delete-project-replays";

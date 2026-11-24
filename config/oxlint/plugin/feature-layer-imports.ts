@@ -1,17 +1,17 @@
 import { dirname, relative, resolve } from "node:path";
 
-import { defineRule, type ESTree } from "vite-plus/lint/plugins";
+import { defineRule, type ESTree } from "@oxlint/plugins";
 
 const layers = new Set(["api", "components", "hooks", "libs", "pages", "providers", "widgets"]);
 
-const getImportProblem = (path: string) => {
+const getImportProblem = (path: string, isTestCode: boolean) => {
   const [layer, ...rest] = path.split("/");
 
   if (path === "" || path === "index") {
     return "rootBarrelImport";
   }
 
-  if (!layers.has(layer)) {
+  if (!layers.has(layer) && !(isTestCode && layer === "testing")) {
     return path === "constants" || path === "types" ? null : "unexpectedFeatureImport";
   }
 
@@ -35,9 +35,10 @@ export const featureLayerImports = defineRule({
   },
   create(context) {
     const match = context.filename.match(/^(.*\/apps\/web\/src\/features\/([^/]+))\/(.*)$/u);
+    const isTestCode = /(?:\.test\.tsx?|\/testing\/.*)$/u.test(context.filename);
 
     const check = (node: ESTree.ImportDeclaration, path: string) => {
-      const messageId = getImportProblem(path);
+      const messageId = getImportProblem(path, isTestCode);
 
       if (messageId) {
         context.report({

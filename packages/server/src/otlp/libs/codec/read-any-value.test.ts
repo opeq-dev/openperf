@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { Reader, Writer } from "protobufjs";
-import { describe, expect, it } from "vite-plus/test";
 
 import { DEFAULT_OTLP_LIMITS } from "./constants";
 import { createOtlpBudget } from "./create-otlp-budget";

@@ -1,6 +1,8 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import type { QueueRedis } from "@openperf/server/ingest";
+import { recordLogs } from "@openperf/server/logging/testing";
 import type { NormalizedError } from "@openperf/server/otlp";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { buildNormalizedError } from "../testing/build-normalized-error";
 import { createMemoryRedis } from "../testing/create-memory-redis";
@@ -74,6 +76,19 @@ describe("ErrorDeduplicator", () => {
       keys: [],
     });
     expect(memory.keys.size).toBe(0);
+  });
+
+  it("should log and swallow a failed release", async () => {
+    const readLogs = recordLogs();
+    const deduplicator = new ErrorDeduplicator({
+      redis: { send: vi.fn<QueueRedis["send"]>(() => Promise.reject(new Error("timeout"))) },
+      windowMs: 1000,
+    });
+
+    await expect(deduplicator.release(["key"])).resolves.toBeUndefined();
+    expect(readLogs()).toContainEqual(
+      expect.objectContaining({ msg: "Error duplicate release failed" }),
+    );
   });
 
   it("should not touch redis when the window is zero", async () => {

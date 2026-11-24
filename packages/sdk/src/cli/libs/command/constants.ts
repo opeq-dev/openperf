@@ -1,5 +1,3 @@
-import type { ParseArgsOptionsConfig } from "node:util";
-
 export const CLI_OPTIONS = {
   url: { type: "string" },
   token: { type: "string" },
@@ -9,7 +7,7 @@ export const CLI_OPTIONS = {
   "url-prefix": { type: "string" },
   help: { short: "h", type: "boolean" },
   version: { short: "v", type: "boolean" },
-} as const satisfies ParseArgsOptionsConfig;
+} as const;
 
 export const SETTING_ENV_NAMES = {
   url: "OPENPERF_URL",

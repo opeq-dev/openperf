@@ -1,0 +1,25 @@
+import type { ReplayError } from "@/libs/api";
+
+export const createReplayError = (error: Partial<ReplayError> = {}): ReplayError => ({
+  attributes: {},
+  culprit: null,
+  environment: "production",
+  fingerprint: "f1",
+  groupId: null,
+  handled: false,
+  id: "e1",
+  level: "error",
+  message: "boom",
+  platform: "browser",
+  projectId: "p1",
+  rawStack: null,
+  resourceAttributes: {},
+  spanId: null,
+  stack: null,
+  timestamp: "2026-11-22T14:00:04.000Z",
+  traceId: null,
+  transaction: null,
+  type: "TypeError",
+  userId: null,
+  ...error,
+});

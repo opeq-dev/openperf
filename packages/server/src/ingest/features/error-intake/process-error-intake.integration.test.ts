@@ -1,6 +1,7 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { eq } from "drizzle-orm";
 import { omit } from "radashi";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import type { IssueSignal } from "../../../errors";
 import { observeErrorGroups, ThrottledGroupFold } from "../../../errors";

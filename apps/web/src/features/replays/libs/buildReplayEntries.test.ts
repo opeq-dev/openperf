@@ -1,31 +1,11 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
-import type { LogEvent, ReplayError } from "@/libs/api";
+import type { LogEvent } from "@/libs/api";
 
+import { createReplayError } from "../testing";
 import { buildReplayEntries } from "./buildReplayEntries";
 
-const error: ReplayError = {
-  attributes: {},
-  culprit: null,
-  environment: "production",
-  fingerprint: "f1",
-  groupId: null,
-  handled: false,
-  id: "e1",
-  level: "error",
-  message: "x is undefined",
-  platform: "browser",
-  projectId: "p1",
-  rawStack: null,
-  resourceAttributes: {},
-  spanId: null,
-  stack: null,
-  timestamp: "2026-11-22T14:00:04.000Z",
-  traceId: null,
-  transaction: null,
-  type: "TypeError",
-  userId: null,
-};
+const error = createReplayError();
 
 const log: LogEvent = {
   attributes: {},

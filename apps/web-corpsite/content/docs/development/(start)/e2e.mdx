@@ -35,4 +35,4 @@ The stack is the `openperf-e2e` compose project in `tools/e2e/compose.yaml`, on 
 
 ## CI
 
-`.github/workflows/e2e.yml` runs on pull requests that touch the SDK, ingest, the workers or `tools/e2e`, and by hand from the Actions tab with a Node.js version and a test name filter. A failed run uploads the service logs.
+`.github/workflows/e2e.yml` runs on pull requests with the `e2e` label: when the label is added and on every push while it stays. Add it to changes that touch the SDK, the API, ingest or the workers. It also runs by hand from the Actions tab with a Node.js version and a test name filter. A failed run uploads the service logs.

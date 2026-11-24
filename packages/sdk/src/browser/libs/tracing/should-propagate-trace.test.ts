@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
+import { registerDom } from "../testing";
 import { shouldPropagateTrace } from "./should-propagate-trace";
+
+registerDom();
 
 const pageUrl = new URL("/cart", location.href);
 const apiUrl = new URL("https://api.test/orders");

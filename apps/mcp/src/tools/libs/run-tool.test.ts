@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import type { ClickhouseConnection } from "@openperf/server/clickhouse";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { TOOL_RESULT_MAX_BYTES, TOOL_TEXT_MAX_LENGTH } from "./constants";
 import { runTool } from "./run-tool";
@@ -47,6 +48,15 @@ describe("runTool", () => {
     const call = runTool({ deps, name: "list_logs", handler: () => Promise.resolve(oversized) });
 
     await expect(call({})).rejects.toThrow(ToolError);
+  });
+
+  it.each([
+    { kind: "a tool error", error: new ToolError("Trace not found"), message: "Trace not found" },
+    { kind: "an unexpected error", error: new Error("socket closed"), message: "Internal error" },
+  ])("should fail with $message when the handler throws $kind", async ({ error, message }) => {
+    const call = runTool({ deps, name: "get_trace", handler: () => Promise.reject(error) });
+
+    await expect(call({})).rejects.toThrow(new ToolError(message));
   });
 
   it("should return a write result over the size limit", async () => {

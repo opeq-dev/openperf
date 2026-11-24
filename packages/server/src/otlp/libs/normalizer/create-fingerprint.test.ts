@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { parseStackTrace } from "@openperf/stacktrace";
-import { describe, expect, it } from "vite-plus/test";
 
 import { createFingerprint } from "./create-fingerprint";
 

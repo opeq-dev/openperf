@@ -1,7 +1,8 @@
+import { afterAll, describe, expect, it } from "bun:test";
+
 import { apiToken } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
 import { eq } from "drizzle-orm";
-import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { ORGANIZATION_HEADER } from "../../common/auth";
 import {
@@ -115,9 +116,12 @@ describe("api tokens", () => {
     await recent.request({ url: "/api/v1/projects" });
     await stale.request({ url: "/api/v1/projects" });
 
-    await vi.waitFor(async () => {
-      expect(await readLastUsedAt(stale.id)).not.toEqual(stale.lastUsedAt);
-    });
+    let updatedLastUsedAt = await readLastUsedAt(stale.id);
+    while (updatedLastUsedAt?.getTime() === stale.lastUsedAt?.getTime()) {
+      await Bun.sleep(20);
+      updatedLastUsedAt = await readLastUsedAt(stale.id);
+    }
+    expect(updatedLastUsedAt).not.toEqual(stale.lastUsedAt);
     expect(await readLastUsedAt(recent.id)).toEqual(recent.lastUsedAt);
   });
 });

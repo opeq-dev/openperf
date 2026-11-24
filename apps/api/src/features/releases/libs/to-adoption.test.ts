@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { sum } from "radashi";
-import { describe, expect, it } from "vite-plus/test";
 
 import { toAdoption } from "./to-adoption";
 

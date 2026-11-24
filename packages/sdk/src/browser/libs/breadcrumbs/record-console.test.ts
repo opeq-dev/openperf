@@ -1,8 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 
 import { unwrapProperty } from "../../../core";
-import { createTestClient } from "../testing";
+import { createTestClient, registerDom } from "../testing";
 import { recordConsole } from "./record-console";
+
+registerDom();
 
 describe("recordConsole", () => {
   afterEach(() => {

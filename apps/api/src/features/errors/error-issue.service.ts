@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Inject, Injectable } from "@nestjs/common";
+import { ConflictException, Inject, Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import type { ErrorGroupTriage } from "@openperf/server/errors";
 import { type Database, errorGroupIssue } from "@openperf/server/postgres";
@@ -8,7 +8,7 @@ import type { RequestActor } from "../../common/auth";
 import { buildApiError, requireFound } from "../../common/http";
 import { ENVIRONMENT, type Environment } from "../../config";
 import { IntegrationIssueService } from "../integrations";
-import { findOrganizationSlug } from "../organizations/libs";
+import { requireOrganizationSlug } from "../organizations/libs";
 import type { ErrorIssueCreate } from "./dto";
 
 interface CreateParams {
@@ -42,16 +42,10 @@ export class ErrorIssueService {
       );
     }
 
-    const organizationSlug = await findOrganizationSlug({
+    const organizationSlug = await requireOrganizationSlug({
       database: this.database,
       organizationId: params.actor.organizationId,
     });
-
-    if (!organizationSlug) {
-      throw new BadRequestException(
-        buildApiError("ORGANIZATION_REQUIRED", "Select an organization"),
-      );
-    }
 
     const url = new URL(
       `/${encodeURIComponent(organizationSlug)}/errors/${encodeURIComponent(params.group.id)}`,

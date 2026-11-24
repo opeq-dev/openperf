@@ -8,7 +8,10 @@
     "./testing": "./src/testing/index.ts"
   },
   "scripts": {
-    "seed": "bun src/cli.ts"
+    "seed": "bun src/cli.ts",
+    "test": "bun test --path-ignore-patterns='**/*.integration.test.ts'",
+    "test:coverage": "bun src/testing/setup-integration.ts && bun test --parallel=2 --timeout=30000 --coverage",
+    "test:integration": "bun src/testing/setup-integration.ts && bun test --parallel=2 --timeout=30000 .integration.test.ts"
   },
   "dependencies": {
     "@faker-js/faker": "10.6.0",
@@ -17,7 +20,7 @@
     "@openperf/shared": "workspace:*",
     "@openperf/stacktrace": "workspace:*",
     "@opentelemetry/api": "catalog:",
-    "commander": "15.0.0",
+    "commander": "15.1.0",
     "drizzle-orm": "catalog:",
     "radashi": "catalog:",
     "ulid": "catalog:",

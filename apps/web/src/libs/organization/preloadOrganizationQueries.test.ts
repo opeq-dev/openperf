@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import { QueryClient } from "@tanstack/react-query";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { preloadOrganizationQueries } from "./preloadOrganizationQueries";
 

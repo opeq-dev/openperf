@@ -1,7 +1,9 @@
-import type { ClickhouseConnection, Row } from "../../clickhouse-connection";
+import type { ClickhouseConnection, QueryParameters, Row } from "../../clickhouse-connection";
 
 interface DeleteProjectRowsParams {
-  connection: Pick<ClickhouseConnection, "command"> & { read: (sql: string) => Promise<Row[]> };
+  connection: Pick<ClickhouseConnection, "command"> & {
+    read: (sql: string, parameters?: QueryParameters) => Promise<Row[]>;
+  };
   projectId: string;
 }
 
@@ -21,11 +23,26 @@ export const deleteProjectRows = async ({ connection, projectId }: DeleteProject
     .map((row) => String(row.name))
     .filter((name) => /^\w+$/u.test(name));
 
-  for (const name of tables) {
-    await connection.command(`DELETE FROM \`${name}\` WHERE project_id = {projectId:String}`, {
-      projectId,
-    });
-  }
+  const populated = (
+    await Promise.all(
+      tables.map(async (name) => {
+        const rows = await connection.read(
+          `SELECT 1 FROM \`${name}\` WHERE project_id = {projectId:String} LIMIT 1`,
+          { projectId },
+        );
 
-  return tables.length;
+        return rows.length > 0 ? name : null;
+      }),
+    )
+  ).filter((name): name is string => name !== null);
+
+  await Promise.all(
+    populated.map((name) => {
+      return connection.command(`DELETE FROM \`${name}\` WHERE project_id = {projectId:String}`, {
+        projectId,
+      });
+    }),
+  );
+
+  return populated.length;
 };

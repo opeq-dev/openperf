@@ -1,9 +1,11 @@
+import { afterEach, describe, expect, it, mock } from "bun:test";
+
 import { ATTR_URL_PATH } from "@openperf/shared/attributes";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type { MetricType } from "web-vitals";
 
-import { createTestClient } from "../testing";
-import { trackWebVitals } from "./track-web-vitals";
+import { createTestClient, registerDom } from "../testing";
+
+registerDom();
 
 interface Navigation {
   id: number;
@@ -14,27 +16,22 @@ type Report = (
   metric: Pick<MetricType, "name" | "navigationId" | "navigationType" | "navigationURL" | "value">,
 ) => void;
 
-const { callbacks, register } = vi.hoisted(() => {
-  const registered = new Map<string, Report>();
-  return {
-    callbacks: registered,
-    register: (name: string) => {
-      return (callback: Report) => {
-        registered.set(name, callback);
-      };
-    },
+const callbacks = new Map<string, Report>();
+const register = (name: string) => {
+  return (callback: Report) => {
+    callbacks.set(name, callback);
   };
-});
+};
 
-vi.mock("web-vitals", () => {
-  return {
-    onCLS: register("CLS"),
-    onFCP: register("FCP"),
-    onINP: register("INP"),
-    onLCP: register("LCP"),
-    onTTFB: register("TTFB"),
-  };
-});
+await mock.module("web-vitals", () => ({
+  onCLS: register("CLS"),
+  onFCP: register("FCP"),
+  onINP: register("INP"),
+  onLCP: register("LCP"),
+  onTTFB: register("TTFB"),
+}));
+
+const { trackWebVitals } = await import("./track-web-vitals");
 
 const reportOn = (navigation: Navigation) => {
   return (name: MetricType["name"], value: number) => {
@@ -115,5 +112,16 @@ describe("trackWebVitals", () => {
       ["/orders/42", { inp: 90, lcp: 300 }],
       ["/cart", { cls: 0.2 }],
     ]);
+  });
+
+  it("should send nothing while the page stays visible", async () => {
+    const { client, readExport } = createTestClient();
+    trackWebVitals({ client, pageload: startPageload(client) });
+
+    report("LCP", 1800);
+    document.dispatchEvent(new Event("visibilitychange"));
+    const { spans } = await readExport();
+
+    expect(spans).toEqual([]);
   });
 });

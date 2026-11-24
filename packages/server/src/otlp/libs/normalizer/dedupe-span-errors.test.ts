@@ -1,3 +1,5 @@
+import { describe, expect, it } from "bun:test";
+
 import {
   ATTR_HTTP_REQUEST_METHOD,
   ATTR_HTTP_ROUTE,
@@ -5,7 +7,6 @@ import {
   ATTR_USER_ID,
 } from "@openperf/shared/attributes";
 import { context, SpanKind, trace, type Tracer } from "@opentelemetry/api";
-import { describe, expect, it } from "vite-plus/test";
 
 import { buildTraceFixture } from "../../libs/testing";
 import { DEFAULT_OTLP_LIMITS } from "../codec/constants";
@@ -112,6 +113,27 @@ describe("dedupeSpanErrors", () => {
       userId: "u-1",
       spanId: spans.find((span) => span.name === "router - /")?.spanId,
     });
+  });
+
+  it("should blame the segment transaction for an exception without a stack on a layer", async () => {
+    const { json } = await buildTraceFixture({
+      resource,
+      record: (tracer) => {
+        const server = tracer.startSpan("GET", {
+          kind: SpanKind.SERVER,
+          attributes: { [ATTR_HTTP_REQUEST_METHOD]: "GET", [ATTR_HTTP_ROUTE]: "/boom" },
+        });
+        const handler = tracer.startSpan(
+          "request handler - /boom",
+          { kind: SpanKind.INTERNAL },
+          trace.setSpan(context.active(), server),
+        );
+        handler.recordException({ name: "Error", message: "boom" });
+        [handler, server].forEach((span) => span.end());
+      },
+    });
+    const { errors } = await ingest(json);
+    expect(errors).toMatchObject([{ transaction: "GET /boom", culprit: "GET /boom" }]);
   });
 
   it("should keep different exceptions of one request apart", async () => {

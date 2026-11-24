@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 
 import { buildTestErrorRow, buildTestSpanRow, createTestClickhouse } from "../../../../testing";
 import type { Row } from "../../clickhouse-connection";

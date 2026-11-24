@@ -1,6 +1,9 @@
+import { afterAll, afterEach, describe, expect, it, vi } from "bun:test";
+
+import type { RateLimiter } from "@openperf/server/http";
 import { resolveProjectKey } from "@openperf/server/ingest";
+import { project } from "@openperf/server/postgres";
 import { createTestDatabase } from "@openperf/server/testing";
-import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { ORGANIZATION_HEADER } from "../../common/auth";
 import {
@@ -10,9 +13,14 @@ import {
   createTestTenant,
   TEST_API_DATABASE_URL,
 } from "../../testing";
+import { DemoProjectLimiter } from "./constants";
 
 const app = await createTestApp();
 const { client, database } = createTestDatabase(TEST_API_DATABASE_URL);
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 afterAll(async () => {
   await app.close();
@@ -22,12 +30,23 @@ afterAll(async () => {
 const first = await createTestTenant(app);
 const second = await createTestTenant(app);
 
+const createEmptyOrganization = async () => {
+  const owner = await createTestTenant(app);
+  const organizationId = await createTestOrganization({ app, cookie: owner.cookie });
+
+  return {
+    organizationId,
+    request: bindTestRequest({
+      app,
+      headers: { cookie: owner.cookie, [ORGANIZATION_HEADER]: organizationId },
+    }),
+  };
+};
+
 describe("projects api", () => {
   it("should list only the projects of the selected organization", async () => {
     const response = await first.request({ url: "/api/v1/projects" });
-    expect(response.json<{ id: string }[]>().map((project) => project.id)).toEqual([
-      first.projectId,
-    ]);
+    expect(response.json<{ id: string }[]>().map((item) => item.id)).toEqual([first.projectId]);
   });
 
   it("should let the owner rename their project", async () => {
@@ -48,6 +67,33 @@ describe("projects api", () => {
     });
     expect(response.statusCode).toBe(201);
     expect(response.json()).toMatchObject({ color: "orange" });
+  });
+
+  it("should create a project in the color it was given", async () => {
+    const response = await second.request({
+      method: "POST",
+      url: "/api/v1/projects",
+      payload: { name: "Billing", type: "node", color: "teal" },
+    });
+    expect(response.statusCode).toBe(201);
+    expect(response.json()).toMatchObject({ color: "teal" });
+  });
+
+  it("should keep only the distinct origins of the allowed URLs", async () => {
+    const response = await first.request({
+      method: "PATCH",
+      url: `/api/v1/projects/${first.projectId}`,
+      payload: {
+        allowedOrigins: [
+          "https://shop.test/checkout",
+          "https://shop.test",
+          "http://localhost:3000/",
+        ],
+      },
+    });
+    expect(response.json()).toMatchObject({
+      allowedOrigins: ["https://shop.test", "http://localhost:3000"],
+    });
   });
 
   it("should let the owner change the project color", async () => {
@@ -126,18 +172,11 @@ describe("projects api", () => {
   });
 
   it("should create a demo project per service in an organization without projects", async () => {
-    const owner = await createTestTenant(app);
-    const empty = bindTestRequest({
-      app,
-      headers: {
-        cookie: owner.cookie,
-        [ORGANIZATION_HEADER]: await createTestOrganization({ app, cookie: owner.cookie }),
-      },
-    });
+    const empty = (await createEmptyOrganization()).request;
     const created = await empty({ method: "POST", url: "/api/v1/projects/demo" });
     expect(created.statusCode).toBe(201);
     const projects = created.json<{ demo: string; organizationId: string; slug: string }[]>();
-    expect(projects.map((project) => [project.slug, project.demo])).toEqual(
+    expect(projects.map((item) => [item.slug, item.demo])).toEqual(
       ["web", "api", "orders", "payments", "inventory", "worker"].map((slug) => [slug, "seeding"]),
     );
 
@@ -149,6 +188,33 @@ describe("projects api", () => {
     const repeated = await empty({ method: "POST", url: "/api/v1/projects/demo" });
     expect(repeated.statusCode).toBe(409);
     expect(repeated.json()).toMatchObject({ code: "ORGANIZATION_HAS_PROJECTS" });
+  });
+
+  it("should refuse demo projects to a user who created too many", async () => {
+    vi.spyOn(app.get<RateLimiter>(DemoProjectLimiter), "consume").mockResolvedValue(60_000);
+    const { request } = await createEmptyOrganization();
+    const response = await request({ method: "POST", url: "/api/v1/projects/demo" });
+    expect(response.statusCode).toBe(429);
+    expect(response.json()).toMatchObject({ code: "DEMO_PROJECT_RATE_LIMITED" });
+  });
+
+  it("should refuse demo projects when a project with a demo slug appears meanwhile", async () => {
+    const { organizationId, request } = await createEmptyOrganization();
+    vi.spyOn(app.get<RateLimiter>(DemoProjectLimiter), "consume").mockImplementation(async () => {
+      await database.insert(project).values({
+        id: crypto.randomUUID(),
+        organizationId,
+        name: "Web",
+        slug: "web",
+        type: "js",
+        color: "blue",
+        dsn: crypto.randomUUID(),
+      });
+      return null;
+    });
+    const response = await request({ method: "POST", url: "/api/v1/projects/demo" });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({ code: "ORGANIZATION_HAS_PROJECTS" });
   });
 
   it("should refuse a demo project in an organization with projects", async () => {

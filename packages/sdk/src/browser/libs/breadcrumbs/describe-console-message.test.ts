@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "bun:test";
 
 import { MAX_CONSOLE_MESSAGE_LENGTH } from "./constants";
 import { describeConsoleMessage } from "./describe-console-message";
@@ -57,11 +57,24 @@ describe("describeConsoleMessage", () => {
     );
   });
 
-  it("should stop describing once the message budget is spent", () => {
-    const message = describeConsoleMessage([
-      Array.from({ length: 100_000 }, (_, index) => ({ index, label: "x".repeat(50) })),
-    ]);
+  it("should describe functions by kind and collections nested past the depth limit by type", () => {
+    expect(describeConsoleMessage(["save", () => 1, { onClick() {} }, [[[["deep"]]]]])).toBe(
+      'save [Function] {"onClick":[Function]} [[[[Array]]]]',
+    );
+  });
 
-    expect(message.length).toBeLessThanOrEqual(MAX_CONSOLE_MESSAGE_LENGTH);
+  it.each([
+    {
+      what: "a long array",
+      value: Array.from({ length: 100_000 }, (_, index) => ({ index, label: "x".repeat(50) })),
+    },
+    {
+      what: "an object with many keys",
+      value: Object.fromEntries(
+        Array.from({ length: 100_000 }, (_, index) => [`key${index}`, "x".repeat(7)]),
+      ),
+    },
+  ])("should stop describing $what once the message budget is spent", ({ value }) => {
+    expect(describeConsoleMessage([value]).length).toBeLessThanOrEqual(MAX_CONSOLE_MESSAGE_LENGTH);
   });
 });

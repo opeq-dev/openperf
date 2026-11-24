@@ -1,5 +1,6 @@
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import type { IssueSignal } from "../../../errors";
 import { alertEvent, type AlertRule, createBoss, errorGroup } from "../../../platform/postgres";

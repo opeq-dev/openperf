@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { buildTestAlertMessage, createFetchMock } from "../../libs/testing";
 import { sendTelegramAlert } from "./send-telegram-alert";
@@ -14,6 +14,17 @@ const config = {
 };
 
 describe("sendTelegramAlert", () => {
+  it("should send the alert to the chat as HTML", async () => {
+    const fetch = createFetchMock(Response.json({ ok: true }));
+    await sendTelegramAlert({ credentials, message, config, fetch });
+    const [url, init] = fetch.mock.calls[0] ?? [];
+    expect(url).toBe("https://api.telegram.org/bot123:token/sendMessage");
+    expect(JSON.parse(typeof init?.body === "string" ? init.body : "")).toMatchObject({
+      chat_id: "-100",
+      parse_mode: "HTML",
+    });
+  });
+
   it("should treat a response with ok false as a failure", async () => {
     const fetch = createFetchMock(Response.json({ ok: false, description: "Bad" }));
     await expect(sendTelegramAlert({ credentials, message, config, fetch })).rejects.toMatchObject({

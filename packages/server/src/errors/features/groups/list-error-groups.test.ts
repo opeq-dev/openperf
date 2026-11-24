@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { createCache } from "../../../platform/cache";
 import { ReadCache, type Row } from "../../../platform/clickhouse";
@@ -68,5 +68,11 @@ describe("listErrorGroups", () => {
     const { result, statements } = await list({ offset: 100 }, [[], [{ matched: "7" }]]);
     expect(result).toEqual({ data: [], total: 7 });
     expect(statements).toHaveLength(2);
+  });
+
+  it("should read nothing when no release can match", async () => {
+    const { result, statements } = await list({ release: [] }, [[row]]);
+    expect(result).toEqual({ data: [], total: 0 });
+    expect(statements).toEqual([]);
   });
 });

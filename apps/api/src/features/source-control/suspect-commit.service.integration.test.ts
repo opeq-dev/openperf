@@ -1,8 +1,9 @@
+import { afterAll, describe, expect, it, vi } from "bun:test";
+
 import { createCache } from "@openperf/server/cache";
 import { ReadCache } from "@openperf/server/clickhouse";
-import { createIntegrations } from "@openperf/server/integrations";
-import { createTestDatabase, insertTestProject } from "@openperf/server/testing";
-import { afterAll, describe, expect, it, vi } from "vite-plus/test";
+import { type CodeRuntime, createIntegrations } from "@openperf/server/integrations";
+import { buildTestErrorRow, createTestDatabase, insertTestProject } from "@openperf/server/testing";
 
 import { AuditService } from "../../common/audit";
 import { ClickhouseConnection } from "../../common/stores";
@@ -80,10 +81,10 @@ const createService = (mappings: (typeof mapping)[]) => {
   const code = new IntegrationCodeService(database, createIntegrations({ env: environment }));
   vi.spyOn(codeMappings, "findForProject").mockResolvedValue(mappings);
   vi.spyOn(refs, "resolve").mockResolvedValue(null);
-  vi.spyOn(code, "buildFileUrl").mockReturnValue(null);
 
   return {
     blame: vi.spyOn(code, "run"),
+    fileUrl: vi.spyOn(code, "buildFileUrl").mockReturnValue(null),
     service: new SuspectCommitService(
       { cache: new ReadCache({ cache, clickhouse }), clickhouse },
       new ReleaseProjectService(database),
@@ -103,6 +104,28 @@ const seedGroup = async (stack: null | string) => {
 
   return { ...baseGroup, projectId, fingerprint: seeded.fingerprint };
 };
+
+const insertUnversionedSample = async () => {
+  const group = { ...createGroup(), projectId: crypto.randomUUID() };
+  const row = buildTestErrorRow({
+    id: crypto.randomUUID(),
+    project_id: group.projectId,
+    fingerprint: group.fingerprint,
+    timestamp: new Date().toISOString().replace("Z", "000Z"),
+    stack: "TypeError: cart is undefined\n    at submit (/app/src/new.ts:5:1)",
+  });
+  await clickhouse.insert({ table: "error_events", columns: Object.keys(row), values: [row] });
+
+  return group;
+};
+
+const buildCode = (blameFile: CodeRuntime["blameFile"]): CodeRuntime => ({
+  blameFile,
+  buildFileUrl: vi.fn<CodeRuntime["buildFileUrl"]>(),
+  compareCommits: vi.fn<CodeRuntime["compareCommits"]>(),
+  listRepositories: vi.fn<CodeRuntime["listRepositories"]>(),
+  provider: "github",
+});
 
 describe("SuspectCommitService", () => {
   it("should pick the newest commit made before the error was first seen", async () => {
@@ -127,6 +150,37 @@ describe("SuspectCommitService", () => {
       line: 5,
     });
     expect(blame).toHaveBeenCalledTimes(3);
+  });
+
+  it("should blame the default branch and link the line when the sample has no version", async () => {
+    const group = await insertUnversionedSample();
+    const { blame, fileUrl, service } = createService([mapping]);
+    const blameFile = vi.fn<CodeRuntime["blameFile"]>(() =>
+      Promise.resolve(buildBlame("2026-01-05T00:00:00.000Z")),
+    );
+    fileUrl.mockRestore();
+    blame.mockImplementation((params) => params.run(buildCode(blameFile), "credentials"));
+    expect(await service.find({ group, organizationId: "o1" })).toMatchObject({
+      commit: { sha: "2026-01-05T00:00:00.000Z" },
+      fileUrl: "https://github.com/acme/storefront/blob/main/src/new.ts#L5",
+    });
+    expect(blameFile).toHaveBeenCalledWith({
+      credentials: "credentials",
+      repository: "acme/storefront",
+      ref: "main",
+      path: "src/new.ts",
+    });
+  });
+
+  it("should find no suspect when no blamed range holds the line", async () => {
+    const group = await insertUnversionedSample();
+    const { blame, service } = createService([mapping]);
+    blame.mockResolvedValue(
+      buildBlame("2026-01-05T00:00:00.000Z").map((range) =>
+        Object.assign(range, { endingLine: 2 }),
+      ),
+    );
+    expect(await service.find({ group, organizationId: "o1" })).toBeNull();
   });
 
   it("should find no suspect without code mappings", async () => {

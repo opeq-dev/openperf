@@ -1,9 +1,10 @@
-import { describe, expect, inject, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { createTraceparent } from "../libs/api";
 import { requestApp } from "../libs/apps";
 import { waitForTrace } from "../libs/telemetry";
 import { BUN_APP_URL } from "../testing/constants";
+import { getE2eContext } from "../testing/get-e2e-context";
 
 describe("bun server app", () => {
   it("should record a server span with route and resource attributes when a request is traced", async () => {
@@ -15,13 +16,13 @@ describe("bun server app", () => {
     );
 
     expect(trace.spans.find((span) => span.kind === "server")).toMatchObject({
-      projectId: inject("e2e").projects.bun.id,
+      projectId: getE2eContext().projects.bun.id,
       environment: "e2e",
       httpRoute: "/users/:id",
       httpStatusCode: 200,
       resourceAttributes: {
         "process.runtime.name": "bun",
-        "service.version": inject("e2e").release,
+        "service.version": getE2eContext().release,
       },
     });
   });
@@ -36,7 +37,7 @@ describe("bun server app", () => {
     );
 
     expect(errors).toMatchObject([
-      { message: `bun captured ${id}`, handled: true, projectId: inject("e2e").projects.bun.id },
+      { message: `bun captured ${id}`, handled: true, projectId: getE2eContext().projects.bun.id },
     ]);
     expect(errors[0]?.stack).toContain("app.ts");
   });
@@ -49,7 +50,7 @@ describe("bun server app", () => {
     const { errors } = await waitForTrace(traceId, (trace) => trace.errors.length > 0);
 
     expect(errors).toMatchObject([
-      { message: `bun thrown ${id}`, projectId: inject("e2e").projects.bun.id },
+      { message: `bun thrown ${id}`, projectId: getE2eContext().projects.bun.id },
     ]);
   });
 });

@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { setupI18n } from "@lingui/core";
-import { describe, expect, it } from "vite-plus/test";
 
 import type { ErrorTriageTarget } from "../types";
 import { getErrorActions } from "./getErrorActions";
@@ -39,7 +40,7 @@ describe("getErrorActions", () => {
         statuses.map((status) => target(status)),
         i18n,
       ).map((action) => action.id),
-    ).toEqual(expected);
+    ).toEqual([...expected]);
   });
 
   it("should mention how many errors are selected when confirming several", () => {

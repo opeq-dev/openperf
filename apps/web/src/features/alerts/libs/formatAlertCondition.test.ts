@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { setupI18n } from "@lingui/core";
-import { describe, expect, it } from "vite-plus/test";
 
 import { formatAlertCondition } from "./formatAlertCondition";
 
@@ -41,6 +42,27 @@ describe("formatAlertCondition", () => {
       threshold: 2.5,
       windowMinutes: 60,
       expected: "Failure rate below 2.5% in 1 hr",
+    },
+    {
+      kind: "failure_rate",
+      comparison: "above",
+      threshold: 10,
+      windowMinutes: 120,
+      expected: "Failure rate above 10% in 2 hr",
+    },
+    {
+      kind: "p95_latency",
+      comparison: "below",
+      threshold: 120.5,
+      windowMinutes: 5,
+      expected: "P95 latency below 120.5 ms in 5 min",
+    },
+    {
+      kind: "issue_spike",
+      comparison: null,
+      threshold: 1,
+      windowMinutes: 10,
+      expected: "≥ 1 event of a single error in 10 min",
     },
     {
       kind: "p95_latency",

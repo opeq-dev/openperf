@@ -12,6 +12,10 @@
     "./source-maps": "./src/libs/source-maps/constants.ts",
     "./url-filter": "./src/libs/url-filter/index.ts"
   },
+  "scripts": {
+    "test": "bun test",
+    "test:coverage": "bun test --coverage"
+  },
   "dependencies": {
     "@opentelemetry/semantic-conventions": "catalog:",
     "radashi": "catalog:",

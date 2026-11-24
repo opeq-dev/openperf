@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import type { ErrorGroupStatus } from "@openperf/shared";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { type FoldErrorGroups, getGroupKey } from "../../../errors";
 import { buildTestErrorGroup } from "../../../errors/libs/testing";

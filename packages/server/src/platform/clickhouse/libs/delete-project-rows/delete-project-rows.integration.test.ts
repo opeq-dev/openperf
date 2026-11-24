@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it, vi } from "vite-plus/test";
+import { afterAll, describe, expect, it } from "bun:test";
 
 import { createTestClickhouse } from "../../../../testing";
 import { deleteProjectRows } from "./delete-project-rows";
@@ -43,7 +43,7 @@ describe("deleteProjectRows", () => {
     const tables = await deleteProjectRows({ connection, projectId: deleted });
 
     expect(tables).toBeGreaterThan(1);
-    await vi.waitFor(async () => expect(await countLogs(deleted)).toBe(0), { timeout: 10_000 });
+    expect(await countLogs(deleted)).toBe(0);
     expect(await countLogs(kept)).toBe(1);
   }, 20_000);
 });

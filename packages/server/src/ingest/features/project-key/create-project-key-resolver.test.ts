@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import { inboundFilters } from "@openperf/shared";
-import { describe, expect, it, vi } from "vite-plus/test";
 
 import { createCache } from "../../../platform/cache";
 import { createProjectKeyResolver } from "./create-project-key-resolver";

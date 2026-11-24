@@ -1,19 +1,21 @@
+import { afterAll, describe, expect, it, mock } from "bun:test";
+
 import { RateLimiter } from "@openperf/server/http";
 import { ingestEnvSchema, IngestPipeline } from "@openperf/server/ingest";
 import { DEFAULT_OTLP_LIMITS } from "@openperf/server/otlp";
 import { createTestClickhouse } from "@openperf/server/testing";
 import { RedisClient } from "bun";
-import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { ErrorDeduplicator } from "../idempotency/error-deduplicator";
 import { IngestDeduplicator } from "../idempotency/ingest-deduplicator";
 import { IngestService } from "../ingest/ingest.service";
 import { TEST_INGEST_CLICKHOUSE_DATABASE, TEST_INGEST_REDIS_URL } from "../testing/constants";
-import { createServer } from "./server";
 
-vi.mock("../config/environment", () => ({
+await mock.module("../config/environment", () => ({
   environment: { OTLP_MAX_BODY_BYTES: 1_048_576, PORT: 0, TRUSTED_PROXIES: "loopback" },
 }));
+
+const { createServer } = await import("./server");
 
 const redis = new RedisClient(TEST_INGEST_REDIS_URL);
 const clickhouse = createTestClickhouse(TEST_INGEST_CLICKHOUSE_DATABASE);

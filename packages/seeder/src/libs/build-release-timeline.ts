@@ -49,28 +49,23 @@ interface FormatVersionParams {
   day: Date;
   major: number;
   position: number;
-  scheme: (typeof releaseSchemes)[number];
+  scheme: ReleaseScheme;
 }
 
-const formatVersion = ({ day, major, position, scheme }: FormatVersionParams) => {
-  const ordinal = getIsoWeekday(day) * 2 + position;
+type ReleaseScheme = (typeof releaseSchemes)[number];
 
-  switch (scheme) {
-    case "daily": {
-      return `${toDayKey(day)}.${position + 1}`;
-    }
-    case "semver": {
-      return `v${major}.${getWeeksSinceEpoch(day)}.${ordinal}`;
-    }
-    case "weekly": {
-      return `${getIsoThursday(day).getFullYear() % 100}.${getIsoWeek(day)}.${ordinal}`;
-    }
-    default: {
-      const exhaustive: never = scheme;
-      return exhaustive;
-    }
-  }
+const versionFormatters: Record<
+  ReleaseScheme,
+  (params: { day: Date; major: number; ordinal: number; position: number }) => string
+> = {
+  daily: ({ day, position }) => `${toDayKey(day)}.${position + 1}`,
+  semver: ({ day, major, ordinal }) => `v${major}.${getWeeksSinceEpoch(day)}.${ordinal}`,
+  weekly: ({ day, ordinal }) =>
+    `${getIsoThursday(day).getFullYear() % 100}.${getIsoWeek(day)}.${ordinal}`,
 };
+
+const formatVersion = ({ day, major, position, scheme }: FormatVersionParams) =>
+  versionFormatters[scheme]({ day, major, ordinal: getIsoWeekday(day) * 2 + position, position });
 
 export const buildReleaseTimeline = (params: BuildReleaseTimelineParams): OrganizationRelease[] => {
   const organization = createSeededRandom(`${params.organizationId}:release-scheme`);

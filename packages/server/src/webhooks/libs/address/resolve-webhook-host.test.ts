@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "bun:test";
 
 import { resolveWebhookHost } from "./resolve-webhook-host";
 
@@ -54,5 +54,14 @@ describe("resolveWebhookHost", () => {
     });
 
     expect(host.blocked).toBe("10.0.0.5");
+  });
+
+  it("should refuse a host that resolves to no address", async () => {
+    await expect(
+      resolveWebhookHost({
+        url: "https://hooks.example.com/openperf",
+        lookup: () => Promise.resolve([]),
+      }),
+    ).rejects.toThrow("hooks.example.com has no addresses");
   });
 });

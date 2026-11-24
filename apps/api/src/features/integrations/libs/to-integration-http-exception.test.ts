@@ -1,6 +1,7 @@
+import { describe, expect, it } from "bun:test";
+
 import { HttpException } from "@nestjs/common";
 import { IntegrationError } from "@openperf/server/integrations";
-import { describe, expect, it } from "vite-plus/test";
 
 import { toIntegrationHttpException } from "./to-integration-http-exception";
 

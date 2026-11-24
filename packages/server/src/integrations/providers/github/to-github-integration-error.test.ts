@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { RequestError } from "@octokit/request-error";
-import { describe, expect, it } from "vite-plus/test";
 
 import { toGithubIntegrationError } from "./to-github-integration-error";
 

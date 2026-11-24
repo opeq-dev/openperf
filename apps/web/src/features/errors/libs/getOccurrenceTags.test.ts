@@ -1,3 +1,5 @@
+import { describe, expect, it } from "bun:test";
+
 import {
   ATTR_DEVICE_MANUFACTURER,
   ATTR_DEVICE_MODEL_NAME,
@@ -6,7 +8,6 @@ import {
   ATTR_USER_EMAIL,
   OPENPERF_ATTR,
 } from "@openperf/shared/attributes";
-import { describe, expect, it } from "vite-plus/test";
 
 import type { ErrorOccurrence } from "@/libs/api";
 

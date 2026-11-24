@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { QueryClient } from "@tanstack/react-query";
-import { describe, expect, it } from "vite-plus/test";
 
 import { matchOperation } from "./matchOperation";
 
