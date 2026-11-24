@@ -92,7 +92,7 @@
     "better-auth": "1.7.27",
     "cn": "0.5.2",
     "drizzle-kit": "1.0.0-rc.5-5935859",
-    "drizzle-orm": "1.0.0-rc.5-5935859",
+    "drizzle-orm": "1.0.0-rc.6",
     "fastify": "5.12.8",
     "pino": "10.4.0",
     "pino-pretty": "13.2.0",
