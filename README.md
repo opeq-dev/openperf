@@ -14,7 +14,7 @@ performance.
 - Drizzle ORM `1.0.0-rc.5+` and PostgreSQL for organizations, projects, DSNs, and inventory
 - ClickHouse for high-volume telemetry: logs, error events and spans
 - React and TanStack Start with a compact coss ui dashboard, server-rendered by a bun SSR server
-- OXC for linting and formatting, TypeScript 7, Vite 8 via Vite+
+- Oxlint and Oxfmt for linting and formatting, TypeScript 7, Vite 8 for the web apps, tsdown for the SDK
 
 ## Layout
 

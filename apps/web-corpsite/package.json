@@ -4,10 +4,10 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "vp build",
+    "build": "vite build",
     "deploy": "wrangler deploy",
     "deploy:preview": "wrangler versions upload --preview-alias",
-    "dev": "vp dev",
+    "dev": "vite dev",
     "i18n": "lingui extract --clean && lingui compile --typescript"
   },
   "dependencies": {
@@ -41,7 +41,6 @@
     "@vitejs/plugin-react": "6.3.0",
     "typescript": "catalog:web",
     "vite": "catalog:",
-    "vite-plus": "catalog:",
     "wrangler": "4.167.0"
   }
 }

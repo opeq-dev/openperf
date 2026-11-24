@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 
-import type { UserConfig } from "vite-plus";
+import type { OxlintConfig } from "oxlint";
 
 const readDirectories = (path: string) =>
   readdirSync(new URL(path, import.meta.url), { withFileTypes: true })
@@ -15,20 +15,19 @@ const serverModules = [
 export const overrides = [
   {
     files: ["**/*.test.ts", "**/*.test.tsx"],
-    plugins: ["vitest"],
     rules: {
       "eslint/max-lines": "off",
       "eslint/max-lines-per-function": "off",
       "typescript/await-thenable": "off",
       "typescript/no-unsafe-argument": "off",
       "typescript/no-unsafe-assignment": "off",
-      "vitest/consistent-test-it": ["error", { fn: "it" }],
-      "vitest/no-identical-title": "error",
-      "vitest/valid-title": ["error", { mustMatch: { it: "^should " } }],
+      "bun-test/consistent-test-it": ["error", { fn: "it" }],
+      "bun-test/no-identical-title": "error",
+      "bun-test/valid-title": ["error", { mustMatch: { it: "^should " } }],
     },
   },
   {
-    files: ["config/oxlint/plugin/**"],
+    files: ["config/oxc/**", "config/oxlint/**", "oxfmt.config.ts", "oxlint.config.ts"],
     rules: {
       "import/extensions": ["error", "always", { ignorePackages: true, checkTypeImports: true }],
     },
@@ -229,7 +228,6 @@ export const overrides = [
     files: [
       "**/environment.ts",
       "**/testing/constants.ts",
-      "vite.config.ts",
       "packages/server/drizzle.config.ts",
       "apps/web/src/functions/isomorphic/readPublicEnv.isomorph.ts",
       "apps/web/src/libs/public-env/resolveApiOrigin.ts",
@@ -246,4 +244,4 @@ export const overrides = [
       "eslint/max-lines-per-function": "off",
     },
   },
-] satisfies NonNullable<UserConfig["lint"]>["overrides"];
+] satisfies OxlintConfig["overrides"];

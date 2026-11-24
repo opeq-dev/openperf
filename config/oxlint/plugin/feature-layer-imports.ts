@@ -1,6 +1,6 @@
 import { dirname, relative, resolve } from "node:path";
 
-import { defineRule, type ESTree } from "vite-plus/lint/plugins";
+import { defineRule, type ESTree } from "@oxlint/plugins";
 
 const layers = new Set(["api", "components", "hooks", "libs", "pages", "providers", "widgets"]);
 

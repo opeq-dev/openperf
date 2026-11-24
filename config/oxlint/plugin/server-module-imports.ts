@@ -1,6 +1,6 @@
 import { dirname, resolve } from "node:path";
 
-import { defineRule, type ESTree } from "vite-plus/lint/plugins";
+import { defineRule, type ESTree } from "@oxlint/plugins";
 
 const featureModuleImports: Record<string, string[]> = {
   access: [],

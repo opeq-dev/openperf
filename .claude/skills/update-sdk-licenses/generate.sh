@@ -34,7 +34,7 @@ packages=$(cat "${maps[@]}" \
 } > "$out"
 
 cd "$root"
-bunx vp fmt packages/sdk/THIRD_PARTY_LICENSES.md > /dev/null
+bun run oxfmt packages/sdk/THIRD_PARTY_LICENSES.md > /dev/null
 
 echo "Bundled packages:"
 sed -E 's#.*/node_modules/##' <<< "$packages"

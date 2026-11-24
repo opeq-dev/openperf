@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { cn } from "cn/vite";
-import { defineConfig, lazyPlugins } from "vite-plus";
+import { defineConfig } from "vite";
 
 const workspace = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -30,7 +30,7 @@ export default defineConfig(({ command }) => ({
       },
     },
   },
-  plugins: lazyPlugins(() => [
+  plugins: [
     tailwindcss(),
     tanstackStart({ prerender: { enabled: false } }),
     lingui({ cwd: import.meta.dirname, macroTransform: true }),
@@ -40,7 +40,7 @@ export default defineConfig(({ command }) => ({
       content: ["apps/web/src/**/*.{ts,tsx}"],
       out: "apps/web/src/libs/tailwind/cnTables.gen.ts",
     }),
-  ]),
+  ],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

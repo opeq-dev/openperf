@@ -1,4 +1,4 @@
-import { definePlugin } from "vite-plus/lint/plugins";
+import { definePlugin } from "@oxlint/plugins";
 
 import { featureLayerImports } from "./feature-layer-imports.ts";
 import { maxParams } from "./max-params.ts";

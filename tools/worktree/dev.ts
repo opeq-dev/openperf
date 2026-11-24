@@ -24,7 +24,7 @@ if (!(app in ROUTES)) {
 } else {
   const command =
     app === "web"
-      ? ["vp", "dev"]
+      ? ["vite", "dev"]
       : ["sh", "-c", "bun --watch src/main.ts | pino-pretty --config ../../.pino-prettyrc"];
   const child = Bun.spawn(["portless", "--name", `${ROUTES[app]}${id ?? "openperf"}`, ...command], {
     cwd: join(top, "apps", app),

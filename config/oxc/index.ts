@@ -4,4 +4,4 @@ export {
   deftStylesheet,
   generatedFiles,
   stylesheet,
-} from "./constants";
+} from "./constants.ts";

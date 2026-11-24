@@ -1,4 +1,4 @@
-import { defineRule, type ESTree } from "vite-plus/lint/plugins";
+import { defineRule, type ESTree } from "@oxlint/plugins";
 
 export const maxParams = defineRule({
   meta: {

@@ -12,7 +12,7 @@ import {
   createGenerator,
   remarkAutoTypeTable,
 } from "fumadocs-typescript";
-import { defineConfig, lazyPlugins } from "vite-plus";
+import { defineConfig } from "vite";
 
 const typeTableGenerator = createGenerator({
   cache: createFileSystemGeneratorCache("node_modules/.cache/fumadocs-typescript"),
@@ -99,7 +99,7 @@ const collectPrerenderPages = () => {
 };
 
 export default defineConfig(({ command }) => ({
-  plugins: lazyPlugins(() => [
+  plugins: [
     fumadocsMdx({
       globalOptions: {
         mdxOptions: {
@@ -117,7 +117,7 @@ export default defineConfig(({ command }) => ({
     }),
     lingui({ cwd: import.meta.dirname, macroTransform: true }),
     react(),
-  ]),
+  ],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

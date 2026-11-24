@@ -1,5 +1,5 @@
 import { configs as perfectionistConfigs } from "eslint-plugin-perfectionist";
-import type { UserConfig } from "vite-plus";
+import type { OxlintConfig } from "oxlint";
 
 export const rules = {
   "eslint/curly": "error",
@@ -68,6 +68,7 @@ export const rules = {
   "typescript/no-non-null-assertion": "error",
   "typescript/no-unsafe-argument": "error",
   "typescript/no-unsafe-assignment": "error",
+  "typescript/no-unsafe-class-instance-assignment": "off",
   "typescript/no-unsafe-member-access": "error",
   "typescript/prefer-nullish-coalescing": "error",
   "typescript/require-await": "error",
@@ -106,7 +107,6 @@ export const rules = {
   "unicorn/require-number-to-fixed-digits-argument": "error",
   "unicorn/switch-case-braces": "error",
   "unicorn/throw-new-error": "error",
-  "vite-plus/prefer-vite-plus-imports": "error",
   ...perfectionistConfigs["recommended-alphabetical"].rules,
   "perfectionist/sort-classes": "off",
   "perfectionist/sort-decorators": "off",
@@ -146,4 +146,4 @@ export const rules = {
       ],
     },
   ],
-} satisfies NonNullable<UserConfig["lint"]>["rules"];
+} satisfies OxlintConfig["rules"];

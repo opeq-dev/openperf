@@ -1,4 +1,4 @@
-import { type Context, defineRule, type ESTree } from "vite-plus/lint/plugins";
+import { type Context, defineRule, type ESTree } from "@oxlint/plugins";
 
 const classNamePattern = /className(?:s)?$/iu;
 const passThroughTypes = new Set([

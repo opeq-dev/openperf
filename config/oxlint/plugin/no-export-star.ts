@@ -1,4 +1,4 @@
-import { defineRule } from "vite-plus/lint/plugins";
+import { defineRule } from "@oxlint/plugins";
 
 export const noExportStar = defineRule({
   meta: {
