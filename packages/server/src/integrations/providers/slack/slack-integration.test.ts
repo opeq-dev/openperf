@@ -24,7 +24,9 @@ describe("slackIntegration", () => {
     });
     const channel = callback && "complete" in callback ? await callback.complete() : null;
     expect(callback).toMatchObject({ state: "state-token" });
-    expect(openCredentials(channel?.credentials)).toEqual({
+    expect(
+      openCredentials(channel && "credentials" in channel ? channel.credentials : null),
+    ).toEqual({
       webhookUrl: "https://hooks.slack.com/services/T/B/x",
     });
   });

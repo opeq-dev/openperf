@@ -273,7 +273,7 @@ export class IntegrationService {
       return buildRedirectUrl(connection.organizationId, { error: "forbidden" });
     }
 
-    let channel: SealedChannel;
+    let channel: Awaited<ReturnType<typeof callback.complete>>;
     try {
       channel = await callback.complete();
     } catch (error) {
@@ -282,6 +282,10 @@ export class IntegrationService {
         "Could not finish the integration connection",
       );
       return buildRedirectUrl(connection.organizationId, { error: "exchange_failed" });
+    }
+
+    if ("error" in channel) {
+      return buildRedirectUrl(connection.organizationId, { error: channel.error });
     }
 
     const saved = await this.upsertIntegration({
