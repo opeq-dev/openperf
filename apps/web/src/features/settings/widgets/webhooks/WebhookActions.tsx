@@ -21,7 +21,7 @@ export const WebhookActions = ({ webhook }: WebhookActionsProps) => {
         render={
           <a
             aria-label={t`Open the webhook docs`}
-            href="https://docs.openperf.app/webhooks"
+            href="https://openperf.app/docs/respond/webhooks"
             rel="noreferrer"
             target="_blank"
           />
