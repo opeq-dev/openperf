@@ -4,6 +4,7 @@ import { and, eq, inArray, or } from "drizzle-orm";
 import { mapify } from "radashi";
 import { ulid } from "ulid";
 
+import { requireDefined } from "./require-defined";
 import type { SeedProjects } from "./types";
 
 interface ResolveSeedProjectsParams {
@@ -54,15 +55,8 @@ export const resolveSeedProjects = async (params: ResolveSeedProjectsParams) => 
     (row) => row.slug,
     (row) => row.id,
   );
-  const readProject = (service: DemoService) => {
-    const id = bySlug.get(service);
-
-    if (!id) {
-      throw new Error(`Demo project "${service}" not found`);
-    }
-
-    return id;
-  };
+  const readProject = (service: DemoService) =>
+    requireDefined(bySlug.get(service), `Demo project "${service}" not found`);
 
   return {
     organization: target,
