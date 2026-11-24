@@ -860,10 +860,6 @@ msgstr "Change email"
 msgid "Change error status"
 msgstr "Change error status"
 
-#: src/features/settings/widgets/notifications/NotificationUpdatesSection.tsx
-msgid "Changelog"
-msgstr "Changelog"
-
 #: src/features/settings/hooks/useOrganizationRemoveLogo.ts
 #: src/features/settings/hooks/useOrganizationUpdate.ts
 #: src/features/settings/hooks/useOrganizationUploadLogo.ts
