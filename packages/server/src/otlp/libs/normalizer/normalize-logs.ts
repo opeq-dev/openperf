@@ -18,6 +18,7 @@ import {
 } from "../values";
 import { buildAttributeMap } from "./build-attribute-map";
 import { buildResourceContext } from "./build-resource-context";
+import { LOG_BODY_MAX_LENGTH } from "./constants";
 import { extractError, type NormalizedError } from "./extract-error";
 import { getTransactionName } from "./get-transaction-name";
 import { readBreadcrumbs } from "./read-breadcrumbs";
@@ -48,7 +49,6 @@ export const normalizeLogs = (document: IExportLogsServiceRequest, options?: Nor
 
   for (const group of document.resourceLogs ?? []) {
     const resource = buildResourceContext(group.resource);
-    const resourceAttributes = buildAttributeMap(resource.values);
 
     for (const scope of group.scopeLogs ?? []) {
       const scopeName = readOptionalText(scope.scope?.name);
@@ -65,11 +65,10 @@ export const normalizeLogs = (document: IExportLogsServiceRequest, options?: Nor
           item.attributes,
         );
         const own = filterUrlAttributes({ attributes: sent, filteredQueryParams });
-        const values = { ...resource.values, ...own };
         const { severity, severityNumber } = readSeverity(item.severityNumber, item.severityText);
         const traceId = readId(item.traceId, 16);
         const spanId = readId(item.spanId, 8);
-        const body = readAttributeText(readAnyValue(item.body));
+        const body = readAttributeText(readAnyValue(item.body)).slice(0, LOG_BODY_MAX_LENGTH);
 
         const log = {
           id: createId(timing.timestamp),
@@ -83,25 +82,25 @@ export const normalizeLogs = (document: IExportLogsServiceRequest, options?: Nor
           spanId,
           scopeName,
           attributes: buildAttributeMap(own),
-          resourceAttributes,
+          resourceAttributes: resource.attributes,
         };
 
-        const isError = hasException(values);
+        const isError = hasException(own);
         const error = isError
           ? extractError({
-              values,
-              own,
-              context: resource,
+              attributes: own,
+              exception: own,
+              resource,
               timestamp: timing.timestamp,
               level: errorLevelOf(severity),
               transaction:
-                readOptionalText(values[OPENPERF_ATTR.transaction]) ??
+                readOptionalText(own[OPENPERF_ATTR.transaction]) ??
                 readOptionalText(
                   getTransactionName({
                     name: "",
                     named: true,
                     platform: resource.platform,
-                    values,
+                    values: own,
                   }),
                 ),
               traceId,

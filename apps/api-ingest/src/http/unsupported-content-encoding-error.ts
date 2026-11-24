@@ -1,6 +1,7 @@
-export class UnsupportedContentEncodingError extends Error {
+import { PayloadError } from "@openperf/server/payload";
+
+export class UnsupportedContentEncodingError extends PayloadError {
   constructor(encoding: string) {
-    super(`Unsupported content encoding: ${encoding}`);
-    this.name = "UnsupportedContentEncodingError";
+    super({ reason: "unsupported", message: `Unsupported content encoding: ${encoding}` });
   }
 }

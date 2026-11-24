@@ -1,7 +1,12 @@
 import { createServer } from "node:http";
 import { gunzipSync } from "node:zlib";
 
-import { decodeOtlpBody, normalizeLogs, normalizeTraces } from "@openperf/server/otlp";
+import {
+  decodeOtlpBody,
+  DEFAULT_OTLP_LIMITS,
+  normalizeLogs,
+  normalizeTraces,
+} from "@openperf/server/otlp";
 
 import { flush } from "../../../core";
 import { listenLocally } from "./listen-locally";
@@ -33,6 +38,7 @@ export const startOtlpReceiver = async (): Promise<OtlpReceiver> => {
         return decodeOtlpBody({
           body: request.body,
           contentType: "application/x-protobuf",
+          limits: DEFAULT_OTLP_LIMITS,
           signal,
         });
       });

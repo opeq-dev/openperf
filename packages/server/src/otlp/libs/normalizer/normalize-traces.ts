@@ -53,7 +53,6 @@ export const normalizeTraces = (
 
   for (const group of document.resourceSpans ?? []) {
     const resource = buildResourceContext(group.resource);
-    const resourceAttributes = buildAttributeMap(resource.values);
 
     for (const scope of group.scopeSpans ?? []) {
       for (const span of scope.spans ?? []) {
@@ -69,10 +68,7 @@ export const normalizeTraces = (
         const own = sanitizeSpanAttributes({
           attributes: getAttributes(span.attributes),
           filteredQueryParams,
-          resource: resource.values,
         });
-
-        const values = { ...resource.values, ...own };
 
         const kind = spanKindsByCode[span.kind] ?? "internal";
         const status = spanStatusesByCode[span.status?.code ?? SpanStatusCode.UNSET] ?? "unset";
@@ -80,17 +76,17 @@ export const normalizeTraces = (
         const parentSpanId = readId(span.parentSpanId, 8);
         const isRoot = parentSpanId === null;
         const name = readText(span.name);
-        const op = getOp({ name, kind, values, platform: resource.platform });
+        const op = getOp({ name, kind, values: own, platform: resource.platform });
         const isTransaction = isTransactionSpan({ op, kind, isRoot, platform: resource.platform });
 
         const transaction = getTransactionName({
           named: isTransaction || REPORT_OPS.has(op),
-          values,
+          values: own,
           name,
           platform: resource.platform,
         });
 
-        const dependency = describeSpan({ op, name, values });
+        const dependency = describeSpan({ op, name, values: own });
 
         const { events, exceptions } = readSpanEvents({
           events: span.events,
@@ -117,18 +113,18 @@ export const normalizeTraces = (
           ...timing,
           environment: resource.environment,
           platform: resource.platform,
-          ...readSpanFields(values),
-          measurements: measurementsOf(values),
+          ...readSpanFields({ attributes: own, resource }),
+          measurements: measurementsOf(own),
           attributes: buildAttributeMap(own),
-          resourceAttributes,
+          resourceAttributes: resource.attributes,
           events,
         });
 
         for (const exception of exceptions) {
           const error = extractError({
-            values: { ...values, ...exception.values },
-            own: { ...own, ...exception.values },
-            context: resource,
+            attributes: { ...own, ...exception.values },
+            exception: exception.values,
+            resource,
             timestamp: exception.timestamp,
             level: "error",
             transaction: transaction || null,

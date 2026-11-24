@@ -1,6 +1,7 @@
-export class MalformedReplayError extends Error {
+import { PayloadError } from "../platform/payload";
+
+export class MalformedReplayError extends PayloadError {
   constructor(message: string, options?: ErrorOptions) {
-    super(message, options);
-    this.name = "MalformedReplayError";
+    super({ reason: "malformed", message, cause: options?.cause });
   }
 }

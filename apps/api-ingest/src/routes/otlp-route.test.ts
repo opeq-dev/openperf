@@ -4,7 +4,11 @@ import {
   IngestQueueUnavailableError,
   IngestRequestTooLargeError,
 } from "@openperf/server/ingest";
-import { MalformedOtlpBodyError, UnsupportedOtlpEncodingError } from "@openperf/server/otlp";
+import {
+  MalformedOtlpBodyError,
+  OversizedOtlpBodyError,
+  UnsupportedOtlpEncodingError,
+} from "@openperf/server/otlp";
 import { inboundFilters } from "@openperf/shared";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -245,13 +249,17 @@ describe("OTLP route", () => {
     },
     { name: "an oversized body", error: new BodyTooLargeError(1024), status: 413 },
     { name: "rows too large once decoded", error: new IngestRequestTooLargeError(), status: 413 },
+    {
+      name: "more records than a request may hold",
+      error: new OversizedOtlpBodyError({ kind: "records", limit: 50_000 }),
+      status: 413,
+    },
     { name: "a malformed otlp body", error: new MalformedOtlpBodyError(), status: 400 },
     {
       name: "a corrupt compressed body",
       error: new MalformedContentEncodingError({}),
       status: 400,
     },
-    { name: "invalid json", error: new SyntaxError("Unexpected token"), status: 400 },
   ])("should answer $status for $name", async ({ error, status, retryAfter }) => {
     const response = await send(failingWith(error));
     expect(response.status).toBe(status);
@@ -294,6 +302,26 @@ describe("OTLP route", () => {
     const response = await send(deps, { headers: { "content-type": "application/json" } });
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ partialSuccess: { rejectedSpans: 2 } });
+  });
+
+  it("should tell the client how many log records were rejected", async () => {
+    const deps = createDeps({
+      ingest: {
+        ingestLogs: vi.fn<RouteDeps["ingest"]["ingestLogs"]>(() =>
+          Promise.resolve({ rejectedLogRecords: 3 }),
+        ),
+        ingestTraces: vi.fn<RouteDeps["ingest"]["ingestTraces"]>(() =>
+          Promise.resolve({ rejectedSpans: 0 }),
+        ),
+      },
+    });
+    const response = await otlpRoute(deps, "logs")(
+      new Request("http://localhost/v1/logs", { method: "POST", body: "{}" }),
+      { requestIP: () => ({ address: "10.0.0.1", family: "IPv4", port: 1 }) },
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ partialSuccess: { rejectedLogRecords: 3 } });
+    expect(deps.ingest.ingestTraces).not.toHaveBeenCalled();
   });
 
   it("should answer 500 without leaking an unexpected error", async () => {

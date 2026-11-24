@@ -27,8 +27,17 @@ describe("buildSegmentBatches", () => {
     ]);
   });
 
-  it("should keep a range under a hundred segment numbers when some are missing", () => {
-    expect(buildSegmentBatches([segment(0, 1), segment(99, 1), segment(100, 1)])).toEqual([
+  it("should start a new range after a missing segment number", () => {
+    expect(buildSegmentBatches([segment(0, 1), segment(2, 1), segment(3, 1)])).toEqual([
+      { from: 0, to: 0 },
+      { from: 2, to: 3 },
+    ]);
+  });
+
+  it("should keep a range under a hundred segments", () => {
+    expect(
+      buildSegmentBatches(Array.from({ length: 101 }, (_, index) => segment(index, 1))),
+    ).toEqual([
       { from: 0, to: 99 },
       { from: 100, to: 100 },
     ]);

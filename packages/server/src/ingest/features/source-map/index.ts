@@ -2,6 +2,8 @@ export { DEFAULT_URL_PREFIX } from "./constants";
 export { deleteProjectSourceMaps } from "./delete-project-source-maps";
 export { findSourceMaps } from "./find-source-maps";
 export { hasSourceMaps } from "./has-source-maps";
+export { InvalidSourceMapError } from "./invalid-source-map-error";
+export { parseSourceMap } from "./parse-source-map";
 export { prepareSourceMap } from "./prepare-source-map";
 export { saveSourceMaps } from "./save-source-maps";
 export { SourceMapResolver } from "./source-map-resolver";

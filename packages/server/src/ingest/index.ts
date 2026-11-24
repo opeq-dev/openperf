@@ -25,6 +25,8 @@ export {
   DEFAULT_URL_PREFIX,
   findSourceMaps,
   hasSourceMaps,
+  InvalidSourceMapError,
+  parseSourceMap,
   type PreparedSourceMap,
   prepareSourceMap,
   saveSourceMaps,

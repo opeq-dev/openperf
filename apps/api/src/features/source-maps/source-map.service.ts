@@ -1,13 +1,19 @@
 import { BadRequestException, Inject, Injectable, Logger } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
-import { type PreparedSourceMap, prepareSourceMap, saveSourceMaps } from "@openperf/server/ingest";
+import {
+  InvalidSourceMapError,
+  parseSourceMap,
+  type PreparedSourceMap,
+  prepareSourceMap,
+  saveSourceMaps,
+} from "@openperf/server/ingest";
 import type { Database } from "@openperf/server/postgres";
 import type { S3Client } from "bun";
 
 import { AuditService } from "../../common/audit";
 import { buildApiError } from "../../common/http";
 import { OBJECT_STORAGE } from "../../common/stores";
-import { isSourceMapDocument, toSourceMapFile } from "./libs";
+import { toSourceMapFile } from "./libs";
 import type { UploadedSourceMap } from "./types";
 
 interface ReleaseFiles {
@@ -52,10 +58,14 @@ export class SourceMapService {
       );
     }
 
-    if (!isSourceMapDocument(upload.content.toString("utf8"))) {
-      throw new BadRequestException(
-        buildApiError("SOURCE_MAP_INVALID", `${upload.filename} is not a source map`),
-      );
+    try {
+      parseSourceMap(upload.content.toString("utf8"));
+    } catch (error) {
+      throw error instanceof InvalidSourceMapError
+        ? new BadRequestException(
+            buildApiError("SOURCE_MAP_INVALID", `${upload.filename} is not a source map`),
+          )
+        : error;
     }
 
     return prepareSourceMap({ projectId: params.projectId, file, content: upload.content });

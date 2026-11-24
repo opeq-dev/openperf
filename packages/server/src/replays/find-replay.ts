@@ -77,7 +77,7 @@ export const findReplay = async ({
             `SELECT segment, started_at, ended_at, size_bytes
              FROM replay_segments
              WHERE ${scope.sql} AND session_id = {sessionId:String}
-             ORDER BY segment
+             ORDER BY segment, size_bytes DESC
              LIMIT 1 BY segment
              LIMIT {limit:UInt64}`,
             { ...parameters, limit: REPLAY_MAX_SEGMENT + 1 },

@@ -118,9 +118,7 @@ const symbolicateError = (
     })
     .join("\n");
 
-  const explicit =
-    error.attributes[OPENPERF_ATTR.errorFingerprint] ??
-    error.resourceAttributes[OPENPERF_ATTR.errorFingerprint];
+  const explicit = error.attributes[OPENPERF_ATTR.errorFingerprint];
   const frames = readErrorFrames({ resourceAttributes: error.resourceAttributes, stack });
 
   return {
@@ -134,9 +132,12 @@ const symbolicateError = (
   };
 };
 
-const markTimedOut = (error: NormalizedError): NormalizedError => ({
+const markUnsymbolicated = (
+  error: NormalizedError,
+  reason: "source_map_too_large" | "timeout",
+): NormalizedError => ({
   ...error,
-  attributes: { ...error.attributes, [OPENPERF_ATTR.symbolicationError]: "timeout" },
+  attributes: { ...error.attributes, [OPENPERF_ATTR.symbolicationError]: reason },
 });
 
 export const symbolicateErrors = async (
@@ -182,12 +183,23 @@ export const symbolicateErrors = async (
 
   if (!mapsByVersion) {
     return pending.map((item) =>
-      candidates.includes(item) ? markTimedOut(item.error) : item.error,
+      candidates.includes(item) ? markUnsymbolicated(item.error, "timeout") : item.error,
     );
   }
 
   return pending.map((item) => {
-    const maps = mapsByVersion.get(item.version);
-    return maps ? symbolicateError(item, maps) : item.error;
+    const resolved = mapsByVersion.get(item.version);
+
+    if (!resolved) {
+      return item.error;
+    }
+
+    const symbolicated = symbolicateError(item, resolved.maps);
+
+    return item.frames.some((frame) =>
+      getSourceMapCandidates(frame.file).some((file) => resolved.oversized.has(file)),
+    )
+      ? markUnsymbolicated(symbolicated, "source_map_too_large")
+      : symbolicated;
   });
 };

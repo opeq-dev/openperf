@@ -5,6 +5,7 @@ import {
 } from "@openperf/server/ingest";
 import { logger, withLogContext } from "@openperf/server/logging";
 import { recordLogs } from "@openperf/server/logging/testing";
+import { DEFAULT_OTLP_LIMITS } from "@openperf/server/otlp";
 import { REPLAY_SEGMENTS_TABLE } from "@openperf/server/replays";
 import { inboundFilters } from "@openperf/shared";
 import { ATTR_CLIENT_ADDRESS } from "@openperf/shared/attributes";
@@ -92,6 +93,7 @@ const traces = {
 const createService = (pipeline: ReturnType<typeof createPipeline>) =>
   new IngestService({
     pipeline,
+    limits: DEFAULT_OTLP_LIMITS,
     errorDeduplicator: new ErrorDeduplicator({ redis: createMemoryRedis(), windowMs: 900_000 }),
   });
 

@@ -26,8 +26,6 @@ export const REPLAY_MAX_FUTURE_MS = 600_000;
 
 export const REPLAY_MAX_SEGMENT_SPAN_MS = 600_000;
 
-export const REPLAY_SEGMENT_BATCH_LIMIT = 200;
-
 export const REPLAY_ERROR_LIMIT = 100;
 
 export const REPLAY_LOG_LIMIT = 200;

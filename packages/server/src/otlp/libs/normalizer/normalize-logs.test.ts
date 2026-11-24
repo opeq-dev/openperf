@@ -16,6 +16,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { buildLogsFixture } from "../../libs/testing";
 import type { IExportLogsServiceRequest } from "../../wire";
+import { DEFAULT_OTLP_LIMITS } from "../codec/constants";
 import { decodeOtlpBody } from "../codec/decode-otlp-body";
 import { normalizeLogs } from "./normalize-logs";
 
@@ -28,6 +29,7 @@ const normalizeFixture = async (
     decodeOtlpBody({
       body: fixture[encoding],
       contentType: encoding === "json" ? "application/json" : "application/x-protobuf",
+      limits: DEFAULT_OTLP_LIMITS,
       signal: "logs",
     }),
   );
@@ -63,6 +65,17 @@ describe("normalizeLogs", () => {
     ]);
   });
 
+  it("should cut a log body at the longest length a record keeps", async () => {
+    const { logs } = await normalizeFixture({
+      resource: backendResource,
+      record: (logger) => {
+        logger.emit({ severityNumber: SeverityNumber.INFO, body: "a".repeat(40_000) });
+      },
+    });
+
+    expect(logs[0]?.body).toHaveLength(32_768);
+  });
+
   it("should lift a log record carrying an exception into an error", async () => {
     const { logs, errors } = await normalizeFixture(
       {
@@ -91,6 +104,23 @@ describe("normalizeLogs", () => {
         culprit: "/signup",
       }),
     ]);
+  });
+
+  it("should keep a log record out of the errors when only its resource carries an exception", async () => {
+    const { logs, errors } = await normalizeFixture({
+      resource: {
+        ...backendResource,
+        [ATTR_EXCEPTION_TYPE]: "TypeError",
+        [ATTR_HTTP_ROUTE]: "/signup",
+        "exception.stacktrace": "TypeError: boom\n    at handler (/srv/app.ts:5:9)",
+      },
+      record: (logger) => {
+        logger.emit({ severityNumber: SeverityNumber.ERROR, body: "payment declined" });
+      },
+    });
+
+    expect(logs).toHaveLength(1);
+    expect(errors).toEqual([]);
   });
 
   it("should lift a log record into an error when its exception has only a message", async () => {

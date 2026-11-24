@@ -1,4 +1,13 @@
-import { buildProjectFilter, readText, type TelemetryContext } from "../platform/clickhouse";
+import { REPLAY_SEGMENT_BATCH_BYTES } from "@openperf/shared/replays";
+import { sum } from "radashi";
+
+import {
+  buildProjectFilter,
+  readCount,
+  readText,
+  type TelemetryContext,
+  TelemetryError,
+} from "../platform/clickhouse";
 import { getReplayRetentionStart } from "./get-replay-retention-start";
 
 interface ReadReplaySegmentsParams {
@@ -24,12 +33,12 @@ export const readReplaySegments = async ({
   const rows =
     projectIds.length > 0
       ? await context.clickhouse.read(
-          `SELECT storage_key
+          `SELECT storage_key, size_bytes
            FROM replay_segments
            WHERE ${scope.sql} AND session_id = {sessionId:String}
              AND segment BETWEEN {from:UInt32} AND {to:UInt32}
              AND started_at >= parseDateTime64BestEffort({retainedFrom:String}, 3, 'UTC')
-           ORDER BY segment
+           ORDER BY segment, size_bytes DESC
            LIMIT 1 BY segment`,
           {
             ...scope.parameters,
@@ -40,6 +49,18 @@ export const readReplaySegments = async ({
           },
         )
       : [];
+
+  if (
+    rows.length > 1 &&
+    sum(rows, (row) => readCount(row.size_bytes)) > REPLAY_SEGMENT_BATCH_BYTES
+  ) {
+    throw new TelemetryError(
+      "bad_request",
+      "VALIDATION_ERROR",
+      "The requested segments are larger than one batch",
+    );
+  }
+
   const payloads = await Promise.all(
     rows.map((row) => storage.file(readText(row.storage_key)).bytes()),
   );

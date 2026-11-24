@@ -1,5 +1,5 @@
 import { tryGetCurrentAuthEndpointContext } from "@better-auth/core/context";
-import { type AuditEventInput, deleteOrganizationAuditEvents } from "@openperf/server/audit";
+import type { AuditEventInput } from "@openperf/server/audit";
 
 import { recordAuthEvent } from "./record-auth-event";
 import type { AuthAuditDeps, AuthUser } from "./types";
@@ -69,8 +69,6 @@ export const createOrganizationAuditHooks = ({
         });
       }
     },
-    afterDeleteOrganization: async (data: { organization: { id: string } }) =>
-      deleteOrganizationAuditEvents({ clickhouse, organizationId: data.organization.id }),
     afterCreateInvitation: async (data: { inviter: AuthUser } & InvitationHookData) =>
       record({
         actor: data.inviter,

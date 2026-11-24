@@ -1,29 +1,46 @@
 import { Module } from "@nestjs/common";
 import { getDrizzleToken } from "@nestjs/drizzle";
+import { Cache } from "@openperf/server/cache";
 import { RateLimiter } from "@openperf/server/http";
 import type { Database } from "@openperf/server/postgres";
 
 import { ENVIRONMENT, type Environment } from "../../config";
 import { isRateLimitEnabled } from "../http";
+import { ImageModule, ImageStorageService } from "../images";
 import { JobQueueService, JobsModule } from "../jobs";
-import { ClickhouseConnection, ClickhouseModule, RedisModule, StateRedis } from "../stores";
+import {
+  CacheModule,
+  ClickhouseConnection,
+  ClickhouseModule,
+  RedisModule,
+  StateRedis,
+} from "../stores";
 import { createAuth } from "./better-auth";
 import { AuthFailureLimiter, AuthToken } from "./constants";
 
 @Module({
-  imports: [ClickhouseModule, JobsModule, RedisModule],
+  imports: [CacheModule, ClickhouseModule, ImageModule, JobsModule, RedisModule],
   providers: [
     {
       provide: AuthToken,
       useFactory: (
-        ...[database, environment, jobs, clickhouse]: [
+        ...[database, environment, jobs, clickhouse, cache, images]: [
           Database,
           Environment,
           JobQueueService,
           ClickhouseConnection,
+          Cache,
+          ImageStorageService,
         ]
-      ) => createAuth({ clickhouse, database, environment, jobs }),
-      inject: [getDrizzleToken(), ENVIRONMENT, JobQueueService, ClickhouseConnection],
+      ) => createAuth({ cache, clickhouse, database, environment, images, jobs }),
+      inject: [
+        getDrizzleToken(),
+        ENVIRONMENT,
+        JobQueueService,
+        ClickhouseConnection,
+        Cache,
+        ImageStorageService,
+      ],
     },
     {
       provide: AuthFailureLimiter,

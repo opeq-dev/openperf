@@ -1,27 +1,56 @@
 # @openperf/sdk
 
-The OpenPerf SDK with the `/node` and `/browser` entry points and the `openperf` CLI. `/node`
-serves both Node.js and Bun.
+The [OpenPerf](https://openperf.app) SDK for Node.js, Bun and the browser, with the `openperf` CLI.
+It collects traces, logs, errors, web vitals and session replays and sends them to your OpenPerf
+instance.
 
-## Node.js
+## Install
 
-Call `init()` in a file that Node loads before the app, so ES modules get instrumented too:
-`node --import ./instrument.mjs app.mjs`.
+```bash
+npm i @openperf/sdk
+```
 
-## Bun
+The server entry point needs Node.js 22.15 or later, or Bun.
 
-Call `init()` from `/node` in a file that Bun preloads: `bun --preload ./instrument.ts app.ts`. Bun has no
-loader hooks for ES modules, so the SDK loads the supported packages listed in your
+## Node.js and Bun
+
+Put `init` in its own file so it runs before your app imports any libraries:
+
+```js
+// instrument.mjs
+import { init } from "@openperf/sdk/node";
+
+init({
+  dsn: process.env.OPENPERF_DSN,
+  environment: process.env.NODE_ENV,
+  release: process.env.APP_RELEASE,
+});
+```
+
+Without a `dsn` and without the `OPENPERF_DSN` variable, `init` does nothing. Copy the DSN from
+**Settings → Projects → Connection**.
+
+Load the file before the app:
+
+```bash
+node --import ./instrument.mjs app.mjs
+bun --preload ./instrument.ts app.ts
+```
+
+For CommonJS, load the SDK with `require("@openperf/sdk/node")` and start with
+`node --require ./instrument.cjs app.cjs`.
+
+Bun has no loader hooks for ES modules, so the SDK loads the supported packages listed in your
 `package.json` (`dependencies` and `devDependencies`) at startup. Packages the app imports without
 listing them are not instrumented. Without `node_modules`, for example in a bundle, nothing is
 loaded.
 
-## OpenTelemetry
+### OpenTelemetry
 
 The server SDK sets up OpenTelemetry itself. If another SDK, such as Sentry 8+, already did, the
 SDK warns and stays off. Initialize OpenPerf before it, or export OTLP from that setup to OpenPerf.
 
-## Shutdown
+### Shutdown
 
 The SDK sends buffered telemetry when the process ends on its own, crashes, or gets `SIGTERM` or
 `SIGINT`. `process.exit()` stops the process at once, so await `flush()` before calling it:
@@ -33,41 +62,47 @@ await flush();
 process.exit(0);
 ```
 
-## Source maps
+## Browser
 
-The CLI uploads every `.map` file in the directory, follows symlinks and skips `node_modules`.
+The browser entry point ships as an ES module. Call `init` once, as early as possible in your
+entry file:
+
+```ts
+import { init } from "@openperf/sdk/browser";
+
+init({
+  dsn: import.meta.env.VITE_OPENPERF_DSN,
+  environment: "production",
+  release: "1.4.0",
+});
+```
+
+Only `dsn` is required. `release` is needed for source maps.
+
+## CLI
+
+Use `openperf` in CI to register releases and upload browser source maps. It reads
+`OPENPERF_URL`, `OPENPERF_AUTH_TOKEN`, `OPENPERF_PROJECT` and `OPENPERF_RELEASE`, or the matching
+flags:
+
+```bash
+npx openperf releases create --ref "$(git rev-parse HEAD)"
+npx openperf sourcemaps upload dist
+```
+
+The upload takes every `.map` file in the directory, follows symlinks and skips `node_modules`.
 A symlink that points to a missing file stops the whole upload with `ENOENT` and the file's
-path, so a release never ends up with some of its maps missing. Fix or remove the link and run
-the upload again. Maps over the size limit are skipped: the CLI names each one and exits with
-code 1.
+path, so a release never ends up with some of its maps missing. Maps over the size limit are
+skipped: the CLI names each one and exits with code 1.
 
-## Tests
+## Documentation
 
-Every fix starts with a test that fails on the old code. Tests run under Bun:
-`bun run test --project @openperf/sdk --project @openperf/sdk:dom`.
+- [SDK overview](https://openperf.app/docs/sdk)
+- [Node.js & Bun](https://openperf.app/docs/sdk/server)
+- [Browser](https://openperf.app/docs/sdk/browser)
+- [CLI](https://openperf.app/docs/sdk/cli)
 
-| Area         | How                                                                        | Helpers                                   |
-| ------------ | -------------------------------------------------------------------------- | ----------------------------------------- |
-| `core`       | Plain unit tests                                                           |                                           |
-| `server`     | `initServer` with `dsn: receiver.dsn`, then assert `receiver.readExport()` | `startOtlpReceiver`                       |
-| `bun`        | Real `Bun.serve({ port: 0 })` and `fetch` in the test process              | `getBun`, `listenLocally`                 |
-| Bun process  | `runProcess` with `bun --preload instrument.ts app`                        | `runProcess`, `bun/libs/testing/fixtures` |
-| Node process | Bundle the fixture with `bun build`, then run it with `node --import`      | `runProcess`, `findNode`                  |
-| `browser`    | The `@openperf/sdk:dom` project: happy-dom, fake timers, fake fetch        | `createTestClient` and its `readExport`   |
-| `cli`        | `runCli` against a local `node:http` server and a temp directory           | `listenLocally`                           |
+## License
 
-- One `initServer` per file, because the OpenTelemetry provider is global. A different config
-  gets its own file, like `init-server.unsampled.test.ts`.
-- The receiver keeps everything a file exported. Find spans and errors by a unique name or
-  path, not by index or kind alone.
-- Test exits, signals and unhandled rejections in a child process. `readExport` flushes only
-  the test process, so the child must send its data itself. Child process tests in a file run
-  with `describe.concurrent`.
-- Don't race a timer against the SDK's exit. To prove the SDK ends a process, keep the child
-  alive longer than `EXIT_FLUSH_TIMEOUT_MS`; to prove it keeps running, let the child print and
-  end on its own.
-- `bun run test` puts a `node` that runs Bun first on `PATH`. Start real Node with `findNode()`.
-- Bundle Node fixtures into `node_modules/.cache` inside this package, with `dependencies`
-  external, so Node resolves `import-in-the-middle` and OpenTelemetry.
-- Don't assert durations. Assert the cause of a slowdown, or attach a before and after
-  measurement to the PR when nothing observable changes.
+[Apache-2.0](./LICENSE). Third-party code bundled into `dist` is listed in
+[THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).

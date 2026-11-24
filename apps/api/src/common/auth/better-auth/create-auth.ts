@@ -1,14 +1,11 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { passkey } from "@better-auth/passkey";
-import type { ClickhouseConnection } from "@openperf/server/clickhouse";
-import { authSchema, type Database } from "@openperf/server/postgres";
+import { authSchema } from "@openperf/server/postgres";
 import { toMcpResourceUrl } from "@openperf/shared";
 import { betterAuth } from "better-auth";
 import { createAuthMiddleware } from "better-auth/api";
 import { lastLoginMethod, openAPI } from "better-auth/plugins";
 
-import type { Environment } from "../../../config";
-import type { JobQueueService } from "../../jobs";
 import { CLIENT_IP_HEADER } from "../constants";
 import { createAuthAudit } from "./audit";
 import { authLogger } from "./auth-logger";
@@ -16,17 +13,16 @@ import { createAuthMethodsPlugin } from "./create-auth-methods-plugin";
 import { createEmailChangeNotifier } from "./create-email-change-notifier";
 import { createEmailOtpPlugin } from "./create-email-otp-plugin";
 import { createOAuthPlugins } from "./create-oauth-plugins";
-import { createOrganizationPlugin } from "./create-organization-plugin";
+import {
+  createOrganizationPlugin,
+  type CreateOrganizationPluginParams,
+} from "./create-organization-plugin";
 import { rejectUserInput } from "./reject-user-input";
 
-interface CreateAuthParams {
-  clickhouse: Pick<ClickhouseConnection, "command" | "insert">;
-  database: Database;
-  environment: Environment;
-  jobs: Pick<JobQueueService, "send">;
-}
+interface CreateAuthParams extends CreateOrganizationPluginParams {}
 
-export const createAuth = ({ clickhouse, database, environment, jobs }: CreateAuthParams) => {
+export const createAuth = (params: CreateAuthParams) => {
+  const { clickhouse, database, environment, jobs } = params;
   const audit = createAuthAudit({ clickhouse, database });
 
   return betterAuth({
@@ -70,7 +66,7 @@ export const createAuth = ({ clickhouse, database, environment, jobs }: CreateAu
       freshAge: 0,
     },
     plugins: [
-      createOrganizationPlugin({ clickhouse, environment, jobs }),
+      createOrganizationPlugin(params),
       createEmailOtpPlugin({ appOrigin: environment.APP_DASHBOARD_ORIGIN, jobs }),
       passkey({
         rpID: new URL(environment.APP_DASHBOARD_ORIGIN).hostname,

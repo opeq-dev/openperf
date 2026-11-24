@@ -82,6 +82,8 @@ export const ATTRIBUTE_KEY_MAX_LENGTH = 256;
 
 export const ATTRIBUTE_VALUE_MAX_LENGTH = 32_768;
 
+export const LOG_BODY_MAX_LENGTH = 32_768;
+
 export const CACHE_SYSTEMS = new Set(["redis", "memcached", "valkey"]);
 
 export const CACHE_READ_COMMANDS = new Set(["GET", "MGET", "HGET", "HMGET", "HGETALL", "GETEX"]);

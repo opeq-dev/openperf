@@ -1,6 +1,7 @@
-export class MalformedOtlpBodyError extends Error {
+import { PayloadError } from "../../../platform/payload";
+
+export class MalformedOtlpBodyError extends PayloadError {
   constructor() {
-    super("Malformed OTLP payload");
-    this.name = "MalformedOtlpBodyError";
+    super({ reason: "malformed", message: "Malformed OTLP payload" });
   }
 }

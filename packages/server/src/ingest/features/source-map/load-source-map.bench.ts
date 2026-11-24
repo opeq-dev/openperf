@@ -19,7 +19,7 @@ test("should load a source map of 500,000 mappings", async ({ bench }) => {
   let names = 0;
 
   await bench("loadSourceMap", () => {
-    names += loadSourceMap(sourceMap).index.names.size;
+    names += loadSourceMap(sourceMap, 268_435_456).index.names.size;
   }).run();
 
   expect(names % NAMES).toBe(0);

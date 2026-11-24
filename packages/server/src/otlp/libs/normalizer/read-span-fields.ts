@@ -1,19 +1,21 @@
-import {
-  ATTR_DB_SYSTEM_NAME,
-  ATTR_HTTP_ROUTE,
-  ATTR_URL_PATH,
-  ATTR_USER_ID,
-} from "@openperf/shared/attributes";
+import { ATTR_DB_SYSTEM_NAME, ATTR_HTTP_ROUTE, ATTR_URL_PATH } from "@openperf/shared/attributes";
 
 import { readOptionalText } from "../values";
+import type { ResourceContext } from "./build-resource-context";
 import { readHttpMethod } from "./read-http-method";
 import { readHttpStatusCode } from "./read-http-status-code";
+import { readUserId } from "./read-user-id";
 
-export const readSpanFields = (values: Record<string, unknown>) => ({
-  httpMethod: readHttpMethod(values),
-  httpRoute: readOptionalText(values[ATTR_HTTP_ROUTE]),
-  httpStatusCode: readHttpStatusCode(values),
-  dbSystem: readOptionalText(values[ATTR_DB_SYSTEM_NAME] ?? values["db.system"]),
-  urlPath: readOptionalText(values[ATTR_URL_PATH]),
-  userId: readOptionalText(values[ATTR_USER_ID]),
+interface ReadSpanFieldsParams {
+  attributes: Record<string, unknown>;
+  resource: Pick<ResourceContext, "userId">;
+}
+
+export const readSpanFields = ({ attributes, resource }: ReadSpanFieldsParams) => ({
+  httpMethod: readHttpMethod(attributes),
+  httpRoute: readOptionalText(attributes[ATTR_HTTP_ROUTE]),
+  httpStatusCode: readHttpStatusCode(attributes),
+  dbSystem: readOptionalText(attributes[ATTR_DB_SYSTEM_NAME] ?? attributes["db.system"]),
+  urlPath: readOptionalText(attributes[ATTR_URL_PATH]),
+  userId: readUserId({ attributes, resource }),
 });

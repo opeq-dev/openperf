@@ -1,23 +1,12 @@
 import type { RateLimiter } from "@openperf/server/http";
-import { IngestRequestTooLargeError } from "@openperf/server/ingest";
-import { assignLogContext } from "@openperf/server/logging";
-import {
-  isCrawler,
-  MalformedOtlpBodyError,
-  UnsupportedOtlpEncodingError,
-} from "@openperf/server/otlp";
 
 import type { ProjectKeyResolver } from "../auth/project-key";
-import { BodyTooLargeError } from "../http/body-too-large-error";
-import { createJsonError } from "../http/create-json-error";
 import { createOtlpSuccess } from "../http/create-otlp-success";
 import { decompressBody } from "../http/decompress-body";
-import { MalformedContentEncodingError } from "../http/malformed-content-encoding-error";
-import { UnsupportedContentEncodingError } from "../http/unsupported-content-encoding-error";
 import type { IngestDeduplicator } from "../idempotency/ingest-deduplicator";
 import type { IngestService } from "../ingest/ingest.service";
 import { admitRequest } from "./admit-request";
-import { mapQueueError } from "./map-queue-error";
+import { mapIngestError } from "./map-ingest-error";
 
 export interface RouteDeps {
   deduplicator: Pick<IngestDeduplicator, "isDuplicate" | "remember" | "toKey">;
@@ -28,44 +17,6 @@ export interface RouteDeps {
   maxBodyBytes: number;
   resolveKey: ProjectKeyResolver;
 }
-
-const mapError = (error: unknown, request: Request): Response => {
-  const queueError = mapQueueError(error, request);
-
-  if (queueError) {
-    return queueError;
-  }
-
-  if (
-    error instanceof UnsupportedOtlpEncodingError ||
-    error instanceof UnsupportedContentEncodingError
-  ) {
-    return createJsonError({ status: 415, message: error.message, request });
-  }
-
-  if (error instanceof BodyTooLargeError) {
-    return createJsonError({ status: 413, message: error.message, request });
-  }
-
-  if (error instanceof IngestRequestTooLargeError) {
-    return createJsonError({
-      status: 413,
-      message: "Telemetry in the request is too large once decoded",
-      request,
-    });
-  }
-
-  if (
-    error instanceof MalformedOtlpBodyError ||
-    error instanceof MalformedContentEncodingError ||
-    error instanceof SyntaxError
-  ) {
-    return createJsonError({ status: 400, message: "Malformed OTLP payload", request });
-  }
-
-  assignLogContext({ err: error });
-  return createJsonError({ status: 500, message: "Ingestion failed", request });
-};
 
 export const otlpRoute = (deps: RouteDeps, signal: "logs" | "traces") => {
   return async (
@@ -81,12 +32,7 @@ export const otlpRoute = (deps: RouteDeps, signal: "logs" | "traces") => {
 
       const { context, identity } = admitted;
 
-      if (
-        identity.inboundFilters.includes("web_crawlers") &&
-        request.headers.has("origin") &&
-        isCrawler(context.userAgent)
-      ) {
-        assignLogContext({ crawler: true });
+      if (admitted.isCrawler) {
         return createOtlpSuccess({ request, signal });
       }
 
@@ -116,7 +62,7 @@ export const otlpRoute = (deps: RouteDeps, signal: "logs" | "traces") => {
 
       return createOtlpSuccess({ request, signal, rejected });
     } catch (error) {
-      return mapError(error, request);
+      return mapIngestError(error, request);
     }
   };
 };
