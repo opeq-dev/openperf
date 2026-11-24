@@ -53,6 +53,9 @@ export default {
     "packages/server": {
       entry: ["src/testing/setup-integration.ts"],
     },
+    "packages/seeder": {
+      entry: ["src/testing/setup-integration.ts"],
+    },
     "apps/api": {
       entry: ["src/testing/setup-integration.ts"],
     },

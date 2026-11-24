@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it, vi } from "bun:test";
+import { afterAll, describe, expect, it, onTestFinished, vi } from "bun:test";
 
 import { listAuditEvents } from "@openperf/server/audit";
 import { member } from "@openperf/server/postgres";
@@ -227,9 +227,9 @@ describe("auth audit", () => {
   ])("should record nothing for $name", async ({ prepare }) => {
     const request = await prepare();
     const insert = vi.spyOn(app.get(ClickhouseConnection), "insert");
+    onTestFinished(() => insert.mockRestore());
     const response = await postTestAuth({ app, ...request });
     const calls = insert.mock.calls.length;
-    insert.mockRestore();
 
     expect(response.statusCode).toBeLessThan(500);
     expect(calls).toBe(0);

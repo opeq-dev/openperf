@@ -6,10 +6,14 @@ import { createTestDatabase, insertTestProject, insertTestUser } from "@openperf
 import { eq, inArray } from "drizzle-orm";
 
 import type { SeedProgress } from "./libs";
-import { createTestSeederClickhouse, TEST_SEEDER_STORAGE } from "./libs/testing";
+import {
+  createTestSeederClickhouse,
+  TEST_SEEDER_DATABASE_URL,
+  TEST_SEEDER_STORAGE,
+} from "./libs/testing";
 import { seedOrganization } from "./seed-organization";
 
-const { client, database } = createTestDatabase();
+const { client, database } = createTestDatabase(TEST_SEEDER_DATABASE_URL);
 const clickhouse = createTestSeederClickhouse();
 
 afterAll(async () => {

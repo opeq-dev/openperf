@@ -9,10 +9,10 @@ import {
 } from "@openperf/server/testing";
 import { and, eq, isNotNull } from "drizzle-orm";
 
-import { createTestSeederClickhouse } from "./libs/testing";
+import { createTestSeederClickhouse, TEST_SEEDER_DATABASE_URL } from "./libs/testing";
 import { seedDemo } from "./seed-demo";
 
-const { client, database } = createTestDatabase();
+const { client, database } = createTestDatabase(TEST_SEEDER_DATABASE_URL);
 const clickhouse = createTestSeederClickhouse();
 const cache = { invalidateProjects: () => Promise.resolve() };
 

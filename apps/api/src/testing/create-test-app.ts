@@ -1,10 +1,19 @@
+import type { NestFastifyApplication } from "@nestjs/platform-fastify";
+
 import { createApp } from "../create-app";
 import { createTestEnvironment } from "./create-test-environment";
 
-export const createTestApp = async () => {
-  const app = await createApp(createTestEnvironment());
-  await app.init();
-  await app.getHttpAdapter().getInstance().ready();
+let sharedApp: Promise<NestFastifyApplication> | undefined;
 
-  return app;
+export const createTestApp = () => {
+  sharedApp ??= (async () => {
+    const app = await createApp(createTestEnvironment());
+    await app.init();
+    await app.getHttpAdapter().getInstance().ready();
+    Object.defineProperty(app, "close", { configurable: true, value: () => Promise.resolve() });
+
+    return app;
+  })();
+
+  return sharedApp;
 };

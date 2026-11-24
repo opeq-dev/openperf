@@ -3,10 +3,10 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { errorGroup } from "@openperf/server/postgres";
 import { buildTestErrorRow, createTestDatabase, insertTestProject } from "@openperf/server/testing";
 
-import { createTestSeederClickhouse } from "../testing";
+import { createTestSeederClickhouse, TEST_SEEDER_DATABASE_URL } from "../testing";
 import { checkTriage } from "./check-triage";
 
-const { client, database } = createTestDatabase();
+const { client, database } = createTestDatabase(TEST_SEEDER_DATABASE_URL);
 const connection = createTestSeederClickhouse();
 
 afterAll(async () => {

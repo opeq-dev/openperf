@@ -5,9 +5,9 @@ import { createTestDatabase, insertTestProject } from "@openperf/server/testing"
 import { eq, inArray } from "drizzle-orm";
 
 import { resetProjectTelemetry } from "./reset-project-telemetry";
-import { createTestSeederClickhouse } from "./testing";
+import { createTestSeederClickhouse, TEST_SEEDER_DATABASE_URL } from "./testing";
 
-const { client, database } = createTestDatabase();
+const { client, database } = createTestDatabase(TEST_SEEDER_DATABASE_URL);
 const connection = createTestSeederClickhouse();
 
 afterAll(async () => {

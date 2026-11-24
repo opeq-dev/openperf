@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it, vi } from "bun:test";
+import { afterAll, describe, expect, it, onTestFinished, vi } from "bun:test";
 
 import { sourceMap } from "@openperf/server/postgres";
 import { createObjectStorage } from "@openperf/server/storage";
@@ -119,9 +119,9 @@ describe("source maps api", () => {
     "should delete the maps already written when an upload fails with $code",
     async ({ files, code }) => {
       const write = vi.spyOn(app.get<S3Client>(OBJECT_STORAGE), "write");
+      onTestFinished(() => write.mockRestore());
       const response = await upload(files);
       const keys = write.mock.calls.map(([key]) => key);
-      write.mockRestore();
       expect(response.json()).toMatchObject({ code });
       expect(keys).toHaveLength(1);
       expect(await storage?.exists(keys[0] ?? "")).toBe(false);

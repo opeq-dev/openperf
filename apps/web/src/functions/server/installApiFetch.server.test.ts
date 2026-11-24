@@ -1,20 +1,29 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "bun:test";
 
-import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { getResponseHeaders } from "@tanstack/react-start/server";
 
 import { client, ORGANIZATION_HEADER } from "@/libs/api";
 import { runInRequest } from "@/testing";
 
+import { nativeFetchGlobals } from "../../../../../tools/testing/preload-dom";
 import { apiOrganizationId } from "../isomorphic/apiOrganizationId.isomorph";
 import { installServerApiFetch } from "./installApiFetch.server";
 
-beforeAll(async () => {
-  await GlobalRegistrator.unregister();
+const originalFetch = client.getConfig().fetch;
+const domFetchGlobals = {
+  AbortSignal: globalThis.AbortSignal,
+  Headers: globalThis.Headers,
+  Request: globalThis.Request,
+  Response: globalThis.Response,
+};
+
+beforeAll(() => {
+  Object.assign(globalThis, nativeFetchGlobals);
 });
 
 afterAll(() => {
-  GlobalRegistrator.register();
+  Object.assign(globalThis, domFetchGlobals);
+  client.setConfig({ fetch: originalFetch });
 });
 
 afterEach(() => {

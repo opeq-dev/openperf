@@ -19,7 +19,7 @@ import { createTestClickhouse } from "./create-test-clickhouse";
 interface SetupTestInfrastructureParams {
   clickhouseDatabase: string;
   databaseUrl: string;
-  redisUrl: string;
+  redisUrl?: string;
 }
 
 const setupPostgres = async (databaseUrl: string) => {
@@ -73,7 +73,7 @@ const setupClickhouse = async (clickhouseDatabase: string) => {
 export const setupTestInfrastructure = async (params: SetupTestInfrastructureParams) => {
   await Promise.all([
     setupPostgres(params.databaseUrl),
-    setupRedis(params.redisUrl),
+    params.redisUrl ? setupRedis(params.redisUrl) : Promise.resolve(),
     setupClickhouse(params.clickhouseDatabase),
   ]);
 };

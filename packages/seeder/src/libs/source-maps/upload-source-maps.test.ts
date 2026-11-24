@@ -1,14 +1,10 @@
-import { afterAll, describe, expect, it, vi } from "bun:test";
+import { describe, expect, it, vi } from "bun:test";
 
-import { createTestDatabase } from "@openperf/server/testing";
 import type { S3Client } from "bun";
 
 import { buildScenario } from "../build-scenario";
+import { createUnreachableDatabase } from "../testing";
 import { uploadSourceMaps } from "./upload-source-maps";
-
-const { client, database } = createTestDatabase();
-
-afterAll(() => client.close());
 
 describe("uploadSourceMaps", () => {
   it("should delete an uploaded map whose record cannot be saved", async () => {
@@ -22,7 +18,12 @@ describe("uploadSourceMaps", () => {
     };
 
     await expect(
-      uploadSourceMaps({ database, projectId: crypto.randomUUID(), scenario, storage }),
+      uploadSourceMaps({
+        database: createUnreachableDatabase(),
+        projectId: crypto.randomUUID(),
+        scenario,
+        storage,
+      }),
     ).rejects.toThrow();
     expect(storage.delete).toHaveBeenCalledWith(storage.write.mock.calls[0]?.[0]);
   });

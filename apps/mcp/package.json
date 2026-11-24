@@ -7,9 +7,9 @@
     "build": "NODE_ENV=production bun build src/main.ts --target=bun --packages=external --outdir=dist",
     "dev": "bun --no-env-file ../../tools/worktree/dev.ts mcp",
     "start": "bun src/main.ts",
-    "test": "bun test --parallel --timeout=15000 --path-ignore-patterns='**/*.integration.test.ts'",
-    "test:coverage": "bun src/testing/setup-integration.ts && bun test --parallel=4 --timeout=30000 --coverage",
-    "test:integration": "bun src/testing/setup-integration.ts && bun test --parallel=4 --timeout=30000 .integration.test.ts"
+    "test": "bun test --path-ignore-patterns='**/*.integration.test.ts'",
+    "test:coverage": "bun src/testing/setup-integration.ts && bun test --timeout=30000 --coverage",
+    "test:integration": "bun src/testing/setup-integration.ts && bun test --timeout=30000 .integration.test.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",

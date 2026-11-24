@@ -1,15 +1,14 @@
+import { getTestDatabaseUrl, getTestRedisUrl } from "@openperf/server/testing";
+
 export const TEST_ENCRYPTION_KEY = "b3BlbnBlcmYtdGVzdC1rZXktb3BlbnBlcmYtdGVzdCE=";
 
-export const TEST_API_DATABASE_URL =
-  process.env.TEST_API_DATABASE_URL ??
-  "postgresql://openperf:openperf@localhost:5432/openperf_api_test";
+export const TEST_API_DATABASE_URL = getTestDatabaseUrl("openperf_api_test");
 
 export const TEST_API_CLICKHOUSE_DATABASE = "openperf_api_test";
 
-export const TEST_API_REDIS_URL = process.env.TEST_API_REDIS_URL ?? "redis://localhost:6379/14";
+export const TEST_API_REDIS_URL = getTestRedisUrl(14);
 
-export const TEST_API_REDIS_CACHE_URL =
-  process.env.TEST_API_REDIS_CACHE_URL ?? "redis://localhost:6380";
+export const TEST_API_REDIS_CACHE_URL = getTestRedisUrl(11);
 
 export const TEST_API_STORAGE = {
   STORAGE_S3_ENDPOINT: process.env.TEST_STORAGE_S3_ENDPOINT ?? "http://localhost:9000",

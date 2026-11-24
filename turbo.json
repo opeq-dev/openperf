@@ -18,17 +18,7 @@
       "cache": false,
       "passThroughEnv": ["*"]
     },
-    "@openperf/seeder#test:coverage": {
-      "dependsOn": ["@openperf/server#test:coverage"],
-      "cache": false,
-      "passThroughEnv": ["*"]
-    },
     "test:integration": {
-      "cache": false,
-      "passThroughEnv": ["*"]
-    },
-    "@openperf/seeder#test:integration": {
-      "dependsOn": ["@openperf/server#test:integration"],
       "cache": false,
       "passThroughEnv": ["*"]
     },

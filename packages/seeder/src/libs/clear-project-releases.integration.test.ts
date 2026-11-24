@@ -5,8 +5,9 @@ import { createTestDatabase, insertTestProject } from "@openperf/server/testing"
 import { asc, eq } from "drizzle-orm";
 
 import { clearProjectReleases } from "./clear-project-releases";
+import { TEST_SEEDER_DATABASE_URL } from "./testing";
 
-const { client, database } = createTestDatabase();
+const { client, database } = createTestDatabase(TEST_SEEDER_DATABASE_URL);
 
 afterAll(async () => {
   await client.close();

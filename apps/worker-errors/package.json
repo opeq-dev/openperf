@@ -7,8 +7,8 @@
     "build": "NODE_ENV=production bun build src/main.ts --target=bun --packages=external --outdir=dist",
     "dev": "bun --no-env-file ../../tools/worktree/dev.ts worker-errors",
     "start": "bun src/main.ts",
-    "test": "bun test --parallel --timeout=15000",
-    "test:coverage": "bun test --parallel --timeout=15000 --coverage"
+    "test": "bun test",
+    "test:coverage": "bun test --coverage"
   },
   "dependencies": {
     "@openperf/server": "workspace:*",

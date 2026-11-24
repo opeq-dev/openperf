@@ -6,14 +6,16 @@ import { toIntegrationHttpException } from "./to-integration-http-exception";
 interface RunIntegrationCallParams<T> {
   database: Database;
   integrationId: string;
+  recordResult?: typeof recordIntegrationResult;
   recordSuccess?: boolean;
   run: () => Promise<T>;
 }
 
 export const runIntegrationCall = async <T>(params: RunIntegrationCallParams<T>): Promise<T> => {
+  const recordResult = params.recordResult ?? recordIntegrationResult;
   const value = await params.run().catch(async (error: unknown) => {
     if (error instanceof IntegrationError) {
-      await recordIntegrationResult({
+      await recordResult({
         database: params.database,
         integrationId: params.integrationId,
         error,
@@ -24,7 +26,7 @@ export const runIntegrationCall = async <T>(params: RunIntegrationCallParams<T>)
   });
 
   if (params.recordSuccess) {
-    await recordIntegrationResult({
+    await recordResult({
       database: params.database,
       integrationId: params.integrationId,
       error: null,

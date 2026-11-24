@@ -6,11 +6,11 @@ import { createTestDatabase, insertTestProject } from "@openperf/server/testing"
 
 import { buildScenario } from "../build-scenario";
 import { resolveWindow } from "../resolve-window";
-import { createTestSeederClickhouse, mapSeedProjects } from "../testing";
+import { createTestSeederClickhouse, mapSeedProjects, TEST_SEEDER_DATABASE_URL } from "../testing";
 import { REGRESSED_KEY } from "./constants";
 import { stageRegression } from "./stage-regression";
 
-const { client, database } = createTestDatabase();
+const { client, database } = createTestDatabase(TEST_SEEDER_DATABASE_URL);
 const connection = createTestSeederClickhouse();
 
 afterAll(async () => {

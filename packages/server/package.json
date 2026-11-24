@@ -32,9 +32,9 @@
   },
   "scripts": {
     "db:generate": "drizzle-kit generate",
-    "test": "bun test --parallel --timeout=15000 --path-ignore-patterns='**/*.integration.test.ts'",
-    "test:coverage": "bun src/testing/setup-integration.ts && bun test --parallel=4 --timeout=30000 --coverage",
-    "test:integration": "bun src/testing/setup-integration.ts && bun test --parallel=4 --timeout=30000 .integration.test.ts"
+    "test": "bun test --parallel --path-ignore-patterns='**/*.integration.test.ts'",
+    "test:coverage": "bun src/testing/setup-integration.ts && bun test --parallel=2 --timeout=30000 --coverage",
+    "test:integration": "bun src/testing/setup-integration.ts && bun test --parallel=2 --timeout=30000 .integration.test.ts"
   },
   "dependencies": {
     "@clickhouse/client": "1.25.0",
