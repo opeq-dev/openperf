@@ -13,6 +13,7 @@ import {
   EVENT_TYPE_META,
   REPLAY_BUFFER_WINDOW_MS,
   REPLAY_FLUSH_INTERVAL_MS,
+  REPLAY_MAX_RESUME_DELAY_MS,
 } from "./constants";
 import { measureSegment } from "./measure-segment";
 import { readEventField } from "./read-event-field";
@@ -28,12 +29,14 @@ export interface ReplayParams {
 }
 
 export class Replay {
-  private errors = 0;
   private events: ReplayEvent[] = [];
+  private failures = 0;
+  private gaps = 0;
   private hasSnapshot = false;
   private lastInteractionMs: number | undefined;
   private mode: SessionMode;
   private previousWindow: ReplayEvent[] = [];
+  private resumeAtMs: number | undefined;
   private session: Session;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private windowStartedAtMs = 0;
@@ -111,6 +114,15 @@ export class Replay {
       return;
     }
 
+    if (this.resumeAtMs !== undefined && event.type !== EVENT_TYPE_CUSTOM) {
+      if (event.timestamp >= this.resumeAtMs) {
+        this.resumeAtMs = undefined;
+        this.params.recorder.takeFullSnapshot();
+      }
+
+      return;
+    }
+
     const [first] = this.events;
 
     if (first && event.timestamp - first.timestamp > REPLAY_FLUSH_INTERVAL_MS) {
@@ -135,6 +147,18 @@ export class Replay {
     writeSession(this.session);
   }
 
+  private suspend(): void {
+    clearTimeout(this.timer);
+    this.timer = undefined;
+    this.events = this.events.filter((event) => event.type === EVENT_TYPE_CUSTOM);
+    this.hasSnapshot = false;
+    this.resumeAtMs =
+      Date.now() +
+      Math.min(REPLAY_FLUSH_INTERVAL_MS * 2 ** this.failures, REPLAY_MAX_RESUME_DELAY_MS);
+    this.failures += 1;
+    this.gaps += 1;
+  }
+
   addBreadcrumb(breadcrumb: ReplayBreadcrumbPayload): void {
     this.addCustomEvent(REPLAY_EVENT_TAGS.breadcrumb, breadcrumb);
   }
@@ -145,7 +169,6 @@ export class Replay {
     }
 
     this.addCustomEvent(REPLAY_EVENT_TAGS.error, error);
-    this.errors += 1;
 
     if (this.mode === "error") {
       this.mode = "session";
@@ -167,7 +190,7 @@ export class Replay {
     }
 
     const events = this.events;
-    const errors = this.errors;
+    const gaps = this.gaps;
     const measure = measureSegment({ events, lastInteractionMs: this.lastInteractionMs });
     const { environment, release, user } = this.params.getContext();
     const href = events
@@ -177,7 +200,6 @@ export class Replay {
     const segment = this.session.segment;
 
     this.events = [];
-    this.errors = 0;
     this.lastInteractionMs = measure.lastInteractionMs;
     this.session = {
       ...this.session,
@@ -194,7 +216,9 @@ export class Replay {
         clicks: measure.clicks,
         endedAt: last.timestamp,
         ...(environment === undefined ? {} : { environment }),
-        errors,
+        errors: events.filter((event) => {
+          return readEventField(event, "tag") === REPLAY_EVENT_TAGS.error;
+        }).length,
         ...(release === undefined ? {} : { release }),
         segment,
         sessionId: this.session.id,
@@ -210,8 +234,12 @@ export class Replay {
       this.stop();
     }
 
-    if (result === "failed" && this.mode === "session") {
-      this.params.recorder.takeFullSnapshot();
+    if (result === "sent") {
+      this.failures = 0;
+    }
+
+    if (result === "failed" && gaps === this.gaps && this.mode === "session") {
+      this.suspend();
     }
   }
 

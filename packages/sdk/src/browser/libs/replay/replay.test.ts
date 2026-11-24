@@ -280,13 +280,127 @@ describe("Replay", () => {
     expect(readStoredSession()).toMatchObject({ mode: "off" });
   });
 
-  it("should take a full snapshot when a segment fails to send", async () => {
-    const { emit, replay, takeFullSnapshot } = createReplay("session", ["failed", "sent"]);
+  it("should send nothing and take no snapshot while the page stays idle after a segment fails to send", async () => {
+    const { emit, replay, sent, takeFullSnapshot } = createReplay("session", ["failed"]);
     emit(meta(1000));
     emit(snapshot(1010));
     await replay.flush(false);
-    emit(click(2000));
+
+    await vi.advanceTimersByTimeAsync(600_000);
+    await replay.flush(true);
+
+    expect(sent).toHaveLength(1);
+    expect(takeFullSnapshot).not.toHaveBeenCalled();
+  });
+
+  it("should start over from a fresh snapshot on the first change after the wait when a segment fails to send", async () => {
+    const { emit, replay, sent, takeFullSnapshot } = createReplay("session", ["failed"]);
+    emit(meta(1000));
+    emit(snapshot(1010));
     await replay.flush(false);
+    vi.setSystemTime(4999);
+    emit(click(4999));
+
+    expect(takeFullSnapshot).not.toHaveBeenCalled();
+
+    vi.setSystemTime(5000);
+    emit(click(5000));
+    emit(click(6000));
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(takeFullSnapshot).toHaveBeenCalledOnce();
+    expect(sent.map((segment) => readTimes(segment))).toEqual([
+      [1000, 1010],
+      [5000, 5000, 6000],
+    ]);
+    expect(sent[1]?.events.map((event) => event.type)).toEqual([4, 2, 3]);
+  });
+
+  it("should send an error reported during the wait with the fresh snapshot and count it", async () => {
+    const { emit, replay, sent } = createReplay("session", ["failed"]);
+    emit(meta(1000));
+    emit(snapshot(1010));
+    await replay.flush(false);
+    vi.setSystemTime(2000);
+    replay.captureError({ message: "card declined", type: "Error" });
+    vi.setSystemTime(5000);
+    emit(click(5000));
+    await replay.flush(false);
+
+    expect(readTimes(sent[1])).toEqual([2000, 5000, 5000]);
+    expect(sent[1]?.header).toMatchObject({ errors: 1, segment: 1 });
+  });
+
+  it.each([
+    { failures: 1, waitMs: 5000 },
+    { failures: 2, waitMs: 10_000 },
+    { failures: 3, waitMs: 20_000 },
+    { failures: 4, waitMs: 40_000 },
+    { failures: 5, waitMs: 60_000 },
+    { failures: 6, waitMs: 60_000 },
+  ])(
+    "should wait $waitMs ms before starting over after failure $failures in a row",
+    async ({ failures, waitMs }) => {
+      const { emit, replay, takeFullSnapshot } = createReplay(
+        "session",
+        Array.from({ length: failures }, () => "failed"),
+      );
+      emit(meta(0));
+      emit(snapshot(0));
+      await replay.flush(false);
+
+      for (const failure of Array.from({ length: failures - 1 }, (_, index) => index + 1)) {
+        vi.setSystemTime(failure * 300_000);
+        emit(click(failure * 300_000));
+        await replay.flush(false);
+      }
+
+      const failedAtMs = (failures - 1) * 300_000;
+      vi.setSystemTime(failedAtMs + waitMs - 1);
+      emit(click(failedAtMs + waitMs - 1));
+
+      expect(takeFullSnapshot).toHaveBeenCalledTimes(failures - 1);
+
+      vi.setSystemTime(failedAtMs + waitMs);
+      emit(click(failedAtMs + waitMs));
+
+      expect(takeFullSnapshot).toHaveBeenCalledTimes(failures);
+    },
+  );
+
+  it("should return to the shortest wait when a segment is sent after failed ones", async () => {
+    const { emit, replay, takeFullSnapshot } = createReplay("session", [
+      "failed",
+      "failed",
+      "sent",
+      "failed",
+    ]);
+    emit(meta(0));
+    emit(snapshot(0));
+    await replay.flush(false);
+    vi.setSystemTime(300_000);
+    emit(click(300_000));
+    await replay.flush(false);
+    vi.setSystemTime(600_000);
+    emit(click(600_000));
+    await replay.flush(false);
+    emit(click(601_000));
+    await replay.flush(false);
+    vi.setSystemTime(606_000);
+    emit(click(606_000));
+
+    expect(takeFullSnapshot).toHaveBeenCalledTimes(3);
+  });
+
+  it("should wait once when segments sent together fail", async () => {
+    const { emit, replay, takeFullSnapshot } = createReplay("session", ["failed", "failed"]);
+    emit(meta(0));
+    emit(snapshot(0));
+    const first = replay.flush(false);
+    emit(click(100));
+    await Promise.all([first, replay.flush(false)]);
+    vi.setSystemTime(5000);
+    emit(click(5000));
 
     expect(takeFullSnapshot).toHaveBeenCalledOnce();
   });
