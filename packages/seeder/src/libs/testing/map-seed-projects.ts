@@ -1,11 +1,10 @@
-import { demoServices } from "@openperf/server/ingest";
-import { objectify } from "radashi";
-
 import type { SeedProjects } from "../types";
 
-export const mapSeedProjects = (projectId: string): SeedProjects =>
-  objectify(
-    demoServices,
-    (service) => service.key,
-    () => projectId,
-  );
+export const mapSeedProjects = (projectId: string): SeedProjects => ({
+  api: projectId,
+  inventory: projectId,
+  orders: projectId,
+  payments: projectId,
+  web: projectId,
+  worker: projectId,
+});
