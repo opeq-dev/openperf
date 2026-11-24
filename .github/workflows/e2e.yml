@@ -19,6 +19,9 @@ permissions:
   contents: read
   packages: read
 
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+
 jobs:
   e2e:
     name: e2e

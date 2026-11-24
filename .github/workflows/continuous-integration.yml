@@ -10,6 +10,9 @@ permissions:
   contents: read
   packages: read
 
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+
 concurrency:
   group: continuous-integration-${{ github.ref }}
   cancel-in-progress: true
