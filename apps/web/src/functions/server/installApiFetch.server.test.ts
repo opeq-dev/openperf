@@ -9,7 +9,6 @@ import { nativeFetchGlobals } from "../../../../../tools/testing/preload-dom";
 import { apiOrganizationId } from "../isomorphic/apiOrganizationId.isomorph";
 import { installServerApiFetch } from "./installApiFetch.server";
 
-const originalFetch = client.getConfig().fetch;
 const domFetchGlobals = {
   AbortSignal: globalThis.AbortSignal,
   Headers: globalThis.Headers,
@@ -23,7 +22,6 @@ beforeAll(() => {
 
 afterAll(() => {
   Object.assign(globalThis, domFetchGlobals);
-  client.setConfig({ fetch: originalFetch });
 });
 
 afterEach(() => {
