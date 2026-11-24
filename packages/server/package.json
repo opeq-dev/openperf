@@ -59,7 +59,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-email": "6.11.16",
-    "ua-parser-js": "1.0.41",
+    "ua-parser-js": "2.0.10",
     "ulid": "catalog:",
     "zod": "catalog:"
   },
