@@ -6,6 +6,7 @@ import { MINUTE_MS } from "./constants";
 import { createOccurrence } from "./create-occurrence";
 import { createServerTransaction } from "./create-server-transaction";
 import { generateLogs } from "./generate-logs";
+import { requireDefined } from "./require-defined";
 import type { SampleErrorOverrides, TelemetryDraft } from "./types";
 
 interface BuildTelemetrySampleParams {
@@ -36,17 +37,19 @@ export const buildTelemetrySample = ({
       }
     : built;
 
-  const template = scenario.errors.find(
-    (item) =>
-      item.platform === "server" && item.handled === false && item.level === "error" && item.tie,
+  const template = requireDefined(
+    scenario.errors.find(
+      (item) =>
+        item.platform === "server" && item.handled === false && item.level === "error" && item.tie,
+    ),
+    "The scenario has no server error tied to a route",
   );
-  const route = scenario.serverRoutes.find(
-    (item) => `${item.method} ${item.route}` === template?.tie?.transaction,
+  const route = requireDefined(
+    scenario.serverRoutes.find(
+      (item) => `${item.method} ${item.route}` === template.tie?.transaction,
+    ),
+    "The scenario has no server error tied to a route",
   );
-
-  if (!template || !route) {
-    throw new Error("The scenario has no server error tied to a route");
-  }
 
   const transaction = createServerTransaction({
     scenario,

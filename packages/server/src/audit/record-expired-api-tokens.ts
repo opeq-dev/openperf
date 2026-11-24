@@ -1,8 +1,8 @@
-import { and, gt, lte, sql } from "drizzle-orm";
+import { and, gt, lte } from "drizzle-orm";
 import { ulid } from "ulid";
 
 import type { ClickhouseConnection } from "../platform/clickhouse";
-import { apiToken, type Database, syncCursor } from "../platform/postgres";
+import { apiToken, type Database, readSyncCursor, syncCursor } from "../platform/postgres";
 import { API_TOKEN_EXPIRY_CURSOR } from "./constants";
 import { toAuditRow } from "./to-audit-row";
 import { writeAuditEvents } from "./write-audit-events";
@@ -16,15 +16,7 @@ export const recordExpiredApiTokens = async ({
   clickhouse,
   database,
 }: RecordExpiredApiTokensParams) => {
-  const [cursor] = await database.execute<{ startedAt: Date; syncedAt: Date | null }>(
-    sql`SELECT now() AS "startedAt", (
-      SELECT ${syncCursor.syncedAt} FROM ${syncCursor} WHERE ${syncCursor.name} = ${API_TOKEN_EXPIRY_CURSOR}
-    ) AS "syncedAt"`,
-  );
-
-  if (!cursor) {
-    throw new Error("API token expiry cursor query returned no row");
-  }
+  const cursor = await readSyncCursor({ database, name: API_TOKEN_EXPIRY_CURSOR });
 
   const expired = await database
     .select({

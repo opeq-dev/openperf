@@ -21,6 +21,13 @@ afterEach(() => {
 });
 
 describe("useErrorTriage", () => {
+  it("should start with no selection when called without parameters", () => {
+    const { result } = renderHookWithProviders(() => useErrorTriage());
+
+    expect(result.current.count).toBe(0);
+    expect(result.current.action?.id).toBe("resolved");
+  });
+
   it("should offer the actions of the open error instead of the selection", () => {
     const { result } = renderHookWithProviders(() =>
       useErrorTriage({ rows, target: target("g3", "resolved") }),

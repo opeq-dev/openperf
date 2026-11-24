@@ -1,9 +1,13 @@
-import { describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { crc32, deflateSync } from "node:zlib";
 
 import { Image } from "bun";
 
 import { optimizeImage } from "./optimize-image";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const buildChunk = (type: string, data: Buffer) => {
   const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
@@ -47,5 +51,11 @@ describe("optimizeImage", () => {
     ).rejects.toMatchObject({
       response: { code: "IMAGE_INVALID" },
     });
+  });
+
+  it("should rethrow unexpected image processing errors", async () => {
+    vi.spyOn(Image.prototype, "buffer").mockRejectedValueOnce(new Error("encoder crashed"));
+
+    await expect(optimizeImage(buildPng(64, 48))).rejects.toThrow("encoder crashed");
   });
 });

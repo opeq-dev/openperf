@@ -30,7 +30,7 @@ import type { ActorTarget, UserActor } from "../../common/auth";
 import { buildApiError, requireCreated, requireFound } from "../../common/http";
 import { JobQueueService } from "../../common/jobs";
 import { ENVIRONMENT, type Environment } from "../../config";
-import { findOrganizationSlug } from "../organizations/libs";
+import { findOrganizationSlug, requireOrganizationSlug } from "../organizations/libs";
 import type { ConnectCallbackQuery } from "./dto";
 import { CONNECTION_TTL_MS, hasWriteAccess, INTEGRATIONS } from "./libs";
 import type { IntegrationTestResult } from "./response";
@@ -349,16 +349,10 @@ export class IntegrationService {
   async sendTest(params: ActorTarget): Promise<IntegrationTestResult> {
     const found = await this.findOne(params);
 
-    const organizationSlug = await findOrganizationSlug({
+    const organizationSlug = await requireOrganizationSlug({
       database: this.database,
       organizationId: found.organizationId,
     });
-
-    if (!organizationSlug) {
-      throw new BadRequestException(
-        buildApiError("ORGANIZATION_REQUIRED", "Select an organization"),
-      );
-    }
 
     if (!this.integrations.alerts(found.provider)) {
       throw new BadRequestException(

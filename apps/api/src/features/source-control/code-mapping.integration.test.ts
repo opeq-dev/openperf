@@ -12,6 +12,7 @@ import {
   insertTestIntegration,
   TEST_API_DATABASE_URL,
 } from "../../testing";
+import { CodeMappingService } from "./code-mapping.service";
 
 const app = await createTestApp();
 const { client, database } = createTestDatabase(TEST_API_DATABASE_URL);
@@ -166,5 +167,20 @@ describe("code mappings api", () => {
     expect(ownUpdate.json()).toMatchObject({ id, sourceRoot: "apps/web/" });
     expect(ownRemove.statusCode).toBe(200);
     expect(await listIds(owner)).not.toContain(id);
+  });
+
+  it("should rethrow database errors that are not unique conflicts", async () => {
+    await expect(
+      app.get(CodeMappingService).create({
+        organizationId: owner.organizationId,
+        userId: owner.userId,
+        input: {
+          projectId: "missing-project",
+          repositoryId: ownerRepositoryId,
+          stackRoot: "/missing/",
+          sourceRoot: "",
+        },
+      }),
+    ).rejects.not.toMatchObject({ response: { code: "CODE_MAPPING_CONFLICT" } });
   });
 });

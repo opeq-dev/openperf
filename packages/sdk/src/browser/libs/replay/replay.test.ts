@@ -519,6 +519,17 @@ describe("Replay", () => {
     });
   });
 
+  it("should omit environment from the header when no environment is configured", async () => {
+    const { emit, replay, sent } = createReplay("session", {
+      context: { environment: undefined, release: undefined, user: null },
+    });
+    emit(meta(1000));
+    emit(snapshot(1010));
+    await replay.flush(false);
+
+    expect(sent[0]?.header).not.toHaveProperty("environment");
+  });
+
   it("should stop recording when the session is older than an hour", async () => {
     const { emit, sent, stop } = createReplay("session");
     emit(click(60 * 60 * 1000 + 1));

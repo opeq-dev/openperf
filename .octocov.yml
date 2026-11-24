@@ -2,7 +2,7 @@ timeout: 5min
 coverage:
   paths:
     - coverage/lcov.info
-  acceptable: current >= 90%
+  acceptable: current >= 100%
   badge:
     path: .octocov/badges/coverage.svg
 codeToTestRatio:

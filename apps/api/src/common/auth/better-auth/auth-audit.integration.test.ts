@@ -217,6 +217,13 @@ describe("auth audit", () => {
       prepare: () =>
         Promise.resolve({ path: "/passkey/verify-authentication", payload: { response: {} } }),
     },
+    {
+      name: "leaving an organization without naming one",
+      prepare: async () => {
+        const { cookie } = await signUpTestUser(app);
+        return { cookie, path: "/organization/leave", payload: {} };
+      },
+    },
   ])("should record nothing for $name", async ({ prepare }) => {
     const request = await prepare();
     const insert = vi.spyOn(app.get(ClickhouseConnection), "insert");

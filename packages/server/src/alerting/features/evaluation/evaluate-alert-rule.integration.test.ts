@@ -427,4 +427,28 @@ describe("evaluateAlertRule", () => {
       "spike:busy",
     ]);
   });
+
+  it("should fall back to the evaluation time in dedupe keys when a firing state lacks firingSince", async () => {
+    const metricRule = await createRule();
+    const spikeRule = await createRule({ kind: "issue_spike", threshold: 3, comparison: null });
+    await insertGroup({
+      projectId: spikeRule.projectId,
+      fingerprint: "busy",
+      status: "unresolved",
+    });
+    await database.insert(alertState).values([
+      { ruleId: metricRule.id, subject: "", phase: "firing", firingSince: null },
+      { ruleId: spikeRule.id, subject: "busy", phase: "firing", firingSince: null },
+    ]);
+
+    await evaluate(metricRule.id);
+    await evaluate(spikeRule.id);
+
+    expect(await readEvents(metricRule.id)).toMatchObject([
+      { type: "resolved", dedupeKey: `resolved:${metricRule.id}:${now.toISOString()}` },
+    ]);
+    expect(await readEvents(spikeRule.id)).toMatchObject([
+      { type: "resolved", dedupeKey: `resolved:${spikeRule.id}:busy:${now.toISOString()}` },
+    ]);
+  });
 });

@@ -1,7 +1,7 @@
-import { and, asc, gt, sql } from "drizzle-orm";
+import { and, asc, gt } from "drizzle-orm";
 
 import type { ClickhouseConnection } from "../../../platform/clickhouse";
-import { type Database, errorGroup, syncCursor } from "../../../platform/postgres";
+import { type Database, errorGroup, readSyncCursor, syncCursor } from "../../../platform/postgres";
 import {
   ERROR_GROUP_SYNC_OVERLAP_MS,
   ERROR_GROUP_SYNC_PAGE_SIZE,
@@ -20,15 +20,7 @@ export const syncErrorGroups = async ({
   database,
   pageSize = ERROR_GROUP_SYNC_PAGE_SIZE,
 }: SyncErrorGroupsParams): Promise<number> => {
-  const [cursor] = await database.execute<{ startedAt: Date; syncedAt: Date | null }>(
-    sql`SELECT now() AS "startedAt", (
-      SELECT ${syncCursor.syncedAt} FROM ${syncCursor} WHERE ${syncCursor.name} = ${ERROR_GROUPS_TABLE}
-    ) AS "syncedAt"`,
-  );
-
-  if (!cursor) {
-    throw new Error("Error group sync cursor query returned no row");
-  }
+  const cursor = await readSyncCursor({ database, name: ERROR_GROUPS_TABLE });
 
   let after = "";
   let synced = 0;

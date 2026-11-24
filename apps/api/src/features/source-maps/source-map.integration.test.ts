@@ -14,6 +14,7 @@ import {
   TEST_API_DATABASE_URL,
   TEST_API_STORAGE,
 } from "../../testing";
+import { SourceMapService } from "./source-map.service";
 
 const app = await createTestApp();
 const { client, database } = createTestDatabase(TEST_API_DATABASE_URL);
@@ -131,5 +132,21 @@ describe("source maps api", () => {
     const response = await upload({});
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: "SOURCE_MAP_FILES_REQUIRED" });
+  });
+
+  it("should rethrow unexpected errors while parsing an uploaded source map", async () => {
+    const content = Buffer.from(sourceMapJson);
+    vi.spyOn(content, "toString").mockImplementationOnce(() => {
+      throw new Error("decode failed");
+    });
+
+    await expect(
+      app.get(SourceMapService).upload({
+        projectId: owner.projectId,
+        version: "1.0.0",
+        urlPrefix: "~/",
+        files: [{ filename: "app.js.map", content }],
+      }),
+    ).rejects.toThrow("decode failed");
   });
 });
