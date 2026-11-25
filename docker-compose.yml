@@ -34,8 +34,8 @@ services:
     volumes:
       - clickhouse-data:/var/lib/clickhouse
       - ./config/clickhouse/common/config.d/openperf-system-logs.xml:/etc/clickhouse-server/config.d/openperf-system-logs.xml:ro
-      - ./config/clickhouse/common/config.d/openperf-memory.xml:/etc/clickhouse-server/config.d/openperf-memory.xml:ro
       - ./config/clickhouse/common/users.d/openperf-profilers.xml:/etc/clickhouse-server/users.d/openperf-profilers.xml:ro
+      - ./config/clickhouse/local/config.d/openperf-memory.xml:/etc/clickhouse-server/config.d/openperf-memory.xml:ro
       - ./config/clickhouse/local/users.d/openperf-limits.xml:/etc/clickhouse-server/users.d/openperf-limits.xml:ro
       - ./config/clickhouse/local/users.d/openperf-test.xml:/etc/clickhouse-server/users.d/openperf-test.xml:ro
     restart: unless-stopped

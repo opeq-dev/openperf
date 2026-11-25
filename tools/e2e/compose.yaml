@@ -75,7 +75,7 @@ services:
   api-ingest:
     build: { context: ../.., dockerfile: apps/api-ingest/Dockerfile }
     image: openperf-e2e/api-ingest
-    command: ["sh", "-c", "bun dist/db/migrate.js && exec bun dist/main.js"]
+    command: ["sh", "-c", "api-ingest migrate && exec api-ingest"]
     environment:
       <<: *server-environment
       PORT: "4100"

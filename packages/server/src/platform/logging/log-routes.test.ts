@@ -2,6 +2,7 @@ import { describe, expect, it, onTestFinished } from "bun:test";
 
 import { recordLogs } from "./libs/testing";
 import { logRoutes } from "./log-routes";
+import { logger } from "./logger";
 
 interface ServeParams extends Omit<Parameters<typeof logRoutes>[0], "isTrustedProxy"> {
   trusted?: boolean;
@@ -95,4 +96,16 @@ describe("logRoutes", () => {
       expect(readLogs()[0]?.requestId === "proxy-request-1").toBe(kept);
     },
   );
+
+  it("should skip writing a route log when its level is disabled", async () => {
+    const readLogs = recordLogs();
+    logger.level = "warn";
+    const request = serve({
+      routes: { "/v1/logs": () => new Response(null, { status: 200 }) },
+      level: "debug",
+    });
+
+    expect((await request("GET")).status).toBe(200);
+    expect(readLogs()).toHaveLength(0);
+  });
 });

@@ -65,6 +65,9 @@ export default {
     "apps/mcp": {
       entry: ["src/testing/setup-integration.ts"],
     },
+    "tools/bench": {
+      entry: ["src/run.ts", "src/client.ts"],
+    },
     "tools/e2e": {
       entry: ["src/**/*.e2e.test.ts", "src/testing/setup-e2e.ts"],
     },

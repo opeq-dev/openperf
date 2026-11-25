@@ -45,7 +45,7 @@ export const createProtobufDecoder = (params: CreateProtobufDecoderParams) => {
   );
 
   return (bytes: Uint8Array, budget: OtlpBudget) => {
-    const reader = Reader.create(bytes);
+    const reader = Reader.create(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
     const groups: unknown[] = [];
 
     while (reader.pos < reader.len) {

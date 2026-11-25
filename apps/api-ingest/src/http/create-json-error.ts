@@ -21,7 +21,7 @@ export const createJsonError = ({
         ...getCorsHeaders(request),
         ...(retryAfterMs === undefined
           ? {}
-          : { "retry-after": String(Math.ceil(retryAfterMs / 1000)) }),
+          : { "retry-after": String(Math.max(1, Math.ceil(retryAfterMs / 1000))) }),
       },
     },
   );

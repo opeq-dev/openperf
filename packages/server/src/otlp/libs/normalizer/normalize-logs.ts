@@ -61,10 +61,10 @@ export const normalizeLogs = (document: IExportLogsServiceRequest, options?: Nor
           continue;
         }
 
-        const { [OPENPERF_ATTR.breadcrumbs]: breadcrumbs, ...sent } = getAttributes(
-          item.attributes,
-        );
-        const own = filterUrlAttributes({ attributes: sent, filteredQueryParams });
+        const own = getAttributes(item.attributes);
+        const breadcrumbs = own[OPENPERF_ATTR.breadcrumbs];
+        Reflect.deleteProperty(own, OPENPERF_ATTR.breadcrumbs);
+        filterUrlAttributes({ attributes: own, filteredQueryParams });
         const { severity, severityNumber } = readSeverity(item.severityNumber, item.severityText);
         const traceId = readId(item.traceId, 16);
         const spanId = readId(item.spanId, 8);

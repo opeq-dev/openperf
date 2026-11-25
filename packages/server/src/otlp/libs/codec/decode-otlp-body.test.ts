@@ -203,4 +203,21 @@ describe("decodeOtlpBody", () => {
       }),
     ).toThrow("Unsupported OTLP content type");
   });
+
+  it("should reject a json body nested past the maximum depth", () => {
+    let body = '{"stringValue":"leaf"}';
+
+    for (let depth = 0; depth < 70; depth += 1) {
+      body = `{"arrayValue":{"values":[${body}]}}`;
+    }
+
+    expect(() =>
+      decodeOtlpBody({
+        body: `{"resourceLogs":[{"scopeLogs":[{"logRecords":[{"body":${body}}]}]}]}`,
+        contentType: "application/json",
+        limits: DEFAULT_OTLP_LIMITS,
+        signal: "logs",
+      }),
+    ).toThrow("nesting levels");
+  });
 });

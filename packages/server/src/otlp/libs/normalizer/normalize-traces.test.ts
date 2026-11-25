@@ -122,22 +122,35 @@ describe("normalizeTraces", () => {
     const fixture = await buildTraceFixture({
       resource: backendResource,
       record: (tracer) => {
-        const span = tracer.startSpan("job", { kind: SpanKind.CONSUMER });
+        const span = tracer.startSpan("SELECT orders", {
+          kind: SpanKind.CLIENT,
+          attributes: {
+            [ATTR_DB_SYSTEM_NAME]: "postgresql",
+            [ATTR_DB_QUERY_TEXT]: "SELECT * FROM orders WHERE id = 42",
+            "url.full": "https://user:secret@shop.test/orders?token=abc&page=2",
+            "retry.count": 3,
+            "cache.hit": false,
+            "latency.ratio": 0.25,
+            tags: ["a", "b"],
+          },
+        });
         span.addEvent("checkpoint", { step: 1 });
+        span.recordException(new TypeError("cart is undefined"));
         span.end();
       },
     });
-    const [fromJson, fromProtobuf] = await Promise.all(
-      [
-        { body: fixture.json, contentType: "application/json" },
-        { body: fixture.protobuf, contentType: "application/x-protobuf" },
-      ].map((encoded) =>
-        normalizeTraces(
-          decodeOtlpBody({ ...encoded, limits: DEFAULT_OTLP_LIMITS, signal: "traces" }),
-        ),
+    const [fromJson, fromProtobuf] = [
+      { body: fixture.json, contentType: "application/json" },
+      { body: fixture.protobuf, contentType: "application/x-protobuf" },
+    ].map((encoded) =>
+      normalizeTraces(
+        decodeOtlpBody({ ...encoded, limits: DEFAULT_OTLP_LIMITS, signal: "traces" }),
+        { createId: () => "id" },
       ),
     );
-    expect(fromProtobuf?.spans).toEqual(fromJson?.spans);
+    expect(fromProtobuf?.spans).toHaveLength(1);
+    expect(fromProtobuf?.errors).toHaveLength(1);
+    expect(fromProtobuf).toEqual(fromJson);
   });
 
   it("should read an exception from its own event and not from the span or the resource", async () => {

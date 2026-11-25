@@ -14,14 +14,20 @@ import {
 import { inboundFilters } from "@openperf/shared";
 
 import { BodyTooLargeError } from "../http/body-too-large-error";
+import { InFlightBytes } from "../http/in-flight-bytes";
 import { MalformedContentEncodingError } from "../http/malformed-content-encoding-error";
 import { UnsupportedContentEncodingError } from "../http/unsupported-content-encoding-error";
-import { IngestDeduplicator } from "../idempotency/ingest-deduplicator";
-import { createMemoryRedis } from "../testing/create-memory-redis";
 import { otlpRoute, type RouteDeps } from "./otlp-route";
 
+const identityOf = (projectId: string) => ({
+  projectId,
+  allowedOrigins: [],
+  filteredQueryParams: null,
+  inboundFilters: [...inboundFilters],
+});
+
 const createDeps = (overrides: Partial<RouteDeps> = {}) => ({
-  deduplicator: new IngestDeduplicator({ redis: createMemoryRedis(), windowMs: 900_000 }),
+  deduplicates: true,
   ingest: {
     ingestLogs: vi.fn<RouteDeps["ingest"]["ingestLogs"]>(() =>
       Promise.resolve({ rejectedLogRecords: 0 }),
@@ -79,6 +85,7 @@ describe("OTLP route", () => {
       body: new TextEncoder().encode("{}"),
       contentType: "application/json",
       context: { clientAddress: "10.0.0.1", userAgent: "otel" },
+      key: expect.any(Uint8Array),
     });
     expect(deps.limiter.consume).toHaveBeenCalledWith("project");
     expect(deps.ipLimiter.consume).toHaveBeenCalledWith("ip:10.0.0.1");
@@ -164,76 +171,40 @@ describe("OTLP route", () => {
     expect(deps.ingest.ingestTraces).toHaveBeenCalledOnce();
   });
 
-  it("should answer success for a repeated body without ingesting it again", async () => {
-    const deps = createDeps();
-    await send(deps);
-    const response = await send(deps);
-    expect(response.status).toBe(200);
-    expect(deps.ingest.ingestTraces).toHaveBeenCalledTimes(1);
-  });
-
-  it.each([
-    { name: "a full queue", error: new IngestQueueFullError() },
-    { name: "an unavailable queue", error: new IngestQueueUnavailableError() },
-  ])("should ingest a retry after $name", async ({ error }) => {
-    const ingestTraces = vi
-      .fn<RouteDeps["ingest"]["ingestTraces"]>()
-      .mockRejectedValueOnce(error)
-      .mockResolvedValue({ rejectedSpans: 0 });
-    const deps = createDeps({
-      ingest: { ingestLogs: () => Promise.resolve({ rejectedLogRecords: 0 }), ingestTraces },
-    });
-    expect((await send(deps)).status).not.toBe(200);
-    expect((await send(deps)).status).toBe(200);
-    expect(ingestTraces).toHaveBeenCalledTimes(2);
-  });
-
-  it("should ingest the same body from different projects", async () => {
+  it("should give a repeated body the same key and another project a different one", async () => {
     const ingestTraces = vi.fn<RouteDeps["ingest"]["ingestTraces"]>(() =>
       Promise.resolve({ rejectedSpans: 0 }),
     );
     const deps = createDeps({
-      ingest: {
-        ingestLogs: vi.fn<RouteDeps["ingest"]["ingestLogs"]>(() =>
-          Promise.resolve({ rejectedLogRecords: 0 }),
-        ),
-        ingestTraces,
-      },
+      ingest: { ingestLogs: () => Promise.resolve({ rejectedLogRecords: 0 }), ingestTraces },
       resolveKey: vi
         .fn<RouteDeps["resolveKey"]>()
-        .mockResolvedValueOnce({
-          projectId: "first",
-          allowedOrigins: [],
-          filteredQueryParams: null,
-          inboundFilters: [...inboundFilters],
-        })
-        .mockResolvedValueOnce({
-          projectId: "second",
-          allowedOrigins: [],
-          filteredQueryParams: null,
-          inboundFilters: [...inboundFilters],
-        }),
+        .mockResolvedValueOnce(identityOf("first"))
+        .mockResolvedValueOnce(identityOf("first"))
+        .mockResolvedValueOnce(identityOf("second")),
     });
     await send(deps);
     await send(deps);
-    expect(ingestTraces.mock.calls.map(([payload]) => payload.projectId)).toEqual([
-      "first",
-      "second",
-    ]);
+    await send(deps);
+    const [first, repeated, other] = ingestTraces.mock.calls.map(([payload]) =>
+      Buffer.from(payload.key ?? []).toString("hex"),
+    );
+    expect(first).toHaveLength(16);
+    expect(repeated).toBe(first ?? "");
+    expect(other).not.toBe(first ?? "");
   });
 
-  it("should still answer success when marking the body as delivered fails", async () => {
-    const deps = createDeps({
-      deduplicator: new IngestDeduplicator({
-        redis: {
-          send: (command) =>
-            command === "SET" ? Promise.reject(new Error("OOM")) : Promise.resolve(0),
-        },
-        windowMs: 900_000,
+  it("should give a body no key when retried bodies are not recognized", async () => {
+    const ingestTraces = vi.fn<RouteDeps["ingest"]["ingestTraces"]>(() =>
+      Promise.resolve({ rejectedSpans: 0 }),
+    );
+    await send(
+      createDeps({
+        deduplicates: false,
+        ingest: { ingestLogs: () => Promise.resolve({ rejectedLogRecords: 0 }), ingestTraces },
       }),
-    });
-    expect((await send(deps)).status).toBe(200);
-    expect(deps.ingest.ingestTraces).toHaveBeenCalledTimes(1);
+    );
+    expect(ingestTraces.mock.lastCall?.[0].key).toBeUndefined();
   });
 
   it("should skip the address rate limit when the client address is unknown", async () => {
@@ -339,5 +310,44 @@ describe("OTLP route", () => {
     const response = await send(failingWith(new Error("password=hunter2")));
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ statusCode: 500, message: "Ingestion failed" });
+  });
+
+  it("should reject a client with 429 before key lookup when auth failures are rate limited", async () => {
+    const resolveKey = vi.fn<RouteDeps["resolveKey"]>(() => Promise.resolve(null));
+    const authFailLimiter = {
+      consume: vi.fn<RouteDeps["ipLimiter"]["consume"]>(() => Promise.resolve(30_000)),
+    };
+    const response = await send(createDeps({ authFailLimiter, resolveKey }));
+    expect(response.status).toBe(429);
+    expect(resolveKey).not.toHaveBeenCalled();
+  });
+
+  it("should charge the auth failure limiter when a key is rejected with 401", async () => {
+    const authFailLimiter = {
+      consume: vi.fn<RouteDeps["ipLimiter"]["consume"]>(() => Promise.resolve(null)),
+    };
+    const response = await send(
+      createDeps({ authFailLimiter, resolveKey: () => Promise.resolve(null) }),
+    );
+    expect(response.status).toBe(401);
+    expect(authFailLimiter.consume).toHaveBeenNthCalledWith(1, "auth:10.0.0.1", 0);
+    expect(authFailLimiter.consume).toHaveBeenNthCalledWith(2, "auth:10.0.0.1", 1);
+  });
+
+  it("should answer 503 when the in-flight byte budget is exhausted before reading the body", async () => {
+    const inFlight = new InFlightBytes(1);
+    const response = await send(createDeps({ inFlight }), {
+      body: "{}",
+      headers: { "content-length": "2" },
+    });
+    expect(response.status).toBe(503);
+    expect(response.headers.get("retry-after")).toBe("1");
+  });
+
+  it("should answer 503 when an unannounced body expands past the in-flight byte budget", async () => {
+    const inFlight = new InFlightBytes(1);
+    const response = await send(createDeps({ inFlight }), { body: "{}" });
+    expect(response.status).toBe(503);
+    expect(response.headers.get("retry-after")).toBe("1");
   });
 });

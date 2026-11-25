@@ -1,4 +1,4 @@
-export type Fixed64 = number | string;
+export type Fixed64 = bigint | number | string;
 
 export interface IAnyValue {
   arrayValue?: { values: IAnyValue[] };

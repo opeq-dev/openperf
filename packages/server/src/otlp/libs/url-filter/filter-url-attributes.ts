@@ -11,21 +11,18 @@ export interface FilterUrlAttributesParams {
 export const filterUrlAttributes = ({
   attributes,
   filteredQueryParams,
-}: FilterUrlAttributesParams): Record<string, unknown> => {
-  return Object.fromEntries(
-    Object.entries(attributes).map(([key, value]) => {
-      if (typeof value !== "string") {
-        return [key, value];
-      }
+}: FilterUrlAttributesParams) => {
+  for (const key of URL_KEYS) {
+    const url = attributes[key];
 
-      if (URL_KEYS.has(key)) {
-        return [key, filterUrl({ filteredQueryParams, url: value })];
-      }
+    if (typeof url === "string") {
+      attributes[key] = filterUrl({ filteredQueryParams, url });
+    }
+  }
 
-      return [
-        key,
-        key === ATTR_URL_QUERY ? filterQuery({ filteredQueryParams, query: value }) : value,
-      ];
-    }),
-  );
+  const query = attributes[ATTR_URL_QUERY];
+
+  if (typeof query === "string") {
+    attributes[ATTR_URL_QUERY] = filterQuery({ filteredQueryParams, query });
+  }
 };

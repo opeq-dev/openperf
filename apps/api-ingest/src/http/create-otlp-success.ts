@@ -8,6 +8,14 @@ interface CreateOtlpSuccessParams {
   signal: "logs" | "traces";
 }
 
+const EMPTY_PROTOBUF = new Uint8Array(0);
+
+const EMPTY_JSON = "{}";
+
+const PROTOBUF_HEADERS = { "content-type": "application/x-protobuf" } as const;
+
+const JSON_HEADERS = { "content-type": "application/json" } as const;
+
 const REJECTIONS = {
   logs: {
     key: "rejectedLogRecords",
@@ -26,23 +34,26 @@ export const createOtlpSuccess = ({
   rejected = 0,
 }: CreateOtlpSuccessParams): Response => {
   const contentType = request.headers.get("content-type") ?? "application/json";
+  const hasOrigin = request.headers.has("origin");
   const { key, errorMessage } = REJECTIONS[signal];
 
   if (getOtlpEncoding(contentType) === "protobuf") {
     return new Response(
-      rejected > 0 ? encodePartialSuccess({ rejected, errorMessage }) : new Uint8Array(0),
+      rejected > 0 ? encodePartialSuccess({ rejected, errorMessage }) : EMPTY_PROTOBUF,
       {
         status: 200,
-        headers: { "content-type": "application/x-protobuf", ...getCorsHeaders(request) },
+        headers: hasOrigin ? { ...PROTOBUF_HEADERS, ...getCorsHeaders(request) } : PROTOBUF_HEADERS,
       },
     );
   }
 
   return new Response(
-    JSON.stringify(rejected > 0 ? { partialSuccess: { [key]: rejected, errorMessage } } : {}),
+    rejected > 0
+      ? JSON.stringify({ partialSuccess: { [key]: rejected, errorMessage } })
+      : EMPTY_JSON,
     {
       status: 200,
-      headers: { "content-type": "application/json", ...getCorsHeaders(request) },
+      headers: hasOrigin ? { ...JSON_HEADERS, ...getCorsHeaders(request) } : JSON_HEADERS,
     },
   );
 };

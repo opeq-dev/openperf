@@ -10,7 +10,7 @@ const readEvent = readMessage<IEvent>(
     3: ["attributes", readKeyValue, "attributes"],
     4: ["droppedAttributesCount", (reader) => reader.uint32()],
   },
-  () => ({ timeUnixNano: "0", name: "", attributes: [], droppedAttributesCount: 0 }),
+  () => ({ timeUnixNano: 0n, name: "", attributes: [], droppedAttributesCount: 0 }),
 );
 
 const readStatus = readMessage<IStatus>(
@@ -44,8 +44,8 @@ export const readSpan = readMessage<ISpan>(
     spanId: new Uint8Array(),
     name: "",
     kind: 0,
-    startTimeUnixNano: "0",
-    endTimeUnixNano: "0",
+    startTimeUnixNano: 0n,
+    endTimeUnixNano: 0n,
     attributes: [],
     droppedAttributesCount: 0,
     events: [],

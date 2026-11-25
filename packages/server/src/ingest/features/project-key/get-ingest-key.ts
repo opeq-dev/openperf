@@ -5,6 +5,17 @@ export const getIngestKey = (request: Request): string => {
     return authorization.slice(7);
   }
 
-  const key = new URL(request.url).searchParams.get("key");
-  return key?.trim() ?? "";
+  const queryStart = request.url.indexOf("?");
+
+  if (queryStart === -1) {
+    return "";
+  }
+
+  const fragmentStart = request.url.indexOf("#", queryStart + 1);
+  const query =
+    fragmentStart === -1
+      ? request.url.slice(queryStart + 1)
+      : request.url.slice(queryStart + 1, fragmentStart);
+
+  return new URLSearchParams(query).get("key")?.trim() ?? "";
 };

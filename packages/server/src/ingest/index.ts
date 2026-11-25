@@ -1,6 +1,7 @@
 export { errorProcessingEnvSchema, ingestEnvSchema } from "./config";
 export { type DemoService, demoServices, ingestQueueOptions, ingestQueues } from "./constants";
 export { ERROR_INTAKE_TABLE, getErrorClaimKey, processErrorIntake } from "./features/error-intake";
+export { IngestPipeline, type TableHandle } from "./features/journal";
 export { cleanupProject } from "./features/project-cleanup";
 export {
   createDsn,
@@ -13,13 +14,11 @@ export {
 } from "./features/project-key";
 export {
   createDrainer,
-  IngestPipeline,
   IngestProjectQuotaError,
   IngestQueueFullError,
   IngestQueueUnavailableError,
   IngestRequestTooLargeError,
   type QueueRedis,
-  type TableHandle,
 } from "./features/queue";
 export {
   DEFAULT_URL_PREFIX,

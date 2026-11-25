@@ -20,7 +20,7 @@ export class ErrorDeduplicator {
   constructor(private readonly params: ErrorDeduplicatorParams) {}
 
   async claim({ errors, projectId }: ClaimParams): Promise<ClaimedErrors> {
-    if (this.params.windowMs === 0) {
+    if (errors.length === 0 || this.params.windowMs === 0) {
       return { errors, keys: [] };
     }
 

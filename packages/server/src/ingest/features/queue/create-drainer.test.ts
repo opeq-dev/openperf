@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "bun:test";
 
 import { ClickhouseConnection } from "../../../platform/clickhouse";
-import { ingestEnvSchema } from "../../config";
 import { createDrainer } from "./create-drainer";
 import type { PreparedRows } from "./drainer";
 import { DurableQueue } from "./durable-queue";
@@ -41,7 +40,6 @@ describe("createDrainer", () => {
       oldestEnqueuedAt: undefined,
     });
     const drainer = createDrainer({
-      config: ingestEnvSchema.parse({}),
       connection,
       redis,
       tables: ["intake"],

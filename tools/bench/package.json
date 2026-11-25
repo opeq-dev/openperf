@@ -1,0 +1,14 @@
+{
+  "name": "@openperf/bench",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "start": "bun --no-env-file src/run.ts"
+  },
+  "devDependencies": {
+    "protobufjs": "8.8.1",
+    "radashi": "catalog:",
+    "zod": "catalog:"
+  }
+}

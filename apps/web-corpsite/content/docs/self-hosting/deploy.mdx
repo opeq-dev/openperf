@@ -8,7 +8,7 @@ This guide deploys the full stack on one Linux host with Docker Compose v2 and a
 ## Prerequisites
 
 - A host with Docker and Docker Compose v2. ClickHouse 26.10+ requires AVX2 on x86_64 hosts (arm64 is supported).
-- At least 4 GB RAM for a small deployment (ClickHouse, PostgreSQL, two Valkey instances and the services). Size the state Redis separately for outage buffering — see [Sizing the state Redis](/docs/self-hosting/operations#sizing-the-state-redis).
+- At least 4 GB RAM for the `dev` preset, 16 GB for `prod`, or 64 GB / 20 cores for the all-in-one `cloud` preset. Telemetry waits on the disk of `api-ingest` while ClickHouse is down — see [Sizing the journal](/docs/self-hosting/operations#sizing-the-journal).
 - DNS records pointing at your reverse proxy for the public origins:
   - `openperf.example.com` — dashboard (`web`, port `3000`)
   - `api.openperf.example.com` — API and auth (`api`, port `4000`)
@@ -17,6 +17,19 @@ This guide deploys the full stack on one Linux host with Docker Compose v2 and a
 - At least one sign-in method for production: [Resend](/docs/self-hosting/configuration#email) for email codes, or [GitHub / Google OAuth](/docs/self-hosting/services/api#sign-in).
 
 Sibling subdomains under the same parent domain (`.example.com`) let the dashboard and API share session cookies via `BETTER_AUTH_COOKIE_DOMAIN`.
+
+## Presets
+
+`config/presets/` and `config/clickhouse/` ship four matched presets. Pass the preset file before `.env.production` so your overrides win.
+
+| Preset  | Target host                   | ClickHouse (ratio / mark / merges) | Ingest (workers / journal) | State Valkey | Cache Valkey | PostgreSQL `shared_buffers` |
+| ------- | ----------------------------- | ---------------------------------- | -------------------------- | ------------ | ------------ | --------------------------- |
+| `local` | Laptop (`docker-compose.yml`) | 5 GiB cap / 512 MiB / 1.5 GiB      | 1 / 8 GiB                  | 512 MB       | 256 MB       | 128 MB                      |
+| `dev`   | 4–8 GB RAM, 2–4 vCPU          | 0.45 / 256 MiB / 1 GiB             | 1 / 4 GiB                  | 256 MB       | 128 MB       | 128 MB                      |
+| `prod`  | 16 GB RAM, 4–8 vCPU           | 0.5 / 1 GiB / 2.5 GiB              | 2 / 32 GiB                 | 512 MB       | 512 MB       | 512 MB                      |
+| `cloud` | 64 GB ECC, 20 cores, NVMe     | 0.5 / 4 GiB / 8 GiB                | 4 / 256 GiB                | 2 GB         | 2 GB         | 2 GB                        |
+
+On `cloud`, set `vm.overcommit_memory=1` on the host so Valkey's AOF rewrite fork succeeds under load. Don't scale `api-ingest` with `--scale`: replicas would share one journal volume. Raise `INGEST_WORKERS` instead.
 
 <Steps>
   <Step>
@@ -28,7 +41,7 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
     cd openperf
     ```
 
-    The repository holds the service Dockerfiles (`apps/*/Dockerfile`) and ClickHouse tuning files (`config/clickhouse/`).
+    The repository holds the service Dockerfiles (`apps/*/Dockerfile`), resource presets (`config/presets/`) and ClickHouse tuning files (`config/clickhouse/`).
 
   </Step>
   <Step>
@@ -91,6 +104,18 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
     services:
       postgres:
         image: postgres:18-alpine
+        command:
+          [
+            "postgres",
+            "-c",
+            "shared_buffers=${POSTGRES_SHARED_BUFFERS:-512MB}",
+            "-c",
+            "effective_cache_size=${POSTGRES_EFFECTIVE_CACHE_SIZE:-2GB}",
+            "-c",
+            "work_mem=${POSTGRES_WORK_MEM:-16MB}",
+            "-c",
+            "max_connections=${POSTGRES_MAX_CONNECTIONS:-100}",
+          ]
         environment:
           POSTGRES_DB: openperf
           POSTGRES_USER: openperf
@@ -118,9 +143,9 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
         volumes:
           - clickhouse-data:/var/lib/clickhouse
           - ./config/clickhouse/common/config.d/openperf-system-logs.xml:/etc/clickhouse-server/config.d/openperf-system-logs.xml:ro
-          - ./config/clickhouse/common/config.d/openperf-memory.xml:/etc/clickhouse-server/config.d/openperf-memory.xml:ro
           - ./config/clickhouse/common/users.d/openperf-profilers.xml:/etc/clickhouse-server/users.d/openperf-profilers.xml:ro
-          - ./config/clickhouse/server/config.d/openperf-server.xml:/etc/clickhouse-server/config.d/openperf-server.xml:ro
+          - ./config/clickhouse/${OPENPERF_PRESET:-prod}/config.d/openperf-memory.xml:/etc/clickhouse-server/config.d/openperf-memory.xml:ro
+          - ./config/clickhouse/${OPENPERF_PRESET:-prod}/users.d/openperf-limits.xml:/etc/clickhouse-server/users.d/openperf-limits.xml:ro
         restart: unless-stopped
 
       redis:
@@ -131,9 +156,15 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
             "--appendonly",
             "yes",
             "--maxmemory",
-            "1gb",
+            "${REDIS_STATE_MAXMEMORY:-512mb}",
             "--maxmemory-policy",
             "noeviction",
+            "--auto-aof-rewrite-percentage",
+            "100",
+            "--auto-aof-rewrite-min-size",
+            "${REDIS_STATE_AOF_REWRITE_MIN_SIZE:-128mb}",
+            "--io-threads",
+            "${REDIS_STATE_IO_THREADS:-2}",
           ]
         healthcheck:
           test: ["CMD", "valkey-cli", "ping"]
@@ -146,7 +177,16 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
 
       redis-cache:
         image: valkey/valkey:9-alpine
-        command: ["valkey-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lfu"]
+        command:
+          [
+            "valkey-server",
+            "--maxmemory",
+            "${REDIS_CACHE_MAXMEMORY:-512mb}",
+            "--maxmemory-policy",
+            "allkeys-lfu",
+            "--io-threads",
+            "${REDIS_CACHE_IO_THREADS:-1}",
+          ]
         healthcheck:
           test: ["CMD", "valkey-cli", "ping"]
           interval: 5s
@@ -188,7 +228,9 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
       api:
         build: { context: ., dockerfile: apps/api/Dockerfile }
         command: ["sh", "-c", "bun dist/db/migrate.js && exec bun dist/main.js"]
-        env_file: .env.production
+        env_file:
+          - ./config/presets/${OPENPERF_PRESET:-prod}.env
+          - .env.production
         environment:
           <<: *common-env
           PORT: "4000"
@@ -203,19 +245,25 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
 
       api-ingest:
         build: { context: ., dockerfile: apps/api-ingest/Dockerfile }
-        command: ["sh", "-c", "bun dist/db/migrate.js && exec bun dist/main.js"]
-        env_file: .env.production
+        command: ["sh", "-c", "api-ingest migrate && exec api-ingest"]
+        env_file:
+          - ./config/presets/${OPENPERF_PRESET:-prod}.env
+          - .env.production
         environment:
           <<: *common-env
           PORT: "4100"
         ports: ["127.0.0.1:4100:4100"]
+        volumes:
+          - ingest-journal:/var/lib/openperf/journal
         depends_on:
           api: { condition: service_healthy }
         restart: unless-stopped
 
       worker-errors:
         build: { context: ., dockerfile: apps/worker-errors/Dockerfile }
-        env_file: .env.production
+        env_file:
+          - ./config/presets/${OPENPERF_PRESET:-prod}.env
+          - .env.production
         environment:
           <<: *common-env
           PORT: "4400"
@@ -225,7 +273,9 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
 
       worker-jobs:
         build: { context: ., dockerfile: apps/worker-jobs/Dockerfile }
-        env_file: .env.production
+        env_file:
+          - ./config/presets/${OPENPERF_PRESET:-prod}.env
+          - .env.production
         environment:
           <<: *common-env
           PORT: "4200"
@@ -250,7 +300,9 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
 
       mcp:
         build: { context: ., dockerfile: apps/mcp/Dockerfile }
-        env_file: .env.production
+        env_file:
+          - ./config/presets/${OPENPERF_PRESET:-prod}.env
+          - .env.production
         environment:
           <<: *common-env
           PORT: "4500"
@@ -264,9 +316,10 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
       clickhouse-data:
       redis-data:
       rustfs-data:
+      ingest-journal:
     ```
 
-    The backend services load `.env.production` through `env_file`, so a variable you add there reaches them without editing this file; the `environment` block only wires them to the stores inside the Compose network. `web` lists its variables instead: it sets `API_ORIGIN` to the internal address `http://api:4000` for server-side rendering and `PUBLIC_API_ORIGIN` to the public HTTPS URL for the browser and CSP header.
+    The backend services load the selected preset (`config/presets/<preset>.env`) and then `.env.production` through `env_file`, so any variable you add to `.env.production` overrides the preset without editing this file; the `environment` block only wires them to the stores inside the Compose network. `web` lists its variables instead: it sets `API_ORIGIN` to the internal address `http://api:4000` for server-side rendering and `PUBLIC_API_ORIGIN` to the public HTTPS URL for the browser and CSP header.
 
     To use external AWS S3, Cloudflare R2 or MinIO instead of RustFS, remove `rustfs` and `rustfs-bucket` and point `STORAGE_S3_*` at your bucket.
 
@@ -275,8 +328,10 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
 
     ### Start the stack
 
+    Pass the preset file (`dev.env`, `prod.env` or `cloud.env`) before `.env.production`:
+
     ```bash
-    docker compose --env-file .env.production -f compose.production.yml up -d --build
+    docker compose --env-file config/presets/prod.env --env-file .env.production -f compose.production.yml up -d --build
     ```
 
     Verify every service is healthy:
@@ -314,7 +369,7 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
     ```
 
     - Keep the security headers `web` sends (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`).
-    - Match the proxy body limit on `ingest` to at least `OTLP_MAX_BODY_BYTES` (default 10 MB).
+    - Match the proxy body limit on `ingest` to at least 10 MB.
     - Set `TRUSTED_PROXIES` to include every proxy hop in front of `api`, `api-ingest` and `mcp` so client IPs and rate limits work per caller.
 
   </Step>
@@ -333,7 +388,7 @@ Pull the new commit or tag, rebuild the images and restart the stack:
 
 ```bash
 git pull
-docker compose --env-file .env.production -f compose.production.yml up -d --build
+docker compose --env-file config/presets/prod.env --env-file .env.production -f compose.production.yml up -d --build
 ```
 
 - `api` runs PostgreSQL migrations (`bun dist/db/migrate.js`) before starting.
@@ -344,6 +399,7 @@ docker compose --env-file .env.production -f compose.production.yml up -d --buil
 
 - **PostgreSQL** holds accounts, projects, alert rules, integrations and error groups. Back it up regularly with `pg_dump`.
 - **ClickHouse** holds spans, logs and error events (180-day default TTL). Snapshot `clickhouse-data` or use ClickHouse backups.
+- **The journal** (`ingest-journal`) holds telemetry that has not reached ClickHouse yet. Keep the volume across upgrades; it needs no backup.
 - **Object storage** holds uploaded source maps, logos and avatars. Enable bucket backups or replication if you need historical symbolication.
 - **Never rotate** `BETTER_AUTH_SECRET` (signs every user out) or `INTEGRATIONS_ENCRYPTION_KEY` (breaks all stored integrations and webhooks).
 - Passkeys are bound to the host of `APP_DASHBOARD_ORIGIN` — changing that hostname invalidates existing passkeys.

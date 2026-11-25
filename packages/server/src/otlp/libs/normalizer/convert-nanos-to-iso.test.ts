@@ -10,4 +10,12 @@ describe("convertNanosToIso", () => {
   ])("should keep microsecond precision for $nanos", ({ nanos, expected }) => {
     expect(convertNanosToIso(nanos)).toBe(expected);
   });
+
+  it("should format across more than the cached number of distinct seconds", () => {
+    const base = 1_757_635_200_000_000_000n;
+
+    for (let second = 0; second < 520; second += 1) {
+      expect(convertNanosToIso(base + BigInt(second) * 1_000_000_000n)).toEndWith(".000000Z");
+    }
+  });
 });

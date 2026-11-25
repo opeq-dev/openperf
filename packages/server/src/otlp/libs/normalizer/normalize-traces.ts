@@ -26,12 +26,12 @@ const measurementsOf = (values: Record<string, unknown>) => {
   const prefix = OPENPERF_ATTR.measurementPrefix;
   const measurements: Record<string, number> = {};
 
-  for (const [key, value] of Object.entries(values)) {
+  for (const key of Object.keys(values)) {
     if (!key.startsWith(prefix)) {
       continue;
     }
 
-    const parsed = Number(value);
+    const parsed = Number(values[key]);
 
     if (Number.isFinite(parsed)) {
       measurements[key.slice(prefix.length)] = parsed;
@@ -65,10 +65,8 @@ export const normalizeTraces = (
           continue;
         }
 
-        const own = sanitizeSpanAttributes({
-          attributes: getAttributes(span.attributes),
-          filteredQueryParams,
-        });
+        const own = getAttributes(span.attributes);
+        sanitizeSpanAttributes({ attributes: own, filteredQueryParams });
 
         const kind = spanKindsByCode[span.kind] ?? "internal";
         const status = spanStatusesByCode[span.status?.code ?? SpanStatusCode.UNSET] ?? "unset";

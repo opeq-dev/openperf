@@ -1,32 +1,23 @@
 import { ATTR_DB_SYSTEM_NAME } from "@openperf/shared/attributes";
 
-import { filterUrlAttributes } from "../url-filter";
+import { filterUrlAttributes, type FilterUrlAttributesParams } from "../url-filter";
 import { readOptionalText } from "../values";
 import { QUERY_TEXT_KEYS } from "./constants";
 import { sanitizeDbQuery } from "./sanitize-db-query";
 
-const queryTextKeys = new Set<string>(QUERY_TEXT_KEYS);
-
-interface SanitizeSpanAttributesParams {
-  attributes: Record<string, unknown>;
-  filteredQueryParams: null | readonly string[];
-}
-
 export const sanitizeSpanAttributes = ({
   attributes,
   filteredQueryParams,
-}: SanitizeSpanAttributesParams) => {
+}: FilterUrlAttributesParams) => {
   const system = readOptionalText(attributes[ATTR_DB_SYSTEM_NAME] ?? attributes["db.system"]);
 
-  return filterUrlAttributes({
-    attributes: Object.fromEntries(
-      Object.entries(attributes).map(([key, value]) => [
-        key,
-        typeof value === "string" && queryTextKeys.has(key)
-          ? sanitizeDbQuery({ system, text: value })
-          : value,
-      ]),
-    ),
-    filteredQueryParams,
-  });
+  for (const key of QUERY_TEXT_KEYS) {
+    const text = attributes[key];
+
+    if (typeof text === "string") {
+      attributes[key] = sanitizeDbQuery({ system, text });
+    }
+  }
+
+  filterUrlAttributes({ attributes, filteredQueryParams });
 };

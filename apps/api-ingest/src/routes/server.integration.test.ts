@@ -1,18 +1,23 @@
 import { afterAll, describe, expect, it, mock } from "bun:test";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { RateLimiter } from "@openperf/server/http";
-import { ingestEnvSchema, IngestPipeline } from "@openperf/server/ingest";
+import { IngestPipeline } from "@openperf/server/ingest";
 import { DEFAULT_OTLP_LIMITS } from "@openperf/server/otlp";
 import { createTestClickhouse } from "@openperf/server/testing";
 import { RedisClient } from "bun";
 
 import { ErrorDeduplicator } from "../idempotency/error-deduplicator";
-import { IngestDeduplicator } from "../idempotency/ingest-deduplicator";
-import { IngestService } from "../ingest/ingest.service";
+import { IngestService } from "../ingest/ingest-service";
 import { TEST_INGEST_CLICKHOUSE_DATABASE, TEST_INGEST_REDIS_URL } from "../testing/constants";
 
 await mock.module("../config/environment", () => ({
-  environment: { OTLP_MAX_BODY_BYTES: 1_048_576, PORT: 0, TRUSTED_PROXIES: "loopback" },
+  environment: {
+    PORT: 0,
+    TRUSTED_PROXIES: "loopback",
+  },
 }));
 
 const { createServer } = await import("./server");
@@ -22,12 +27,15 @@ const clickhouse = createTestClickhouse(TEST_INGEST_CLICKHOUSE_DATABASE);
 const pipeline = new IngestPipeline({
   connection: clickhouse,
   redis,
-  config: ingestEnvSchema.parse({}),
+  idempotencyWindowMs: 900_000,
+  journalDir: await mkdtemp(join(tmpdir(), "openperf-journal-")),
+  journalMaxBytes: 8_589_934_592,
+  projectBytesPerMinute: 0,
 });
 const limiter = new RateLimiter({ redis, prefix: "test", limit: 0, windowMs: 60_000 });
 const server = createServer({
   clickhouse: { ping: () => Promise.reject(new Error("clickhouse is down")) },
-  deduplicator: new IngestDeduplicator({ redis, windowMs: 900_000 }),
+  deduplicates: true,
   ingest: new IngestService({
     errorDeduplicator: new ErrorDeduplicator({ redis, windowMs: 900_000 }),
     limits: DEFAULT_OTLP_LIMITS,
@@ -86,7 +94,7 @@ describe("ingest server", () => {
     const projectId = crypto.randomUUID();
     const isolatedServer = createServer({
       clickhouse: { ping: () => Promise.resolve() },
-      deduplicator: new IngestDeduplicator({ redis, windowMs: 0 }),
+      deduplicates: false,
       ingest: {
         ingestLogs: () => Promise.resolve({ rejectedLogRecords: 0 }),
         ingestReplay: () => Promise.resolve(),

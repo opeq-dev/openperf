@@ -15,9 +15,13 @@ export const warnUntrustedForwarding = ({
   server,
   isTrustedProxy,
 }: WarnUntrustedForwardingParams) => {
+  if (warned.done || !request.headers.has("x-forwarded-for")) {
+    return;
+  }
+
   const peer = server.requestIP(request)?.address;
 
-  if (warned.done || !peer || isTrustedProxy(peer) || !request.headers.has("x-forwarded-for")) {
+  if (!peer || isTrustedProxy(peer)) {
     return;
   }
 

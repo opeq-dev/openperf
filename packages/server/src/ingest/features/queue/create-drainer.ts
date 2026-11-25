@@ -1,11 +1,24 @@
 import type { ClickhouseConnection, Row } from "../../../platform/clickhouse";
-import type { IngestEnv } from "../../config";
+import {
+  BATCH_MAX_BYTES,
+  BATCH_MAX_ENTRIES,
+  DEAD_LETTER_AFTER_MS,
+  DEAD_LETTER_LIMIT,
+  DEAD_LETTER_MEMORY_RATIO,
+  DRAIN_IDLE_MS,
+  INSERT_ATTEMPTS,
+  OUTAGE_BACKOFF_MS,
+  OUTAGE_MAX_BACKOFF_MS,
+  RETRY_BACKOFF_MS,
+  RETRY_BASE_MS,
+  RETRY_MAX_BACKOFF_MS,
+} from "./constants";
 import { Drainer, type PreparedRows } from "./drainer";
 import type { QueueRedis } from "./types";
 
 interface CreateDrainerParams {
-  config: IngestEnv;
   connection: ClickhouseConnection;
+  idleMs?: number | undefined;
   prepare?: (rows: Row[], signal: AbortSignal) => Promise<readonly PreparedRows[]>;
   prepareTimeoutMs?: number;
   redis: QueueRedis;
@@ -17,19 +30,19 @@ export const createDrainer = (params: CreateDrainerParams) =>
     connection: params.connection,
     redis: params.redis,
     tables: params.tables,
-    insertAttempts: params.config.INGEST_INSERT_ATTEMPTS,
-    insertRetryBaseMs: params.config.INGEST_RETRY_BASE_MS,
+    insertAttempts: INSERT_ATTEMPTS,
+    insertRetryBaseMs: RETRY_BASE_MS,
     config: {
-      batchMaxEntries: params.config.INGEST_BATCH_MAX_ENTRIES,
-      batchMaxBytes: params.config.INGEST_BATCH_MAX_BYTES,
-      retryBackoffMs: params.config.INGEST_RETRY_BACKOFF_MS,
-      retryMaxBackoffMs: params.config.INGEST_RETRY_MAX_BACKOFF_MS,
-      deadLetterAfterMs: params.config.INGEST_DEAD_LETTER_AFTER_MS,
-      deadLetterLimit: params.config.INGEST_DEAD_LETTER_LIMIT,
-      deadLetterMemoryRatio: params.config.INGEST_DEAD_LETTER_MEMORY_RATIO,
-      outageBackoffMs: params.config.INGEST_OUTAGE_BACKOFF_MS,
-      outageMaxBackoffMs: params.config.INGEST_OUTAGE_MAX_BACKOFF_MS,
-      idleMs: params.config.INGEST_DRAIN_IDLE_MS,
+      batchMaxEntries: BATCH_MAX_ENTRIES,
+      batchMaxBytes: BATCH_MAX_BYTES,
+      retryBackoffMs: RETRY_BACKOFF_MS,
+      retryMaxBackoffMs: RETRY_MAX_BACKOFF_MS,
+      deadLetterAfterMs: DEAD_LETTER_AFTER_MS,
+      deadLetterLimit: DEAD_LETTER_LIMIT,
+      deadLetterMemoryRatio: DEAD_LETTER_MEMORY_RATIO,
+      outageBackoffMs: OUTAGE_BACKOFF_MS,
+      outageMaxBackoffMs: OUTAGE_MAX_BACKOFF_MS,
+      idleMs: params.idleMs ?? DRAIN_IDLE_MS,
       ...(params.prepareTimeoutMs === undefined
         ? {}
         : { prepareTimeoutMs: params.prepareTimeoutMs }),
