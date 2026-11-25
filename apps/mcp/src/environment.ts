@@ -1,9 +1,10 @@
 import { clickhouseEnvSchema } from "@openperf/server/clickhouse";
 import { loggingEnvSchema } from "@openperf/server/logging";
+import { postgresEnvSchema } from "@openperf/server/postgres";
 import { z } from "zod";
 
 const environmentSchema = z.object({
-  DATABASE_URL: z.string(),
+  ...postgresEnvSchema.shape,
   REDIS_STATE_URL: z.url(),
   REDIS_CACHE_URL: z.url(),
   ...clickhouseEnvSchema.shape,

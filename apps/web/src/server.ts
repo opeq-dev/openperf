@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { extname, join, resolve, sep } from "node:path";
+import { existsSync } from "node:fs";
+import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
@@ -8,7 +9,12 @@ import { readPublicEnv } from "@/functions/isomorphic";
 
 const { apiOrigin } = readPublicEnv();
 
-const CLIENT_DIR = fileURLToPath(new URL("../client", import.meta.url));
+const bundledClient = typeof Bun === "undefined" ? undefined : join(dirname(Bun.main), "client");
+
+const CLIENT_DIR =
+  bundledClient && existsSync(bundledClient)
+    ? bundledClient
+    : fileURLToPath(new URL("../client", import.meta.url));
 
 const MIME_TYPES: Record<string, string> = {
   ".css": "text/css; charset=utf-8",

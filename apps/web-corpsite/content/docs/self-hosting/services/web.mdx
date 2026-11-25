@@ -18,3 +18,12 @@ The server calls `api` at `API_ORIGIN`; the browser calls it directly at `PUBLIC
 Unlike the other services, `web` treats an empty origin as unset.
 
 Every response sets `X-Frame-Options: DENY` and a `Content-Security-Policy` that allows requests only to the dashboard and the browser's API origin. If browsers reach `api` at another address than `API_ORIGIN`, set `PUBLIC_API_ORIGIN`, or the policy blocks every call. It also sets `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy` that turns off the camera, microphone, geolocation, payment and USB, and `Strict-Transport-Security` for one year on the dashboard host only. A proxy in front of `web` must keep these headers.
+
+## Commands
+
+The image exposes the `web` command:
+
+| Command           | What it does                                                    |
+| ----------------- | --------------------------------------------------------------- |
+| `web`             | Runs the service.                                               |
+| `web healthcheck` | Exits with `0` when `/health/live` on `PORT` answers, else `1`. |

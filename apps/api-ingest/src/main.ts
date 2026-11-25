@@ -1,10 +1,7 @@
 import { parseArgs } from "node:util";
 
+import { checkHealth } from "@openperf/server/health";
 import { configureLogging, logger } from "@openperf/server/logging";
-
-import { environment } from "./config/environment";
-
-configureLogging({ level: environment.LOG_LEVEL });
 
 const {
   positionals: [command],
@@ -16,12 +13,17 @@ const {
 });
 
 const run = async () => {
+  if (command === "healthcheck") {
+    await checkHealth({ defaultPort: 4100 });
+    return;
+  }
+
+  const { environment } = await import("./config/environment");
+  configureLogging({ level: environment.LOG_LEVEL });
+
   if (command === "migrate") {
     const { runMigrations } = await import("./db/run-migrations");
     await runMigrations();
-  } else if (command === "healthcheck") {
-    const { checkHealth } = await import("./process/check-health");
-    await checkHealth();
   } else if (command !== undefined) {
     logger.fatal({ command }, "Unknown command");
     process.exit(1);

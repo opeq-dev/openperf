@@ -1,4 +1,5 @@
 export { checkClickhouseAvailability } from "./check-clickhouse-availability";
+export { checkHealth } from "./check-health";
 export { checkPostgresAvailability } from "./check-postgres-availability";
 export { createHealthRoutes } from "./create-health-routes";
 export { createHealthz } from "./create-healthz";

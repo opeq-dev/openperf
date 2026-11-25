@@ -1,4 +1,4 @@
 import type { Environment } from "../../../config";
 
 export const isRateLimitEnabled = (environment: Environment) =>
-  environment.RATE_LIMIT_ENABLED && environment.NODE_ENV !== "test";
+  environment.API_RATE_LIMIT_PER_MINUTE > 0 && environment.NODE_ENV !== "test";

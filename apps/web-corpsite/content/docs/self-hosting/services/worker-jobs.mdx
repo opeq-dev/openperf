@@ -7,16 +7,25 @@ The only service that runs scheduled jobs.
 
 Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/docs/self-hosting/configuration#clickhouse), [object storage](/docs/self-hosting/configuration#object-storage), [integrations](/docs/self-hosting/integrations) except Linear, [email](/docs/self-hosting/configuration#email), [logging](/docs/self-hosting/configuration#logging) and the [cache Redis](/docs/self-hosting/configuration#redis), where it drops cached reads of a demo project once it is filled. It needs no state Redis.
 
-| Variable                       | Required | Default       | Description                                                 |
-| ------------------------------ | :------: | ------------- | ----------------------------------------------------------- |
-| `API_ORIGIN`                   |   yes    |               | Public origin of `api`. Builds webhook URLs for providers.  |
-| `APP_DASHBOARD_ORIGIN`         |   yes    |               | Dashboard origin. Builds links in alerts.                   |
-| `NODE_ENV`                     |    no    | `development` | Anything but `production` writes skipped emails to the log. |
-| `PORT`                         |    no    | `4200`        | Health port.                                                |
-| `ALERT_DELIVERY_CONCURRENCY`   |    no    | `5`           | Notifications sent at a time, per instance, up to 50.       |
-| `ALERT_EVALUATION_CONCURRENCY` |    no    | `4`           | Rules evaluated at a time, per instance, up to 50.          |
-| `ALERT_EVENT_RETENTION_DAYS`   |    no    | `30`          | Retention of fired alert events.                            |
-| `WEBHOOK_DELIVERY_CONCURRENCY` |    no    | `5`           | Webhook requests sent at a time, per instance, up to 50.    |
+| Variable                     | Required | Default       | Description                                                                 |
+| ---------------------------- | :------: | ------------- | --------------------------------------------------------------------------- |
+| `API_ORIGIN`                 |   yes    |               | Public origin of `api`. Builds webhook URLs for providers.                  |
+| `APP_DASHBOARD_ORIGIN`       |   yes    |               | Dashboard origin. Builds links in alerts.                                   |
+| `NODE_ENV`                   |    no    | `development` | Anything but `production` writes skipped emails to the log.                 |
+| `PORT`                       |    no    | `4200`        | Health port.                                                                |
+| `JOB_CONCURRENCY`            |    no    | `5`           | Concurrent jobs per queue (rule evaluations, alert and webhook deliveries). |
+| `ALERT_EVENT_RETENTION_DAYS` |    no    | `30`          | Retention of fired alert events.                                            |
+
+PostgreSQL queries run with a built-in 60-second statement timeout.
+
+## Commands
+
+The image exposes the `worker-jobs` command:
+
+| Command                   | What it does                                                |
+| ------------------------- | ----------------------------------------------------------- |
+| `worker-jobs`             | Runs the worker.                                            |
+| `worker-jobs healthcheck` | Exits with `0` when `/healthz` on `PORT` answers, else `1`. |
 
 ## Jobs
 

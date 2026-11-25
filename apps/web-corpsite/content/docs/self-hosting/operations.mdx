@@ -14,7 +14,7 @@ description: Health checks, logs, queues, scaling and retention.
 | `worker-jobs`   | `/healthz` on `:4200` | PostgreSQL                    | `/health/live` |
 | `web`           | —                     | —                             | `/health/live` |
 
-Each image declares a Docker `HEALTHCHECK` on its readiness endpoint, `web` on liveness, at the port in `PORT`. The services run as the non-root `bun` user.
+Each image declares a Docker `HEALTHCHECK` (`<service> healthcheck`) on its readiness endpoint, `web` on liveness, at the port in `PORT`. Every service runs as the non-root `openperf` user on `oven/bun:1.4.5-alpine`.
 
 `api-ingest` stays ready while PostgreSQL or ClickHouse is down: the journal holds telemetry until ClickHouse returns, and cached project keys keep accepting requests. `/healthz` still reports both.
 
@@ -99,7 +99,7 @@ Background jobs live in PostgreSQL, in the `pgboss` schema, and survive restarts
 | --------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `api-ingest`    | Incoming telemetry            | `INGEST_WORKERS` adds intake processes on one host. Each instance has its own journal volume and exports it. |
 | `worker-errors` | Error volume                  | Each instance keeps its own source map cache of `SOURCE_MAP_CACHE_BYTES`.                                    |
-| `worker-jobs`   | Alert rules and notifications | One or two instances. Concurrency settings apply per instance.                                               |
+| `worker-jobs`   | Alert rules and notifications | One or two instances. `JOB_CONCURRENCY` applies per instance.                                                |
 | `api`, `web`    | Dashboard users               | Stateless.                                                                                                   |
 
 ## Retention

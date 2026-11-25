@@ -10,6 +10,7 @@ import { StateRedis } from "../../stores";
 import { isRateLimitEnabled } from "./is-rate-limit-enabled";
 
 const LIMITED_PREFIX = "/api/v1/";
+const RATE_LIMIT_WINDOW_MS = 60_000;
 
 export const registerRateLimit = async (app: NestFastifyApplication, environment: Environment) => {
   if (!isRateLimitEnabled(environment)) {
@@ -20,8 +21,8 @@ export const registerRateLimit = async (app: NestFastifyApplication, environment
 
   await app.register(rateLimit, {
     global: true,
-    max: environment.RATE_LIMIT_MAX,
-    timeWindow: environment.RATE_LIMIT_WINDOW_MS,
+    max: environment.API_RATE_LIMIT_PER_MINUTE,
+    timeWindow: RATE_LIMIT_WINDOW_MS,
     store: class RedisRateLimitStore implements FastifyRateLimitStore {
       incr(...[key, callback, timeWindow]: Parameters<FastifyRateLimitStore["incr"]>) {
         incrementRateLimit({

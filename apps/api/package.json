@@ -4,8 +4,8 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "NODE_ENV=production bun build src/main.ts src/db/migrate.ts --target=bun --packages=external --outdir=dist",
-    "db:migrate": "bun src/db/migrate.ts",
+    "build": "NODE_ENV=production bun build src/main.ts --target=bun --minify-whitespace --minify-syntax --external @nestjs/microservices --external @nestjs/microservices/microservices-module --external @nestjs/websockets/socket-module.js --external @nestjs/platform-express --external @fastify/static --external @fastify/view --external class-transformer --external class-validator --outdir dist",
+    "db:migrate": "bun src/main.ts migrate",
     "dev": "bun --no-env-file ../../tools/worktree/dev.ts api",
     "openapi": "bun src/openapi.ts",
     "start": "bun src/main.ts",

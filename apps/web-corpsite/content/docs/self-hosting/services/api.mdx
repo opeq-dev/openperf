@@ -5,19 +5,28 @@ description: The dashboard API and auth. Port 4000.
 
 Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/docs/self-hosting/configuration#clickhouse), [Redis](/docs/self-hosting/configuration#redis), [object storage](/docs/self-hosting/configuration#object-storage), [proxies](/docs/self-hosting/configuration#proxies), [integrations](/docs/self-hosting/integrations) and [logging](/docs/self-hosting/configuration#logging).
 
-| Variable                              | Required | Default                 | Description                                                                                    |
-| ------------------------------------- | :------: | ----------------------- | ---------------------------------------------------------------------------------------------- |
-| `API_ORIGIN`                          |   yes    |                         | Public origin of `api`, such as `https://api.example.com`. Builds callback URLs.               |
-| `APP_DASHBOARD_ORIGIN`                |   yes    |                         | Dashboard origin. The only origin CORS and auth trust.                                         |
-| `BETTER_AUTH_SECRET`                  |   yes    |                         | At least 32 characters: `openssl rand -hex 32`. Changing it signs everyone out.                |
-| `MCP_ORIGIN`                          |    no    | `http://localhost:4500` | Public origin of `mcp`. OAuth access tokens are issued for `MCP_ORIGIN/mcp` only.              |
-| `PORT`                                |    no    | `4000`                  | HTTP port.                                                                                     |
-| `NODE_ENV`                            |    no    | `development`           | `production` turns on secure cookies and hides the OpenAPI documents.                          |
-| `BETTER_AUTH_COOKIE_DOMAIN`           |    no    |                         | Cookie domain, such as `.example.com`, when `api` and the dashboard are sibling subdomains.    |
-| `RATE_LIMIT_ENABLED`                  |    no    | `true`                  | Rate limits `/api/v1/*` and invalid API tokens.                                                |
-| `RATE_LIMIT_MAX`                      |    no    | `1000`                  | Requests per client address per window.                                                        |
-| `RATE_LIMIT_WINDOW_MS`                |    no    | `1000`                  | Window length, at least 1000.                                                                  |
-| `RATE_LIMIT_AUTH_FAILURES_PER_MINUTE` |    no    | `60`                    | Invalid API tokens per address per minute before its token requests see 429. `0` turns it off. |
+| Variable                    | Required | Default                 | Description                                                                                 |
+| --------------------------- | :------: | ----------------------- | ------------------------------------------------------------------------------------------- |
+| `API_ORIGIN`                |   yes    |                         | Public origin of `api`, such as `https://api.example.com`. Builds callback URLs.            |
+| `APP_DASHBOARD_ORIGIN`      |   yes    |                         | Dashboard origin. The only origin CORS and auth trust.                                      |
+| `BETTER_AUTH_SECRET`        |   yes    |                         | At least 32 characters: `openssl rand -hex 32`. Changing it signs everyone out.             |
+| `MCP_ORIGIN`                |    no    | `http://localhost:4500` | Public origin of `mcp`. OAuth access tokens are issued for `MCP_ORIGIN/mcp` only.           |
+| `PORT`                      |    no    | `4000`                  | HTTP port.                                                                                  |
+| `NODE_ENV`                  |    no    | `development`           | `production` turns on secure cookies and hides the OpenAPI documents.                       |
+| `BETTER_AUTH_COOKIE_DOMAIN` |    no    |                         | Cookie domain, such as `.example.com`, when `api` and the dashboard are sibling subdomains. |
+| `API_RATE_LIMIT_PER_MINUTE` |    no    | `6000`                  | Requests per client address per minute on `/api/v1/*`. `0` turns rate limiting off.         |
+
+Invalid API tokens have a fixed built-in limit of 60 failed attempts per client address per minute (disabled when `API_RATE_LIMIT_PER_MINUTE` is `0`).
+
+## Commands
+
+The image exposes the `api` command:
+
+| Command           | What it does                                                     |
+| ----------------- | ---------------------------------------------------------------- |
+| `api`             | Runs the service.                                                |
+| `api migrate`     | Applies the PostgreSQL migrations and exits.                     |
+| `api healthcheck` | Exits with `0` when `/health/ready` on `PORT` answers, else `1`. |
 
 ## Sign-in
 
