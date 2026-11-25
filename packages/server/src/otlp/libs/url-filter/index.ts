@@ -1,1 +1,1 @@
-export { filterUrlAttributes } from "./filter-url-attributes";
+export { filterUrlAttributes, type FilterUrlAttributesParams } from "./filter-url-attributes";

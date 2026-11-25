@@ -1,0 +1,5 @@
+<clickhouse>
+  <max_server_memory_usage>5368709120</max_server_memory_usage>
+  <merges_mutations_memory_usage_soft_limit>1610612736</merges_mutations_memory_usage_soft_limit>
+  <mark_cache_size>536870912</mark_cache_size>
+</clickhouse>

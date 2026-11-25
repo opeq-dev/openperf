@@ -2,7 +2,7 @@ import { PayloadError } from "../../../platform/payload";
 import type { OtlpLimits } from "./types";
 
 interface OversizedOtlpBodyErrorParams {
-  kind: keyof OtlpLimits;
+  kind: "nesting levels" | keyof OtlpLimits;
   limit: number;
 }
 

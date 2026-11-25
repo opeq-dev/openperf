@@ -4,8 +4,8 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "NODE_ENV=production bun build src/main.ts src/db/migrate.ts --target=bun --packages=external --outdir=dist",
-    "db:migrate": "bun src/db/migrate.ts",
+    "build": "NODE_ENV=production bun build src/main.ts --compile --minify --sourcemap --bytecode --no-compile-autoload-dotenv --no-compile-autoload-bunfig --outfile dist/api-ingest",
+    "db:migrate": "bun src/main.ts migrate",
     "dev": "bun --no-env-file ../../tools/worktree/dev.ts api-ingest",
     "start": "bun src/main.ts",
     "test": "bun test --path-ignore-patterns='**/*.integration.test.ts'",

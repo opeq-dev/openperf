@@ -23,7 +23,13 @@ export const logRoutes = ({ isTrustedProxy, level = "info", routes }: LogRoutesP
 
       const startedAt = performance.now();
       const write = (status: number, err?: unknown) => {
-        log[status >= 500 ? "error" : level](
+        const target = status >= 500 ? "error" : level;
+
+        if (!log.isLevelEnabled(target)) {
+          return;
+        }
+
+        log[target](
           {
             method: request.method,
             route,

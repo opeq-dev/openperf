@@ -51,6 +51,44 @@ describe("decompressBody", () => {
     await expect(decompress(body)).rejects.toBeInstanceOf(MalformedContentEncodingError);
   });
 
+  it("should read an uncompressed body with a matching content length", async () => {
+    const request = new Request("http://localhost/v1/logs", {
+      method: "POST",
+      body: filled(256),
+      headers: { "content-length": "256" },
+    });
+    expect(await decompressBody(request, 1024)).toEqual(filled(256));
+  });
+
+  it("should reject a body whose content length exceeds the limit before reading it", async () => {
+    let reads = 0;
+    const body = new ReadableStream<Uint8Array>(
+      {
+        pull(controller) {
+          reads += 1;
+          controller.enqueue(filled(16));
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const request = new Request("http://localhost/v1/logs", {
+      method: "POST",
+      body,
+      headers: { "content-length": "2048" },
+    });
+    await expect(decompressBody(request, 1024)).rejects.toBeInstanceOf(BodyTooLargeError);
+    expect(reads).toBe(0);
+  });
+
+  it("should reject a body that is larger than the content length it claimed", async () => {
+    const request = new Request("http://localhost/v1/logs", {
+      method: "POST",
+      body: filled(2048),
+      headers: { "content-length": "256" },
+    });
+    await expect(decompressBody(request, 1024)).rejects.toBeInstanceOf(BodyTooLargeError);
+  });
+
   it("should stop reading an uncompressed body once it passes the limit", async () => {
     let cancelled = false;
     let reads = 0;

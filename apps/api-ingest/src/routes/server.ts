@@ -4,39 +4,46 @@ import type { IngestPipeline } from "@openperf/server/ingest";
 import { logRoutes } from "@openperf/server/logging";
 
 import type { ProjectKeyResolver } from "../auth/project-key";
+import { MAX_IN_FLIGHT_BYTES, OTLP_MAX_BODY_BYTES } from "../config/constants";
 import { environment } from "../config/environment";
+import { InFlightBytes } from "../http/in-flight-bytes";
 import { preflight } from "../http/preflight";
-import type { IngestDeduplicator } from "../idempotency/ingest-deduplicator";
-import type { IngestService } from "../ingest/ingest.service";
+import type { IngestService } from "../ingest/ingest-service";
+import type { RequestLimiter } from "./admit-request";
 import { otlpRoute, type RouteDeps } from "./otlp-route";
 import { replayRoute, type ReplayRouteDeps } from "./replay-route";
 
 interface ServerDeps extends HealthChecks {
-  deduplicator: IngestDeduplicator;
+  authFailLimiter?: RequestLimiter | undefined;
+  deduplicates: boolean;
   ingest: Pick<IngestService, "ingestLogs" | "ingestReplay" | "ingestTraces">;
-  ipLimiter: RateLimiter;
-  limiter: RateLimiter;
+  ipLimiter: RequestLimiter;
+  limiter: RequestLimiter;
   pipeline: Pick<IngestPipeline, "stats">;
   replayLimiter: RateLimiter;
   replayRateLimiter: RateLimiter;
   resolveKey: ProjectKeyResolver;
+  reusePort?: boolean;
   storage: ReplayRouteDeps["storage"];
 }
 
 export const createServer = (deps: ServerDeps) => {
   const routes: RouteDeps = {
-    deduplicator: deps.deduplicator,
+    authFailLimiter: deps.authFailLimiter,
+    deduplicates: deps.deduplicates,
+    inFlight: new InFlightBytes(MAX_IN_FLIGHT_BYTES),
     ingest: deps.ingest,
     ipLimiter: deps.ipLimiter,
     isTrustedProxy: createProxyTrust(environment.TRUSTED_PROXIES),
     limiter: deps.limiter,
     resolveKey: deps.resolveKey,
-    maxBodyBytes: environment.OTLP_MAX_BODY_BYTES,
+    maxBodyBytes: OTLP_MAX_BODY_BYTES,
   };
 
   return Bun.serve({
     port: environment.PORT,
-    maxRequestBodySize: environment.OTLP_MAX_BODY_BYTES,
+    reusePort: deps.reusePort ?? false,
+    maxRequestBodySize: OTLP_MAX_BODY_BYTES,
     idleTimeout: 30,
     routes: {
       ...logRoutes({
@@ -60,7 +67,7 @@ export const createServer = (deps: ServerDeps) => {
       ...createHealthRoutes(
         createHealthz({
           checks: deps,
-          required: ["redis"],
+          required: [],
           details: { queues: () => deps.pipeline.stats() },
           isTrusted: (request, server) => {
             return isTrustedRequest({ request, server, isTrustedProxy: routes.isTrustedProxy });

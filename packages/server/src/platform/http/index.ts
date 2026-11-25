@@ -1,3 +1,4 @@
+export { BufferedRateLimiter } from "./buffered-rate-limiter";
 export { createProxyTrust } from "./create-proxy-trust";
 export { incrementRateLimit } from "./increment-rate-limit";
 export { isTrustedRequest } from "./is-trusted-request";

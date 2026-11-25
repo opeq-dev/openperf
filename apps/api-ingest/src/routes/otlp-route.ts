@@ -1,19 +1,20 @@
-import type { RateLimiter } from "@openperf/server/http";
-
 import type { ProjectKeyResolver } from "../auth/project-key";
 import { createOtlpSuccess } from "../http/create-otlp-success";
-import { decompressBody } from "../http/decompress-body";
-import type { IngestDeduplicator } from "../idempotency/ingest-deduplicator";
-import type { IngestService } from "../ingest/ingest.service";
-import { admitRequest } from "./admit-request";
+import type { InFlightBytes } from "../http/in-flight-bytes";
+import { createRequestKey } from "../idempotency/create-request-key";
+import type { IngestService } from "../ingest/ingest-service";
+import { admitRequest, type RequestLimiter } from "./admit-request";
 import { mapIngestError } from "./map-ingest-error";
+import { withRequestBody } from "./with-request-body";
 
 export interface RouteDeps {
-  deduplicator: Pick<IngestDeduplicator, "isDuplicate" | "remember" | "toKey">;
+  authFailLimiter?: RequestLimiter | undefined;
+  deduplicates: boolean;
+  inFlight?: InFlightBytes | undefined;
   ingest: Pick<IngestService, "ingestLogs" | "ingestTraces">;
-  ipLimiter: Pick<RateLimiter, "consume">;
+  ipLimiter: RequestLimiter;
   isTrustedProxy: (address: string) => boolean;
-  limiter: Pick<RateLimiter, "consume">;
+  limiter: RequestLimiter;
   maxBodyBytes: number;
   resolveKey: ProjectKeyResolver;
 }
@@ -36,31 +37,31 @@ export const otlpRoute = (deps: RouteDeps, signal: "logs" | "traces") => {
         return createOtlpSuccess({ request, signal });
       }
 
-      const body = await decompressBody(request, deps.maxBodyBytes);
+      return await withRequestBody({
+        request,
+        maxBodyBytes: deps.maxBodyBytes,
+        inFlight: deps.inFlight,
+        handle: async (body) => {
+          const payload = {
+            projectId: identity.projectId,
+            filteredQueryParams: identity.filteredQueryParams,
+            inboundFilters: identity.inboundFilters,
+            body,
+            contentType: request.headers.get("content-type") ?? "application/json",
+            context,
+            key: deps.deduplicates
+              ? createRequestKey({ body, projectId: identity.projectId, signal })
+              : undefined,
+          };
 
-      const duplicateKey = deps.deduplicator.toKey({ body, projectId: identity.projectId, signal });
+          const rejected =
+            signal === "logs"
+              ? (await deps.ingest.ingestLogs(payload)).rejectedLogRecords
+              : (await deps.ingest.ingestTraces(payload)).rejectedSpans;
 
-      if (await deps.deduplicator.isDuplicate(duplicateKey)) {
-        return createOtlpSuccess({ request, signal });
-      }
-
-      const payload = {
-        projectId: identity.projectId,
-        filteredQueryParams: identity.filteredQueryParams,
-        inboundFilters: identity.inboundFilters,
-        body,
-        contentType: request.headers.get("content-type") ?? "application/json",
-        context,
-      };
-
-      const rejected =
-        signal === "logs"
-          ? (await deps.ingest.ingestLogs(payload)).rejectedLogRecords
-          : (await deps.ingest.ingestTraces(payload)).rejectedSpans;
-
-      await deps.deduplicator.remember(duplicateKey);
-
-      return createOtlpSuccess({ request, signal, rejected });
+          return createOtlpSuccess({ request, signal, rejected });
+        },
+      });
     } catch (error) {
       return mapIngestError(error, request);
     }

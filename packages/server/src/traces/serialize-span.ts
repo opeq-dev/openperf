@@ -1,8 +1,37 @@
-import { span, type Span } from "../otlp";
-import { toRow } from "../platform/clickhouse";
+import type { NormalizedSpan } from "../otlp";
 
-export const serializeSpan = (value: Span) => ({
-  ...toRow(span, value),
-  http_status_code: value.httpStatusCode ?? 0,
-  events: value.events.length > 0 ? JSON.stringify(value.events) : "",
+export const serializeSpan = (span: NormalizedSpan, projectId: string) => ({
+  project_id: projectId,
+  trace_id: span.traceId,
+  span_id: span.spanId,
+  parent_span_id: span.parentSpanId ?? "",
+  segment_id: span.segmentId,
+  segment_transaction: span.segmentTransaction,
+  segment_op: span.segmentOp,
+  is_root: span.isRoot,
+  is_transaction: span.isTransaction,
+  transaction: span.transaction,
+  name: span.name,
+  op: span.op,
+  category: span.category,
+  description: span.description,
+  server_address: span.serverAddress,
+  kind: span.kind,
+  status: span.status,
+  status_message: span.statusMessage ?? "",
+  start_time: span.startTime,
+  end_time: span.endTime,
+  duration_ns: span.durationNs,
+  environment: span.environment,
+  platform: span.platform,
+  http_method: span.httpMethod ?? "",
+  http_route: span.httpRoute ?? "",
+  http_status_code: span.httpStatusCode ?? 0,
+  db_system: span.dbSystem ?? "",
+  url_path: span.urlPath ?? "",
+  user_id: span.userId ?? "",
+  measurements: span.measurements,
+  attributes: span.attributes,
+  resource_attributes: span.resourceAttributes,
+  events: span.events.length > 0 ? JSON.stringify(span.events) : "",
 });

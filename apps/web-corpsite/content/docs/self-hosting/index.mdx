@@ -24,7 +24,7 @@ Worker ports serve only health checks.
 | ------------- | ------------------------------------------------------------- |
 | PostgreSQL    | Accounts, projects, error groups, alert rules and job queues. |
 | ClickHouse    | Logs, spans, error events and their hourly rollups. 26.10+.   |
-| Redis (state) | Ingest queues and rate limits. Run it with `noeviction`.      |
+| Redis (state) | The error queue and rate limits. Run it with `noeviction`.    |
 | Redis (cache) | Query cache. Safe to evict.                                   |
 | S3-compatible | Source maps, organization logos and avatars. Optional.        |
 
@@ -32,9 +32,9 @@ ClickHouse 26.6 and later needs AVX2 on x86 hosts.
 
 ## Data flow
 
-1. An SDK sends OTLP to `api-ingest`, which queues it in the state Redis.
-2. `api-ingest` drains logs and spans into ClickHouse. While ClickHouse is down, they wait in Redis.
-3. `worker-errors` groups errors in PostgreSQL, symbolicates stacks with source maps from object storage, and writes events to ClickHouse.
+1. An SDK sends OTLP to `api-ingest`, which writes it to a journal on its disk.
+2. `api-ingest` exports logs and spans to ClickHouse in batches. While ClickHouse is down, they wait in the journal.
+3. Errors go from the journal to a queue in the state Redis. `worker-errors` groups them in PostgreSQL, symbolicates stacks with source maps from object storage, and writes events to ClickHouse.
 4. `worker-jobs` evaluates alert rules, delivers notifications and webhooks, and runs cleanup jobs.
 
 ## Next steps

@@ -46,4 +46,13 @@ describe("createProjectKeyResolver", () => {
     await expect(resolve("")).resolves.toBeNull();
     expect(lookup).not.toHaveBeenCalled();
   });
+
+  it.each(["bad", "a".repeat(65), "opf_has space", "opf_bad/key"])(
+    "should skip the lookup for a malformed key %p",
+    async (key) => {
+      const { lookup, resolve } = setup(resolution);
+      await expect(resolve(key)).resolves.toBeNull();
+      expect(lookup).not.toHaveBeenCalled();
+    },
+  );
 });

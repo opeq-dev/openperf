@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
-import type { Span } from "../otlp";
+import { span, type Span } from "../otlp";
+import { toRow } from "../platform/clickhouse";
 import { serializeSpan } from "./serialize-span";
 
 const value: Span = {
@@ -40,8 +41,23 @@ const value: Span = {
 };
 
 describe("serializeSpan", () => {
+  it("should write every column of the span schema in its order", () => {
+    expect(Object.keys(serializeSpan(value, value.projectId))).toEqual(
+      Object.keys(toRow(span, value)),
+    );
+  });
+
+  it("should write the same values as the span schema for the columns it does not convert", () => {
+    expect(
+      serializeSpan({ ...value, httpStatusCode: 200, statusMessage: "late" }, value.projectId),
+    ).toMatchObject({
+      ...toRow(span, { ...value, httpStatusCode: 200, statusMessage: "late" }),
+      events: "",
+    });
+  });
+
   it("should write a missing status code as zero and no events as empty text", () => {
-    expect(serializeSpan(value)).toMatchObject({
+    expect(serializeSpan(value, value.projectId)).toMatchObject({
       span_id: "span",
       parent_span_id: "",
       http_status_code: 0,
@@ -52,9 +68,11 @@ describe("serializeSpan", () => {
   it("should write the status code and the events as JSON", () => {
     const events = [{ name: "exception", timestamp: "2026-10-01T00:00:00.500Z", attributes: {} }];
 
-    expect(serializeSpan({ ...value, httpStatusCode: 503, events })).toMatchObject({
-      http_status_code: 503,
-      events: JSON.stringify(events),
-    });
+    expect(serializeSpan({ ...value, httpStatusCode: 503, events }, value.projectId)).toMatchObject(
+      {
+        http_status_code: 503,
+        events: JSON.stringify(events),
+      },
+    );
   });
 });

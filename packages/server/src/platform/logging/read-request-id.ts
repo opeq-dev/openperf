@@ -1,5 +1,4 @@
-import { ulid } from "ulid";
-
+import { createUlid } from "../id";
 import { REQUEST_ID_PATTERN } from "./constants";
 
 interface ReadRequestIdParams {
@@ -14,5 +13,5 @@ export const readRequestId = ({ address, header, isTrustedProxy }: ReadRequestId
     typeof header === "string" &&
     REQUEST_ID_PATTERN.test(header)
     ? header
-    : ulid();
+    : createUlid();
 };

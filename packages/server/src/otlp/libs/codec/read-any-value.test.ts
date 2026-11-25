@@ -4,6 +4,7 @@ import { Reader, Writer } from "protobufjs";
 
 import { DEFAULT_OTLP_LIMITS } from "./constants";
 import { createOtlpBudget } from "./create-otlp-budget";
+import { OversizedOtlpBodyError } from "./oversized-otlp-body";
 import { readAnyValue } from "./read-any-value";
 
 const read = (writer: Writer) => {
@@ -77,5 +78,30 @@ describe("readAnyValue", () => {
           .string("known"),
       ),
     ).toEqual({ stringValue: "known" });
+  });
+
+  it("should reject an array nested past the maximum depth", () => {
+    let inner = Writer.create()
+      .uint32((1 << 3) | 2)
+      .string("leaf")
+      .finish();
+
+    for (let level = 0; level < 35; level += 1) {
+      const arrayValue = Writer.create()
+        .uint32((1 << 3) | 2)
+        .bytes(inner)
+        .finish();
+      inner = Writer.create()
+        .uint32((5 << 3) | 2)
+        .bytes(arrayValue)
+        .finish();
+    }
+
+    expect(() =>
+      readAnyValue(
+        Reader.create(Writer.create().bytes(inner).finish()),
+        createOtlpBudget(DEFAULT_OTLP_LIMITS),
+      ),
+    ).toThrow(OversizedOtlpBodyError);
   });
 });

@@ -14,8 +14,7 @@ import {
   createTestRedis,
   insertTestProject,
 } from "../../../testing";
-import { ingestEnvSchema } from "../../config";
-import { createDrainer, IngestPipeline } from "../queue";
+import { appendBatch, createDrainer } from "../queue";
 import { ERROR_INTAKE_TABLE } from "./constants";
 import { processErrorIntake } from "./process-error-intake";
 
@@ -24,16 +23,9 @@ const redis = createTestRedis();
 const clickhouse = createTestClickhouse();
 const published: IssueSignal[] = [];
 
-const config = ingestEnvSchema.parse({});
-const pipeline = new IngestPipeline({ connection: clickhouse, redis, config });
-const intake = pipeline.registerUndrained(
-  ERROR_INTAKE_TABLE,
-  (error: Record<string, unknown>) => error,
-);
 const drainer = createDrainer({
   connection: clickhouse,
   redis,
-  config,
   tables: [ERROR_INTAKE_TABLE],
   prepare: (rows, signal) =>
     processErrorIntake({
@@ -72,7 +64,13 @@ const buildError = (projectId: string, overrides: Partial<ErrorEvent> = {}) =>
   });
 
 const drain = async (rows: Record<string, unknown>[]) => {
-  await pipeline.append({ projectId: crypto.randomUUID(), batches: [intake.batch(rows)] });
+  await appendBatch({
+    redis,
+    queueLimit: 10_000,
+    memoryLimitRatio: 0.8,
+    token: crypto.randomUUID(),
+    items: [{ table: ERROR_INTAKE_TABLE, entry: JSON.stringify({ enqueuedAt: Date.now(), rows }) }],
+  });
 
   while (await drainer.drainOnce()) {
     await Bun.sleep(0);

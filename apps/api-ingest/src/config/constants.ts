@@ -1,0 +1,17 @@
+export const OTLP_MAX_BODY_BYTES = 10 * 1024 * 1024;
+
+export const MAX_IN_FLIGHT_BYTES = 128 * 1024 * 1024;
+
+export const IDEMPOTENCY_WINDOW_MS = 120_000;
+
+export const AUTH_FAIL_RATE_LIMIT_PER_MINUTE = 60;
+
+export const KEY_CACHE_MS = 30_000;
+
+export const KEY_NEGATIVE_MS = 5000;
+
+export const PROJECT_BYTES_PER_REQUEST = 32 * 1024;
+
+export const REPLAY_RATE_LIMIT_MULTIPLIER = 6;
+
+export const REPLAY_MIN_BYTES_PER_MINUTE = 256 * 1024 * 1024;

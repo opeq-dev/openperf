@@ -159,6 +159,8 @@ export const overrides = [
       "apps/api/src/openapi.ts",
       "packages/sdk/src/cli/libs/command/run-cli.ts",
       "packages/seeder/src/cli.ts",
+      "tools/bench/src/client.ts",
+      "tools/bench/src/run.ts",
       "tools/worktree/**",
     ],
     rules: {

@@ -53,11 +53,11 @@ export const writeBatch = async (params: WriteBatchParams): Promise<WrittenBatch
   await Promise.all([
     insert(
       "spans",
-      params.batch.spans.map((span) => serializeSpan(span)),
+      params.batch.spans.map((span) => serializeSpan(span, span.projectId)),
     ),
     insert(
       "logs",
-      params.batch.logs.map((log) => serializeLog(log)),
+      params.batch.logs.map((log) => serializeLog(log, log.projectId)),
     ),
     ...prepared.map((item) => insert(item.table, item.rows)),
   ]);

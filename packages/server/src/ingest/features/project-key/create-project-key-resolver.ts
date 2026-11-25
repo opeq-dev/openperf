@@ -9,9 +9,11 @@ interface CreateProjectKeyResolverParams {
   ttlMs: number;
 }
 
+const VALID_KEY_PATTERN = /^[a-zA-Z0-9_-]{4,64}$/u;
+
 export const createProjectKeyResolver = (params: CreateProjectKeyResolverParams) => {
   return async (dsn: string): Promise<null | ProjectKeyResolution> => {
-    return dsn
+    return VALID_KEY_PATTERN.test(dsn)
       ? params.cache.remember({
           key: getProjectKeyCacheKey(dsn),
           schema: projectKeyResolution.nullable(),

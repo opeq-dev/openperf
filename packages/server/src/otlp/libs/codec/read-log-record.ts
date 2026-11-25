@@ -19,8 +19,8 @@ export const readLogRecord = readMessage<ILogRecord>(
     12: ["eventName", (reader) => reader.string()],
   },
   () => ({
-    timeUnixNano: "0",
-    observedTimeUnixNano: "0",
+    timeUnixNano: 0n,
+    observedTimeUnixNano: 0n,
     attributes: [],
     droppedAttributesCount: 0,
   }),

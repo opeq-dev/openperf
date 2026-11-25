@@ -107,6 +107,66 @@ describe("normalizeLogs", () => {
     ]);
   });
 
+  it("should produce the same rows from the JSON and protobuf encodings", async () => {
+    const fixture = await buildLogsFixture({
+      resource: backendResource,
+      record: (logger) => {
+        logger.emit({
+          severityNumber: SeverityNumber.ERROR,
+          body: { reason: "declined", attempts: [1, 2] },
+          attributes: {
+            [ATTR_EXCEPTION_TYPE]: "PaymentError",
+            [ATTR_EXCEPTION_MESSAGE]: "card declined",
+            "url.full": "https://user:secret@shop.test/pay?token=abc&page=2",
+            "retry.count": 3,
+            "cache.hit": false,
+            "latency.ratio": 0.25,
+            tags: ["a", "b"],
+          },
+        });
+      },
+    });
+    const [fromJson, fromProtobuf] = [
+      { body: fixture.json, contentType: "application/json" },
+      { body: fixture.protobuf, contentType: "application/x-protobuf" },
+    ].map((encoded) =>
+      normalizeLogs(decodeOtlpBody({ ...encoded, limits: DEFAULT_OTLP_LIMITS, signal: "logs" }), {
+        createId: () => "id",
+      }),
+    );
+    expect(fromProtobuf?.logs).toHaveLength(1);
+    expect(fromProtobuf?.errors).toHaveLength(1);
+    expect(fromProtobuf).toEqual(fromJson);
+  });
+
+  it("should keep a __proto__ attribute as a plain own property without mutating Object.prototype", () => {
+    const { logs } = normalizeLogs(
+      {
+        resourceLogs: [
+          {
+            scopeLogs: [
+              {
+                logRecords: [
+                  {
+                    timeUnixNano: 1_700_000_000_000_000_000n,
+                    observedTimeUnixNano: 0n,
+                    droppedAttributesCount: 0,
+                    attributes: [{ key: "__proto__", value: { stringValue: "safe" } }],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      { now: 1_700_000_000_000_000_000n },
+    );
+
+    expect(Object.hasOwn(logs[0]?.attributes ?? {}, "__proto__")).toBe(true);
+    expect(logs[0]?.attributes["__proto__"]).toBe("safe");
+    expect(Object.getPrototypeOf(logs[0]?.attributes)).toBe(Object.prototype);
+  });
+
   it("should keep a log record out of the errors when only its resource carries an exception", async () => {
     const { logs, errors } = await normalizeFixture({
       resource: {

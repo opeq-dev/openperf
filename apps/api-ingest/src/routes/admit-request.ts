@@ -1,4 +1,3 @@
-import type { RateLimiter } from "@openperf/server/http";
 import type { ProjectKeyResolution } from "@openperf/server/ingest";
 import { assignLogContext } from "@openperf/server/logging";
 import { isCrawler, type RequestContext } from "@openperf/server/otlp";
@@ -10,9 +9,10 @@ import { warnUntrustedForwarding } from "../http/warn-untrusted-forwarding";
 
 export interface AdmitRequestParams {
   deps: {
-    ipLimiter: Pick<RateLimiter, "consume">;
+    authFailLimiter?: RequestLimiter | undefined;
+    ipLimiter: RequestLimiter;
     isTrustedProxy: (address: string) => boolean;
-    limiter: Pick<RateLimiter, "consume">;
+    limiter: RequestLimiter;
     resolveKey: ProjectKeyResolver;
   };
   request: Request;
@@ -23,6 +23,10 @@ export interface AdmittedRequest {
   context: RequestContext;
   identity: ProjectKeyResolution;
   isCrawler: boolean;
+}
+
+export interface RequestLimiter {
+  consume: (key: string, amount?: number) => null | number | Promise<null | number>;
 }
 
 export const admitRequest = async ({
@@ -47,9 +51,27 @@ export const admitRequest = async ({
     });
   }
 
+  const authRetryAfterMs =
+    deps.authFailLimiter && context.clientAddress
+      ? await deps.authFailLimiter.consume(`auth:${context.clientAddress}`, 0)
+      : null;
+
+  if (authRetryAfterMs !== null) {
+    return createJsonError({
+      status: 429,
+      message: "Too many failed authentication attempts",
+      request,
+      retryAfterMs: authRetryAfterMs,
+    });
+  }
+
   const identity = await authenticateProjectKey(request, deps.resolveKey);
 
   if (identity instanceof Response) {
+    if (identity.status === 401 && deps.authFailLimiter && context.clientAddress) {
+      await deps.authFailLimiter.consume(`auth:${context.clientAddress}`, 1);
+    }
+
     return identity;
   }
 

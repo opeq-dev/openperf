@@ -42,6 +42,25 @@ describe("runClickhouseMigrations", () => {
     },
   );
 
+  it("should run the given dbmate binary on the given migrations directory", async () => {
+    const spawn = spawnScript("exit 0");
+    await runClickhouseMigrations({
+      url: "http://localhost:8123",
+      username: "user",
+      password: "password",
+      database: "openperf",
+      binary: "/app/dbmate",
+      directory: "/app/migrations",
+    });
+    expect(spawn.mock.lastCall?.[0]).toEqual([
+      "/app/dbmate",
+      "--migrations-dir",
+      "/app/migrations",
+      "--no-dump-schema",
+      "migrate",
+    ]);
+  });
+
   it("should return the dbmate output instead of printing it", async () => {
     spawnScript("echo 'Applied: 001_create_logs.sql'");
     expect(await migrate("http://localhost:8123")).toBe("Applied: 001_create_logs.sql");

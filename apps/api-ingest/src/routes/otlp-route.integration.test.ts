@@ -1,11 +1,14 @@
 import { afterAll, describe, expect, it } from "bun:test";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { createCache } from "@openperf/server/cache";
+import { ClickhouseConnection } from "@openperf/server/clickhouse";
 import { RateLimiter } from "@openperf/server/http";
 import {
   createProjectKeyResolver,
   ERROR_INTAKE_TABLE,
-  ingestEnvSchema,
   IngestPipeline,
   resolveProjectKey,
 } from "@openperf/server/ingest";
@@ -18,8 +21,7 @@ import {
 import { RedisClient } from "bun";
 
 import { ErrorDeduplicator } from "../idempotency/error-deduplicator";
-import { IngestDeduplicator } from "../idempotency/ingest-deduplicator";
-import { IngestService } from "../ingest/ingest.service";
+import { IngestService } from "../ingest/ingest-service";
 import {
   TEST_INGEST_CLICKHOUSE_DATABASE,
   TEST_INGEST_DATABASE_URL,
@@ -30,15 +32,23 @@ import { otlpRoute } from "./otlp-route";
 const { client, database } = createTestDatabase(TEST_INGEST_DATABASE_URL);
 const redis = new RedisClient(TEST_INGEST_REDIS_URL);
 const clickhouse = createTestClickhouse(TEST_INGEST_CLICKHOUSE_DATABASE);
-const pipeline = new IngestPipeline({
-  connection: clickhouse,
-  redis,
-  config: ingestEnvSchema.parse({ INGEST_DRAIN_IDLE_MS: 10 }),
-});
+
+const createPipeline = (connection: ClickhouseConnection, directory: string) =>
+  new IngestPipeline({
+    connection,
+    redis,
+    idempotencyWindowMs: 900_000,
+    journalDir: directory,
+    journalMaxBytes: 8_589_934_592,
+    projectBytesPerMinute: 0,
+    exportLingerMs: 0,
+    drainIdleMs: 10,
+  });
+
 const createTracesRoute = (ingestPipeline: IngestPipeline) =>
   otlpRoute(
     {
-      deduplicator: new IngestDeduplicator({ redis, windowMs: 900_000 }),
+      deduplicates: true,
       ingest: new IngestService({
         pipeline: ingestPipeline,
         limits: DEFAULT_OTLP_LIMITS,
@@ -58,9 +68,12 @@ const createTracesRoute = (ingestPipeline: IngestPipeline) =>
     "traces",
   );
 
+const createJournal = () => mkdtemp(join(tmpdir(), "openperf-journal-"));
+
+const pipeline = createPipeline(clickhouse, await createJournal());
 const traces = createTracesRoute(pipeline);
 
-pipeline.start();
+pipeline.startExporter();
 
 afterAll(async () => {
   await pipeline.stop();
@@ -129,16 +142,6 @@ const createSender = (route: ReturnType<typeof createTracesRoute>) => (key: stri
 
 const send = createSender(traces);
 
-const sendLimited = createSender(
-  createTracesRoute(
-    new IngestPipeline({
-      connection: clickhouse,
-      redis,
-      config: ingestEnvSchema.parse({ INGEST_QUEUE_LIMIT: 100 }),
-    }),
-  ),
-);
-
 const waitForSpans = async (traceId: string) => {
   for (let attempt = 0; attempt < 100; attempt += 1) {
     const rows = await clickhouse.read<{ name: string; project_id: string }>(
@@ -158,54 +161,79 @@ const waitForSpans = async (traceId: string) => {
 
 const randomTraceId = () => crypto.randomUUID().replaceAll("-", "");
 
-const errorQueueKey = `ingest:queue:${ERROR_INTAKE_TABLE}`;
-const errorDepthKey = `ingest:depth:${ERROR_INTAKE_TABLE}`;
+const queueLength = async () =>
+  Number(await redis.send("LLEN", [`ingest:queue:${ERROR_INTAKE_TABLE}`]));
 
-const queueLength = async () => Number(await redis.send("LLEN", [errorQueueKey]));
+const waitForQueue = async (length: number) => {
+  for (let attempt = 0; attempt < 100 && (await queueLength()) < length; attempt += 1) {
+    await Bun.sleep(50);
+  }
+
+  return queueLength();
+};
 
 describe("OTLP traces endpoint", () => {
-  it("should land the spans of a project in clickhouse", async () => {
+  it("should land the spans of a project in clickhouse and queue its error", async () => {
     const projectId = await insertTestProject(database);
     const traceId = randomTraceId();
     const before = await queueLength();
     expect((await send(projectId, buildTraces(traceId))).status).toBe(200);
-    expect(await queueLength()).toBe(before + 1);
     expect(await waitForSpans(traceId)).toEqual([{ project_id: projectId, name: "GET /checkout" }]);
+    expect(await waitForQueue(before + 1)).toBe(before + 1);
   });
 
   it("should reject the key of a demo project", async () => {
     const projectId = await insertTestProject(database);
     await client`UPDATE project SET demo = 'ready' WHERE id = ${projectId}`;
-    const before = await queueLength();
     expect((await send(projectId, buildTraces(randomTraceId()))).status).toBe(401);
-    expect(await queueLength()).toBe(before);
   });
 
-  it("should queue a repeated body only once", async () => {
+  it("should store a repeated body only once", async () => {
     const projectId = await insertTestProject(database);
-    const body = buildTraces(randomTraceId());
+    const [traceId, laterTraceId] = [randomTraceId(), randomTraceId()];
+    const body = buildTraces(traceId);
     const before = await queueLength();
     expect((await send(projectId, body)).status).toBe(200);
     expect((await send(projectId, body)).status).toBe(200);
-    expect(await queueLength()).toBe(before + 1);
+    expect((await send(projectId, buildTraces(laterTraceId))).status).toBe(200);
+    expect(await waitForSpans(laterTraceId)).toHaveLength(1);
+    expect(await waitForSpans(traceId)).toHaveLength(1);
+    expect(await waitForQueue(before + 2)).toBe(before + 2);
   });
 
-  it("should reject the whole request for a full error queue and land its retry", async () => {
+  it("should accept spans while ClickHouse is unreachable and land them after a restart", async () => {
     const projectId = await insertTestProject(database);
     const traceId = randomTraceId();
-    const body = buildTraces(traceId);
-    const depth = Number(await redis.send("GET", [errorDepthKey]));
-    await redis.send("SET", [errorDepthKey, "100"]);
+    const directory = await createJournal();
+    const unreachable = new ClickhouseConnection({
+      url: "http://127.0.0.1:1",
+      database: TEST_INGEST_CLICKHOUSE_DATABASE,
+      username: "default",
+      password: "",
+      limits: {
+        externalGroupByBytes: 1,
+        externalSortBytes: 1,
+        maxExecutionTime: 1,
+        maxMemoryUsage: 1,
+      },
+    });
+    const stopped = createPipeline(unreachable, directory);
+    const route = createTracesRoute(stopped);
+    stopped.startExporter();
+    expect((await createSender(route)(projectId, buildTraces(traceId))).status).toBe(200);
+    await Bun.sleep(100);
+    expect((await stopped.stats()).pendingBytes).toBeGreaterThan(0);
+    await stopped.stop();
+    await unreachable.close();
+
+    const restarted = createPipeline(clickhouse, directory);
+    createTracesRoute(restarted);
+    restarted.startExporter();
 
     try {
-      const before = await queueLength();
-      expect((await sendLimited(projectId, body)).status).toBe(429);
-      expect(await queueLength()).toBe(before);
+      expect(await waitForSpans(traceId)).toHaveLength(1);
     } finally {
-      await redis.send("SET", [errorDepthKey, String(depth)]);
+      await restarted.stop();
     }
-
-    expect((await send(projectId, body)).status).toBe(200);
-    expect(await waitForSpans(traceId)).toHaveLength(1);
   });
 });

@@ -337,6 +337,14 @@
       "name": "@openperf/stacktrace",
       "version": "0.0.0",
     },
+    "tools/bench": {
+      "name": "@openperf/bench",
+      "devDependencies": {
+        "protobufjs": "8.8.1",
+        "radashi": "catalog:",
+        "zod": "catalog:",
+      },
+    },
     "tools/e2e": {
       "name": "@openperf/e2e",
       "devDependencies": {
@@ -892,6 +900,8 @@
     "@openperf/api": ["@openperf/api@workspace:apps/api"],
 
     "@openperf/api-ingest": ["@openperf/api-ingest@workspace:apps/api-ingest"],
+
+    "@openperf/bench": ["@openperf/bench@workspace:tools/bench"],
 
     "@openperf/deft": ["@openperf/deft@workspace:packages/deft"],
 

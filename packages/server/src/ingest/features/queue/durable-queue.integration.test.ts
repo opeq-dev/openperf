@@ -31,8 +31,7 @@ const createQueue = async (
   if (entries.length > 0) {
     await appendBatch({
       redis,
-      projectId: crypto.randomUUID(),
-      projectQuotaBytes: 0,
+      token: crypto.randomUUID(),
       queueLimit: 1000,
       memoryLimitRatio: 0.9,
       items: entries.map((value) => ({ table, entry: value })),

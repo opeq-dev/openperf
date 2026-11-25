@@ -23,6 +23,12 @@ describe("getIngestKey", () => {
       expected: "query",
     },
     {
+      label: "the query key without a trailing fragment",
+      query: "?other=1&key=query#section",
+      authorization: undefined,
+      expected: "query",
+    },
+    {
       label: "an empty key when none is presented",
       query: "",
       authorization: undefined,

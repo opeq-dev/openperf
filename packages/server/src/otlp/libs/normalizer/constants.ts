@@ -76,6 +76,8 @@ export const TIMESTAMP_MAX_AGE_NANOS = 7n * 86_400n * 1_000_000_000n;
 
 export const TIMESTAMP_MAX_AHEAD_NANOS = 600n * 1_000_000_000n;
 
+export const ISO_PREFIX_CACHE_LIMIT = 512;
+
 export const ATTRIBUTE_MAX_COUNT = 128;
 
 export const ATTRIBUTE_KEY_MAX_LENGTH = 256;

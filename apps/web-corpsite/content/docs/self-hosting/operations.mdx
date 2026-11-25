@@ -16,9 +16,11 @@ description: Health checks, logs, queues, scaling and retention.
 
 Each image declares a Docker `HEALTHCHECK` on its readiness endpoint, `web` on liveness, at the port in `PORT`. The services run as the non-root `bun` user.
 
-`api-ingest` stays ready while PostgreSQL or ClickHouse is down: the queue holds telemetry until ClickHouse returns, and cached project keys keep accepting requests. `/healthz` still reports both.
+`api-ingest` stays ready while PostgreSQL or ClickHouse is down: the journal holds telemetry until ClickHouse returns, and cached project keys keep accepting requests. `/healthz` still reports both.
 
-`/healthz` of `api-ingest` and `worker-errors` also reports the queue: pending, retrying, in-flight and dead entries, the bytes the dead letters hold, the lag of the oldest entry, how long draining has been paused, the rows and bytes written since start, and the used and maximum memory of the state Redis.
+`/healthz` of `api-ingest` also reports the journal as `queues`: the bytes waiting for export, the lag of the oldest of them, how long export has been paused, the dead-lettered requests and their bytes, and the rows and bytes exported since the journal was created.
+
+`/healthz` of `worker-errors` reports the error queue: pending, retrying, in-flight and dead entries, the bytes the dead letters hold, the lag of the oldest entry, how long draining has been paused, the rows and bytes written since start, and the used and maximum memory of the state Redis.
 
 `api-ingest` and `mcp` answer `/healthz` in full only to a caller whose address is in `TRUSTED_PROXIES`. Any other caller gets the status code and `status`, without the dependencies or the queue.
 
@@ -50,47 +52,55 @@ Each service writes [pino](https://getpino.io) JSON to stdout, one record per li
 
 ## Queues
 
-Telemetry waits in the state Redis, in `ingest:queue:<table>` lists, until it's inserted into ClickHouse. A batch inserted twice is deduplicated.
+Logs and spans wait in the journal of `api-ingest`: files in `INGEST_JOURNAL_DIR`, synced to disk before a request is answered. An exporter reads them and inserts into ClickHouse in batches of up to 32 MiB (scaled down to 16 MiB for a 4 GiB journal), at the latest 500 ms after a row arrived. A batch sent twice is deduplicated.
 
-| Failure            | What happens                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ClickHouse down    | Draining of the failing table pauses with a growing backoff; other tables keep draining. Intake accepts until a queue reaches `INGEST_QUEUE_LIMIT`, then answers 429.                                                                                                                                                                                                                                            |
-| Rejected batch     | Retried with a growing backoff, then moved to `ingest:dead:<table>` after `INGEST_DEAD_LETTER_AFTER_MS`. A batch that keeps failing while other batches reach the same table counts as rejected.                                                                                                                                                                                                                 |
-| Redis full         | Intake answers 429 once the state Redis holds `INGEST_MEMORY_LIMIT_RATIO` of its `maxmemory`, before Redis itself refuses writes. Dead letters of one table stop at `INGEST_DEAD_LETTER_MEMORY_RATIO`; past it, rejected batches stay queued.                                                                                                                                                                    |
-| One project floods | Intake answers that project 429 once its rows queued in the current minute reach `INGEST_PROJECT_BYTES_PER_MINUTE`, while other projects keep sending. The minute is a fixed window, so around its boundary a project can queue up to twice the quota. It caps the rate, not the project's share of the queue: during a long ClickHouse outage the queue still reaches `INGEST_MEMORY_LIMIT_RATIO` for everyone. |
+Errors pass through the journal into `ingest:queue:error_intake` in the state Redis, which `worker-errors` drains.
 
-Run the state Redis with `maxmemory` and `maxmemory-policy noeviction`. `api-ingest` and `worker-errors` log an error at start when it can evict keys, which loses queued telemetry, and a warning when it has no `maxmemory`, which leaves intake nothing to stop at.
+| Failure                | What happens                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ClickHouse down        | Export of the failing table pauses with a growing backoff; other tables keep exporting. Intake accepts until the journal holds `INGEST_JOURNAL_MAX_BYTES`, then answers 429.                                                                                                                                                                           |
+| Restart or crash       | Rows of answered requests are on disk and are exported after the restart. An insert that was in flight is sent again as the same batch, which ClickHouse deduplicates.                                                                                                                                                                                 |
+| Rejected rows          | The exporter halves the batch until it finds the request ClickHouse rejects, and moves it to `dead/` next to the journal files once other rows of the table land. While every row is rejected, nothing is dropped: export retries with a growing backoff, and rows move to the dead letters only after 24 hours.                                       |
+| Disk full or read-only | Intake answers 503 until the journal can be written again.                                                                                                                                                                                                                                                                                             |
+| Redis full             | Errors wait in the journal while the error queue holds 10,000 entries or the state Redis holds 80% of its `maxmemory`. Dead letters of the error queue stop at 3% of `maxmemory`; past it, rejected batches stay queued.                                                                                                                               |
+| One project floods     | Intake answers that project 429 once its rows in the current minute reach its byte quota (`INGEST_RATE_LIMIT_PER_MINUTE × 32 KiB`), while other projects keep sending. Instances share the count through Redis several times a second, and the minute is a fixed window, so a project can pass the quota briefly. It caps the rate, not journal share. |
+
+Run the state Redis with `maxmemory` and `maxmemory-policy noeviction`. `worker-errors` logs an error at start when it can evict keys, which loses queued errors, and a warning when it has no `maxmemory`.
+
+### Sizing the journal
+
+Nearly all of the journal is what builds up while ClickHouse is down. Size the disk and `INGEST_JOURNAL_MAX_BYTES` for the outage you want intake to ride out without a 429:
+
+```text
+INGEST_JOURNAL_MAX_BYTES ≈ row bytes per second × outage seconds
+```
+
+Read the row rate from `writtenBytes` in `/healthz`, two readings apart. Until there is traffic, estimate it from these row sizes, measured on a typical Kubernetes service: about 2.2 KB per span and 1.3 KB per log record. Rows are about five times the size of the protobuf body.
+
+| Traffic, whole installation                    | Row rate | 15 minutes of journal | 4 hours of journal |
+| ---------------------------------------------- | -------- | --------------------- | ------------------ |
+| 500 spans and 200 log records per second       | 1.4 MB/s | 1.2 GB                | 20 GB              |
+| 5,000 spans and 2,000 log records per second   | 14 MB/s  | 12 GB                 | 200 GB             |
+| 20,000 spans and 10,000 log records per second | 57 MB/s  | 51 GB                 | 820 GB             |
+
+- **Disk.** Keep the journal on a local SSD. Every request waits for one sync of the disk, shared with the requests that arrived meanwhile.
+- **Catching up.** A journal built up during an outage is exported only as fast as ClickHouse takes it on top of live traffic.
+- **One instance per directory.** A second instance on a journal directory that a running one holds answers 503 and exports nothing.
 
 ### Sizing the state Redis
 
-Nearly all of its memory is the queue that builds up while ClickHouse is down. Size `maxmemory` for the outage you want intake to ride out without a 429:
-
-```text
-maxmemory ≈ row bytes per second × outage seconds / 0.7
-```
-
-`0.7` leaves room for the dead letters and keeps the queue under the default `INGEST_MEMORY_LIMIT_RATIO`. Read the row rate from `writtenBytes` in `/healthz`, two readings apart. Until there is traffic, estimate it from these row sizes, measured on a typical Kubernetes service: about 2.2 KB per span, 1.3 KB per log record and 6 KB per error. Rows are about five times the size of the protobuf body.
-
-| Traffic, whole installation                                | Row rate | 15 minutes of queue | `maxmemory` |
-| ---------------------------------------------------------- | -------- | ------------------- | ----------- |
-| 500 spans, 200 log records and 2 errors per second         | 1.4 MB/s | 1.2 GB              | 2 GB        |
-| 5,000 spans, 2,000 log records and 20 errors per second    | 14 MB/s  | 12 GB               | 18 GB       |
-| 20,000 spans, 10,000 log records and 100 errors per second | 58 MB/s  | 52 GB               | 74 GB       |
-
-- **Host memory.** Rewriting the append-only file forks Redis, and pages written meanwhile are copied. Give the host 1.5 to 2 times `maxmemory` for Redis alone.
-- **Disk.** Keep at least twice `maxmemory` free for the append-only file.
-- **Catching up.** A queue built up during an outage drains only as fast as ClickHouse takes it on top of live traffic, and holds its memory until then.
+It holds the error queue, about 6 KB per error, plus rate limit counters and the idempotency keys of errors. 512 MB covers 15 minutes of 50 errors per second with ClickHouse down. Give the host 1.5 to 2 times `maxmemory`, because rewriting the append-only file forks Redis, and keep twice `maxmemory` free on disk for that file.
 
 Background jobs live in PostgreSQL, in the `pgboss` schema, and survive restarts.
 
 ## Scaling
 
-| Service         | Scale with                    | Notes                                                                     |
-| --------------- | ----------------------------- | ------------------------------------------------------------------------- |
-| `api-ingest`    | Incoming telemetry            | Each instance also drains logs and spans.                                 |
-| `worker-errors` | Error volume                  | Each instance keeps its own source map cache of `SOURCE_MAP_CACHE_BYTES`. |
-| `worker-jobs`   | Alert rules and notifications | One or two instances. Concurrency settings apply per instance.            |
-| `api`, `web`    | Dashboard users               | Stateless.                                                                |
+| Service         | Scale with                    | Notes                                                                                                        |
+| --------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `api-ingest`    | Incoming telemetry            | `INGEST_WORKERS` adds intake processes on one host. Each instance has its own journal volume and exports it. |
+| `worker-errors` | Error volume                  | Each instance keeps its own source map cache of `SOURCE_MAP_CACHE_BYTES`.                                    |
+| `worker-jobs`   | Alert rules and notifications | One or two instances. Concurrency settings apply per instance.                                               |
+| `api`, `web`    | Dashboard users               | Stateless.                                                                                                   |
 
 ## Retention
 

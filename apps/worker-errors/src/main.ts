@@ -50,7 +50,6 @@ const groupFold = new ThrottledGroupFold({
 const errorIntake = createDrainer({
   connection: clickhouse,
   redis,
-  config: environment,
   tables: [ERROR_INTAKE_TABLE],
   prepare: (rows, signal) =>
     processErrorIntake({
