@@ -28,12 +28,45 @@ jobs:
       sdk-created: ${{ steps.release.outputs['packages/sdk--release_created'] }}
       sdk-tag: ${{ steps.release.outputs['packages/sdk--tag_name'] }}
       sdk-version: ${{ steps.release.outputs['packages/sdk--version'] }}
+      prs-created: ${{ steps.release.outputs.prs_created }}
+      prs: ${{ steps.release.outputs.prs }}
     steps:
       - id: release
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  sync-lockfile:
+    name: sync lockfile ${{ matrix.branch }}
+    needs: release-please
+    if: needs.release-please.outputs.prs-created == 'true'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    strategy:
+      matrix:
+        branch: ${{ fromJSON(needs.release-please.outputs.prs).*.headBranchName }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.branch }}
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+      - name: Commit the workspace versions to bun.lock
+        run: |
+          bun install --lockfile-only
+          if git diff --quiet bun.lock; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update bun.lock" bun.lock
+          git push origin "HEAD:$BRANCH"
+        env:
+          BRANCH: ${{ matrix.branch }}
 
   changelog-openperf:
     name: changelog openperf
