@@ -15,16 +15,12 @@ import { FrameBuffer } from "./frame-buffer";
 import { getSegmentPath } from "./get-segment-path";
 import { listSegments } from "./list-segments";
 import { readCursor } from "./read-cursor";
+import type { TableBatch, TableHandle } from "./types";
 
 export interface AppendParams {
   batches: readonly TableBatch[];
   key?: Uint8Array | undefined;
   projectId: string;
-}
-
-export interface TableHandle<Row> {
-  batch(rows: readonly Row[]): TableBatch;
-  readonly table: string;
 }
 
 interface JournalWriterParams {
@@ -43,12 +39,6 @@ interface Lane {
   segment?: number;
   size: number;
   spare: FrameBuffer;
-}
-
-interface TableBatch {
-  readonly count: number;
-  readonly table: string;
-  write(projectId: string, emit: (row: Record<string, unknown>) => void): void;
 }
 
 interface Waiter {
@@ -105,6 +95,8 @@ export class JournalWriter {
     } finally {
       await directory.close();
     }
+
+    return lane.handle;
   }
 
   private async flush(lane: Lane) {
@@ -115,15 +107,10 @@ export class JournalWriter {
     lane.spare = frames;
 
     try {
-      if (!lane.handle || lane.size >= this.params.segmentBytes) {
-        await this.rotate(lane);
-      }
-
-      const { handle } = lane;
-
-      if (!handle) {
-        throw new Error("Journal segment handle is unavailable");
-      }
+      const handle =
+        !lane.handle || lane.size >= this.params.segmentBytes
+          ? await this.rotate(lane)
+          : lane.handle;
 
       for (let written = 0; written < data.byteLength;) {
         const { bytesWritten } = await handle.write(data, written);

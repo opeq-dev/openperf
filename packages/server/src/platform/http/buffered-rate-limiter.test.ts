@@ -105,4 +105,29 @@ describe("BufferedRateLimiter", () => {
     expect(limiter.consume("third")).toBeNull();
     expect(limiter.consume("first")).toBeNull();
   });
+
+  it("should purge expired counters during sync and eviction", async () => {
+    const clock = { now: 1000 };
+    const redis = { send: vi.fn<RedisClient["send"]>(() => Promise.resolve([1, 1000])) };
+    const limiter = new BufferedRateLimiter({
+      limit: 5,
+      maxKeys: 2,
+      redis,
+      prefix: "test",
+      windowMs: 1000,
+      syncMs: 1,
+      now: () => clock.now,
+    });
+    limiter.consume("a");
+    await Bun.sleep(5);
+    clock.now += 2000;
+    await Bun.sleep(5);
+    expect(limiter.consume("a", 0)).toBeNull();
+
+    limiter.consume("b");
+    limiter.consume("c");
+    await Bun.sleep(5);
+    clock.now += 2000;
+    expect(limiter.consume("d")).toBeNull();
+  });
 });

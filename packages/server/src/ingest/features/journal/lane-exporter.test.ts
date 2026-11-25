@@ -244,4 +244,21 @@ describe("LaneExporter", () => {
     expect(await listSegments(lane.directory)).toHaveLength(1);
     expect(lane.writes.flatMap((write) => write.ids)).toEqual(["1", "2"]);
   });
+
+  it("should advance past a sealed corrupt segment and recover from unexpected export pass failures", async () => {
+    const lane = await createExport();
+    await lane.append(["1"]);
+    await lane.exportAll();
+    await lane.writer.close();
+    await Bun.write(join(lane.directory, "000000000002.seg"), "corrupt-tail");
+    await Bun.write(join(lane.directory, "000000000003.seg"), "");
+    expect(await lane.exporter.exportOnce()).toBe(true);
+    expect((await readCursor(lane.directory)).segment).toBe(3);
+
+    const broken = await createExport({ idleMs: 5 });
+    await Bun.write(join(broken.directory, "cursor.json"), "{invalid");
+    broken.exporter.start();
+    await Bun.sleep(20);
+    await broken.exporter.stop();
+  });
 });

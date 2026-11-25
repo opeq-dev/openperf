@@ -1,8 +1,12 @@
 import { LEFTOVER_CHECK_MS } from "./constants";
 import { createDrainer } from "./create-drainer";
 
+type DrainLeftoverQueuesParams = {
+  checkMs?: number | undefined;
+} & Parameters<typeof createDrainer>[0];
+
 // TODO: remove once every deployment has drained the queues written before the journal.
-export const drainLeftoverQueues = (params: Parameters<typeof createDrainer>[0]) => {
+export const drainLeftoverQueues = ({ checkMs, ...params }: DrainLeftoverQueuesParams) => {
   const drainer = createDrainer(params);
 
   const timer = setInterval(() => {
@@ -15,7 +19,7 @@ export const drainLeftoverQueues = (params: Parameters<typeof createDrainer>[0])
         }
       })
       .catch(() => undefined);
-  }, LEFTOVER_CHECK_MS);
+  }, checkMs ?? LEFTOVER_CHECK_MS);
 
   timer.unref();
   drainer.start();

@@ -52,6 +52,17 @@ export interface Position {
 
 export type SinkFrame = Omit<Frame, "header">;
 
+export interface TableBatch {
+  readonly count: number;
+  readonly table: string;
+  write(projectId: string, emit: (row: Record<string, unknown>) => void): void;
+}
+
+export interface TableHandle<Row> {
+  batch(rows: readonly Row[]): TableBatch;
+  readonly table: string;
+}
+
 interface SinkWriteParams {
   body: Uint8Array;
   frames: readonly SinkFrame[];

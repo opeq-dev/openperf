@@ -133,4 +133,17 @@ describe("JournalWriter", () => {
       writer.append({ projectId: "p1", batches: [logs.batch([{ id: "1" }])] }),
     ).rejects.toBeInstanceOf(IngestQueueUnavailableError);
   });
+
+  it("should roll back earlier frames in the same append when serialization throws", async () => {
+    const lane = await createTestLane();
+    const bad = lane.writer.register("bad", (row: { value: unknown }) => row);
+    await lane.append(["ok"]);
+    await expect(
+      lane.writer.append({
+        projectId: "p1",
+        batches: [bad.batch([{ value: 1n }])],
+      }),
+    ).rejects.toThrow();
+    expect((await lane.read()).ids).toEqual(["ok"]);
+  });
 });

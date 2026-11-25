@@ -46,5 +46,8 @@ describe("InFlightBytes", () => {
     const third = guard.reserve(postWithLength(100));
     expect(third).not.toBeNull();
     expect(third?.adjust(100)).toBe(true);
+    expect(guard.reserve(postWithLength())).toBeNull();
+    third?.release();
+    expect(third?.adjust(10)).toBe(false);
   });
 });

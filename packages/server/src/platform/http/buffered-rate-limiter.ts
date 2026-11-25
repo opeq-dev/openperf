@@ -58,14 +58,12 @@ export class BufferedRateLimiter {
       }
     }
 
-    while (this.counters.size >= this.maxKeys) {
-      const oldest = this.counters.keys().next().value;
-
-      if (oldest === undefined) {
+    for (const key of this.counters.keys()) {
+      if (this.counters.size < this.maxKeys) {
         break;
       }
 
-      this.counters.delete(oldest);
+      this.counters.delete(key);
     }
   }
 

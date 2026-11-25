@@ -140,8 +140,24 @@ describe("IngestPipeline", () => {
   it("should refuse a table registered after the exporter started", async () => {
     const pipeline = await createPipeline();
     pipeline.startExporter();
+    pipeline.startExporter();
     expect(() => pipeline.register("logs", serialize)).toThrow(
       "Register tables before starting the exporter",
+    );
+  });
+
+  it("should require a ClickHouse connection when exporting stored tables", async () => {
+    const pipeline = new IngestPipeline({
+      redis,
+      idempotencyWindowMs: 60_000,
+      journalDir: await mkdtemp(join(tmpdir(), "openperf-journal-")),
+      journalMaxBytes: 8_589_934_592,
+      projectBytesPerMinute: 0,
+    });
+    pipelines.push(pipeline);
+    pipeline.registerExport("logs");
+    expect(() => pipeline.startExporter()).toThrow(
+      "ClickHouse connection is required to export stored tables",
     );
   });
 });

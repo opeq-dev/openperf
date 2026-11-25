@@ -22,10 +22,10 @@ import {
 import { createClickhouseSink } from "./create-clickhouse-sink";
 import { createQueueSink } from "./create-queue-sink";
 import { JournalExporter } from "./journal-exporter";
-import { type AppendParams, JournalWriter, type TableHandle } from "./journal-writer";
+import { type AppendParams, JournalWriter } from "./journal-writer";
 import { readJournalStats } from "./read-journal-stats";
 import { readPendingBytes } from "./read-pending-bytes";
-import type { LaneSink } from "./types";
+import type { LaneSink, TableHandle } from "./types";
 
 interface IngestPipelineParams {
   connection?: ClickhouseConnection | undefined;

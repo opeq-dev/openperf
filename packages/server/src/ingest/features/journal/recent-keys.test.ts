@@ -7,6 +7,7 @@ describe("RecentKeys", () => {
     const clock = { now: 0 };
     const keys = new RecentKeys({ windowMs: 100, now: () => clock.now });
     keys.add(1, 2);
+    keys.add(1, 2);
     clock.now = 150;
     expect(keys.has(1, 2)).toBe(true);
     clock.now = 300;

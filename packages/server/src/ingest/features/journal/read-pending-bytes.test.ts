@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -40,7 +40,19 @@ describe("readPendingBytes", () => {
 
   it("should return zero when the journal directory has no segments yet", async () => {
     const directory = await mkdtemp(join(tmpdir(), "openperf-pending-empty-"));
+    const emptyLane = join(directory, "0", "logs");
+    await mkdir(emptyLane, { recursive: true });
 
     expect(await readPendingBytes({ directory, tables: ["logs", "spans"] })).toBe(0);
+  });
+
+  it("should treat a segment that vanished before stat as zero bytes", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "openperf-pending-vanished-"));
+    const lane = join(directory, "0", "logs");
+    await mkdir(lane, { recursive: true });
+    await symlink(join(lane, "missing"), getSegmentPath(lane, 1));
+
+    expect(await readPendingBytes({ directory, tables: ["logs"] })).toBe(0);
+    expect((await readJournalStats({ directory, tables: ["logs"] })).pendingBytes).toBe(0);
   });
 });
