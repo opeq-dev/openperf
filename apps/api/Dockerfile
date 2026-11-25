@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.20
-FROM oven/bun:1.4.5-debian AS manifests
+FROM oven/bun:1.4.5-alpine AS build
 
 WORKDIR /app
 
@@ -9,12 +9,6 @@ COPY --parents \
   packages/*/package.json \
   ./
 
-FROM manifests AS deps
-
-RUN bun install --frozen-lockfile --production --filter @openperf/api
-
-FROM manifests AS build
-
 RUN bun install --frozen-lockfile
 
 COPY tsconfig.base.json ./
@@ -22,20 +16,22 @@ COPY packages packages
 COPY apps/api apps/api
 RUN bun run --cwd apps/api build
 
-FROM oven/bun:1.4.5-debian
+FROM oven/bun:1.4.5-alpine
+
+RUN deluser bun \
+  && addgroup -g 1000 openperf \
+  && adduser -u 1000 -G openperf -H -D openperf
 
 WORKDIR /app
 ENV NODE_ENV=production
 
-COPY --from=deps /app ./
-COPY packages/server packages/server
-COPY packages/shared packages/shared
-COPY packages/stacktrace packages/stacktrace
-COPY --from=build /app/apps/api/dist apps/api/dist
+COPY --from=build /app/apps/api/dist/main.js ./
+COPY packages/server/src/platform/postgres/migrations migrations
+RUN printf '#!/bin/sh\nexec bun --no-env-file /app/main.js "$@"\n' > /usr/local/bin/api \
+  && chmod +x /usr/local/bin/api
 
-WORKDIR /app/apps/api
-USER bun
+USER openperf
 EXPOSE 4000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=180s --retries=3 \
-  CMD ["bun", "-e", "const r = await fetch(`http://127.0.0.1:${process.env.PORT ?? 4000}/health/ready`); process.exit(r.ok ? 0 : 1)"]
-CMD ["bun", "dist/main.js"]
+  CMD ["api", "healthcheck"]
+CMD ["api"]

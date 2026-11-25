@@ -56,12 +56,12 @@ services:
   api:
     build: { context: ../.., dockerfile: apps/api/Dockerfile }
     image: openperf-e2e/api
-    command: ["sh", "-c", "bun dist/db/migrate.js && exec bun dist/main.js"]
+    command: ["sh", "-c", "api migrate && exec api"]
     environment:
       <<: *server-environment
       PORT: "4000"
       BETTER_AUTH_SECRET: openperf-e2e-secret-openperf-e2e-secret
-      RATE_LIMIT_ENABLED: "false"
+      API_RATE_LIMIT_PER_MINUTE: "0"
     ports: ["127.0.0.1:14000:4000"]
     healthcheck:
       <<: *server-healthcheck

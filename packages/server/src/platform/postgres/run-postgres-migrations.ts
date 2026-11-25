@@ -4,8 +4,9 @@ import { migrate } from "drizzle-orm/bun-sql/migrator";
 
 import type { Database } from "./database";
 
-export const runPostgresMigrations = async (database: Database) => {
-  await migrate(database, {
-    migrationsFolder: fileURLToPath(new URL("migrations", import.meta.url)),
-  });
+export const runPostgresMigrations = async (
+  database: Database,
+  directory = fileURLToPath(new URL("migrations", import.meta.url)),
+) => {
+  await migrate(database, { migrationsFolder: directory });
 };

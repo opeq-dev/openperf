@@ -1,0 +1,230 @@
+name: openperf
+
+x-common-env: &common-env
+  NODE_ENV: production
+  DATABASE_URL: postgresql://openperf:${POSTGRES_PASSWORD}@postgres:5432/openperf
+  CLICKHOUSE_URL: http://clickhouse:8123
+  CLICKHOUSE_USER: openperf
+  CLICKHOUSE_DATABASE: openperf
+  REDIS_STATE_URL: redis://redis:6379
+  REDIS_CACHE_URL: redis://redis-cache:6379
+  STORAGE_S3_ENDPOINT: http://rustfs:9000
+  STORAGE_S3_BUCKET: openperf
+  STORAGE_S3_REGION: us-east-1
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    command:
+      [
+        "postgres",
+        "-c",
+        "shared_buffers=${POSTGRES_SHARED_BUFFERS:-512MB}",
+        "-c",
+        "effective_cache_size=${POSTGRES_EFFECTIVE_CACHE_SIZE:-2GB}",
+        "-c",
+        "work_mem=${POSTGRES_WORK_MEM:-16MB}",
+        "-c",
+        "max_connections=${POSTGRES_MAX_CONNECTIONS:-100}",
+      ]
+    environment:
+      POSTGRES_DB: openperf
+      POSTGRES_USER: openperf
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openperf"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    restart: unless-stopped
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.10-alpine
+    environment:
+      CLICKHOUSE_DB: openperf
+      CLICKHOUSE_USER: openperf
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- 'http://127.0.0.1:8123/ping' | grep -q 'Ok.'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./config/clickhouse/common/config.d/openperf-system-logs.xml:/etc/clickhouse-server/config.d/openperf-system-logs.xml:ro
+      - ./config/clickhouse/common/users.d/openperf-profilers.xml:/etc/clickhouse-server/users.d/openperf-profilers.xml:ro
+      - ./config/clickhouse/${OPENPERF_PRESET:-prod}/config.d/openperf-memory.xml:/etc/clickhouse-server/config.d/openperf-memory.xml:ro
+      - ./config/clickhouse/${OPENPERF_PRESET:-prod}/users.d/openperf-limits.xml:/etc/clickhouse-server/users.d/openperf-limits.xml:ro
+    restart: unless-stopped
+
+  redis:
+    image: valkey/valkey:9-alpine
+    command:
+      [
+        "valkey-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory",
+        "${REDIS_STATE_MAXMEMORY:-512mb}",
+        "--maxmemory-policy",
+        "noeviction",
+        "--auto-aof-rewrite-percentage",
+        "100",
+        "--auto-aof-rewrite-min-size",
+        "${REDIS_STATE_AOF_REWRITE_MIN_SIZE:-128mb}",
+        "--io-threads",
+        "${REDIS_STATE_IO_THREADS:-2}",
+      ]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+  redis-cache:
+    image: valkey/valkey:9-alpine
+    command:
+      [
+        "valkey-server",
+        "--maxmemory",
+        "${REDIS_CACHE_MAXMEMORY:-512mb}",
+        "--maxmemory-policy",
+        "allkeys-lfu",
+        "--io-threads",
+        "${REDIS_CACHE_IO_THREADS:-1}",
+      ]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  rustfs:
+    image: rustfs/rustfs:1.0.6
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE_S3_ACCESS_KEY_ID}
+      RUSTFS_SECRET_KEY: ${STORAGE_S3_SECRET_ACCESS_KEY}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - rustfs-data:/data
+    restart: unless-stopped
+
+  rustfs-bucket:
+    image: amazon/aws-cli:2.42.1
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${STORAGE_S3_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_S3_SECRET_ACCESS_KEY}
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket openperf ||
+        aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket openperf
+    restart: "no"
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    command: ["sh", "-c", "api migrate && exec api"]
+    env_file:
+      - ./config/presets/${OPENPERF_PRESET:-prod}.env
+      - .env.production
+    environment:
+      <<: *common-env
+      PORT: "4000"
+    ports: ["127.0.0.1:4000:4000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      clickhouse: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      redis-cache: { condition: service_healthy }
+      rustfs-bucket: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  api-ingest:
+    build: { context: ., dockerfile: apps/api-ingest/Dockerfile }
+    command: ["sh", "-c", "api-ingest migrate && exec api-ingest"]
+    env_file:
+      - ./config/presets/${OPENPERF_PRESET:-prod}.env
+      - .env.production
+    environment:
+      <<: *common-env
+      PORT: "4100"
+    ports: ["127.0.0.1:4100:4100"]
+    volumes:
+      - ingest-journal:/var/lib/openperf/journal
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  worker-errors:
+    build: { context: ., dockerfile: apps/worker-errors/Dockerfile }
+    env_file:
+      - ./config/presets/${OPENPERF_PRESET:-prod}.env
+      - .env.production
+    environment:
+      <<: *common-env
+      PORT: "4400"
+    depends_on:
+      api-ingest: { condition: service_healthy }
+    restart: unless-stopped
+
+  worker-jobs:
+    build: { context: ., dockerfile: apps/worker-jobs/Dockerfile }
+    env_file:
+      - ./config/presets/${OPENPERF_PRESET:-prod}.env
+      - .env.production
+    environment:
+      <<: *common-env
+      PORT: "4200"
+    depends_on:
+      api-ingest: { condition: service_healthy }
+    restart: unless-stopped
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      APP_DASHBOARD_ORIGIN: ${APP_DASHBOARD_ORIGIN}
+      API_ORIGIN: http://api:4000
+      PUBLIC_API_ORIGIN: ${API_ORIGIN}
+      INGEST_ORIGIN: ${INGEST_ORIGIN}
+      MCP_ORIGIN: ${MCP_ORIGIN}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  mcp:
+    build: { context: ., dockerfile: apps/mcp/Dockerfile }
+    env_file:
+      - ./config/presets/${OPENPERF_PRESET:-prod}.env
+      - .env.production
+    environment:
+      <<: *common-env
+      PORT: "4500"
+    ports: ["127.0.0.1:4500:4500"]
+    depends_on:
+      api-ingest: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  clickhouse-data:
+  redis-data:
+  rustfs-data:
+  ingest-journal:

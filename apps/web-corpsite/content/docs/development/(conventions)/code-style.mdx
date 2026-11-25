@@ -54,7 +54,7 @@ Every fix starts with a test that fails on the old code. Run SDK tests with `bun
 
 ## ClickHouse migrations
 
-- One statement per file, and every statement can run twice (`IF NOT EXISTS`, no unguarded backfills): dbmate may run a file again after a partial failure.
+- One statement per file, and every statement can run twice (`IF NOT EXISTS`, no unguarded backfills): a migration file may run again after a partial failure.
 - Retention is a `TTL` in the table DDL; change it with `ALTER TABLE … MODIFY TTL` in a new migration.
 
 ## ClickHouse reads

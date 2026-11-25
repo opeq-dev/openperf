@@ -19,11 +19,12 @@ A service validates its environment at start and refuses to boot on an invalid v
 
 ## PostgreSQL
 
-| Variable                        | Required | Default | Description                                                                          |
-| ------------------------------- | :------: | ------- | ------------------------------------------------------------------------------------ |
-| `DATABASE_URL`                  |   yes    |         | Connection string, such as `postgresql://openperf:openperf@localhost:5432/openperf`. |
-| `DATABASE_MAX_CONNECTIONS`      |    no    | `10`    | Size of the connection pool. API only.                                               |
-| `DATABASE_STATEMENT_TIMEOUT_MS` |    no    | `60000` | Statement timeout, 1000 to 600000. Workers only.                                     |
+| Variable                   | Required | Default | Description                                                                          |
+| -------------------------- | :------: | ------- | ------------------------------------------------------------------------------------ |
+| `DATABASE_URL`             |   yes    |         | Connection string, such as `postgresql://openperf:openperf@localhost:5432/openperf`. |
+| `DATABASE_MAX_CONNECTIONS` |    no    | `10`    | Size of the connection pool (`api`, `mcp`, `worker-errors` and `worker-jobs`).       |
+
+`api-ingest` uses a fixed pool of 4 connections per intake worker. Both workers set a built-in 60-second statement timeout.
 
 ## ClickHouse
 

@@ -1,3 +1,4 @@
+export { postgresEnvSchema } from "./config";
 export {
   alertComparisons,
   alertEventTypes,

@@ -1,12 +1,12 @@
 import { clickhouseEnvSchema } from "@openperf/server/clickhouse";
 import { integrationsEnvSchema } from "@openperf/server/integrations";
 import { loggingEnvSchema } from "@openperf/server/logging";
+import { postgresEnvSchema } from "@openperf/server/postgres";
 import { objectStorageEnvSchema } from "@openperf/server/storage";
 import { z } from "zod";
 
 const environmentSchema = z.object({
-  DATABASE_URL: z.string(),
-  DATABASE_MAX_CONNECTIONS: z.coerce.number().int().min(1).default(10),
+  ...postgresEnvSchema.shape,
   REDIS_STATE_URL: z.url(),
   REDIS_CACHE_URL: z.url(),
   ...clickhouseEnvSchema.shape,
@@ -22,10 +22,7 @@ const environmentSchema = z.object({
   AUTH_GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
   AUTH_GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   AUTH_GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
-  RATE_LIMIT_ENABLED: z.stringbool().default(true),
-  RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(1000),
-  RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).default(1000),
-  RATE_LIMIT_AUTH_FAILURES_PER_MINUTE: z.coerce.number().int().min(0).default(60),
+  API_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(0).default(6000),
   ...integrationsEnvSchema.shape,
   ...objectStorageEnvSchema.shape,
   ...loggingEnvSchema.shape,

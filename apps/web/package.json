@@ -4,7 +4,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && NODE_ENV=production bun build.ts",
     "dev": "bun --no-env-file ../../tools/worktree/dev.ts web",
     "generate": "openapi-ts -f openapi-ts.config.ts",
     "i18n:check": "lingui extract --clean && git diff --exit-code -- src/libs/i18n/locales",

@@ -14,6 +14,7 @@ import { RedisClient } from "bun";
 
 import {
   AUTH_FAIL_RATE_LIMIT_PER_MINUTE,
+  DATABASE_MAX_CONNECTIONS,
   IDEMPOTENCY_WINDOW_MS,
   KEY_CACHE_MS,
   KEY_NEGATIVE_MS,
@@ -46,8 +47,53 @@ const createClickhousePing = (url: string) => {
   };
 };
 
+interface CreateLimitersParams {
+  projectBytesPerMinute: number;
+  rateLimit: number;
+  redis: RedisClient;
+}
+
+const createLimiters = ({ projectBytesPerMinute, rateLimit, redis }: CreateLimitersParams) => ({
+  limiter: new BufferedRateLimiter({
+    redis,
+    prefix: "ingest:ratelimit",
+    limit: rateLimit,
+    windowMs: 60_000,
+  }),
+  ipLimiter: new BufferedRateLimiter({
+    redis,
+    prefix: "ingest:ratelimit",
+    limit: rateLimit,
+    windowMs: 60_000,
+  }),
+  authFailLimiter: new BufferedRateLimiter({
+    redis,
+    prefix: "ingest:authfail",
+    limit: AUTH_FAIL_RATE_LIMIT_PER_MINUTE,
+    windowMs: 60_000,
+  }),
+  replayRateLimiter: new RateLimiter({
+    redis,
+    prefix: "ingest:replay-ratelimit",
+    limit: rateLimit * REPLAY_RATE_LIMIT_MULTIPLIER,
+    windowMs: 60_000,
+  }),
+  replayLimiter: new RateLimiter({
+    redis,
+    prefix: "ingest:replay-bytes",
+    limit:
+      rateLimit === 0
+        ? 0
+        : Math.max(REPLAY_MIN_BYTES_PER_MINUTE, Math.floor(projectBytesPerMinute / 2)),
+    windowMs: 60_000,
+  }),
+});
+
 export const startIntake = async ({ role, worker }: StartIntakeParams = {}) => {
-  const { client: postgresClient, database } = createDatabase({ url: environment.DATABASE_URL });
+  const { client: postgresClient, database } = createDatabase({
+    url: environment.DATABASE_URL,
+    maxConnections: DATABASE_MAX_CONNECTIONS,
+  });
   const redis = new RedisClient(environment.REDIS_STATE_URL);
   const clickhouse =
     role === "intake"
@@ -91,39 +137,7 @@ export const startIntake = async ({ role, worker }: StartIntakeParams = {}) => {
     ingest,
     deduplicates: true,
     reusePort: role === "intake",
-    limiter: new BufferedRateLimiter({
-      redis,
-      prefix: "ingest:ratelimit",
-      limit: rateLimit,
-      windowMs: 60_000,
-    }),
-    ipLimiter: new BufferedRateLimiter({
-      redis,
-      prefix: "ingest:ratelimit",
-      limit: rateLimit,
-      windowMs: 60_000,
-    }),
-    authFailLimiter: new BufferedRateLimiter({
-      redis,
-      prefix: "ingest:authfail",
-      limit: AUTH_FAIL_RATE_LIMIT_PER_MINUTE,
-      windowMs: 60_000,
-    }),
-    replayRateLimiter: new RateLimiter({
-      redis,
-      prefix: "ingest:replay-ratelimit",
-      limit: rateLimit * REPLAY_RATE_LIMIT_MULTIPLIER,
-      windowMs: 60_000,
-    }),
-    replayLimiter: new RateLimiter({
-      redis,
-      prefix: "ingest:replay-bytes",
-      limit:
-        rateLimit === 0
-          ? 0
-          : Math.max(REPLAY_MIN_BYTES_PER_MINUTE, Math.floor(projectBytesPerMinute / 2)),
-      windowMs: 60_000,
-    }),
+    ...createLimiters({ projectBytesPerMinute, rateLimit, redis }),
     storage: createObjectStorage(environment),
     resolveKey: createProjectKeyResolver({
       cache,

@@ -1,3 +1,5 @@
+export const DATABASE_MAX_CONNECTIONS = 4;
+
 export const OTLP_MAX_BODY_BYTES = 10 * 1024 * 1024;
 
 export const MAX_IN_FLIGHT_BYTES = 128 * 1024 * 1024;

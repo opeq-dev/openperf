@@ -20,14 +20,14 @@ Sibling subdomains under the same parent domain (`.example.com`) let the dashboa
 
 ## Presets
 
-`config/presets/` and `config/clickhouse/` ship four matched presets. Pass the preset file before `.env.production` so your overrides win.
+`config/presets/` and `config/clickhouse/` ship four matched presets covering every store and service (connection pools, worker concurrency, caches, rate limits and database memory). Pass the preset file before `.env.production` so your overrides win.
 
-| Preset  | Target host                   | ClickHouse (ratio / mark / merges) | Ingest (workers / journal) | State Valkey | Cache Valkey | PostgreSQL `shared_buffers` |
-| ------- | ----------------------------- | ---------------------------------- | -------------------------- | ------------ | ------------ | --------------------------- |
-| `local` | Laptop (`docker-compose.yml`) | 5 GiB cap / 512 MiB / 1.5 GiB      | 1 / 8 GiB                  | 512 MB       | 256 MB       | 128 MB                      |
-| `dev`   | 4–8 GB RAM, 2–4 vCPU          | 0.45 / 256 MiB / 1 GiB             | 1 / 4 GiB                  | 256 MB       | 128 MB       | 128 MB                      |
-| `prod`  | 16 GB RAM, 4–8 vCPU           | 0.5 / 1 GiB / 2.5 GiB              | 2 / 32 GiB                 | 512 MB       | 512 MB       | 512 MB                      |
-| `cloud` | 64 GB ECC, 20 cores, NVMe     | 0.5 / 4 GiB / 8 GiB                | 4 / 256 GiB                | 2 GB         | 2 GB         | 2 GB                        |
+| Preset  | Target host                   | ClickHouse (ratio / mark / merges) | Ingest (workers / journal) | State / Cache Valkey | PostgreSQL (`shared_buffers` / pool) | `JOB_CONCURRENCY` |
+| ------- | ----------------------------- | ---------------------------------- | -------------------------- | -------------------- | ------------------------------------ | ----------------- |
+| `local` | Laptop (`docker-compose.yml`) | 5 GiB cap / 512 MiB / 1.5 GiB      | 1 / 8 GiB                  | 512 MB / 256 MB      | 128 MB / 10                          | 4                 |
+| `dev`   | 4–8 GB RAM, 2–4 vCPU          | 0.45 / 256 MiB / 1 GiB             | 1 / 4 GiB                  | 256 MB / 128 MB      | 128 MB / 8                           | 2                 |
+| `prod`  | 16 GB RAM, 4–8 vCPU           | 0.5 / 1 GiB / 2.5 GiB              | 2 / 32 GiB                 | 512 MB / 512 MB      | 512 MB / 15                          | 5                 |
+| `cloud` | 64 GB ECC, 20 cores, NVMe     | 0.5 / 4 GiB / 8 GiB                | 4 / 256 GiB                | 2 GB / 2 GB          | 2 GB / 25                            | 15                |
 
 On `cloud`, set `vm.overcommit_memory=1` on the host so Valkey's AOF rewrite fork succeeds under load. Don't scale `api-ingest` with `--scale`: replicas would share one journal volume. Raise `INGEST_WORKERS` instead.
 
@@ -41,7 +41,7 @@ On `cloud`, set `vm.overcommit_memory=1` on the host so Valkey's AOF rewrite for
     cd openperf
     ```
 
-    The repository holds the service Dockerfiles (`apps/*/Dockerfile`), resource presets (`config/presets/`) and ClickHouse tuning files (`config/clickhouse/`).
+    The repository ships `compose.production.yml`, the service Dockerfiles (`apps/*/Dockerfile`), resource presets (`config/presets/`) and ClickHouse tuning files (`config/clickhouse/`).
 
   </Step>
   <Step>
@@ -55,7 +55,7 @@ On `cloud`, set `vm.overcommit_memory=1` on the host so Valkey's AOF rewrite for
     openssl rand -base64 32  # INTEGRATIONS_ENCRYPTION_KEY
     ```
 
-    Save the values in `.env.production` next to your Compose file. Compose reads it for the `${...}` placeholders, and every backend service loads it as its environment. Replace every placeholder domain, secret and password:
+    Save the values in `.env.production` at the repository root. Compose reads it for `${...}` placeholders, and every backend service loads the selected preset followed by `.env.production` through `env_file`. Replace every placeholder domain, secret and password:
 
     ```dotenv title=".env.production"
     APP_DASHBOARD_ORIGIN=https://openperf.example.com
@@ -82,251 +82,11 @@ On `cloud`, set `vm.overcommit_memory=1` on the host so Valkey's AOF rewrite for
   </Step>
   <Step>
 
-    ### Create `compose.production.yml`
-
-    This file runs the stores, applies PostgreSQL and ClickHouse migrations on startup, builds all services from the repository and binds ports to `127.0.0.1` so only your reverse proxy exposes HTTPS:
-
-    ```yaml title="compose.production.yml"
-    name: openperf
-
-    x-common-env: &common-env
-      NODE_ENV: production
-      DATABASE_URL: postgresql://openperf:${POSTGRES_PASSWORD}@postgres:5432/openperf
-      CLICKHOUSE_URL: http://clickhouse:8123
-      CLICKHOUSE_USER: openperf
-      CLICKHOUSE_DATABASE: openperf
-      REDIS_STATE_URL: redis://redis:6379
-      REDIS_CACHE_URL: redis://redis-cache:6379
-      STORAGE_S3_ENDPOINT: http://rustfs:9000
-      STORAGE_S3_BUCKET: openperf
-      STORAGE_S3_REGION: us-east-1
-
-    services:
-      postgres:
-        image: postgres:18-alpine
-        command:
-          [
-            "postgres",
-            "-c",
-            "shared_buffers=${POSTGRES_SHARED_BUFFERS:-512MB}",
-            "-c",
-            "effective_cache_size=${POSTGRES_EFFECTIVE_CACHE_SIZE:-2GB}",
-            "-c",
-            "work_mem=${POSTGRES_WORK_MEM:-16MB}",
-            "-c",
-            "max_connections=${POSTGRES_MAX_CONNECTIONS:-100}",
-          ]
-        environment:
-          POSTGRES_DB: openperf
-          POSTGRES_USER: openperf
-          POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-        healthcheck:
-          test: ["CMD-SHELL", "pg_isready -U openperf"]
-          interval: 5s
-          timeout: 3s
-          retries: 20
-        volumes:
-          - postgres-data:/var/lib/postgresql
-        restart: unless-stopped
-
-      clickhouse:
-        image: clickhouse/clickhouse-server:26.10-alpine
-        environment:
-          CLICKHOUSE_DB: openperf
-          CLICKHOUSE_USER: openperf
-          CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
-        healthcheck:
-          test: ["CMD-SHELL", "wget -qO- 'http://127.0.0.1:8123/ping' | grep -q 'Ok.'"]
-          interval: 5s
-          timeout: 3s
-          retries: 20
-        volumes:
-          - clickhouse-data:/var/lib/clickhouse
-          - ./config/clickhouse/common/config.d/openperf-system-logs.xml:/etc/clickhouse-server/config.d/openperf-system-logs.xml:ro
-          - ./config/clickhouse/common/users.d/openperf-profilers.xml:/etc/clickhouse-server/users.d/openperf-profilers.xml:ro
-          - ./config/clickhouse/${OPENPERF_PRESET:-prod}/config.d/openperf-memory.xml:/etc/clickhouse-server/config.d/openperf-memory.xml:ro
-          - ./config/clickhouse/${OPENPERF_PRESET:-prod}/users.d/openperf-limits.xml:/etc/clickhouse-server/users.d/openperf-limits.xml:ro
-        restart: unless-stopped
-
-      redis:
-        image: valkey/valkey:9-alpine
-        command:
-          [
-            "valkey-server",
-            "--appendonly",
-            "yes",
-            "--maxmemory",
-            "${REDIS_STATE_MAXMEMORY:-512mb}",
-            "--maxmemory-policy",
-            "noeviction",
-            "--auto-aof-rewrite-percentage",
-            "100",
-            "--auto-aof-rewrite-min-size",
-            "${REDIS_STATE_AOF_REWRITE_MIN_SIZE:-128mb}",
-            "--io-threads",
-            "${REDIS_STATE_IO_THREADS:-2}",
-          ]
-        healthcheck:
-          test: ["CMD", "valkey-cli", "ping"]
-          interval: 5s
-          timeout: 3s
-          retries: 20
-        volumes:
-          - redis-data:/data
-        restart: unless-stopped
-
-      redis-cache:
-        image: valkey/valkey:9-alpine
-        command:
-          [
-            "valkey-server",
-            "--maxmemory",
-            "${REDIS_CACHE_MAXMEMORY:-512mb}",
-            "--maxmemory-policy",
-            "allkeys-lfu",
-            "--io-threads",
-            "${REDIS_CACHE_IO_THREADS:-1}",
-          ]
-        healthcheck:
-          test: ["CMD", "valkey-cli", "ping"]
-          interval: 5s
-          timeout: 3s
-          retries: 20
-        restart: unless-stopped
-
-      rustfs:
-        image: rustfs/rustfs:1.0.6
-        environment:
-          RUSTFS_ACCESS_KEY: ${STORAGE_S3_ACCESS_KEY_ID}
-          RUSTFS_SECRET_KEY: ${STORAGE_S3_SECRET_ACCESS_KEY}
-        healthcheck:
-          test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
-          interval: 5s
-          timeout: 3s
-          retries: 20
-        volumes:
-          - rustfs-data:/data
-        restart: unless-stopped
-
-      rustfs-bucket:
-        image: amazon/aws-cli:2.41.1
-        depends_on:
-          rustfs:
-            condition: service_healthy
-        environment:
-          AWS_ACCESS_KEY_ID: ${STORAGE_S3_ACCESS_KEY_ID}
-          AWS_SECRET_ACCESS_KEY: ${STORAGE_S3_SECRET_ACCESS_KEY}
-          AWS_DEFAULT_REGION: us-east-1
-        entrypoint:
-          - sh
-          - -c
-          - >-
-            aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket openperf ||
-            aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket openperf
-        restart: "no"
-
-      api:
-        build: { context: ., dockerfile: apps/api/Dockerfile }
-        command: ["sh", "-c", "bun dist/db/migrate.js && exec bun dist/main.js"]
-        env_file:
-          - ./config/presets/${OPENPERF_PRESET:-prod}.env
-          - .env.production
-        environment:
-          <<: *common-env
-          PORT: "4000"
-        ports: ["127.0.0.1:4000:4000"]
-        depends_on:
-          postgres: { condition: service_healthy }
-          clickhouse: { condition: service_healthy }
-          redis: { condition: service_healthy }
-          redis-cache: { condition: service_healthy }
-          rustfs-bucket: { condition: service_completed_successfully }
-        restart: unless-stopped
-
-      api-ingest:
-        build: { context: ., dockerfile: apps/api-ingest/Dockerfile }
-        command: ["sh", "-c", "api-ingest migrate && exec api-ingest"]
-        env_file:
-          - ./config/presets/${OPENPERF_PRESET:-prod}.env
-          - .env.production
-        environment:
-          <<: *common-env
-          PORT: "4100"
-        ports: ["127.0.0.1:4100:4100"]
-        volumes:
-          - ingest-journal:/var/lib/openperf/journal
-        depends_on:
-          api: { condition: service_healthy }
-        restart: unless-stopped
-
-      worker-errors:
-        build: { context: ., dockerfile: apps/worker-errors/Dockerfile }
-        env_file:
-          - ./config/presets/${OPENPERF_PRESET:-prod}.env
-          - .env.production
-        environment:
-          <<: *common-env
-          PORT: "4400"
-        depends_on:
-          api-ingest: { condition: service_healthy }
-        restart: unless-stopped
-
-      worker-jobs:
-        build: { context: ., dockerfile: apps/worker-jobs/Dockerfile }
-        env_file:
-          - ./config/presets/${OPENPERF_PRESET:-prod}.env
-          - .env.production
-        environment:
-          <<: *common-env
-          PORT: "4200"
-        depends_on:
-          api-ingest: { condition: service_healthy }
-        restart: unless-stopped
-
-      web:
-        build: { context: ., dockerfile: apps/web/Dockerfile }
-        environment:
-          NODE_ENV: production
-          PORT: "3000"
-          APP_DASHBOARD_ORIGIN: ${APP_DASHBOARD_ORIGIN}
-          API_ORIGIN: http://api:4000
-          PUBLIC_API_ORIGIN: ${API_ORIGIN}
-          INGEST_ORIGIN: ${INGEST_ORIGIN}
-          MCP_ORIGIN: ${MCP_ORIGIN}
-        ports: ["127.0.0.1:3000:3000"]
-        depends_on:
-          api: { condition: service_healthy }
-        restart: unless-stopped
-
-      mcp:
-        build: { context: ., dockerfile: apps/mcp/Dockerfile }
-        env_file:
-          - ./config/presets/${OPENPERF_PRESET:-prod}.env
-          - .env.production
-        environment:
-          <<: *common-env
-          PORT: "4500"
-        ports: ["127.0.0.1:4500:4500"]
-        depends_on:
-          api-ingest: { condition: service_healthy }
-        restart: unless-stopped
-
-    volumes:
-      postgres-data:
-      clickhouse-data:
-      redis-data:
-      rustfs-data:
-      ingest-journal:
-    ```
-
-    The backend services load the selected preset (`config/presets/<preset>.env`) and then `.env.production` through `env_file`, so any variable you add to `.env.production` overrides the preset without editing this file; the `environment` block only wires them to the stores inside the Compose network. `web` lists its variables instead: it sets `API_ORIGIN` to the internal address `http://api:4000` for server-side rendering and `PUBLIC_API_ORIGIN` to the public HTTPS URL for the browser and CSP header.
-
-    To use external AWS S3, Cloudflare R2 or MinIO instead of RustFS, remove `rustfs` and `rustfs-bucket` and point `STORAGE_S3_*` at your bucket.
-
-  </Step>
-  <Step>
-
     ### Start the stack
+
+    `compose.production.yml` runs the stores, applies PostgreSQL (`api migrate`) and ClickHouse (`api-ingest migrate`) migrations on startup, builds every service into a bundled Alpine image and binds public ports to `127.0.0.1` so only your reverse proxy exposes HTTPS. `web` receives `API_ORIGIN=http://api:4000` for server-side rendering and `PUBLIC_API_ORIGIN=${API_ORIGIN}` for browser requests and CSP headers.
+
+    To use external AWS S3, Cloudflare R2 or MinIO instead of the bundled RustFS, remove `rustfs` and `rustfs-bucket` from `compose.production.yml` and point `STORAGE_S3_*` at your bucket.
 
     Pass the preset file (`dev.env`, `prod.env` or `cloud.env`) before `.env.production`:
 
@@ -391,8 +151,8 @@ git pull
 docker compose --env-file config/presets/prod.env --env-file .env.production -f compose.production.yml up -d --build
 ```
 
-- `api` runs PostgreSQL migrations (`bun dist/db/migrate.js`) before starting.
-- `api-ingest` runs ClickHouse migrations (`bun dist/db/migrate.js`) before starting.
+- `api` runs PostgreSQL migrations (`api migrate`) before starting.
+- `api-ingest` runs ClickHouse migrations (`api-ingest migrate`) before starting.
 - In Kubernetes or multi-replica deployments, run both migration commands as one-off pre-upgrade jobs instead of inside every container's entrypoint.
 
 ## Backups and secrets

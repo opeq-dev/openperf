@@ -1,12 +1,12 @@
 import { clickhouseEnvSchema } from "@openperf/server/clickhouse";
 import { errorProcessingEnvSchema } from "@openperf/server/ingest";
 import { loggingEnvSchema } from "@openperf/server/logging";
+import { postgresEnvSchema } from "@openperf/server/postgres";
 import { objectStorageEnvSchema } from "@openperf/server/storage";
 import { z } from "zod";
 
 const environmentSchema = z.object({
-  DATABASE_URL: z.string(),
-  DATABASE_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600_000).default(60_000),
+  ...postgresEnvSchema.shape,
   REDIS_STATE_URL: z.url(),
   ...clickhouseEnvSchema.shape,
   PORT: z.coerce.number().int().min(1).max(65_535).default(4400),

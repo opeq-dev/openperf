@@ -1,11 +1,26 @@
+import { parseArgs } from "node:util";
+
+import { checkHealth } from "@openperf/server/health";
 import { configureLogging, logger } from "@openperf/server/logging";
 
-import { readEnvironment } from "./config";
-import { createApp } from "./create-app";
+const {
+  positionals: [command],
+} = parseArgs({ args: Bun.argv.slice(2), allowPositionals: true });
 
-const environment = readEnvironment();
-configureLogging({ level: environment.LOG_LEVEL });
+const run = async () => {
+  if (command === "healthcheck") {
+    await checkHealth({ defaultPort: 4000, path: "/health/ready" });
+  } else if (command === "migrate") {
+    const { runMigrations } = await import("./db/run-migrations");
+    await runMigrations();
+  } else if (command === undefined) {
+    const { startServer } = await import("./start-server");
+    await startServer();
+  } else {
+    configureLogging({ level: "info" });
+    logger.fatal({ command }, "Unknown command");
+    process.exit(1);
+  }
+};
 
-const app = await createApp(environment);
-await app.listen(environment.PORT, "0.0.0.0");
-logger.info({ url: await app.getUrl() }, "Listening");
+void run();

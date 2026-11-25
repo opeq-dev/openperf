@@ -297,7 +297,6 @@
         "@openperf/shared": "workspace:*",
         "@openperf/stacktrace": "workspace:*",
         "@opentelemetry/api": "catalog:",
-        "dbmate": "2.38.2",
         "drizzle-orm": "catalog:",
         "ipaddr.js": "2.5.0",
         "lru-cache": "11.5.3",
@@ -524,20 +523,6 @@
     "@colors/colors": ["@colors/colors@1.5.0", "", {}, "sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ=="],
 
     "@cspotcode/source-map-support": ["@cspotcode/source-map-support@0.8.1", "", { "dependencies": { "@jridgewell/trace-mapping": "0.3.9" } }, "sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw=="],
-
-    "@dbmate/darwin-arm64": ["@dbmate/darwin-arm64@2.38.2", "", { "os": "darwin", "cpu": "arm64" }, "sha512-J6vHOsuiVwibLay//AONoj2/c+EZBzLc22EM9XfzxsLVFqvgbKBXmJ/JjQh+TYB3QUSnP4Y2yfZhsUoG8cPGJQ=="],
-
-    "@dbmate/darwin-x64": ["@dbmate/darwin-x64@2.38.2", "", { "os": "darwin", "cpu": "x64" }, "sha512-+bRt04DRp184X4+pC7lmUvHpPjKxoAPV1QbEbmolMPOG069N+dDdET1yc36eZuUJ5AwyVrjEJk1Y0WSsiZkINg=="],
-
-    "@dbmate/linux-arm": ["@dbmate/linux-arm@2.38.2", "", { "os": "linux", "cpu": "arm" }, "sha512-dXIM2NJHWmssRYKmkxOX75H3KCcreuAwrrvIhNk14BIUK/hI9YvV7uVxBJtzlXi0mOacZB4vH54KaEAoEekktQ=="],
-
-    "@dbmate/linux-arm64": ["@dbmate/linux-arm64@2.38.2", "", { "os": "linux", "cpu": "arm64" }, "sha512-Qm4EdX3HYcShYB90SB9FkWRD0z6voXU3QpNyOoFJeQeJL/FCcImrClQSlZJzp9feDWvAubDqxzuvDuXlSBK5Lw=="],
-
-    "@dbmate/linux-ia32": ["@dbmate/linux-ia32@2.38.2", "", { "os": "linux", "cpu": "ia32" }, "sha512-3rDcwb1aNXiHtcHKK3EJJYoW7IwN0p5B0y8Xwn6HXtQ8fleKOoCeWMYV+rF3QCQEGj1F6I8ekcd/nsBmrqfzfw=="],
-
-    "@dbmate/linux-x64": ["@dbmate/linux-x64@2.38.2", "", { "os": "linux", "cpu": "x64" }, "sha512-z7oFo2D3HaXpQM0O9qb8zUyOtX4RHZMBgg3vZyzLIwId9+MtkGBXaNeqiMCl1XvV+2svUtSR484HtbkTBUcDQg=="],
-
-    "@dbmate/win32-x64": ["@dbmate/win32-x64@2.38.2", "", { "os": "win32", "cpu": "x64" }, "sha512-Qktcxv9/ZykQx/p3EXvdO6KAs5z6m9AeARAiITWODpglztRsyvmOvLSqOzBTJfon1Kve/2E/bwJt4aqhjaLdhw=="],
 
     "@emnapi/core": ["@emnapi/core@2.0.0-beta.2", "", { "dependencies": { "@emnapi/wasi-threads": "2.2.0", "tslib": "^2.4.0" } }, "sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A=="],
 
@@ -1922,8 +1907,6 @@
     "data-uri-to-buffer": ["data-uri-to-buffer@4.0.1", "", {}, "sha512-0R9ikRb668HB7QDxT1vkpuUBtqc53YyAwMwGeUFKRojY/NWKvdZ+9UYtRfGmhqNbRkTSVpMbmyhXipFFv2cb/A=="],
 
     "dateformat": ["dateformat@4.6.3", "", {}, "sha512-2P0p0pFGzHS5EMnhdxQi7aJN+iMheud0UhG4dlE1DLAlvL8JHjJJTX/CSm4JXwV0Ka5nGk3zC5mcb5bUQUxxMA=="],
-
-    "dbmate": ["dbmate@2.38.2", "", { "optionalDependencies": { "@dbmate/darwin-arm64": "2.38.2", "@dbmate/darwin-x64": "2.38.2", "@dbmate/linux-arm": "2.38.2", "@dbmate/linux-arm64": "2.38.2", "@dbmate/linux-ia32": "2.38.2", "@dbmate/linux-x64": "2.38.2", "@dbmate/win32-x64": "2.38.2" }, "bin": { "dbmate": "dist/cli.js" } }, "sha512-HSyo+R4qqu469y1js65zxDooU8JBM5ii5oxxYnaKLBDzlrB8h5gZXzTt/T6R0kT47RCee7Y3PTcnAi+xietgEw=="],
 
     "debounce-fn": ["debounce-fn@6.0.0", "", { "dependencies": { "mimic-function": "^5.0.0" } }, "sha512-rBMW+F2TXryBwB54Q0d8drNEI+TfoS9JpNTAoVpukbWEhjXQq4rySFYLaqXMFXwdv61Zb2OHtj5bviSoimqxRQ=="],
 

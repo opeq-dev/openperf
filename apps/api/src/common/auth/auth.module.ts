@@ -18,6 +18,8 @@ import {
 import { createAuth } from "./better-auth";
 import { AuthFailureLimiter, AuthToken } from "./constants";
 
+const AUTH_FAIL_RATE_LIMIT_PER_MINUTE = 60;
+
 @Module({
   imports: [CacheModule, ClickhouseModule, ImageModule, JobsModule, RedisModule],
   providers: [
@@ -48,9 +50,7 @@ import { AuthFailureLimiter, AuthToken } from "./constants";
         return new RateLimiter({
           redis,
           prefix: "api:auth-failure",
-          limit: isRateLimitEnabled(environment)
-            ? environment.RATE_LIMIT_AUTH_FAILURES_PER_MINUTE
-            : 0,
+          limit: isRateLimitEnabled(environment) ? AUTH_FAIL_RATE_LIMIT_PER_MINUTE : 0,
           windowMs: 60_000,
         });
       },

@@ -10,10 +10,19 @@ description: Symbolicates, groups and stores errors. Port 4400 serves health onl
 
 Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/docs/self-hosting/configuration#clickhouse), `REDIS_STATE_URL` from [Redis](/docs/self-hosting/configuration#redis), the [ingest queue](/docs/self-hosting/configuration#ingest-queue), [object storage](/docs/self-hosting/configuration#object-storage) and [logging](/docs/self-hosting/configuration#logging). All variables below are optional.
 
-| Variable                   | Default     | Description                                                                                                                                                                    |
-| -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `PORT`                     | `4400`      | Health port.                                                                                                                                                                   |
-| `SYMBOLICATION_TIMEOUT_MS` | `5000`      | Wait for a batch's source maps. Past it, stacks stay minified with an `openperf.symbolication.error` mark.                                                                     |
-| `SOURCE_MAP_CACHE_BYTES`   | `268435456` | Memory for parsed source maps, per instance: about 80 bytes per mapping. A map whose mappings alone would not fit is not decoded: its stacks stay minified with the same mark. |
-| `ERROR_GROUP_FLUSH_MS`     | `10000`     | How long group status is cached before PostgreSQL is checked for regressions. `0` checks every batch.                                                                          |
-| `ERROR_INTAKE_TIMEOUT_MS`  | `120000`    | Time limit per batch. Past it, the batch is requeued and draining pauses.                                                                                                      |
+| Variable                 | Default     | Description                                                                                                                                                                    |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PORT`                   | `4400`      | Health port.                                                                                                                                                                   |
+| `SOURCE_MAP_CACHE_BYTES` | `268435456` | Memory for parsed source maps, per instance: about 80 bytes per mapping. A map whose mappings alone would not fit is not decoded: its stacks stay minified with the same mark. |
+| `ERROR_GROUP_FLUSH_MS`   | `10000`     | How long group status is cached before PostgreSQL is checked for regressions. `0` checks every batch.                                                                          |
+
+Fixed built-in timeouts: 5 seconds for source map symbolication per batch (past it, stacks stay minified with an `openperf.symbolication.error` mark), 120 seconds per intake batch, and 60 seconds per PostgreSQL statement.
+
+## Commands
+
+The image exposes the `worker-errors` command:
+
+| Command                     | What it does                                                |
+| --------------------------- | ----------------------------------------------------------- |
+| `worker-errors`             | Runs the worker.                                            |
+| `worker-errors healthcheck` | Exits with `0` when `/healthz` on `PORT` answers, else `1`. |

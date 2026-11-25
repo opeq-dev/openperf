@@ -13,8 +13,7 @@ const app = await createTestApp();
 const production = await createApp({
   ...createTestEnvironment(),
   NODE_ENV: "production",
-  RATE_LIMIT_MAX: 2,
-  RATE_LIMIT_WINDOW_MS: 60_000,
+  API_RATE_LIMIT_PER_MINUTE: 2,
 });
 await production.init();
 await production.getHttpAdapter().getInstance().ready();

@@ -65,7 +65,7 @@ The **Create demo** button in onboarding and in the empty project list opens a d
 
 - Only owners and admins can call it.
 - It works only while the organization has no projects; otherwise it answers `409 ORGANIZATION_HAS_PROJECTS`.
-- A user can create the demo projects once an hour; the next attempt answers `429 DEMO_PROJECT_RATE_LIMITED`. The limit lives in the state Redis and is off when `RATE_LIMIT_ENABLED` is `false`.
+- A user can create the demo projects once an hour; the next attempt answers `429 DEMO_PROJECT_RATE_LIMITED`. The limit lives in the state Redis and is off when `API_RATE_LIMIT_PER_MINUTE` is `0`.
 
 The endpoint creates one project per demo service with `demo = 'seeding'` and queues `demo-project-seed` for the organization; the dialog then polls the project list until the state changes. `worker-jobs` runs the job:
 

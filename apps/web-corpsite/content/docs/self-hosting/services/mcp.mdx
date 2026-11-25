@@ -17,3 +17,12 @@ Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/d
 | `API_ORIGIN`                | `http://localhost:4000` | Public origin of `api`, which issues the OAuth tokens and their keys.                                |
 | `MCP_ORIGIN`                | `http://localhost:4500` | Public origin of `mcp`. Must match `MCP_ORIGIN` in `api`.                                            |
 | `MCP_RATE_LIMIT_PER_MINUTE` | `600`                   | Requests per client address and per API token or OAuth user per minute before 429. `0` turns it off. |
+
+## Commands
+
+The image exposes the `mcp` command:
+
+| Command           | What it does                                                |
+| ----------------- | ----------------------------------------------------------- |
+| `mcp`             | Runs the service.                                           |
+| `mcp healthcheck` | Exits with `0` when `/healthz` on `PORT` answers, else `1`. |
