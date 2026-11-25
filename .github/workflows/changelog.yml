@@ -1,0 +1,197 @@
+name: changelog
+
+on:
+  workflow_call:
+    inputs:
+      component:
+        type: string
+        required: true
+      tag:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        default: true
+  workflow_dispatch:
+    inputs:
+      component:
+        description: Component of the release
+        type: choice
+        options: [openperf, sdk]
+      tag:
+        description: Release tag, such as v0.2.0 or sdk-v0.2.0
+        type: string
+        required: true
+      publish:
+        description: Open a pull request with the entry; otherwise print it in the log
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: changelog-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  CHANGELOG: apps/web-corpsite/content/docs/(documentation)/(start)/changelog.mdx
+  CONTEXT: .changelog-context.md
+
+jobs:
+  changelog:
+    name: changelog ${{ inputs.tag }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      COMPONENT: ${{ inputs.component }}
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Collect the pull requests of the release
+        id: context
+        run: |
+          case "$COMPONENT" in
+            openperf)
+              title=OpenPerf
+              pattern='v[0-9]*'
+              paths=(. ':(exclude)packages/sdk' ':(exclude)apps/web-corpsite')
+              ;;
+            sdk)
+              title=SDK
+              pattern='sdk-v[0-9]*'
+              paths=(packages/sdk packages/shared packages/stacktrace)
+              ;;
+            *)
+              echo "Unknown component: $COMPONENT"
+              exit 1
+              ;;
+          esac
+          version="${TAG#sdk-}"
+          version="${version#v}"
+          heading="## $title $version"
+          {
+            echo "title=$title"
+            echo "version=$version"
+            echo "heading=$heading"
+            echo "date=$(date -u '+%B %-d, %Y')"
+          } >> "$GITHUB_OUTPUT"
+
+          if grep -qxF "$heading" "$CHANGELOG"; then
+            echo "::notice::The changelog already has $heading"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          previous=$(git tag --list "$pattern" --sort=v:refname | sed -n "/^${TAG}\$/{x;p;q;};h")
+          if [ -z "$previous" ]; then
+            echo "::notice::$TAG is the first release of $COMPONENT; write its entry by hand"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+
+          git log --format=%s "$previous..$TAG" -- "${paths[@]}" \
+            | grep -E '^(feat|fix|perf)(\([^)]*\))?!?: ' \
+            | grep -oE '\(#[0-9]+\)$' | tr -d '(#)' | sort -un > "$RUNNER_TEMP/numbers"
+
+          if [ ! -s "$RUNNER_TEMP/numbers" ]; then
+            echo "::notice::No feat, fix or perf pull requests between $previous and $TAG"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          while read -r number; do
+            gh pr view "$number" --json number,title,url,mergedAt,body \
+              --jq '"# #\(.number) \(.title)\n\n\(.url), merged \(.mergedAt)\n\n\(.body)\n"'
+          done < "$RUNNER_TEMP/numbers" > "$CONTEXT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        if: steps.context.outputs.skip == 'false'
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        if: steps.context.outputs.skip == 'false'
+        with:
+          node-version: 24
+      - name: Install dependencies
+        if: steps.context.outputs.skip == 'false'
+        run: bun install --frozen-lockfile
+      - name: Write the entry
+        if: steps.context.outputs.skip == 'false'
+        uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          show_full_output: true
+          settings: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"}}'
+          claude_args: >-
+            --permission-mode default
+            --max-turns 60
+            --allowedTools "Read,Glob,Grep,Edit(apps/web-corpsite/content/docs/**/changelog.mdx),Bash(git log:*),Bash(git show:*),Bash(git diff:*)"
+            --disallowedTools "Write,WebFetch,WebSearch,ScheduleWakeup,Monitor,SendMessage"
+          prompt: |
+            Add the changelog entry for ${{ steps.context.outputs.title }} ${{ steps.context.outputs.version }} to the OpenPerf docs.
+
+            - Release tag: ${{ inputs.tag }}; previous release: ${{ steps.context.outputs.previous }}.
+            - Release date: ${{ steps.context.outputs.date }}.
+            - The pull requests of the release, with their descriptions, are in `${{ env.CONTEXT }}`. Read the whole file.
+            - The changelog is `${{ env.CHANGELOG }}`. Read it first: its entries show the format.
+
+            Write one entry and insert it above the first `## ` heading, so the newest release comes first. Edit nothing else.
+
+            The entry:
+
+            1. The heading `${{ steps.context.outputs.heading }}`, exactly.
+            2. A line with the date and the release link: `${{ steps.context.outputs.date }} · [GitHub release](https://github.com/${{ github.repository }}/releases/tag/${{ inputs.tag }})`.
+            3. One or two sentences on what the release is about.
+            4. The sections that have content, in this order: `### New`, `### Improved`, `### Fixed`, `### Upgrading`. Leave out empty ones.
+               - One bullet per change people notice. Start with a short bold phrase, then say what it does for them, and end with the pull request link, like `([#51](https://github.com/${{ github.repository }}/pull/51))`. Merge pull requests that make one change.
+               - `### Upgrading` lists what a self-hosted instance or an app must do: new or renamed environment variables, breaking changes, manual steps. Leave it out when there is nothing to do.
+               - For the SDK, add a short code block when a new option or function needs one.
+
+            The readers run OpenPerf on their own servers or send telemetry with the SDK. Write for them:
+
+            - Describe what changed for the user, not which files, modules or tests changed. Skip refactors, tests, CI and internal tooling.
+            - State only what the pull requests say. When a description is unclear, read the code with `git show` or `git diff ${{ steps.context.outputs.previous }}..${{ inputs.tag }}`. Do not guess.
+            - Follow `apps/web-corpsite/AGENTS.md`: lead with facts, plain English, no filler, no marketing words.
+            - Link to the docs page of a feature when one exists. Internal links are `/docs/...` paths; check the page exists under `apps/web-corpsite/content/docs` first.
+            - No screenshots or images.
+      - name: Check the entry
+        if: steps.context.outputs.skip == 'false'
+        env:
+          HEADING: ${{ steps.context.outputs.heading }}
+        run: |
+          rm -f "$CONTEXT"
+          changed=$(git status --porcelain --untracked-files=all | cut -c4-)
+          if [ "$changed" != "$CHANGELOG" ]; then
+            echo "Expected a change to $CHANGELOG only, got:"
+            echo "$changed"
+            exit 1
+          fi
+          grep -qxF "$HEADING" "$CHANGELOG"
+          ./node_modules/.bin/oxfmt "$CHANGELOG"
+          bun run --cwd apps/web-corpsite build > /dev/null
+          git diff
+      - name: Open a pull request
+        if: steps.context.outputs.skip == 'false' && inputs.publish
+        env:
+          BRANCH: changelog/${{ inputs.tag }}
+          SUBJECT: "docs(web-corpsite): changelog for ${{ steps.context.outputs.title }} ${{ steps.context.outputs.version }}"
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add "$CHANGELOG"
+          git commit -m "$SUBJECT"
+          git push --force origin "$BRANCH"
+          body="Changelog entry for [$TAG]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG), written by Claude from the pull requests of the release. Check it against them and edit this branch before merging."
+          if [ -z "$(gh pr list --head "$BRANCH" --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$BRANCH" --title "$SUBJECT" --body "$body"
+          fi

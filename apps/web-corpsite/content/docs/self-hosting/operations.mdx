@@ -14,7 +14,7 @@ description: Health checks, logs, queues, scaling and retention.
 | `worker-jobs`   | `/healthz` on `:4200` | PostgreSQL                    | `/health/live` |
 | `web`           | —                     | —                             | `/health/live` |
 
-Each image declares a Docker `HEALTHCHECK` (`<service> healthcheck`) on its readiness endpoint, `web` on liveness, at the port in `PORT`. Every service runs as the non-root `openperf` user on `oven/bun:1.4.5-alpine`.
+Each image declares a Docker `HEALTHCHECK` (`<service> healthcheck`) on its readiness endpoint, `web` on liveness, at the port in `PORT`. Every service runs as the non-root `openperf` user on `oven/bun:1.4.5-alpine`. The image sets `OPENPERF_VERSION` to its release, and `/healthz` reports it as `version` in the full answer.
 
 `api-ingest` stays ready while PostgreSQL or ClickHouse is down: the journal holds telemetry until ClickHouse returns, and cached project keys keep accepting requests. `/healthz` still reports both.
 

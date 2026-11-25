@@ -14,6 +14,7 @@ interface CreateHealthzParams {
   isRunning?: () => boolean;
   isTrusted?: (request: Request, server: HealthServer) => boolean;
   required?: readonly (keyof HealthChecks)[];
+  version?: string;
 }
 
 interface Report {
@@ -22,7 +23,10 @@ interface Report {
   status: "failing" | "ok" | "starting";
 }
 
-export const createHealthz = (params: CreateHealthzParams): Healthz => {
+export const createHealthz = ({
+  version = Bun.env.OPENPERF_VERSION,
+  ...params
+}: CreateHealthzParams): Healthz => {
   let cached: Report | undefined;
   let expiresAt = 0;
   let pending: Promise<Report> | undefined;
@@ -58,7 +62,14 @@ export const createHealthz = (params: CreateHealthzParams): Healthz => {
     return {
       code: ready ? 200 : 503,
       status: ready ? "ok" : "starting",
-      facts: { clickhouse, postgres, redis, running, ...details },
+      facts: {
+        version,
+        clickhouse,
+        postgres,
+        redis,
+        running,
+        ...details,
+      },
     };
   };
 

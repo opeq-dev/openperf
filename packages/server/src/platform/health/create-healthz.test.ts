@@ -89,6 +89,12 @@ describe("createHealthz", () => {
     expect(await response.json()).toEqual({ status: "ok", postgres: true });
   });
 
+  it("should report the release version when one is set", async () => {
+    const { postgres } = createChecks();
+    const response = await ask(createHealthz({ checks: { postgres }, version: "0.1.0" }));
+    expect(await response.json()).toEqual({ status: "ok", version: "0.1.0", postgres: true });
+  });
+
   it("should report starting until the process runs", async () => {
     const response = await ask(createHealthz({ checks: createChecks(), isRunning: () => false }));
     expect(response.status).toBe(503);

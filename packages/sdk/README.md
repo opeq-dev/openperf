@@ -95,6 +95,11 @@ A symlink that points to a missing file stops the whole upload with `ENOENT` and
 path, so a release never ends up with some of its maps missing. Maps over the size limit are
 skipped: the CLI names each one and exits with code 1.
 
+## Versions
+
+The SDK is versioned apart from the OpenPerf server. Any `0.x` server accepts telemetry from any
+`0.x` SDK. Changes are listed in [CHANGELOG.md](https://github.com/opeq-dev/openperf/blob/main/packages/sdk/CHANGELOG.md).
+
 ## Documentation
 
 - [SDK overview](https://openperf.app/docs/sdk)

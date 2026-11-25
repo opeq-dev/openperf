@@ -24,7 +24,9 @@ RUN deluser bun \
   && adduser -u 1000 -G openperf -H -D openperf
 
 WORKDIR /app
-ENV NODE_ENV=production
+ARG OPENPERF_VERSION=source
+ENV NODE_ENV=production \
+  OPENPERF_VERSION=$OPENPERF_VERSION
 
 COPY --from=build /app/apps/web/dist/main.js ./
 COPY --from=build /app/apps/web/dist/client client

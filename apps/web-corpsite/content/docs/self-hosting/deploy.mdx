@@ -3,7 +3,18 @@ title: Deploy
 description: Deploy OpenPerf with Docker Compose, run migrations and put a TLS reverse proxy in front.
 ---
 
-This guide deploys the full stack on one Linux host with Docker Compose v2 and a TLS reverse proxy. Each service has its own `Dockerfile` in the repository, so the same images also run in Kubernetes, Nomad or ECS.
+This guide deploys the full stack on one Linux host with Docker Compose v2 and a TLS reverse proxy. Every release publishes the service images to the GitHub Container Registry for `linux/amd64` and `linux/arm64`, so the same images also run in Kubernetes, Nomad or ECS:
+
+| Service         | Image                                     |
+| --------------- | ----------------------------------------- |
+| `api`           | `ghcr.io/opeq-dev/openperf-api`           |
+| `api-ingest`    | `ghcr.io/opeq-dev/openperf-api-ingest`    |
+| `worker-errors` | `ghcr.io/opeq-dev/openperf-worker-errors` |
+| `worker-jobs`   | `ghcr.io/opeq-dev/openperf-worker-jobs`   |
+| `web`           | `ghcr.io/opeq-dev/openperf-web`           |
+| `mcp`           | `ghcr.io/opeq-dev/openperf-mcp`           |
+
+Each image is tagged with its version (`0.1.0`), its minor line (`0.1`) and `latest`. Pin a version in production.
 
 ## Prerequisites
 
@@ -34,14 +45,16 @@ On `cloud`, set `vm.overcommit_memory=1` on the host so Valkey's AOF rewrite for
 <Steps>
   <Step>
 
-    ### Clone the repository
+    ### Download a release
+
+    Download the bundle of the [latest release](https://github.com/opeq-dev/openperf/releases/latest) and unpack it, replacing `0.1.0` with its version:
 
     ```bash
-    git clone https://github.com/opeq-dev/openperf.git
-    cd openperf
+    curl -fsSL https://github.com/opeq-dev/openperf/releases/download/v0.1.0/openperf-0.1.0.tar.gz | tar -xz
+    cd openperf-0.1.0
     ```
 
-    The repository ships `compose.production.yml`, the service Dockerfiles (`apps/*/Dockerfile`), resource presets (`config/presets/`) and ClickHouse tuning files (`config/clickhouse/`).
+    The bundle holds `compose.production.yml` with the release's image versions, resource presets (`config/presets/`) and ClickHouse tuning files (`config/clickhouse/`).
 
   </Step>
   <Step>
@@ -55,7 +68,7 @@ On `cloud`, set `vm.overcommit_memory=1` on the host so Valkey's AOF rewrite for
     openssl rand -base64 32  # INTEGRATIONS_ENCRYPTION_KEY
     ```
 
-    Save the values in `.env.production` at the repository root. Compose reads it for `${...}` placeholders, and every backend service loads the selected preset followed by `.env.production` through `env_file`. Replace every placeholder domain, secret and password:
+    Save the values in `.env.production` next to `compose.production.yml`. Compose reads it for `${...}` placeholders, and every backend service loads the selected preset followed by `.env.production` through `env_file`. Replace every placeholder domain, secret and password:
 
     ```dotenv title=".env.production"
     APP_DASHBOARD_ORIGIN=https://openperf.example.com
@@ -84,14 +97,14 @@ On `cloud`, set `vm.overcommit_memory=1` on the host so Valkey's AOF rewrite for
 
     ### Start the stack
 
-    `compose.production.yml` runs the stores, applies PostgreSQL (`api migrate`) and ClickHouse (`api-ingest migrate`) migrations on startup, builds every service into a bundled Alpine image and binds public ports to `127.0.0.1` so only your reverse proxy exposes HTTPS. `web` receives `API_ORIGIN=http://api:4000` for server-side rendering and `PUBLIC_API_ORIGIN=${API_ORIGIN}` for browser requests and CSP headers.
+    `compose.production.yml` runs the stores, applies PostgreSQL (`api migrate`) and ClickHouse (`api-ingest migrate`) migrations on startup, runs the release images and binds public ports to `127.0.0.1` so only your reverse proxy exposes HTTPS. `web` receives `API_ORIGIN=http://api:4000` for server-side rendering and `PUBLIC_API_ORIGIN=${API_ORIGIN}` for browser requests and CSP headers.
 
     To use external AWS S3, Cloudflare R2 or MinIO instead of the bundled RustFS, remove `rustfs` and `rustfs-bucket` from `compose.production.yml` and point `STORAGE_S3_*` at your bucket.
 
     Pass the preset file (`dev.env`, `prod.env` or `cloud.env`) before `.env.production`:
 
     ```bash
-    docker compose --env-file config/presets/prod.env --env-file .env.production -f compose.production.yml up -d --build
+    docker compose --env-file config/presets/prod.env --env-file .env.production -f compose.production.yml up -d
     ```
 
     Verify every service is healthy:
@@ -144,16 +157,30 @@ On `cloud`, set `vm.overcommit_memory=1` on the host so Valkey's AOF rewrite for
 
 ## Upgrading
 
-Pull the new commit or tag, rebuild the images and restart the stack:
+Read the [release notes](https://github.com/opeq-dev/openperf/releases) of every version you skip, then download the new bundle next to the old one, move `.env.production` into it and restart the stack from there:
 
 ```bash
-git pull
-docker compose --env-file config/presets/prod.env --env-file .env.production -f compose.production.yml up -d --build
+curl -fsSL https://github.com/opeq-dev/openperf/releases/download/v0.2.0/openperf-0.2.0.tar.gz | tar -xz
+mv openperf-0.1.0/.env.production openperf-0.2.0/
+cd openperf-0.2.0
+docker compose --env-file config/presets/prod.env --env-file .env.production -f compose.production.yml up -d
 ```
+
+Both bundles have the Compose project name `openperf`, so the new stack reuses the old volumes. To change only the images, set `OPENPERF_VERSION` in `.env.production` instead.
 
 - `api` runs PostgreSQL migrations (`api migrate`) before starting.
 - `api-ingest` runs ClickHouse migrations (`api-ingest migrate`) before starting.
 - In Kubernetes or multi-replica deployments, run both migration commands as one-off pre-upgrade jobs instead of inside every container's entrypoint.
+
+## Building from source
+
+To run unreleased code, clone the repository and add `compose.build.yml`, which builds every service from its `Dockerfile`:
+
+```bash
+git clone https://github.com/opeq-dev/openperf.git
+cd openperf
+docker compose --env-file config/presets/prod.env --env-file .env.production -f compose.production.yml -f compose.build.yml up -d --build
+```
 
 ## Backups and secrets
 
