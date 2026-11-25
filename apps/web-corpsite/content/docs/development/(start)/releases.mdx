@@ -37,7 +37,7 @@ The SDK bundles `packages/shared` and `packages/stacktrace`, but release-please 
 
 `.github/workflows/release.yml` runs release-please on every push to `main`. When a release pull request is merged, the same run publishes:
 
-- **`sdk`**: builds and packs the SDK, checks that the packed manifest has the release version and no `catalog:` or `workspace:` ranges, installs the tarball in an empty project, imports `/node` and `/browser` and runs `openperf --version`. Then it publishes to npm with provenance, under the `next` tag for a prerelease.
+- **`sdk`**: builds and packs the SDK, checks that the packed manifest has the release version and no `catalog:` or `workspace:` ranges, installs the tarball in an empty project, imports `/node` and `/browser` and runs `openperf --version`. Then it publishes to npm, under the `next` tag for a prerelease. With trusted publishing, npm adds provenance on its own once the repository is public.
 - **`openperf`**: builds each service on native `amd64` and `arm64` runners with `OPENPERF_VERSION` set, with provenance and an SBOM. It tags the multi-platform image as `0.1.0`, `0.1` and `latest` at `ghcr.io/opeq-dev/openperf-<service>`, then uploads `openperf-0.1.0.tar.gz` with `compose.production.yml` and `config` to the GitHub release.
 
 `bun.lock` records the version of every workspace package, and release-please does not update it. After release-please opens or updates a release pull request, the `sync lockfile` job runs `bun install --lockfile-only` on its branch and commits `bun.lock`, so `main` stays in sync after the merge.

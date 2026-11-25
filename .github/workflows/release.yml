@@ -148,7 +148,7 @@ jobs:
           npm install -g npm@11
           tag=latest
           case "$SDK_VERSION" in *-*) tag=next ;; esac
-          npm publish "$RUNNER_TEMP/openperf-sdk.tgz" --provenance --access public --tag "$tag"
+          npm publish "$RUNNER_TEMP/openperf-sdk.tgz" --access public --tag "$tag"
 
   build-images:
     name: build ${{ matrix.service }} (${{ matrix.platform.arch }})
