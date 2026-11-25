@@ -1,0 +1,213 @@
+name: release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: release please
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      openperf-created: ${{ steps.release.outputs.release_created }}
+      openperf-tag: ${{ steps.release.outputs.tag_name }}
+      openperf-version: ${{ steps.release.outputs.version }}
+      sdk-created: ${{ steps.release.outputs['packages/sdk--release_created'] }}
+      sdk-version: ${{ steps.release.outputs['packages/sdk--version'] }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish-sdk:
+    name: publish sdk
+    needs: release-please
+    if: needs.release-please.outputs.sdk-created == 'true'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 15
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@openperf/sdk
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SDK_VERSION: ${{ needs.release-please.outputs.sdk-version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Build and pack
+        working-directory: packages/sdk
+        run: |
+          bun run build
+          bun pm pack --filename "$RUNNER_TEMP/openperf-sdk.tgz" --quiet
+      - name: Check the package manifest
+        run: |
+          tar -xzOf "$RUNNER_TEMP/openperf-sdk.tgz" package/package.json > "$RUNNER_TEMP/package.json"
+          test "$(jq -r .version "$RUNNER_TEMP/package.json")" = "$SDK_VERSION"
+          if grep -E '"(catalog|workspace):' "$RUNNER_TEMP/package.json"; then
+            echo "The packed manifest has unresolved catalog: or workspace: versions"
+            exit 1
+          fi
+      - name: Install the package in an empty project
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir smoke && cd smoke
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP/openperf-sdk.tgz"
+          node --input-type=module -e "await import('@openperf/sdk/node'); await import('@openperf/sdk/browser');"
+          node -e "require('@openperf/sdk/node')"
+          test "$(npx --no -- openperf --version)" = "$SDK_VERSION"
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm install -g npm@11
+          tag=latest
+          case "$SDK_VERSION" in *-*) tag=next ;; esac
+          npm publish "$RUNNER_TEMP/openperf-sdk.tgz" --provenance --access public --tag "$tag"
+
+  build-images:
+    name: build ${{ matrix.service }} (${{ matrix.platform.arch }})
+    needs: release-please
+    if: needs.release-please.outputs.openperf-created == 'true'
+    runs-on: ${{ matrix.platform.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        service: [api, api-ingest, worker-errors, worker-jobs, web, mcp]
+        platform:
+          - { arch: amd64, runner: blacksmith-4vcpu-ubuntu-2404 }
+          - { arch: arm64, runner: blacksmith-4vcpu-ubuntu-2404-arm }
+    env:
+      IMAGE: ${{ format('ghcr.io/opeq-dev/openperf-{0}', matrix.service) }}
+      VERSION: ${{ needs.release-please.outputs.openperf-version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: useblacksmith/setup-docker-builder@9657a6e02ca6445e6d6ce5ffaf370f4828dea50d
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: apps/${{ matrix.service }}/Dockerfile
+          platforms: linux/${{ matrix.platform.arch }}
+          build-args: OPENPERF_VERSION=${{ env.VERSION }}
+          labels: |
+            org.opencontainers.image.title=openperf-${{ matrix.service }}
+            org.opencontainers.image.description=OpenPerf ${{ matrix.service }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.url=https://openperf.app
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=Apache-2.0
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          provenance: mode=max
+          sbom: true
+      - name: Save the digest
+        run: |
+          mkdir -p "$RUNNER_TEMP/digests"
+          touch "$RUNNER_TEMP/digests/${DIGEST#sha256:}"
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: digest-${{ matrix.service }}-${{ matrix.platform.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish-images:
+    name: publish ${{ matrix.service }}
+    needs: [release-please, build-images]
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        service: [api, api-ingest, worker-errors, worker-jobs, web, mcp]
+    env:
+      IMAGE: ${{ format('ghcr.io/opeq-dev/openperf-{0}', matrix.service) }}
+      VERSION: ${{ needs.release-please.outputs.openperf-version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: digest-${{ matrix.service }}-*
+          path: ${{ runner.temp }}/digests
+          merge-multiple: true
+      - uses: useblacksmith/setup-docker-builder@9657a6e02ca6445e6d6ce5ffaf370f4828dea50d
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag the multi-platform image
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          sources=()
+          for digest in *; do sources+=("$IMAGE@sha256:$digest"); done
+          docker buildx imagetools create \
+            -t "$IMAGE:$VERSION" \
+            -t "$IMAGE:${VERSION%.*}" \
+            -t "$IMAGE:latest" \
+            "${sources[@]}"
+          docker buildx imagetools inspect "$IMAGE:$VERSION"
+
+  publish-bundle:
+    name: publish compose bundle
+    needs: [release-please, publish-images]
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.release-please.outputs.openperf-tag }}
+      VERSION: ${{ needs.release-please.outputs.openperf-version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Check image versions in compose
+        run: |
+          test "$(grep -c "openperf-[a-z-]*:\${OPENPERF_VERSION:-$VERSION}" compose.production.yml)" = 6
+      - name: Pack and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir="openperf-$VERSION"
+          mkdir -p "$dir/config/clickhouse"
+          cp compose.production.yml "$dir/"
+          cp -R config/presets "$dir/config/"
+          cp -R config/clickhouse/common config/clickhouse/dev config/clickhouse/prod config/clickhouse/cloud "$dir/config/clickhouse/"
+          tar -czf "$dir.tar.gz" "$dir"
+          gh release upload "$TAG" "$dir.tar.gz" --clobber

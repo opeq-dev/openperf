@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "c7832b29b1214d0c5f66ca30cd40cefbcb05f469",
+  "bump-minor-pre-major": true,
+  "initial-version": "0.1.0",
+  "separate-pull-requests": true,
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "component": "openperf",
+      "include-component-in-tag": false,
+      "exclude-paths": ["packages/sdk", "apps/web-corpsite"],
+      "extra-files": [{ "type": "generic", "path": "compose.production.yml" }]
+    },
+    "packages/sdk": {
+      "release-type": "node",
+      "component": "sdk",
+      "include-component-in-tag": true
+    }
+  }
+}

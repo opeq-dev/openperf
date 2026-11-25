@@ -1,4 +1,4 @@
 {
   "title": "Getting started",
-  "pages": ["local-development", "worktree", "seeder", "e2e"]
+  "pages": ["local-development", "worktree", "seeder", "e2e", "releases"]
 }

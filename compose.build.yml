@@ -1,0 +1,24 @@
+services:
+  api:
+    image: openperf-api:source
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+
+  api-ingest:
+    image: openperf-api-ingest:source
+    build: { context: ., dockerfile: apps/api-ingest/Dockerfile }
+
+  worker-errors:
+    image: openperf-worker-errors:source
+    build: { context: ., dockerfile: apps/worker-errors/Dockerfile }
+
+  worker-jobs:
+    image: openperf-worker-jobs:source
+    build: { context: ., dockerfile: apps/worker-jobs/Dockerfile }
+
+  web:
+    image: openperf-web:source
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+
+  mcp:
+    image: openperf-mcp:source
+    build: { context: ., dockerfile: apps/mcp/Dockerfile }
