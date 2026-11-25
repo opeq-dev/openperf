@@ -1,7 +1,7 @@
 import { handleShutdown } from "@openperf/server/health";
 import { logger } from "@openperf/server/logging";
 
-import { RESTART_DELAY_MS } from "./constants";
+const RESTART_DELAY_MS = 1000;
 
 const log = logger.child({ module: "ingest-supervisor" });
 
