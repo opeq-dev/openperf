@@ -52,7 +52,7 @@
     "drizzle-orm": "catalog:",
     "ipaddr.js": "2.5.0",
     "lru-cache": "11.5.3",
-    "pg-boss": "12.39.0",
+    "pg-boss": "12.40.0",
     "pino": "catalog:",
     "protobufjs": "8.8.1",
     "radashi": "catalog:",
