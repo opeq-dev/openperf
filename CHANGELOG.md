@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/opeq-dev/openperf/compare/v0.1.1...v0.1.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **release:** keep release pull requests current and skip workflow-only changes ([#76](https://github.com/opeq-dev/openperf/issues/76)) ([19dc2e4](https://github.com/opeq-dev/openperf/commit/19dc2e4fad9f92f1d7fc187fabeb68f44d1b0584))
+
 ## [0.1.1](https://github.com/opeq-dev/openperf/compare/v0.1.0...v0.1.1) (2026-12-02)
 
 
