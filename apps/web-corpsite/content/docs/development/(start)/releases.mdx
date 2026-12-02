@@ -42,6 +42,8 @@ The SDK bundles `packages/shared` and `packages/stacktrace`, but release-please 
 
 `bun.lock` records the version of every workspace package, and release-please does not update it. After release-please opens or updates a release pull request, the `sync lockfile` job runs `bun install --lockfile-only` on its branch and commits `bun.lock`, so `main` stays in sync after the merge.
 
+If publishing the images or the bundle fails, fix the workflow on `main` and run **release** from the Actions tab with the tag, such as `v0.1.0`. It builds and publishes that tag again without touching npm or the changelog. Re-running the failed jobs would reuse the broken workflow of the release commit.
+
 The release pull requests have no CI checks: GitHub does not start workflows for pull requests opened with `GITHUB_TOKEN`.
 
 ## npm access
