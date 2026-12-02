@@ -6,6 +6,16 @@ icon: history
 
 OpenPerf and [`@openperf/sdk`](/docs/sdk) have their own versions. Any `0.x` server accepts telemetry from any `0.x` SDK. Before upgrading a self-hosted instance, read the **Upgrading** notes of every release you skip, then follow [Upgrading](/docs/self-hosting/deploy#upgrading).
 
+## OpenPerf 0.1.2
+
+December 2, 2026 · [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/v0.1.2)
+
+Fixes the ClickHouse start-up failure with the `dev` and `prod` [presets](/docs/self-hosting/deploy#presets). With 0.1.1 the stack did not come up on either preset.
+
+### Fixed
+
+- **ClickHouse starts with the `dev` and `prod` presets.** Both presets set a merge pool too small for ClickHouse, so it never became healthy, and `api-ingest migrate` failed with `Code: 36` on the first table with a projection. The presets now keep the default pool size of 16, the same as `cloud`. Merge memory stays capped by `merges_mutations_memory_usage_soft_limit` ([#79](https://github.com/opeq-dev/openperf/pull/79), [#81](https://github.com/opeq-dev/openperf/pull/81)).
+
 ## OpenPerf 0.1.1
 
 December 2, 2026 · [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/v0.1.1)
