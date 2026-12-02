@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0 (2026-12-02)
+
+
+### Features
+
+* **release:** publish the SDK to npm and the service images to GHCR ([#51](https://github.com/opeq-dev/openperf/issues/51)) ([a972836](https://github.com/opeq-dev/openperf/commit/a972836361202d4cf87e8ff96eb0ec70c724eddb))
+
+
+### Bug Fixes
+
+* **ci:** skip format and review checks on release pull requests ([#60](https://github.com/opeq-dev/openperf/issues/60)) ([85fbed3](https://github.com/opeq-dev/openperf/commit/85fbed3739291beec1658d17f3e9074c34f61bb1))
