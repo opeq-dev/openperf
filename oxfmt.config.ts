@@ -17,6 +17,7 @@ export default defineConfig({
     ...generatedFiles,
     "packages/deft/src/styles/palettes.gen.css",
     "packages/server/src/platform/postgres/migrations/**",
+    "**/CHANGELOG.md",
   ],
   sortImports: true,
   sortPackageJson: { sortScripts: true },
