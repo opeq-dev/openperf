@@ -83,6 +83,10 @@ Run `bun run check` and `bun run test`; `bun run check:fix` formats and applies 
 `bun run test:coverage` and octocov comments the coverage of the pull request. Commit messages and PR
 titles follow `type(scope): summary`, with `feat`, `fix`, `docs`, `chore`, `refactor` or `test`.
 
+## Security
+
+Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
+
 ## License
 
 OpenPerf is licensed under the [Apache License 2.0](LICENSE). Copyright (c) 2026 OpeqDev
