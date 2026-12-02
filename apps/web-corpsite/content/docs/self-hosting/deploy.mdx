@@ -14,7 +14,7 @@ This guide deploys the full stack on one Linux host with Docker Compose v2 and a
 | `web`           | `ghcr.io/opeq-dev/openperf-web`           |
 | `mcp`           | `ghcr.io/opeq-dev/openperf-mcp`           |
 
-Each image is tagged with its version (`0.1.0`), its minor line (`0.1`) and `latest`. Pin a version in production.
+Each image is tagged with its version (`0.1.2`), its minor line (`0.1`) and `latest`. Pin a version in production.
 
 ## Prerequisites
 
@@ -47,11 +47,11 @@ On `cloud`, set `vm.overcommit_memory=1` on the host so Valkey's AOF rewrite for
 
     ### Download a release
 
-    Download the bundle of the [latest release](https://github.com/opeq-dev/openperf/releases/latest) and unpack it, replacing `0.1.0` with its version:
+    Download the bundle of the [latest release](https://github.com/opeq-dev/openperf/releases/latest) and unpack it, replacing `0.1.2` with its version:
 
     ```bash
-    curl -fsSL https://github.com/opeq-dev/openperf/releases/download/v0.1.0/openperf-0.1.0.tar.gz | tar -xz
-    cd openperf-0.1.0
+    curl -fsSL https://github.com/opeq-dev/openperf/releases/download/v0.1.2/openperf-0.1.2.tar.gz | tar -xz
+    cd openperf-0.1.2
     ```
 
     The bundle holds `compose.production.yml` with the release's image versions, resource presets (`config/presets/`) and ClickHouse tuning files (`config/clickhouse/`).
@@ -161,7 +161,7 @@ Read the [release notes](https://github.com/opeq-dev/openperf/releases) of every
 
 ```bash
 curl -fsSL https://github.com/opeq-dev/openperf/releases/download/v0.2.0/openperf-0.2.0.tar.gz | tar -xz
-mv openperf-0.1.0/.env.production openperf-0.2.0/
+mv openperf-0.1.2/.env.production openperf-0.2.0/
 cd openperf-0.2.0
 docker compose --env-file config/presets/prod.env --env-file .env.production -f compose.production.yml up -d
 ```
