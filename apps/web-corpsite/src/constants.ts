@@ -1,5 +1,7 @@
 export const APP_NAME = "OpenPerf";
 
+export const SITE_ORIGIN = "https://openperf.app";
+
 export const DOCS_ROUTE = "/docs";
 
 export const PREVIEW_ROUTE = "/preview";
