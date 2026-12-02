@@ -22,7 +22,7 @@
     "cn": "catalog:",
     "d3-scale": "4.0.3",
     "shiki": "4.6.0",
-    "tailwind-variants": "4.0.2",
+    "tailwind-variants": "4.1.0",
     "usehooks-ts": "catalog:"
   },
   "devDependencies": {

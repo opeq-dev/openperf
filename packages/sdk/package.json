@@ -56,11 +56,11 @@
     "@opentelemetry/semantic-conventions": "catalog:",
     "@rrweb/record": "catalog:",
     "fflate": "0.8.3",
-    "import-in-the-middle": "3.6.0",
+    "import-in-the-middle": "3.7.1",
     "web-vitals": "6.2.3"
   },
   "devDependencies": {
-    "@fastify/otel": "1.0.1",
+    "@fastify/otel": "1.0.2",
     "@happy-dom/global-registrator": "catalog:",
     "@openperf/server": "workspace:*",
     "@openperf/shared": "workspace:*",
