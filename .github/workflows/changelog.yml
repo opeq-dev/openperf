@@ -1,17 +1,6 @@
 name: changelog
 
 on:
-  workflow_call:
-    inputs:
-      component:
-        type: string
-        required: true
-      tag:
-        type: string
-        required: true
-      publish:
-        type: boolean
-        default: true
   workflow_dispatch:
     inputs:
       component:
@@ -128,6 +117,7 @@ jobs:
         uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: github-actions[bot]
           github_token: ${{ github.token }}
           show_full_output: true
           settings: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"}}'

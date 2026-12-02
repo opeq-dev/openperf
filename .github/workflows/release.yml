@@ -91,31 +91,29 @@ jobs:
         env:
           BRANCH: ${{ matrix.branch }}
 
-  changelog-openperf:
-    name: changelog openperf
+  changelog:
+    name: changelog ${{ matrix.component }}
     needs: release-please
-    if: github.event_name == 'push' && needs.release-please.outputs.openperf-created == 'true'
+    if: needs.release-please.outputs.openperf-created == 'true' || needs.release-please.outputs.sdk-created == 'true'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
     permissions:
-      contents: write
-      pull-requests: write
-    uses: ./.github/workflows/changelog.yml
-    with:
-      component: openperf
-      tag: ${{ needs.release-please.outputs.openperf-tag }}
-    secrets: inherit
-
-  changelog-sdk:
-    name: changelog sdk
-    needs: release-please
-    if: needs.release-please.outputs.sdk-created == 'true'
-    permissions:
-      contents: write
-      pull-requests: write
-    uses: ./.github/workflows/changelog.yml
-    with:
-      component: sdk
-      tag: ${{ needs.release-please.outputs.sdk-tag }}
-    secrets: inherit
+      actions: write
+    strategy:
+      matrix:
+        include:
+          - component: openperf
+            tag: ${{ github.event_name == 'push' && needs.release-please.outputs.openperf-created == 'true' && needs.release-please.outputs.openperf-tag || '' }}
+          - component: sdk
+            tag: ${{ needs.release-please.outputs.sdk-created == 'true' && needs.release-please.outputs.sdk-tag || '' }}
+    steps:
+      - name: Start the changelog workflow
+        if: matrix.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPONENT: ${{ matrix.component }}
+          TAG: ${{ matrix.tag }}
+        run: gh workflow run changelog.yml --repo "$GITHUB_REPOSITORY" --ref main -f component="$COMPONENT" -f tag="$TAG"
 
   publish-sdk:
     name: publish sdk
