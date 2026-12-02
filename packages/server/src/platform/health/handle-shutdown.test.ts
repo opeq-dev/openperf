@@ -15,10 +15,12 @@ describe("handleShutdown", () => {
     "should stop the service once and exit cleanly on $sent",
     async ({ sent }) => {
       const listeners = new Map<string, (signal: string) => void>();
-      vi.spyOn(emitter, "on").mockImplementation((event, listener) => {
-        listeners.set(String(event), listener);
-        return emitter;
-      });
+      vi.spyOn(emitter, "on").mockImplementation(
+        (event: string | symbol, listener: (signal: string) => void) => {
+          listeners.set(String(event), listener);
+          return emitter;
+        },
+      );
       const exit = vi.spyOn(exitable, "exit").mockImplementation(() => undefined);
       const stop = vi.fn(() => Promise.resolve());
       handleShutdown({ stop });
