@@ -127,9 +127,10 @@ jobs:
       name: npm
       url: https://www.npmjs.com/package/@openperf/sdk
     permissions:
-      contents: read
+      contents: write
       id-token: write
     env:
+      SDK_TAG: ${{ needs.release-please.outputs.sdk-tag }}
       SDK_VERSION: ${{ needs.release-please.outputs.sdk-version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -172,6 +173,10 @@ jobs:
           tag=latest
           case "$SDK_VERSION" in *-*) tag=next ;; esac
           npm publish "$RUNNER_TEMP/openperf-sdk.tgz" --access public --tag "$tag"
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$SDK_TAG" --draft=false --latest=false
 
   build-images:
     name: build ${{ matrix.service }} (${{ matrix.platform.arch }})
@@ -298,3 +303,11 @@ jobs:
           cp -R config/clickhouse/common config/clickhouse/dev config/clickhouse/prod config/clickhouse/cloud "$dir/config/clickhouse/"
           tar -czf "$dir.tar.gz" "$dir"
           gh release upload "$TAG" "$dir.tar.gz" --clobber
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$VERSION" in
+            *-*) gh release edit "$TAG" --draft=false --prerelease --latest=false ;;
+            *) gh release edit "$TAG" --draft=false --latest ;;
+          esac
