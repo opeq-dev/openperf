@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/opeq-dev/openperf/compare/v0.1.1...v0.1.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **release:** start the changelog workflow by dispatch ([#72](https://github.com/opeq-dev/openperf/issues/72)) ([c11520f](https://github.com/opeq-dev/openperf/commit/c11520fe0660ba7bf448db5492be6463b24360a5))
+
 ## [0.1.1](https://github.com/opeq-dev/openperf/compare/v0.1.0...v0.1.1) (2026-12-02)
 
 
