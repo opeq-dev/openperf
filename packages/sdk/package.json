@@ -66,7 +66,7 @@
     "@openperf/shared": "workspace:*",
     "@openperf/stacktrace": "workspace:*",
     "@types/express": "5.0.6",
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "express": "5.3.0",
     "signal-exit": "4.1.0",
     "tsdown": "0.23.7"
