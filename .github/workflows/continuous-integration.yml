@@ -55,6 +55,36 @@ jobs:
             echo "$changed"
             exit 1
           fi
+      - name: Check ClickHouse starts with every preset
+        run: |
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- config/clickhouse compose.production.yml docker-compose.yml)
+          if [ -z "$changed" ]; then
+            exit 0
+          fi
+          image=$(grep -oE 'clickhouse/clickhouse-server:[^ ]+' compose.production.yml)
+          for preset in local dev prod cloud; do
+            docker run -d --name clickhouse-preset -e CLICKHOUSE_PASSWORD=preset \
+              -v "$PWD/config/clickhouse/common/config.d/openperf-system-logs.xml:/etc/clickhouse-server/config.d/openperf-system-logs.xml:ro" \
+              -v "$PWD/config/clickhouse/common/users.d/openperf-profilers.xml:/etc/clickhouse-server/users.d/openperf-profilers.xml:ro" \
+              -v "$PWD/config/clickhouse/$preset/config.d/openperf-memory.xml:/etc/clickhouse-server/config.d/openperf-memory.xml:ro" \
+              -v "$PWD/config/clickhouse/$preset/users.d/openperf-limits.xml:/etc/clickhouse-server/users.d/openperf-limits.xml:ro" \
+              "$image" > /dev/null
+            started=false
+            for _ in $(seq 1 60); do
+              if docker exec clickhouse-preset wget -qO- http://127.0.0.1:8123/ping 2> /dev/null | grep -q Ok; then
+                started=true
+                break
+              fi
+              sleep 1
+            done
+            if [ "$started" = false ]; then
+              echo "ClickHouse did not start with the $preset preset:"
+              docker exec clickhouse-preset tail -n 5 /var/log/clickhouse-server/clickhouse-server.err.log || docker logs clickhouse-preset
+              exit 1
+            fi
+            docker rm -f clickhouse-preset > /dev/null
+            echo "$preset: ok"
+          done
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version: 1.4.5
