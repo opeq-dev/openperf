@@ -232,7 +232,7 @@
     },
     "packages/sdk": {
       "name": "@openperf/sdk",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "bin": {
         "openperf": "./dist/cli/bin.mjs",
       },
