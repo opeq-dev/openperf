@@ -12,7 +12,7 @@ description: How versions, changelogs, the npm package and the images come from 
 | `openperf` | `.`            | `v0.1.0`     | The six service images to GHCR and the Compose bundle to the GitHub release. |
 | `sdk`      | `packages/sdk` | `sdk-v0.1.0` | `@openperf/sdk` to npm.                                                      |
 
-The two components have their own versions. `openperf` skips commits that only touch `packages/sdk` or `apps/web-corpsite`. `.release-please-manifest.json` holds the last released version of each, and `release-please-config.json` the rules.
+The two components have their own versions. `openperf` skips commits that only touch `packages/sdk`, `apps/web-corpsite` or `.github`, so a CI or workflow fix does not release the services. release-please rebuilds each release pull request on every push to `main`, so it never falls behind `main`. `.release-please-manifest.json` holds the last released version of each, and `release-please-config.json` the rules.
 
 Never edit the versions by hand. The SDK reports the version from `packages/sdk/package.json` in its telemetry and in `openperf --version`. The release pull request of `openperf` also sets the image tags in `compose.production.yml`, on the lines marked `x-release-please-version`.
 
@@ -42,11 +42,15 @@ The SDK bundles `packages/shared` and `packages/stacktrace`, but release-please 
 
 `bun.lock` records the version of every workspace package, and release-please does not update it. After release-please opens or updates a release pull request, the `sync lockfile` job runs `bun install --lockfile-only` on its branch and commits `bun.lock`, so `main` stays in sync after the merge.
 
+Releases are immutable once published: GitHub rejects new assets and a moved tag. So release-please creates each release as a draft with its tag, and the workflow publishes it last: the `sdk` release after npm, the `openperf` release after the images and the bundle, marked as the latest release. A release whose publishing failed stays a draft.
+
+If publishing the images or the bundle fails, fix the workflow on `main` and run **release** from the Actions tab with the tag, such as `v0.1.0`. It builds and publishes that tag again without touching npm or the changelog. Re-running the failed jobs would reuse the broken workflow of the release commit.
+
 The release pull requests have no CI checks: GitHub does not start workflows for pull requests opened with `GITHUB_TOKEN`.
 
 ## npm access
 
-The `publish sdk` job runs in the `npm` environment and publishes through [trusted publishing](https://docs.npmjs.com/trusted-publishers): npm trusts `release.yml` in this repository and needs no token. npm only lets you add a trusted publisher to a package that exists, so the first release reads a granular `NPM_TOKEN` secret instead. After it, add the trusted publisher on npmjs.com and delete the secret.
+The `publish sdk` job runs in the `npm` environment and publishes through [trusted publishing](https://docs.npmjs.com/trusted-publishers): npm trusts `release.yml` in this repository and needs no token. The trusted publisher on npmjs.com allows `npm publish` from `release.yml` in the `npm` environment. npm 11.5.1 or later exchanges the job's OIDC token for a short-lived publish token and adds provenance.
 
 ## Changelog
 

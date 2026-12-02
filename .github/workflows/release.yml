@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Publish the images and the Compose bundle of this existing release, such as v0.1.0
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -22,9 +28,9 @@ jobs:
       issues: write
       pull-requests: write
     outputs:
-      openperf-created: ${{ steps.release.outputs.release_created }}
-      openperf-tag: ${{ steps.release.outputs.tag_name }}
-      openperf-version: ${{ steps.release.outputs.version }}
+      openperf-created: ${{ steps.release.outputs.release_created || steps.dispatch.outputs.created }}
+      openperf-tag: ${{ steps.release.outputs.tag_name || steps.dispatch.outputs.tag }}
+      openperf-version: ${{ steps.release.outputs.version || steps.dispatch.outputs.version }}
       sdk-created: ${{ steps.release.outputs['packages/sdk--release_created'] }}
       sdk-tag: ${{ steps.release.outputs['packages/sdk--tag_name'] }}
       sdk-version: ${{ steps.release.outputs['packages/sdk--version'] }}
@@ -32,10 +38,27 @@ jobs:
       prs: ${{ steps.release.outputs.prs }}
     steps:
       - id: release
+        if: github.event_name == 'push'
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+      - id: dispatch
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "Expected a tag such as v0.1.0, got $TAG"
+            exit 1
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null
+          {
+            echo "created=true"
+            echo "tag=$TAG"
+            echo "version=${TAG#v}"
+          } >> "$GITHUB_OUTPUT"
 
   sync-lockfile:
     name: sync lockfile ${{ matrix.branch }}
@@ -68,31 +91,29 @@ jobs:
         env:
           BRANCH: ${{ matrix.branch }}
 
-  changelog-openperf:
-    name: changelog openperf
+  changelog:
+    name: changelog ${{ matrix.component }}
     needs: release-please
-    if: needs.release-please.outputs.openperf-created == 'true'
+    if: needs.release-please.outputs.openperf-created == 'true' || needs.release-please.outputs.sdk-created == 'true'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
     permissions:
-      contents: write
-      pull-requests: write
-    uses: ./.github/workflows/changelog.yml
-    with:
-      component: openperf
-      tag: ${{ needs.release-please.outputs.openperf-tag }}
-    secrets: inherit
-
-  changelog-sdk:
-    name: changelog sdk
-    needs: release-please
-    if: needs.release-please.outputs.sdk-created == 'true'
-    permissions:
-      contents: write
-      pull-requests: write
-    uses: ./.github/workflows/changelog.yml
-    with:
-      component: sdk
-      tag: ${{ needs.release-please.outputs.sdk-tag }}
-    secrets: inherit
+      actions: write
+    strategy:
+      matrix:
+        include:
+          - component: openperf
+            tag: ${{ github.event_name == 'push' && needs.release-please.outputs.openperf-created == 'true' && needs.release-please.outputs.openperf-tag || '' }}
+          - component: sdk
+            tag: ${{ needs.release-please.outputs.sdk-created == 'true' && needs.release-please.outputs.sdk-tag || '' }}
+    steps:
+      - name: Start the changelog workflow
+        if: matrix.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPONENT: ${{ matrix.component }}
+          TAG: ${{ matrix.tag }}
+        run: gh workflow run changelog.yml --repo "$GITHUB_REPOSITORY" --ref main -f component="$COMPONENT" -f tag="$TAG"
 
   publish-sdk:
     name: publish sdk
@@ -104,9 +125,10 @@ jobs:
       name: npm
       url: https://www.npmjs.com/package/@openperf/sdk
     permissions:
-      contents: read
+      contents: write
       id-token: write
     env:
+      SDK_TAG: ${{ needs.release-please.outputs.sdk-tag }}
       SDK_VERSION: ${{ needs.release-please.outputs.sdk-version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -116,7 +138,6 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Build and pack
@@ -142,13 +163,15 @@ jobs:
           node -e "require('@openperf/sdk/node')"
           test "$(npx --no -- openperf --version)" = "$SDK_VERSION"
       - name: Publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           npm install -g npm@11
           tag=latest
           case "$SDK_VERSION" in *-*) tag=next ;; esac
           npm publish "$RUNNER_TEMP/openperf-sdk.tgz" --access public --tag "$tag"
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$SDK_TAG" --draft=false --latest=false
 
   build-images:
     name: build ${{ matrix.service }} (${{ matrix.platform.arch }})
@@ -170,6 +193,8 @@ jobs:
       VERSION: ${{ needs.release-please.outputs.openperf-version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.release-please.outputs.openperf-tag }}
       - uses: useblacksmith/setup-docker-builder@9657a6e02ca6445e6d6ce5ffaf370f4828dea50d
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
@@ -202,7 +227,7 @@ jobs:
           DIGEST: ${{ steps.build.outputs.digest }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: digest-${{ matrix.service }}-${{ matrix.platform.arch }}
+          name: digest-${{ matrix.service }}--${{ matrix.platform.arch }}
           path: ${{ runner.temp }}/digests/*
           if-no-files-found: error
           retention-days: 1
@@ -224,7 +249,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          pattern: digest-${{ matrix.service }}-*
+          pattern: digest-${{ matrix.service }}--*
           path: ${{ runner.temp }}/digests
           merge-multiple: true
       - uses: useblacksmith/setup-docker-builder@9657a6e02ca6445e6d6ce5ffaf370f4828dea50d
@@ -257,6 +282,8 @@ jobs:
       VERSION: ${{ needs.release-please.outputs.openperf-version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.release-please.outputs.openperf-tag }}
       - name: Check image versions in compose
         run: |
           test "$(grep -c "openperf-[a-z-]*:\${OPENPERF_VERSION:-$VERSION}" compose.production.yml)" = 6
@@ -271,3 +298,11 @@ jobs:
           cp -R config/clickhouse/common config/clickhouse/dev config/clickhouse/prod config/clickhouse/cloud "$dir/config/clickhouse/"
           tar -czf "$dir.tar.gz" "$dir"
           gh release upload "$TAG" "$dir.tar.gz" --clobber
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$VERSION" in
+            *-*) gh release edit "$TAG" --draft=false --prerelease --latest=false ;;
+            *) gh release edit "$TAG" --draft=false --latest ;;
+          esac
