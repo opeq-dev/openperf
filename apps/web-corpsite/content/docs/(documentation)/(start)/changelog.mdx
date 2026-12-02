@@ -6,6 +6,18 @@ icon: history
 
 OpenPerf and [`@openperf/sdk`](/docs/sdk) have their own versions. Any `0.x` server accepts telemetry from any `0.x` SDK. Before upgrading a self-hosted instance, read the **Upgrading** notes of every release you skip, then follow [Upgrading](/docs/self-hosting/deploy#upgrading).
 
+## OpenPerf 0.1.1
+
+December 2, 2026 · [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/v0.1.1)
+
+Fixes the release process. The 0.1.0 release did not publish all images or its Compose bundle, so 0.1.1 is the first version you can [deploy](/docs/self-hosting/deploy) from the published images and bundle. It has no changes to the server itself.
+
+### Fixed
+
+- **Complete image set and Compose bundle.** The `openperf-api` image failed to publish because its build artifacts were mixed up with those of `openperf-api-ingest`, and the Compose bundle was skipped. All service images and the bundle are now published ([#68](https://github.com/opeq-dev/openperf/pull/68), [#70](https://github.com/opeq-dev/openperf/pull/70)).
+- **Bundle attached to the GitHub release.** GitHub rejected the upload of the bundle to the already published, immutable 0.1.0 release. Releases are now created as drafts and published after the bundle is uploaded ([#70](https://github.com/opeq-dev/openperf/pull/70)).
+- **`/releases/latest` points to the server.** The SDK release no longer takes the latest mark, so the link in the deploy guide keeps resolving to the OpenPerf release and its bundle ([#70](https://github.com/opeq-dev/openperf/pull/70)).
+
 ## OpenPerf 0.1.0
 
 [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/v0.1.0)
