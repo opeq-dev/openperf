@@ -50,7 +50,7 @@ The release pull requests have no CI checks: GitHub does not start workflows for
 
 ## npm access
 
-The `publish sdk` job runs in the `npm` environment and publishes through [trusted publishing](https://docs.npmjs.com/trusted-publishers): npm trusts `release.yml` in this repository and needs no token. npm only lets you add a trusted publisher to a package that exists, so the first release reads a granular `NPM_TOKEN` secret instead. After it, add the trusted publisher on npmjs.com and delete the secret.
+The `publish sdk` job runs in the `npm` environment and publishes through [trusted publishing](https://docs.npmjs.com/trusted-publishers): npm trusts `release.yml` in this repository and needs no token. The trusted publisher on npmjs.com allows `npm publish` from `release.yml` in the `npm` environment. npm 11.5.1 or later exchanges the job's OIDC token for a short-lived publish token and adds provenance.
 
 ## Changelog
 
