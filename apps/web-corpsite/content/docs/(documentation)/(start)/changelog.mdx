@@ -10,29 +10,7 @@ OpenPerf and [`@openperf/sdk`](/docs/sdk) have their own versions. Any `0.x` ser
 
 December 2, 2026 · [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/v0.1.2)
 
-Fixes the ClickHouse start-up failure with the `dev` and `prod` [presets](/docs/self-hosting/deploy#presets). With 0.1.1 the stack did not come up on either preset.
-
-### Fixed
-
-- **ClickHouse starts with the `dev` and `prod` presets.** Both presets set a merge pool too small for ClickHouse, so it never became healthy, and `api-ingest migrate` failed with `Code: 36` on the first table with a projection. The presets now keep the default pool size of 16, the same as `cloud`. Merge memory stays capped by `merges_mutations_memory_usage_soft_limit` ([#79](https://github.com/opeq-dev/openperf/pull/79), [#81](https://github.com/opeq-dev/openperf/pull/81)).
-
-## OpenPerf 0.1.1
-
-December 2, 2026 · [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/v0.1.1)
-
-Fixes the release process. 0.1.0 has its images but no Compose bundle, so 0.1.1 is the first version you can [deploy](/docs/self-hosting/deploy) with the bundle. The services are the same as in 0.1.0.
-
-### Fixed
-
-- **Complete image set and Compose bundle.** The `openperf-api` image failed to publish because its build artifacts were mixed up with those of `openperf-api-ingest`, and the Compose bundle was skipped. Every release now publishes all six images and the bundle ([#68](https://github.com/opeq-dev/openperf/pull/68), [#70](https://github.com/opeq-dev/openperf/pull/70)).
-- **Bundle attached to the GitHub release.** GitHub rejected the upload of the bundle to the already published, immutable 0.1.0 release. Releases are now created as drafts and published after the bundle is uploaded ([#70](https://github.com/opeq-dev/openperf/pull/70)).
-- **`/releases/latest` points to the server.** The SDK release no longer takes the latest mark, so the link in the deploy guide keeps resolving to the OpenPerf release and its bundle ([#70](https://github.com/opeq-dev/openperf/pull/70)).
-
-## OpenPerf 0.1.0
-
-December 2, 2026 · [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/v0.1.0)
-
-The first public release. Every service ships as an image for `linux/amd64` and `linux/arm64` on the GitHub Container Registry. This release has no Compose bundle: [deploy](/docs/self-hosting/deploy) 0.1.1 or later.
+The first public release. Every service ships as an image for `linux/amd64` and `linux/arm64` on the GitHub Container Registry, with a Compose bundle to [deploy](/docs/self-hosting/deploy) it on one host. Versions 0.1.0 and 0.1.1 were withdrawn: use 0.1.2 or later.
 
 ### What's in it
 
@@ -48,7 +26,7 @@ The first public release. Every service ships as an image for `linux/amd64` and 
 
 ## SDK 0.1.0
 
-[GitHub release](https://github.com/opeq-dev/openperf/releases/tag/sdk-v0.1.0)
+December 2, 2026 · [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/sdk-v0.1.0)
 
 The first release of [`@openperf/sdk`](/docs/sdk) on npm.
 
