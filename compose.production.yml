@@ -137,7 +137,7 @@ services:
     restart: "no"
 
   api:
-    image: ghcr.io/opeq-dev/openperf-api:${OPENPERF_VERSION:-0.1.0} # x-release-please-version
+    image: ghcr.io/opeq-dev/openperf-api:${OPENPERF_VERSION:-0.1.1} # x-release-please-version
     command: ["sh", "-c", "api migrate && exec api"]
     env_file:
       - ./config/presets/${OPENPERF_PRESET:-prod}.env
@@ -155,7 +155,7 @@ services:
     restart: unless-stopped
 
   api-ingest:
-    image: ghcr.io/opeq-dev/openperf-api-ingest:${OPENPERF_VERSION:-0.1.0} # x-release-please-version
+    image: ghcr.io/opeq-dev/openperf-api-ingest:${OPENPERF_VERSION:-0.1.1} # x-release-please-version
     command: ["sh", "-c", "api-ingest migrate && exec api-ingest"]
     env_file:
       - ./config/presets/${OPENPERF_PRESET:-prod}.env
@@ -171,7 +171,7 @@ services:
     restart: unless-stopped
 
   worker-errors:
-    image: ghcr.io/opeq-dev/openperf-worker-errors:${OPENPERF_VERSION:-0.1.0} # x-release-please-version
+    image: ghcr.io/opeq-dev/openperf-worker-errors:${OPENPERF_VERSION:-0.1.1} # x-release-please-version
     env_file:
       - ./config/presets/${OPENPERF_PRESET:-prod}.env
       - .env.production
@@ -183,7 +183,7 @@ services:
     restart: unless-stopped
 
   worker-jobs:
-    image: ghcr.io/opeq-dev/openperf-worker-jobs:${OPENPERF_VERSION:-0.1.0} # x-release-please-version
+    image: ghcr.io/opeq-dev/openperf-worker-jobs:${OPENPERF_VERSION:-0.1.1} # x-release-please-version
     env_file:
       - ./config/presets/${OPENPERF_PRESET:-prod}.env
       - .env.production
@@ -195,7 +195,7 @@ services:
     restart: unless-stopped
 
   web:
-    image: ghcr.io/opeq-dev/openperf-web:${OPENPERF_VERSION:-0.1.0} # x-release-please-version
+    image: ghcr.io/opeq-dev/openperf-web:${OPENPERF_VERSION:-0.1.1} # x-release-please-version
     environment:
       NODE_ENV: production
       PORT: "3000"
@@ -210,7 +210,7 @@ services:
     restart: unless-stopped
 
   mcp:
-    image: ghcr.io/opeq-dev/openperf-mcp:${OPENPERF_VERSION:-0.1.0} # x-release-please-version
+    image: ghcr.io/opeq-dev/openperf-mcp:${OPENPERF_VERSION:-0.1.1} # x-release-please-version
     env_file:
       - ./config/presets/${OPENPERF_PRESET:-prod}.env
       - .env.production

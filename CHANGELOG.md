@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/opeq-dev/openperf/compare/v0.1.0...v0.1.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **release:** keep image digests of services apart and allow publishing a tag again ([#68](https://github.com/opeq-dev/openperf/issues/68)) ([e5489d5](https://github.com/opeq-dev/openperf/commit/e5489d58f599b5ee319cdfc321d89925d657fd03))
+* **release:** publish GitHub releases as drafts and release them after their assets ([#70](https://github.com/opeq-dev/openperf/issues/70)) ([c55b899](https://github.com/opeq-dev/openperf/commit/c55b899955157f72695595fc54fd196f630dda97))
+
 ## 0.1.0 (2026-12-02)
 
 
