@@ -1,6 +1,6 @@
 {
   "name": "@openperf/sdk",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "OpenPerf SDK for Node.js, Bun and the browser, with the openperf CLI.",
   "keywords": [
     "error-tracking",
