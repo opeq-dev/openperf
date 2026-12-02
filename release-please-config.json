@@ -4,6 +4,7 @@
   "bump-minor-pre-major": true,
   "initial-version": "0.1.0",
   "separate-pull-requests": true,
+  "always-update": true,
   "draft": true,
   "force-tag-creation": true,
   "packages": {
@@ -11,7 +12,7 @@
       "release-type": "node",
       "component": "openperf",
       "include-component-in-tag": false,
-      "exclude-paths": ["packages/sdk", "apps/web-corpsite"],
+      "exclude-paths": ["packages/sdk", "apps/web-corpsite", ".github"],
       "extra-files": [{ "type": "generic", "path": "compose.production.yml" }]
     },
     "packages/sdk": {

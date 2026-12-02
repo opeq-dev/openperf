@@ -12,7 +12,7 @@ description: How versions, changelogs, the npm package and the images come from 
 | `openperf` | `.`            | `v0.1.0`     | The six service images to GHCR and the Compose bundle to the GitHub release. |
 | `sdk`      | `packages/sdk` | `sdk-v0.1.0` | `@openperf/sdk` to npm.                                                      |
 
-The two components have their own versions. `openperf` skips commits that only touch `packages/sdk` or `apps/web-corpsite`. `.release-please-manifest.json` holds the last released version of each, and `release-please-config.json` the rules.
+The two components have their own versions. `openperf` skips commits that only touch `packages/sdk`, `apps/web-corpsite` or `.github`, so a CI or workflow fix does not release the services. release-please rebuilds each release pull request on every push to `main`, so it never falls behind `main`. `.release-please-manifest.json` holds the last released version of each, and `release-please-config.json` the rules.
 
 Never edit the versions by hand. The SDK reports the version from `packages/sdk/package.json` in its telemetry and in `openperf --version`. The release pull request of `openperf` also sets the image tags in `compose.production.yml`, on the lines marked `x-release-please-version`.
 
