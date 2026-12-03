@@ -35,7 +35,16 @@ export const runUpgrade = async (args: string[]) => {
 
   if (release) {
     log.step(`Updating ${BINARY_NAME} ${stackVersion} → ${release.version}`);
-    await updateBinary(release);
+
+    try {
+      await updateBinary(release);
+    } catch (error) {
+      throw new Error(
+        `Could not replace ${process.execPath} (${error instanceof Error ? error.message : String(error)}). As root it works: \`sudo ${BINARY_NAME} upgrade --dir ${install.directory}\`, or pass --no-self-update to stay on ${stackVersion}.`,
+        { cause: error },
+      );
+    }
+
     process.exit(
       await Bun.spawn(
         [process.execPath, "upgrade", "--no-self-update", "--dir", install.directory],

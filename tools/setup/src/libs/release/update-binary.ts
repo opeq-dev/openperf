@@ -1,6 +1,6 @@
 import { rename, writeFile } from "node:fs/promises";
 
-import { BINARY_ASSET, BINARY_NAME } from "../../constants";
+import { BINARY_ASSET } from "../../constants";
 import type { Release } from "../../types";
 import { readChecksum } from "./read-checksum";
 
@@ -27,13 +27,6 @@ export const updateBinary = async (release: Release) => {
     throw new Error(`The checksum of ${BINARY_ASSET} ${release.version} does not match`);
   }
 
-  try {
-    await writeFile(`${process.execPath}.new`, binary, { mode: 0o755 });
-    await rename(`${process.execPath}.new`, process.execPath);
-  } catch (error) {
-    throw new Error(
-      `Could not replace ${process.execPath}. Run \`sudo ${BINARY_NAME} upgrade\`, or pass --no-self-update to keep this version.`,
-      { cause: error },
-    );
-  }
+  await writeFile(`${process.execPath}.new`, binary, { mode: 0o755 });
+  await rename(`${process.execPath}.new`, process.execPath);
 };

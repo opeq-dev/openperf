@@ -1,11 +1,20 @@
-const isPortBusy = (port: number) => {
+const isPortBusy = async (port: number) => {
   try {
-    Bun.listen({ hostname: "0.0.0.0", port, socket: { data: () => undefined } }).stop();
+    const socket = await Bun.connect({
+      hostname: "127.0.0.1",
+      port,
+      socket: { data: () => undefined },
+    });
+    socket.end();
 
+    return true;
+  } catch {
     return false;
-  } catch (error) {
-    return error instanceof Error && "code" in error && error.code === "EADDRINUSE";
   }
 };
 
-export const findBusyPorts = (ports: number[]) => ports.filter((port) => isPortBusy(port));
+export const findBusyPorts = async (ports: number[]) => {
+  const busy = await Promise.all(ports.map((port) => isPortBusy(port)));
+
+  return ports.filter((_, index) => busy[index]);
+};

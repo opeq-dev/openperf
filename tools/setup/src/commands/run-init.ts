@@ -61,7 +61,7 @@ const readPreset = async (flags: InitFlags): Promise<Preset> => {
 
 const readProxy = async (flags: InitFlags) => {
   const proxy = await askProxy(flags);
-  const busy = proxy === "caddy" ? findBusyPorts(CADDY_PORTS) : [];
+  const busy = proxy === "caddy" ? await findBusyPorts(CADDY_PORTS) : [];
 
   if (busy.length > 0) {
     throw new Error(
