@@ -4,7 +4,7 @@ description: Add the SDK to a web app to collect errors, page loads, web vitals 
 icon: browser
 ---
 
-The browser SDK reports errors, page loads, navigations, web vitals and HTTP requests from a web app. One call to `init` turns all of it on.
+One call to `init` turns on errors, page loads, navigations, web vitals and request tracing.
 
 <Steps>
   <Step>
@@ -15,21 +15,21 @@ The browser SDK reports errors, page loads, navigations, web vitals and HTTP req
     npm i @openperf/sdk
     ```
 
-    The browser code is in the `@openperf/sdk/browser` entry point. It ships as an ES module, so import it from code that your bundler builds.
+    Import `@openperf/sdk/browser` (an ES module) from code your bundler builds.
 
   </Step>
   <Step>
 
     ### Copy the DSN
 
-    Open **Settings → Projects**, pick the project and copy the **DSN** from the **Connection** section. It looks like `https://opf_…@ingest.example.com`: the project key before the `@`, the host that receives the data after it.
+    Copy the **DSN** from **Settings → Projects → Connection**. It looks like `https://opf_…@ingest.example.com`.
 
   </Step>
   <Step>
 
     ### Start the SDK
 
-    Call `init` once, as early as possible in your entry file:
+    Call `init` once, early in your entry file:
 
     ```ts title="main.ts"
     import { init } from "@openperf/sdk/browser";
@@ -41,18 +41,16 @@ The browser SDK reports errors, page loads, navigations, web vitals and HTTP req
     });
     ```
 
-    Only `dsn` is required. `environment` separates [environments](/docs/sdk/environments) and `release` is needed for [source maps](/docs/sdk/releases). Without a DSN `init` does nothing. A malformed DSN throws a `TypeError`.
+    Only `dsn` is required; without it `init` does nothing. `release` enables [source maps](/docs/sdk/releases); see also [environments](/docs/sdk/releases#environments).
 
-    To check it, load a page with the network panel of your browser open, then wait about ten seconds or switch to another tab. You see `POST` requests to `/v1/traces` on the DSN host.
+    To check, load a page, wait about ten seconds or switch tabs, and look for `POST /v1/traces` to the DSN host in the network panel.
 
   </Step>
   <Step>
 
     ### See the first page load
 
-    Open **Traces** in the dashboard. The page you loaded is listed under its path with the `pageload` label.
-
-    To check errors as well, report one by hand and look under **Errors**:
+    The page appears in **Traces** under its path with the `pageload` label. To test errors, report one and check **Errors**:
 
     ```ts
     import { captureException } from "@openperf/sdk/browser";
@@ -65,22 +63,33 @@ The browser SDK reports errors, page loads, navigations, web vitals and HTTP req
 
 ## What the SDK collects
 
-| Data        | Details                                                                                                                                                                                                                                                              |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Errors      | Uncaught errors and unhandled promise rejections, marked **Unhandled**. A cross-origin script error that arrives without an error object is skipped.                                                                                                                 |
-| Page loads  | One trace per page load, named after the path. It starts with the navigation, stays open while requests and custom spans run, and closes after one second of quiet or after 30 seconds.                                                                              |
-| Navigations | One trace per route change in a single-page app: `history.pushState`, back and forward, and hash routes such as `#/orders`. A `history.replaceState`, or a `pushState` with no user input since the open trace started, counts as a redirect and renames that trace. |
-| Web vitals  | LCP, INP, CLS, FCP and TTFB. They are sent as one `web vitals` span per page load or soft navigation, when the page is hidden.                                                                                                                                       |
-| Requests    | A span for every `fetch` and `XMLHttpRequest` call to an HTTP or HTTPS URL, with the method, URL and status. A status of 400 or higher and a network failure mark the span as failed. An aborted request does not.                                                   |
-| Breadcrumbs | Clicks, `console.log`, `console.warn`, `console.error`, route changes and requests. The last 100 are attached to uncaught errors and to errors reported with `captureException`.                                                                                     |
+<Features>
+  <Feature
+    title="Errors"
+    summary="Uncaught errors and unhandled promise rejections, marked Unhandled."
+  />
+  <Feature title="Page loads" summary="One trace per page load, named after the path.">
+    Closes after 1 s of quiet or after 30 s.
+  </Feature>
+  <Feature title="Navigations" summary="One trace per route change in a single-page app.">
+    Covers `pushState`, back and forward, and hash routes. Redirects rename the open trace instead
+    of starting a new one.
+  </Feature>
+  <Feature title="Web vitals" summary="LCP, INP, CLS, FCP and TTFB.">
+    Sent when the page is hidden.
+  </Feature>
+  <Feature
+    title="Requests"
+    summary="A span for every fetch and XMLHttpRequest call to an HTTP or HTTPS URL."
+  >
+    A status of 400 or higher or a network failure marks the span as failed.
+  </Feature>
+  <Feature title="Breadcrumbs" summary="Clicks, console output, route changes and requests.">
+    The last 100 are attached to each error.
+  </Feature>
+</Features>
 
-[Session replays](/docs/sdk/session-replay) are off until you set a replay sample rate.
-
-Requests to your own origin also get a `traceparent` header, so a backend that runs the SDK continues the same trace. See [Distributed tracing](/docs/sdk/distributed-tracing) for other origins.
-
-## How data is sent
-
-The SDK queues spans and errors and sends them gzipped to the DSN host: every five seconds, as soon as 100 items are queued, and when the page is hidden or closed. A batch that fails to send is dropped.
+[Session replays](/docs/sdk/session-replay) are off by default. Same-origin requests carry a `traceparent` header; for other origins see [Distributed tracing](/docs/sdk/distributed-tracing).
 
 If your site sets a Content Security Policy, add the DSN host to `connect-src`.
 
@@ -90,7 +99,7 @@ If your site sets a Content Security Policy, add the DSN host to `connect-src`.
   <Card title="Capture errors" href="/docs/sdk/capture-errors" icon="bug">
     Report handled errors with the user, tags and breadcrumbs.
   </Card>
-  <Card title="Releases & source maps" href="/docs/sdk/releases" icon="tag">
+  <Card title="Releases & environments" href="/docs/sdk/releases" icon="tag">
     Readable stack traces for minified code.
   </Card>
   <Card title="Sampling" href="/docs/sdk/sampling" icon="filter">

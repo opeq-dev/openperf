@@ -1,13 +1,5 @@
 {
   "title": "Self-hosting",
   "root": true,
-  "pages": [
-    "index",
-    "deploy",
-    "configuration",
-    "integrations",
-    "operations",
-    "---Services---",
-    "...services"
-  ]
+  "pages": ["index", "deploy", "configuration", "services", "integrations", "operations"]
 }

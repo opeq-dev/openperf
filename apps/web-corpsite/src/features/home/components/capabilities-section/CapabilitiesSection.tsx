@@ -37,7 +37,7 @@ const CAPABILITIES = [
     title: "Performance & Web Vitals",
     description:
       "Monitor p95 latency, Apdex, slow transactions and real-user LCP, INP and CLS scores.",
-    splat: "explore/backend-performance",
+    splat: "explore/performance",
   },
   {
     icon: IconBell,

@@ -4,7 +4,7 @@ description: Trace requests, collect logs and report errors from a Node.js or Bu
 icon: node
 ---
 
-Node.js (24.11.1+) and Bun share the same entry point, `@openperf/sdk/node`. It builds on OpenTelemetry and sets up tracing, log collection and error reporting in one call.
+Node.js (24.11.1+) and Bun share the `@openperf/sdk/node` entry point. One `init` call sets up OpenTelemetry tracing, logs and error reporting.
 
 <Steps>
   <Step>
@@ -20,7 +20,7 @@ Node.js (24.11.1+) and Bun share the same entry point, `@openperf/sdk/node`. It 
 
     ### Create the instrument file
 
-    Put `init` in its own file so it runs before your app imports any libraries:
+    Put `init` in its own file so it runs before any library is imported:
 
     ```js title="instrument.mjs"
     import { init } from "@openperf/sdk/node";
@@ -32,7 +32,7 @@ Node.js (24.11.1+) and Bun share the same entry point, `@openperf/sdk/node`. It 
     });
     ```
 
-    Without a `dsn` and without the `OPENPERF_DSN` variable, `init` does nothing, so the same file is safe to load locally. Copy the **DSN** from **Settings → Projects → Connection**.
+    Copy the **DSN** from **Settings → Projects → Connection**. Without a DSN `init` does nothing, so the file is safe to load locally.
 
   </Step>
   <Step>
@@ -48,7 +48,7 @@ Node.js (24.11.1+) and Bun share the same entry point, `@openperf/sdk/node`. It 
         node --import ./instrument.mjs app.mjs
         ```
 
-        For CommonJS, name the file `instrument.cjs`, load the SDK with `require("@openperf/sdk/node")` and use `--require`:
+        For CommonJS, use `require` in `instrument.cjs` and `--require`:
 
         ```bash
         node --require ./instrument.cjs app.cjs
@@ -57,7 +57,7 @@ Node.js (24.11.1+) and Bun share the same entry point, `@openperf/sdk/node`. It 
       </Tab>
       <Tab value="Bun">
 
-        Bun runs TypeScript, so the file can be `instrument.ts`. Start with `--preload`:
+        Start with `--preload`:
 
         ```bash
         bun --preload ./instrument.ts app.ts
@@ -79,34 +79,46 @@ Node.js (24.11.1+) and Bun share the same entry point, `@openperf/sdk/node`. It 
 
     ### See the first trace
 
-    Send a request to your app and open **Traces** in the dashboard. After a few seconds the request appears under its method and route, such as `GET /users/:id`.
+    Send a request to your app. After a few seconds it appears in **Traces** as, for example, `GET /users/:id`.
 
   </Step>
 </Steps>
 
 ## What the SDK collects
 
-| Data                 | Details                                                                                                                                                                            |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Requests             | Incoming HTTP requests (`Bun.serve`, Express, Fastify, Koa, hapi, Restify, Connect, NestJS, GraphQL, gRPC, Socket.IO).                                                             |
-| Outgoing HTTP        | `fetch`, `node:http` and `node:https` calls, each carrying a `traceparent` header.                                                                                                 |
-| Databases and caches | PostgreSQL (`pg`), MySQL (`mysql`, `mysql2`), MongoDB (`mongodb`, `mongoose`), Redis (`redis`, `ioredis`), Memcached, Cassandra, Oracle Database, SQL Server (`tedious`) and Knex. |
-| Queues               | RabbitMQ (`amqplib`) and Kafka (`kafkajs`).                                                                                                                                        |
-| Cloud and AI         | AWS SDK, AWS Lambda and OpenAI.                                                                                                                                                    |
-| Logs                 | Records written with pino or bunyan, linked to the active trace. For winston, also install `@opentelemetry/winston-transport`.                                                     |
-| Errors               | Uncaught exceptions, unhandled promise rejections and framework request errors.                                                                                                    |
+<Features>
+  <Feature title="Requests" summary="Incoming HTTP requests.">
+    `Bun.serve`, Express, Fastify, Koa, hapi, Restify, Connect, NestJS, GraphQL, gRPC and Socket.IO.
+  </Feature>
+  <Feature
+    title="Outgoing HTTP"
+    summary="fetch, node:http and node:https calls, with a traceparent header."
+  />
+  <Feature title="Databases and caches" summary="PostgreSQL, MySQL, MongoDB, Redis and more.">
+    Also Memcached, Cassandra, Oracle Database, SQL Server (`tedious`), Mongoose and Knex.
+  </Feature>
+  <Feature title="Queues" summary="RabbitMQ (amqplib) and Kafka (kafkajs)." />
+  <Feature title="Cloud and AI" summary="AWS SDK, AWS Lambda and OpenAI." />
+  <Feature title="Logs" summary="Records written with pino or bunyan, linked to the active trace.">
+    For winston, also install `@opentelemetry/winston-transport`.
+  </Feature>
+  <Feature
+    title="Errors"
+    summary="Uncaught exceptions, unhandled promise rejections and framework request errors."
+  />
+</Features>
 
-The default set is the OpenTelemetry Node.js auto-instrumentations plus Fastify (without `fs`, `dns`, `net`, `router`, host metrics or runtime metrics). Pass extra ones in `instrumentations`.
+These come from the OpenTelemetry Node.js auto-instrumentations plus Fastify. Pass extra ones in `instrumentations`.
 
 ## Bun specifics
 
-- **`Bun.serve` & streams**: `routes` handlers produce traces named by method and route (`GET /users/:id`); `text/event-stream` spans stay open until the stream ends or the client disconnects. Static `Response` routes are not traced.
-- **Hot reload**: `bun --hot` is supported without duplicating spans.
-- **Library instrumentation**: Because Bun has no ESM loader hooks, `init` preloads supported libraries listed in `package.json` (`dependencies` / `devDependencies`). Libraries not listed in `package.json` (or in bundled apps without `node_modules`) are not auto-instrumented.
+- Libraries are instrumented only when listed in `package.json` `dependencies` or `devDependencies`. Bundled apps without `node_modules` are not auto-instrumented.
+- Static `Response` routes in `Bun.serve` are not traced.
+- `bun --hot` works without duplicating spans.
 
 ## Crashes and shutdown
 
-Queued telemetry flushes on normal exit, `SIGTERM`, `SIGINT` and crashes (up to a 2-second wait). If your app calls `process.exit()` directly or runs in a serverless handler, await `flush()` first:
+Telemetry flushes on exit, `SIGTERM`, `SIGINT` and crashes (waiting up to 2 s). Before calling `process.exit()` or ending a serverless handler, await `flush()`:
 
 ```ts
 import { flush } from "@openperf/sdk/node";
@@ -117,7 +129,7 @@ process.exit(0);
 
 ## Apps that already use OpenTelemetry
 
-If another SDK already registered OpenTelemetry, `init` prints a warning and stays off. Call OpenPerf's `init` first, or export directly over [OpenTelemetry](/docs/instrument/opentelemetry).
+If another SDK already registered OpenTelemetry, `init` warns and stays off. Call it first, or export over [OpenTelemetry](/docs/instrument/opentelemetry) instead.
 
 ## Next steps
 

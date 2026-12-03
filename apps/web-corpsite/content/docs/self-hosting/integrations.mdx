@@ -5,13 +5,9 @@ description: Create the Slack, Discord, Telegram, GitHub and Linear apps and set
 
 A provider turns on only when `INTEGRATIONS_ENCRYPTION_KEY` and all of its own variables are set. Set them in `api` and `worker-jobs`, except Linear, which only `api` needs.
 
-| Provider | Capability                         | Variables                                                                                                |
-| -------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Slack    | Alert delivery                     | `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET`                                                                 |
-| Discord  | Alert delivery                     | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN`                                        |
-| Telegram | Alert delivery                     | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`                                 |
-| GitHub   | Release commits, code links, blame | `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` |
-| Linear   | Issues created from errors         | `LINEAR_CLIENT_ID`, `LINEAR_CLIENT_SECRET`                                                               |
+- **Alert delivery:** [Slack](#slack), [Discord](#discord), [Telegram](#telegram).
+- **Release commits, code links, blame:** [GitHub](#github).
+- **Issues created from errors:** [Linear](#linear).
 
 URLs below use `https://api.example.com` for your `API_ORIGIN`.
 
@@ -21,7 +17,7 @@ URLs below use `https://api.example.com` for your `API_ORIGIN`.
 openssl rand -base64 32
 ```
 
-Set the result as `INTEGRATIONS_ENCRYPTION_KEY`. It encrypts stored credentials and webhook secrets: never change it, or every connected integration and [webhook](/docs/respond/webhooks) stops working. Without it, integrations and webhooks are off.
+Set it as `INTEGRATIONS_ENCRYPTION_KEY`. It encrypts stored credentials: never change it, or every integration and [webhook](/docs/respond/webhooks) stops working.
 
 ## Slack
 

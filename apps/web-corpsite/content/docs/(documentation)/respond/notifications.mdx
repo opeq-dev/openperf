@@ -4,7 +4,7 @@ description: Choose which alerts send you an email and see what the email contai
 icon: mail
 ---
 
-OpenPerf emails you when an alert you subscribed to fires or resolves. You manage these emails in **Settings → Notifications**, in the **Personal** group. The settings are yours: they do not change what other members receive.
+Get an email when an alert you subscribed to fires or resolves. Manage it in **Settings → Notifications**; your settings don't affect other members.
 
 <Screenshot
   name="notifications"
@@ -13,40 +13,15 @@ OpenPerf emails you when an alert you subscribed to fires or resolves. You manag
 
 ## Alert emails
 
-The **Alert emails** section lists every alert of the organization with its project and condition. Each alert has its own switch, and the section header has one switch for all of them.
+- **Alert switch** (default off). Subscribes you to that alert. Creating an alert doesn't subscribe you.
+- **Header switch** (default on). Turns all your alert emails off without losing subscriptions. It applies in every organization you belong to.
 
-| Switch                                | Default | What it does                                                                                                                                 |
-| ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Switch in the **Alert emails** header | On      | Turns all alert emails on or off. While it is off, the alert switches are disabled and you get no alert emails. Your subscriptions are kept. |
-| Switch next to an alert               | Off     | Subscribes you to that alert. You get an email for each of its notifications.                                                                |
-
-You are not subscribed to an alert until you turn its switch on, even if you created the alert.
-
-The header switch belongs to your account, so it applies in every organization you are a member of. Subscriptions belong to each alert.
-
-Click the name of an alert to open it. If the list is empty, no alerts exist yet. An owner or admin creates them in **Settings → Alerts**. See [Alerts](/docs/respond/alerts).
+Alerts are created by owners and admins. See [Alerts](/docs/respond/alerts).
 
 ## What an email contains
 
-The email is sent to the address of your account. Its subject is `[OpenPerf]` followed by the notification title, for example `[OpenPerf] New error: TypeError` or `[OpenPerf] Firing: Checkout errors`.
-
-The body has:
-
-- A status: **Firing**, **Resolved** or **Test**.
-- The title and a summary. For an error it is the error message. For a metric it is a sentence with the measured value and the threshold.
-- The fields **Project**, **Environment** and **Rule**. Alerts about an error add **Culprit** and **Level**.
-- An **Open in OpenPerf** button. It opens the error, or the alert when the notification is about a metric.
-- A **Manage alert emails** link that opens this settings screen.
-
-To see the email without waiting for a real problem, ask an owner or admin to use **Send test** on the alert. The test goes to every subscriber.
+The email goes to your account address with a subject like `[OpenPerf] Firing: Checkout errors`. It has the status, a summary, the project, environment and rule, and a link to the error or alert. To preview it, ask an owner or admin to **Send test** on the alert.
 
 ## When an email is not sent
 
-Each alert shows its deliveries under **Recent notifications**. An email delivery is marked **Skipped** in two cases:
-
-- **Email alerts are turned off.** You turned off the header switch before the email went out.
-- **Email is not configured.** Your OpenPerf server cannot send email.
-
-Members who left the organization or were removed from it get no emails, even if they were subscribed.
-
-A delivery that fails for a temporary reason is retried, up to 5 attempts in total.
+An alert's **Recent notifications** marks your email **Skipped** when your header switch is off or the server can't send email. Members who left the organization get no emails.

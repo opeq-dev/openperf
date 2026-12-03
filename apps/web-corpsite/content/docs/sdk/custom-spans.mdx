@@ -4,7 +4,7 @@ description: Time your own functions and see them inside the trace of a request 
 icon: timeline
 ---
 
-The SDK traces requests and page loads on its own. Wrap your own code in `startSpan` to see how long it takes inside those traces.
+Wrap your code in `startSpan` to time it inside the current trace.
 
 ```ts
 import { startSpan } from "@openperf/sdk/node";
@@ -14,7 +14,7 @@ const total = startSpan({ name: "sum order lines" }, () => {
 });
 ```
 
-`startSpan` runs the callback, returns its result and ends the span when the callback returns. In the browser, import it from `@openperf/sdk/browser`.
+The span ends when the callback returns. In the browser, import from `@openperf/sdk/browser`.
 
 ## Options
 
@@ -22,7 +22,7 @@ const total = startSpan({ name: "sum order lines" }, () => {
 
 ## Time async work
 
-When the callback returns a promise, the span ends when the promise settles, and `startSpan` returns that promise.
+For an async callback, the span ends when the promise settles.
 
 ```ts
 import { setTimeout } from "node:timers/promises";
@@ -37,7 +37,7 @@ const report = await startSpan({ name: "build report", op: "report" }, async () 
 
 ## Add attributes while it runs
 
-The callback receives the span. Use `setAttribute` for values you only know during the work.
+The callback receives the span:
 
 ```ts
 import { startSpan } from "@openperf/sdk/node";
@@ -50,7 +50,7 @@ startSpan({ name: "import contacts", attributes: { source: "csv" } }, (span) => 
 
 ## Nest spans
 
-A span started inside the callback of another span becomes its child. A span started while a request or a page load is running becomes a child of that trace. Outside any trace, the span starts a trace of its own.
+A span started inside another span's callback becomes its child. Outside any trace, it starts a new one.
 
 ```ts
 import { startSpan } from "@openperf/sdk/node";
@@ -63,16 +63,14 @@ startSpan({ name: "checkout" }, () => {
 
 ## Errors
 
-When the callback throws or its promise rejects, the span is marked as failed, the error is reported under **Errors**, and the same error is thrown on to your code. You do not need to call `captureException` for it.
+If the callback throws or rejects, the span fails, the error is reported and rethrown. No `captureException` needed.
 
 ## Naming
 
-- Name the action, not the instance: `charge card`, not `charge card 4242`. On the server, a span that starts a trace gives the trace its name, so a changing name gives every run a different trace name. Put the changing values in `attributes`.
-- Use `op` for the kind of work. For a span that starts a trace it is shown next to the name in **Traces**.
+- Name the action, not the instance: `charge card`, not `charge card 4242`. Put changing values in `attributes`.
+- Use `op` for the kind of work.
 
 ## Limits
 
-- In the browser, a span or a request becomes a child only when it starts in the synchronous part of the callback. After an `await` it attaches to the open page load or navigation instead. On Node.js and Bun, nesting also works across `await`.
-- In the browser, a running span keeps the page load or navigation trace open, for 30 seconds at most.
-- Spans of a trace that is not sampled are not sent. See [Sampling](/docs/sdk/sampling).
-- Before `init` runs, or when it has no DSN, `startSpan` only runs the callback.
+- In the browser, nesting works only before the first `await`; later spans attach to the page load or navigation. On Node.js and Bun it works across `await`.
+- Before `init`, or without a DSN, `startSpan` only runs the callback.

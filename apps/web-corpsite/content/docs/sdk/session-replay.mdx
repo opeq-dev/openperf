@@ -4,7 +4,7 @@ description: Record what users see and do in the browser, choose which sessions 
 icon: video
 ---
 
-The browser SDK can record sessions as [replays](/docs/explore/replays): the page's DOM and its changes, scrolls, clicks and typing, plus the console lines, requests and errors of the session. Recording is off until you set a sample rate.
+The browser SDK records sessions as [replays](/docs/explore/replays): DOM changes, scrolls, clicks and typing, plus console lines, requests and errors. Recording is off until you set a sample rate.
 
 ```ts title="main.ts"
 import { init } from "@openperf/sdk/browser";
@@ -18,22 +18,18 @@ init({
 
 ## Choose sessions
 
-| Option                     | Default | Records                                                                               |
-| -------------------------- | ------- | ------------------------------------------------------------------------------------- |
-| `replaysSessionSampleRate` | `0`     | This share of sessions, from the first page on                                        |
-| `replaysOnErrorSampleRate` | `0`     | This share of the other sessions, starting up to two minutes before their first error |
+- **`replaysSessionSampleRate`** (default `0`): share of sessions recorded from the first page.
+- **`replaysOnErrorSampleRate`** (default `0`): share of the other sessions recorded from up to two minutes before their first reported error. Errors dropped by [filters](/docs/sdk/sampling) don't count.
 
-The SDK decides once, when a session starts. A session lives in one browser tab, carries over page loads in it and ends after 30 minutes without activity or after an hour; the next page starts a new one. With a DSN set, a rate outside `0` to `1` makes `init` throw a `RangeError`.
-
-An on-error session keeps the last minute or two in memory and sends nothing until an error is reported, by an uncaught error or `captureException`. From then on it records like a sampled session. Errors dropped by `ignoreErrors`, `denyUrls` or `beforeSend` don't start it.
+A session lives in one tab and ends after 30 minutes of inactivity or after an hour.
 
 ## Hide content
 
-By default all text on the page turns into asterisks, and so does the value of every text field, select and textarea. Images, video, audio, canvas and SVG become empty boxes of the same size.
+By default all text and form values are masked, and images, video, audio, canvas and SVG become empty boxes.
 
-The rest is recorded as it is: attributes such as `placeholder`, `title`, `aria-label`, `href` and `data-*`, the values of hidden inputs, checkboxes and radio buttons, the name of a chosen file, the captions of `input` buttons and the prefilled value of a field the user has emptied. Block an element that keeps private data in any of these.
+Attributes (`placeholder`, `title`, `aria-label`, `href`, `data-*`), hidden inputs, checkboxes and radio buttons, file names and `input` button captions are recorded as is. Block elements that keep private data there.
 
-To block elements or to show more, pass `replay`:
+To block elements or show more, pass `replay`:
 
 ```ts title="main.ts"
 init({
@@ -53,21 +49,21 @@ init({
   name="ReplayOptions"
 />
 
-Two attributes work in markup without changing `init`:
+Or mark elements in HTML:
 
-| Attribute             | Effect                                                    |
-| --------------------- | --------------------------------------------------------- |
-| `data-openperf-mask`  | Hides the element's text when `maskAllText` is `false`    |
-| `data-openperf-block` | Always replaces the element with an empty box of its size |
+- **`data-openperf-mask`** hides the element's text when `maskAllText` is `false`.
+- **`data-openperf-block`** always replaces the element with an empty box of its size.
 
-Page URLs go through the project's query filter on ingest, like the URLs of spans. See [Inbound filters](/docs/administer/projects#inbound-filters).
+Page URLs go through the project's [query filter](/docs/administer/organization#inbound-filters) on ingest.
 
 ## How data is sent
 
-A sampled session sends a gzipped segment to `/v1/replays` on the DSN host every five seconds and when the page is hidden. If your site sets a Content Security Policy, the DSN host in `connect-src` covers it.
+<Facts>
+  <Fact value="5 s" label="between segments" />
+  <Fact value="256 MiB" label="replay data per project per minute" />
+  <Fact value="30 days" label="replay retention" />
+</Facts>
 
-A segment that doesn't reach ingest, because the network is down or ingest answers with a server error, is dropped and recording pauses. The first change on the page after five seconds resumes it from a fresh snapshot; what happened in between is missing from the replay. Each further failure doubles the wait, up to a minute; a segment that gets through resets it.
+Segments go to `/v1/replays` on the DSN host. If a segment fails to send, it is dropped and recording pauses for a while, leaving a gap in the replay. A session over the per-minute limit stops recording.
 
-A project can send up to 256 MiB of replay data a minute. A session that goes over it stops recording; what it sent before stays. Replays are kept for 30 days.
-
-Backend errors and logs appear in the replay when the session's requests carry the trace on. See [Distributed tracing](/docs/sdk/distributed-tracing).
+Backend errors and logs appear in the replay when requests carry the trace. See [Distributed tracing](/docs/sdk/distributed-tracing).

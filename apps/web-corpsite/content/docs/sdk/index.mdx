@@ -3,7 +3,7 @@ title: SDK
 description: Instrument browser, Node.js and Bun apps with @openperf/sdk.
 ---
 
-`@openperf/sdk` collects errors, traces, web vitals and logs from JavaScript and TypeScript applications and sends them to OpenPerf. It ships two entry points: `@openperf/sdk/browser` for web apps and `@openperf/sdk/node` for Node.js and Bun.
+`@openperf/sdk` has two entry points: `@openperf/sdk/browser` for web apps and `@openperf/sdk/node` for Node.js and Bun.
 
 ## Platforms
 
@@ -31,11 +31,8 @@ description: Instrument browser, Node.js and Bun apps with @openperf/sdk.
   <Card title="Sampling" href="/docs/sdk/sampling" icon="filter">
     Sample traces and drop errors you don't need.
   </Card>
-  <Card title="Releases & source maps" href="/docs/sdk/releases" icon="tag">
-    Track release health and upload browser source maps.
-  </Card>
-  <Card title="Environments" href="/docs/sdk/environments" icon="layers">
-    Separate production, staging and preview telemetry.
+  <Card title="Releases & environments" href="/docs/sdk/releases" icon="tag">
+    Release health, source maps and environments.
   </Card>
 </Cards>
 
@@ -52,4 +49,4 @@ description: Instrument browser, Node.js and Bun apps with @openperf/sdk.
 
 ## Versions
 
-The SDK has its own versions, apart from the server. Any `0.x` server accepts telemetry from any `0.x` SDK. What a newer SDK adds shows up once the server is upgraded too. Changes are listed in the [changelog](https://github.com/opeq-dev/openperf/blob/main/packages/sdk/CHANGELOG.md).
+Any `0.x` server accepts any `0.x` SDK; new SDK features appear once the server is upgraded too. See the [changelog](https://github.com/opeq-dev/openperf/blob/main/packages/sdk/CHANGELOG.md).

@@ -18,7 +18,9 @@ export const PageHeader = ({ description, links, section, title }: PageHeaderPro
   <header className="mb-2 flex flex-col gap-2">
     {section && <p className="text-xs font-semibold text-fd-primary">{section}</p>}
     <DocsTitle className="text-3xl tracking-tight">{title}</DocsTitle>
-    <DocsDescription className="mb-0 max-w-xl text-sm">{description}</DocsDescription>
+    <DocsDescription className="mb-0 max-w-xl text-base text-fd-foreground/70">
+      {description}
+    </DocsDescription>
     {links && links.length > 0 && (
       <div className="flex flex-wrap items-center gap-2 pt-1">
         {links.map((link) => (

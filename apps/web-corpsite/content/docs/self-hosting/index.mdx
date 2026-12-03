@@ -3,39 +3,33 @@ title: Overview
 description: The services and stores that make up OpenPerf.
 ---
 
-OpenPerf is six services and four stores. Each service runs and is configured on its own.
+OpenPerf is six services and four stores.
 
 ## Services
 
-| Service                                                      | Port | Role                                                |
-| ------------------------------------------------------------ | ---- | --------------------------------------------------- |
-| [`web`](/docs/self-hosting/services/web)                     | 3000 | Dashboard. The browser calls `api` directly.        |
-| [`api`](/docs/self-hosting/services/api)                     | 4000 | Dashboard API and auth.                             |
-| [`api-ingest`](/docs/self-hosting/services/api-ingest)       | 4100 | OTLP intake. Writes logs and spans to ClickHouse.   |
-| [`worker-jobs`](/docs/self-hosting/services/worker-jobs)     | 4200 | Background jobs: alerts, webhooks, emails, cleanup. |
-| [`worker-errors`](/docs/self-hosting/services/worker-errors) | 4400 | Symbolicates and groups errors.                     |
-| [`mcp`](/docs/self-hosting/services/mcp)                     | 4500 | MCP server for AI assistants. Optional.             |
+- [`web`](/docs/self-hosting/services#web) `:3000` — dashboard. The browser calls `api` directly.
+- [`api`](/docs/self-hosting/services#api) `:4000` — dashboard API and auth.
+- [`api-ingest`](/docs/self-hosting/services#api-ingest) `:4100` — OTLP intake. Writes logs and spans to ClickHouse.
+- [`worker-jobs`](/docs/self-hosting/services#worker-jobs) `:4200` — background jobs: alerts, webhooks, emails, cleanup.
+- [`worker-errors`](/docs/self-hosting/services#worker-errors) `:4400` — symbolicates and groups errors.
+- [`mcp`](/docs/self-hosting/services#mcp) `:4500` — MCP server for AI assistants. Optional.
 
 Worker ports serve only health checks.
 
 ## Stores
 
-| Store         | Holds                                                         |
-| ------------- | ------------------------------------------------------------- |
-| PostgreSQL    | Accounts, projects, error groups, alert rules and job queues. |
-| ClickHouse    | Logs, spans, error events and their hourly rollups. 26.10+.   |
-| Redis (state) | The error queue and rate limits. Run it with `noeviction`.    |
-| Redis (cache) | Query cache. Safe to evict.                                   |
-| S3-compatible | Source maps, organization logos and avatars. Optional.        |
-
-ClickHouse 26.6 and later needs AVX2 on x86 hosts.
+- **PostgreSQL** — accounts, projects, error groups, alert rules and job queues.
+- **ClickHouse** 26.10+ — logs, spans, error events and their hourly rollups.
+- **Redis (state)** — the error queue and rate limits. Run it with `noeviction`.
+- **Redis (cache)** — query cache. Safe to evict.
+- **S3-compatible** — source maps, replays, logos and avatars. Optional.
 
 ## Data flow
 
 1. An SDK sends OTLP to `api-ingest`, which writes it to a journal on its disk.
 2. `api-ingest` exports logs and spans to ClickHouse in batches. While ClickHouse is down, they wait in the journal.
-3. Errors go from the journal to a queue in the state Redis. `worker-errors` groups them in PostgreSQL, symbolicates stacks with source maps from object storage, and writes events to ClickHouse.
-4. `worker-jobs` evaluates alert rules, delivers notifications and webhooks, and runs cleanup jobs.
+3. Errors go from the journal to a queue in the state Redis. `worker-errors` symbolicates and groups them, and writes events to ClickHouse.
+4. `worker-jobs` evaluates alert rules and delivers notifications.
 
 ## Next steps
 

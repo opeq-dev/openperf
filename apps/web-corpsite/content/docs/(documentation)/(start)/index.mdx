@@ -4,18 +4,16 @@ description: Create a project, add the SDK and see your first error in the dashb
 icon: rocket
 ---
 
-This guide connects a Browser, Node.js (24.11.1+) or Bun app using [`@openperf/sdk`](/docs/sdk). For full platform guides, API reference and CLI docs, switch to the **[SDK](/docs/sdk)** tab. Apps in other languages send telemetry over [OpenTelemetry](/docs/instrument/opentelemetry).
+Connect a Browser, Node.js (24.11.1+) or Bun app with [`@openperf/sdk`](/docs/sdk). Apps in other languages use [OpenTelemetry](/docs/instrument/opentelemetry).
 
 <Steps>
   <Step>
 
     ### Create a project
 
-    The first time you sign in, OpenPerf asks you to create an organization and then your first project. Later you add projects under **Settings → Projects → New project**.
+    On first sign-in you create an organization and a project; add more under **Settings → Projects → New project**. The project **Type** (**JavaScript / Web**, **Node.js** or **Bun**) can't be changed later.
 
-    Enter a **Project name** and pick the **Type**: **JavaScript / Web**, **Node.js** or **Bun**. The type says where the telemetry comes from and can't be changed later.
-
-    After **Create project** you land on the project's settings. Copy the **DSN** from the **Connection** section. It looks like `https://opf_…@ingest.example.com` and tells the SDK where to send data.
+    Copy the **DSN** from the project's **Connection** section. It looks like `https://opf_…@ingest.example.com`.
 
   </Step>
   <Step>
@@ -62,7 +60,7 @@ This guide connects a Browser, Node.js (24.11.1+) or Bun app using [`@openperf/s
       </Tab>
       <Tab value="Bun">
 
-        Put `init` in its own file. Bun uses the same entry point as Node.js:
+        Bun uses the Node.js entry point:
 
         ```ts title="instrument.ts"
         import { init } from "@openperf/sdk/node";
@@ -79,14 +77,14 @@ This guide connects a Browser, Node.js (24.11.1+) or Bun app using [`@openperf/s
       </Tab>
     </Tabs>
 
-    Without a DSN `init` does nothing, so the same code runs safely in local builds.
+    Without a DSN `init` does nothing, so local builds are safe.
 
   </Step>
   <Step>
 
     ### Send a test error
 
-    Report an error from your code. Import `captureException` from the entry point you used for `init`:
+    Import `captureException` from the entry point you used for `init`:
 
     ```ts
     import { captureException } from "@openperf/sdk/browser";
@@ -99,20 +97,18 @@ This guide connects a Browser, Node.js (24.11.1+) or Bun app using [`@openperf/s
 
     ### Open the dashboard
 
-    The error appears under **Errors**. Open it to see the stack trace, the trace it happened in and the logs around it.
+    The error appears under **Errors**, with its stack trace, trace and logs.
 
   </Step>
 </Steps>
 
 ## Next steps
 
-Everything for `@openperf/sdk` — platform setup, custom spans, distributed tracing, sampling, API reference and CLI — lives in the **[SDK documentation](/docs/sdk)**.
-
 <Cards className="grid-cols-3">
   <Card title="SDK docs" href="/docs/sdk" icon="code">
-    Full guides, TypeScript API reference and CLI for `@openperf/sdk`.
+    Platform setup, custom spans, distributed tracing, sampling, API reference and CLI.
   </Card>
-  <Card title="Releases & source maps" href="/docs/sdk/releases" icon="tag">
+  <Card title="Releases & environments" href="/docs/sdk/releases" icon="tag">
     Track release health and get readable browser stack traces.
   </Card>
   <Card title="Alerts" href="/docs/respond/alerts" icon="bell">

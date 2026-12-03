@@ -4,22 +4,19 @@ description: Receive errors, releases and alerts as signed HTTP requests on your
 icon: webhook
 ---
 
-A webhook sends an HTTP `POST` request to your URL when something happens in the organization: an error appears, a release is created or an alert fires. Only the owner of the organization can see and manage webhooks.
+A webhook sends a signed `POST` request to your URL when an error appears, a release is created or an alert fires. Only organization owners manage webhooks.
 
 ## Add an endpoint
 
-1. Open **Settings → API**.
-2. In the **Webhooks** section, click **Add webhook**.
-3. Enter the **Endpoint URL**. It must start with `https://`.
-4. Click **Add webhook**. The page of the new webhook opens.
+In **Settings → API → Webhooks**, click **Add webhook** and enter an `https://` **Endpoint URL**.
 
 <Screenshot name="api" alt="API settings with the Webhooks section and the Add webhook button" />
 
-A new webhook is enabled and gets every event type from all projects. If you see **Webhooks are not configured on this server**, webhooks are unavailable on your OpenPerf server.
+A new webhook gets every event type from all projects, except demo projects. There is no filter by project.
 
 ## Choose events
 
-On the webhook page, the **Events** section has a switch for each event type. At least one switch stays on.
+Turn event types on or off in the webhook's **Events** section.
 
 <Screenshot
   name="webhook"
@@ -36,11 +33,9 @@ On the webhook page, the **Events** section has a switch for each event type. At
 | `alert.resolved`   | A firing alert is back to normal.                     | Same as `alert.firing` (`event.type` is `resolved`)                                            |
 | `webhook.test`     | You click **Send test** (always delivered).           | `webhookId` (`project` is `null`)                                                              |
 
-On the same page you can edit the **Endpoint URL**, pause the webhook with **Disable** and remove it with **Delete webhook** under **Danger zone**.
-
 ## Delivery format
 
-Each event is one `POST` request with a JSON body:
+Each event is one JSON request:
 
 ```json
 {
@@ -68,24 +63,17 @@ Each event is one `POST` request with a JSON body:
 }
 ```
 
-| Header              | Value                                                                                  |
-| ------------------- | -------------------------------------------------------------------------------------- |
-| `content-type`      | `application/json`                                                                     |
-| `user-agent`        | `OpenPerf-Webhooks/1`                                                                  |
-| `webhook-id`        | The event ID, equal to `id` in the body. It stays the same when a delivery is retried. |
-| `webhook-timestamp` | The time of this attempt as Unix seconds.                                              |
-| `webhook-signature` | `v1,` followed by the signature in base64.                                             |
+Headers:
 
-Respond with a `2xx` status within 10 seconds. Any other status, a timeout or a connection error counts as a failed attempt. Redirects are not followed.
+- `webhook-id`: the event ID, the same on retries.
+- `webhook-timestamp`: the time of this attempt as Unix seconds.
+- `webhook-signature`: `v1,` followed by the signature in base64.
+
+Respond with `2xx` within 10 seconds; anything else is a failed attempt. Redirects are not followed. The URL must resolve to a public address, or the delivery fails without retries.
 
 ## Verify the signature
 
-Each webhook has its own **Signing secret**, shown on the webhook page. It starts with `whsec_`. The format follows the Standard Webhooks specification:
-
-1. Take the part of the secret after `whsec_` and decode it from base64. This is the key.
-2. Join the `webhook-id` header, the `webhook-timestamp` header and the raw request body with dots.
-3. Compute HMAC-SHA256 of that string with the key and encode it in base64.
-4. Compare the result with the part of `webhook-signature` after `v1,`.
+Signatures follow the Standard Webhooks spec: HMAC-SHA256 of `{webhook-id}.{webhook-timestamp}.{body}`, keyed with the base64-decoded **Signing secret** after `whsec_`. The secret can't be changed; delete and re-add the webhook to get a new one.
 
 ```ts title="verify-webhook.ts"
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -114,7 +102,7 @@ export const verifyWebhook = (body: string, headers: Headers, secret: string) =>
 };
 ```
 
-Pass the body exactly as it arrived, before any JSON parsing:
+Pass the raw body, before JSON parsing:
 
 ```ts title="handler.ts"
 import { verifyWebhook } from "./verify-webhook";
@@ -133,25 +121,30 @@ export const handleWebhook = async (request: Request) => {
 };
 ```
 
-The timestamp check rejects requests replayed later. The example allows five minutes of clock difference.
-
 ## Retries and automatic disabling
 
-A failed delivery is retried, up to 8 attempts in total. The wait before the first retry is 30 to 60 seconds and doubles after each attempt, up to one hour. Every attempt has a new `webhook-timestamp` and signature and the same `webhook-id`, so use `webhook-id` to skip events you have already handled.
+A failed delivery is retried with a doubling delay of up to one hour, 8 attempts in total. Deduplicate by `webhook-id`. A failed delivery can't be resent by hand.
 
-After 10 deliveries in a row fail, OpenPerf disables the webhook. The list shows **Disabled after repeated failed deliveries**. Fix the endpoint and click **Enable** on the webhook page.
-
-A disabled webhook gets no events. Events that happen while it is disabled are not sent later.
+After 10 failed deliveries in a row, the webhook is disabled. Fix the endpoint and click **Enable**. Events from while it was disabled are not sent later.
 
 ## Check deliveries
 
-The **Recent deliveries** section lists every delivery with its event type, the HTTP status or **No response**, the number of attempts and a status: **Sent**, **Failed** or **Pending**. Click a delivery to see the error, the first 2,048 characters of the response and the payload. Deliveries are kept for 30 days.
+**Recent deliveries** lists each delivery with its status:
 
-**Send test** sends a `webhook.test` event to the endpoint, also when the webhook is disabled. You can send up to 5 tests per minute.
+<States>
+  <State tone="success" label="Sent" />
+  <State tone="critical" label="Failed" />
+  <State tone="info" label="Pending" />
+</States>
+
+Click a delivery to see the error, the start of the response and the payload. **Send test** sends `webhook.test`, even to a disabled webhook.
 
 ## Limits
 
-- A webhook gets events from all projects of the organization, except demo projects. There is no filter by project.
-- The host of the URL must resolve to a public address. A delivery to a private address fails without retries.
-- The signing secret cannot be changed. To get a new one, delete the webhook and add it again.
-- A failed delivery cannot be sent again by hand.
+<Facts>
+  <Fact value="10 s" label="to respond with 2xx" />
+  <Fact value="8" label="attempts per delivery" />
+  <Fact value="10" label="failures in a row disable it" />
+  <Fact value="30 days" label="delivery history" />
+  <Fact value="5 / min" label="test events" />
+</Facts>

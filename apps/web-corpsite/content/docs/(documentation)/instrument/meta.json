@@ -1,4 +1,4 @@
 {
-  "title": "Instrument",
-  "pages": ["sdk", "opentelemetry"]
+  "title": "Send data",
+  "pages": ["[code][SDK](/docs/sdk)", "opentelemetry"]
 }

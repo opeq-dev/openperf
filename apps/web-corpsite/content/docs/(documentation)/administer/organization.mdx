@@ -1,20 +1,21 @@
 ---
-title: Organization
-description: Manage organization settings, invite members and understand roles.
+title: Organization & projects
+description: Manage organization settings, members and roles, and set up projects with their DSN, allowed origins and inbound filters.
 icon: building
 ---
 
-An organization holds your projects and team. Manage it under **Settings → General** and **Settings → Members**.
+An organization holds your projects and team.
 
 ## Organization
 
-Owners and admins can edit the organization profile in **Settings → General**:
+Owners and admins edit the logo, name and slug in **Settings → General**. Changing the slug changes dashboard URLs.
 
-- **Logo**: PNG, JPG or WebP, up to 5 MB.
-- **Name**: up to 80 characters.
-- **Slug**: unique lowercase letters, digits and dashes, up to 48 characters (`invite`, `oauth`, `onboarding`, `organizations`, `sign-in` are reserved). Changing the slug changes dashboard URLs.
-
-Use **New organization** to create another organization (up to 10 per user).
+<Facts>
+  <Fact value="5 MB" label="max logo size" />
+  <Fact value="80" label="characters in a name" />
+  <Fact value="48" label="characters in a slug" />
+  <Fact value="10" label="organizations per user" />
+</Facts>
 
 ## Roles
 
@@ -30,17 +31,45 @@ Use **New organization** to create another organization (up to 10 per user).
 | Manage webhooks and read the audit log                 | No     | No                 | Yes   |
 | Delete the organization                                | No     | No                 | Yes   |
 
-Admins cannot invite, promote, demote or remove owners.
-
 ## Members
 
-- **Invite**: open **Settings → Members → Invite**, enter an email and pick a role (defaults to **Member**). Invitations expire after 48 hours and work only for that email.
-- **Role & removal**: change a member's role inline or choose **Remove from organization** from the row menu. Removal revokes access immediately.
-- **Activity**: owners can open the [audit log](/docs/administer/security-and-audit-log) filtered to any member from the row's history button.
+- Invite from **Settings → Members → Invite**. Invitations expire after 48 hours and work only for that email.
+- Removing a member revokes access immediately.
+- Owners can open the [audit log](/docs/administer/security-and-audit-log) for a member from its history button.
 
 ## Leave or delete
 
-Both actions live in **Settings → General → Danger zone**:
+Both are in **Settings → General → Danger zone**.
 
-- **Leave organization**: removes you from the organization. The sole owner must promote another owner before leaving.
-- **Delete organization** (owners only): permanently deletes the organization, its logo, projects, DSNs, releases and tokens. DSNs stop accepting telemetry immediately; the audit log and the projects' telemetry, replays and source maps are deleted in the background.
+- **Leave organization.** The sole owner must promote another owner first.
+- **Delete organization** (owners only). Permanently deletes all its projects, data and tokens. DSNs stop accepting telemetry immediately.
+
+## Projects
+
+A project is one application or service with its own DSN. Manage projects in **Settings → Projects**.
+
+### Create a project
+
+Select **New project** and pick a **Type**: **JavaScript / Web**, **Node.js** or **Bun**. The type can't be changed later.
+
+Then copy the **DSN** for [`@openperf/sdk`](/docs/sdk) or the **Endpoint** for [OpenTelemetry](/docs/instrument/opentelemetry) from **Connection**.
+
+### Allowed origins
+
+List up to 20 browser origins allowed to send telemetry; empty accepts any. Other origins get `403`. Server requests without an `Origin` header are always accepted.
+
+### Inbound filters
+
+Inbound filters drop or scrub data on ingest, before storage. On by default:
+
+- **Browser extensions**: drops errors thrown inside browser extensions.
+- **Known browser noise**: drops known extension and in-app browser messages.
+- **Web crawlers**: drops telemetry from crawlers.
+
+**Query filter** replaces URL query values with `FILTERED`: **Recommended** masks credential-like keys such as `token` and `password`; **Custom** takes up to 50 names.
+
+To sample or filter telemetry before it leaves your app, see [Sampling](/docs/sdk/sampling).
+
+### Delete a project
+
+Use **Danger zone → Delete** in project settings. The DSN stops accepting telemetry immediately, and all the project's data is deleted.

@@ -1,10 +1,10 @@
 ---
-title: Releases & source maps
-description: Tag telemetry with a release version, track release health and upload browser source maps.
+title: Releases & environments
+description: Tag telemetry with a release and an environment, track release health and upload browser source maps.
 icon: tag
 ---
 
-Tagging telemetry with a `release` lets OpenPerf track release health (error rate, failed transactions, new errors) and map minified browser stack traces back to your original source files.
+A `release` enables release health and maps minified browser stack traces to your source.
 
 <Steps>
   <Step>
@@ -38,14 +38,14 @@ Tagging telemetry with a `release` lets OpenPerf track release health (error rat
       </Tab>
     </Tabs>
 
-    Use up to 200 characters without spaces or slashes (for example a semver tag or commit SHA).
+    Up to 200 characters, no spaces or slashes, such as a semver tag or commit SHA.
 
   </Step>
   <Step>
 
     ### Create the release in CI
 
-    Run `openperf releases create` after your build. It attaches the project and commit SHA to the release:
+    After your build, attach the commit to the release:
 
     ```bash
     npx openperf releases create --ref "$(git rev-parse HEAD)"
@@ -58,13 +58,13 @@ Tagging telemetry with a `release` lets OpenPerf track release health (error rat
 
     ### Upload browser source maps
 
-    Build with source maps enabled, then upload the output folder:
+    Build with source maps, then upload the output folder:
 
     ```bash
     npx openperf sourcemaps upload dist
     ```
 
-    If files are served under a subpath (e.g. `/static/app.js`), pass `--url-prefix "~/static"`. Full flags and CI env vars are in the [CLI reference](/docs/sdk/cli).
+    For files served under a subpath such as `/static/`, pass `--url-prefix "~/static"`. See the [CLI reference](/docs/sdk/cli).
 
   </Step>
 </Steps>
@@ -92,6 +92,54 @@ jobs:
 
 ## Notes
 
-- **Exact version match**: the `release` passed to `init` must match `OPENPERF_RELEASE` / `--release` exactly.
-- **Upload before traffic**: source maps are applied at ingest time — errors that arrive before the upload keep minified stacks.
-- **Browser only**: source maps apply to browser errors; server stack traces already carry file paths.
+- The `release` in `init` must match `OPENPERF_RELEASE` / `--release` exactly.
+- Upload before traffic: errors that arrive before the upload keep minified stacks.
+- Source maps apply to browser errors only.
+
+## Environments
+
+Environments such as `production` or `staging` are created when telemetry arrives. Telemetry without one is stored as `default`.
+
+### Set the environment
+
+<Tabs items={["Browser", "Node.js & Bun", "OpenTelemetry"]}>
+  <Tab value="Browser">
+
+    ```ts title="main.ts"
+    import { init } from "@openperf/sdk/browser";
+
+    init({
+      dsn: import.meta.env.VITE_OPENPERF_DSN,
+      environment: import.meta.env.MODE,
+    });
+    ```
+
+  </Tab>
+  <Tab value="Node.js & Bun">
+
+    ```ts title="instrument.ts"
+    import { init } from "@openperf/sdk/node";
+
+    init({
+      dsn: process.env.OPENPERF_DSN,
+      environment: process.env.NODE_ENV,
+    });
+    ```
+
+  </Tab>
+  <Tab value="OpenTelemetry">
+
+    Set the `deployment.environment.name` resource attribute:
+
+    ```bash
+    export OTEL_RESOURCE_ATTRIBUTES="deployment.environment.name=production"
+    ```
+
+  </Tab>
+</Tabs>
+
+### Filtering & hiding
+
+- Filter with the **Environment** picker or `environment:staging` in search. See [Filtering](/docs/how-it-works#filtering).
+- Hide preview or local environments in **Settings → Environments**. They still ingest data and stay searchable.
+- [Alert rules](/docs/respond/alerts) can target one environment or all.
