@@ -3,15 +3,13 @@ import { describe, expect, it } from "bun:test";
 import { BINARY_ASSET, CHECKSUMS_ASSET } from "../../constants";
 import { pickRelease } from "./pick-release";
 
-const toAssets = (names: string[]) =>
-  names.map((name) => ({ name, browser_download_url: `https://example.test/${name}` }));
+const toAssets = (names: string[]) => {
+  return names.map((name) => ({ name, browser_download_url: `https://example.test/${name}` }));
+};
 
-const toRelease = (tag: string, names = [BINARY_ASSET, CHECKSUMS_ASSET]) => ({
-  tag_name: tag,
-  draft: false,
-  prerelease: false,
-  assets: toAssets(names),
-});
+const toRelease = (tag: string, names = [BINARY_ASSET, CHECKSUMS_ASSET]) => {
+  return { tag_name: tag, draft: false, prerelease: false, assets: toAssets(names) };
+};
 
 describe("pickRelease", () => {
   it("should pick the newest stack release that carries the binary and its checksums", () => {

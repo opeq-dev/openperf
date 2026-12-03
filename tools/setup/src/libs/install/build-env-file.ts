@@ -8,13 +8,15 @@ interface BuildEnvFileParams {
   secrets: Secrets;
 }
 
-const buildSignInLines = (signIn: SignIn) =>
-  signIn.method === "resend"
+const buildSignInLines = (signIn: SignIn) => {
+  return signIn.method === "resend"
     ? [`RESEND_API_KEY=${quoteEnvValue(signIn.apiKey)}`, `EMAIL_FROM=${quoteEnvValue(signIn.from)}`]
     : [
         `AUTH_${signIn.method.toUpperCase()}_CLIENT_ID=${quoteEnvValue(signIn.clientId)}`,
         `AUTH_${signIn.method.toUpperCase()}_CLIENT_SECRET=${quoteEnvValue(signIn.clientSecret)}`,
       ];
+};
+
 export const buildEnvFile = (params: BuildEnvFileParams) => {
   const origins = toOrigins(params.answers.domain);
 

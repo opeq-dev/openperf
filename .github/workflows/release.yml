@@ -168,21 +168,6 @@ jobs:
           tag=latest
           case "$SDK_VERSION" in *-*) tag=next ;; esac
           npm publish "$RUNNER_TEMP/openperf-sdk.tgz" --access public --tag "$tag"
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-        with:
-          bun-version: 1.4.5
-      - name: Build openperf-setup
-        run: |
-          bun install --frozen-lockfile
-          bun run --cwd tools/setup compile
-          test "$(tools/setup/dist/openperf-setup-linux-x64 --version)" = "$VERSION"
-      - name: Upload openperf-setup
-        working-directory: tools/setup/dist
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sha256sum openperf-setup-linux-x64 openperf-setup-linux-arm64 > openperf-setup-checksums.txt
-          gh release upload "$TAG" openperf-setup-linux-x64 openperf-setup-linux-arm64 openperf-setup-checksums.txt --clobber
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

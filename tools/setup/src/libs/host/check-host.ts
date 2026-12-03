@@ -4,10 +4,13 @@ import { runCommand } from "../process";
 const DOCKER_HINT =
   "Install Docker with `curl -fsSL https://get.docker.com | sh` and run this command as a user who can reach the Docker daemon (root, or a member of the docker group).";
 
-const hasAvx2 = async () =>
-  process.platform !== "linux" ||
-  process.arch !== "x64" ||
-  /\bavx2\b/u.test(await Bun.file("/proc/cpuinfo").text());
+const hasAvx2 = async () => {
+  return (
+    process.platform !== "linux" ||
+    process.arch !== "x64" ||
+    /\bavx2\b/u.test(await Bun.file("/proc/cpuinfo").text())
+  );
+};
 
 export const checkHost = async (): Promise<HostCheck[]> => {
   const [docker, compose, avx2] = await Promise.all([

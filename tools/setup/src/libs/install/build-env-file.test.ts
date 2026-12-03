@@ -13,8 +13,13 @@ const secrets = {
 
 const resend: SignIn = { method: "resend", apiKey: "re_1", from: "OpenPerf <alerts@example.com>" };
 
-const build = (signIn: SignIn) =>
-  buildEnvFile({ answers: { domain: "perf.example.com", signIn }, preset: "prod", secrets });
+const build = (signIn: SignIn) => {
+  return buildEnvFile({
+    answers: { domain: "perf.example.com", signIn },
+    preset: "prod",
+    secrets,
+  });
+};
 
 describe("buildEnvFile", () => {
   it("should derive every origin and the cookie domain from the dashboard domain", () => {

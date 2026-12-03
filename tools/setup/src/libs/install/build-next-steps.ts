@@ -11,10 +11,11 @@ const PROXY_STEPS = [
   "",
 ];
 
-export const buildNextSteps = (install: Install) =>
-  [
+export const buildNextSteps = (install: Install) => {
+  return [
     ...(install.proxy === "external" ? PROXY_STEPS : []),
     `Settings: ${install.directory}/.env.production`,
     "Apply changes:  openperf-setup up",
     "Update:         openperf-setup upgrade",
   ].join("\n");
+};

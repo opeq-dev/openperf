@@ -1,12 +1,17 @@
 import { lookup } from "node:dns/promises";
 
-export const resolveHosts = (hosts: string[]) =>
-  Promise.all(
-    hosts.map(async (host) => ({
-      host,
-      addresses: await lookup(host, { all: true }).then(
-        (records) => records.map((record) => record.address),
-        () => [],
-      ),
-    })),
+const resolveHost = async (host: string) => {
+  try {
+    return (await lookup(host, { all: true })).map((record) => record.address);
+  } catch {
+    return [];
+  }
+};
+
+export const resolveHosts = (hosts: string[]) => {
+  return Promise.all(
+    hosts.map(async (host) => {
+      return { host, addresses: await resolveHost(host) };
+    }),
   );
+};

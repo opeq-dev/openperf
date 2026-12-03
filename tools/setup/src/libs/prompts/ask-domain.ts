@@ -13,10 +13,11 @@ export const askDomain = async (flags: InitFlags) => {
       await text({
         message: "Dashboard domain (api., ingest. and mcp. subdomains are added to it)",
         placeholder: EXAMPLE,
-        validate: (value) =>
-          isDomain(value?.trim().toLowerCase() ?? "")
+        validate: (value) => {
+          return isDomain(value?.trim().toLowerCase() ?? "")
             ? undefined
-            : `Enter a domain without https://, such as ${EXAMPLE}`,
+            : `Enter a domain without https://, such as ${EXAMPLE}`;
+        },
       }),
     )
   )
