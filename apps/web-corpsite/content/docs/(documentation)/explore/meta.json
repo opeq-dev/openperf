@@ -1,4 +1,4 @@
 {
   "title": "Explore",
-  "pages": ["errors", "traces", "logs", "replays", "performance", "releases"]
+  "pages": ["errors", "traces", "logs", "replays", "performance", "releases", "search-syntax"]
 }
