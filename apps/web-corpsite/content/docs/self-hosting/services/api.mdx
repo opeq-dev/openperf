@@ -16,7 +16,7 @@ Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/d
 | `BETTER_AUTH_COOKIE_DOMAIN` |    no    |                         | Cookie domain, such as `.example.com`, when `api` and the dashboard are sibling subdomains. |
 | `API_RATE_LIMIT_PER_MINUTE` |    no    | `6000`                  | Requests per client address per minute on `/api/v1/*`. `0` turns rate limiting off.         |
 
-Invalid API tokens have a fixed built-in limit of 60 failed attempts per client address per minute (disabled when `API_RATE_LIMIT_PER_MINUTE` is `0`).
+A client address also gets 60 attempts per minute with an invalid API token, unless rate limiting is off.
 
 ## Commands
 
@@ -30,7 +30,10 @@ The image exposes the `api` command:
 
 ## Sign-in
 
-People sign in with a passkey or an [email](/docs/self-hosting/configuration#email) code. A GitHub or Google button appears when both of its variables are set. Accounts with the same verified email are linked.
+- People sign in with a passkey or an [email](/docs/self-hosting/configuration#email) code.
+- A GitHub or Google button appears when both of its variables are set.
+- Accounts with the same verified email are linked.
+- Passkeys are bound to the host of `APP_DASHBOARD_ORIGIN`. Changing that host breaks existing passkeys.
 
 | Variable                    | Description                                                                      |
 | --------------------------- | -------------------------------------------------------------------------------- |
@@ -39,12 +42,14 @@ People sign in with a passkey or an [email](/docs/self-hosting/configuration#ema
 | `AUTH_GOOGLE_CLIENT_ID`     | Google OAuth client ID. Redirect URI: `API_ORIGIN/api/auth/callback/google`.     |
 | `AUTH_GOOGLE_CLIENT_SECRET` | Google OAuth client secret.                                                      |
 
-Passkeys are bound to the host of `APP_DASHBOARD_ORIGIN`. Changing that host breaks existing passkeys.
-
 ## OAuth for mcp
 
-`api` is the OAuth server that [`mcp`](/docs/self-hosting/services/mcp) trusts. It sends users to the dashboard's `/oauth` pages to sign in and consent, and serves its signing keys at `/api/auth/jwks`. Set the same `MCP_ORIGIN` in `api` and `mcp`.
+`api` is the OAuth server that [`mcp`](/docs/self-hosting/services/mcp) trusts.
+
+- It sends users to the dashboard's `/oauth` pages to sign in and consent.
+- It serves its signing keys at `/api/auth/jwks`.
+- Set the same `MCP_ORIGIN` in `api` and `mcp`.
 
 ## Background jobs
 
-`api` queues work for [`worker-jobs`](/docs/self-hosting/services/worker-jobs). Without it, project cleanup, the first repository sync, emails and alert test notifications never run.
+`api` queues work for [`worker-jobs`](/docs/self-hosting/services/worker-jobs). Without that service, project cleanup, the first repository sync, emails and alert test notifications never run.

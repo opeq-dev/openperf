@@ -1,0 +1,18 @@
+{$APP_DASHBOARD_ORIGIN} {
+	reverse_proxy web:3000
+}
+
+{$API_ORIGIN} {
+	reverse_proxy api:4000
+}
+
+{$INGEST_ORIGIN} {
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy api-ingest:4100
+}
+
+{$MCP_ORIGIN} {
+	reverse_proxy mcp:4500
+}

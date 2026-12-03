@@ -1,0 +1,16 @@
+{
+  "name": "@openperf/setup",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "compile": "bun build src/main.ts --compile --minify --target=bun-linux-x64-baseline --outfile dist/openperf-setup-linux-x64 && bun build src/main.ts --compile --minify --target=bun-linux-arm64 --outfile dist/openperf-setup-linux-arm64",
+    "start": "bun src/main.ts",
+    "test": "bun test",
+    "test:coverage": "bun test --coverage"
+  },
+  "dependencies": {
+    "@clack/prompts": "1.9.0",
+    "zod": "catalog:"
+  }
+}
