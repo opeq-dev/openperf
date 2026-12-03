@@ -173,14 +173,4 @@ After 10 failed deliveries in a row, the webhook is disabled. Fix the endpoint a
   <State tone="info" label="Pending" />
 </States>
 
-Click a delivery to see the error, the start of the response and the payload. **Send test** sends `webhook.test`, even to a disabled webhook.
-
-## Limits
-
-<Facts>
-  <Fact value="10 s" label="to respond with 2xx" />
-  <Fact value="8" label="attempts per delivery" />
-  <Fact value="10" label="failures in a row disable it" />
-  <Fact value="30 days" label="delivery history" />
-  <Fact value="5 / min" label="test events" />
-</Facts>
+**Send test** sends `webhook.test`, even to a disabled webhook.

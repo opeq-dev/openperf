@@ -44,7 +44,7 @@ See [Filtering](/docs/how-it-works#filtering) for the syntax.
   </State>
 </States>
 
-Select several rows to resolve, archive or ignore them at once. Status changes go to the [audit log](/docs/administer/security-and-audit-log). To hear about new and regressed errors, set up [Alerts](/docs/respond/alerts).
+Status changes go to the [audit log](/docs/administer/security-and-audit-log). To hear about new and regressed errors, set up [Alerts](/docs/respond/alerts). To track an error as an issue, connect [Linear](/docs/respond/linear).
 
 ## Error details
 
@@ -53,18 +53,9 @@ Select several rows to resolve, archive or ignore them at once. Status changes g
   alt="Error page with the occurrences chart, event tags, stack trace, the linked trace and the properties panel"
 />
 
-Click a bar in **Occurrences** to open the latest event from that interval. The marks under the bars are releases.
-
-### Keyboard shortcuts
-
-- <kbd>J</kbd> / <kbd>K</kbd>: older / newer event. <kbd>L</kbd>: latest.
-- <kbd>R</kbd>: resolve or reopen. <kbd>A</kbd>: archive. <kbd>Shift</kbd>+<kbd>I</kbd>: ignore.
-
-The URL keeps the open event, so **More actions → Copy link** shares exactly what you see.
-
 ### Stack trace
 
-Library frames are folded; **Show all frames** unfolds them. Chained errors continue under **Caused by**. If frames point to minified files, upload [source maps](/docs/sdk/releases).
+If frames point to minified files, upload [source maps](/docs/sdk/releases).
 
 #### Suspect commit
 
@@ -72,14 +63,4 @@ With [GitHub](/docs/respond/github) connected and a code mapping set, the stack 
 
 ### Breadcrumbs, trace and logs
 
-Shown when the event has the data:
-
-- **Breadcrumbs** sent with the event.
-- **Trace**: the request the error happened in, with the failing span selected.
-- **Logs**: the first ten logs of that trace; **Open in Logs** shows all.
-- **Replay**: the recorded session; **Watch from 10 seconds before** opens the [replay](/docs/explore/replays) just before the error.
-- **All attributes** of the event and its resource.
-
-### Create an issue
-
-**More actions → Create issue** creates a [Linear](/docs/respond/linear) issue prefilled from the error. Requires a connected Linear workspace and the owner or admin role.
+The error page links the event's trace, logs and [replay](/docs/explore/replays).

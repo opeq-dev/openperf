@@ -136,13 +136,10 @@ Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/d
 
 ### Limits
 
-<Facts>
-  <Fact value="10 MiB" label="max request body" />
-  <Fact value="50,000" label="records per request" />
-  <Fact value="60 / min" label="failed auth attempts per IP" />
-  <Fact value="7 d / 10 min" label="accepted age / clock skew" />
-</Facts>
-
+- Request body: 10 MiB at most.
+- Records per request: 50,000 at most.
+- Failed auth attempts: 60 per minute per IP.
+- Accepted record age: 7 days, with 10 minutes of clock skew.
 - A request is accepted whole or not at all, except spans without an id and items dated outside the accepted window. `partialSuccess` counts them.
 - The same body or error sent twice within 2 minutes is stored once.
 - An attribute map keeps its first 128 attributes. Keys over 256 characters are dropped; values and log bodies are cut at 32,768 characters.

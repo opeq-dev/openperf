@@ -131,14 +131,10 @@ Spans, DB & HTTP and Errors attributes only work on the span, log record or `exc
 
 ## Limits
 
-<Facts>
-  <Fact value="10 MB" label="request body after decompression" />
-  <Fact value="50,000" label="records per request" />
-  <Fact value="10,000 / min" label="requests per project and per IP" />
-  <Fact value="128" label="attributes per span, log record or resource" />
-</Facts>
-
-- Spans and span events, or log records, count toward the 50,000. A request holds at most 500,000 attributes.
+- A request body is at most 10 MB after decompression.
+- A request holds at most 50,000 records (spans and span events, or log records) and 500,000 attributes.
+- 10,000 requests a minute per project and per IP.
+- 128 attributes per span, log record or resource.
 - Timestamps older than 7 days or more than 10 minutes ahead, and spans without valid trace and span IDs, are dropped and counted in `partialSuccess` of the `200` response.
 - Attribute keys over 256 characters are dropped; values and log bodies are cut at 32 KB.
 - `429` and `503` carry `Retry-After` in seconds. Retrying is safe: an identical body within 15 minutes is stored once.

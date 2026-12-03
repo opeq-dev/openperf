@@ -1,6 +1,8 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
 
+import { LIST_ITEM_CLASS } from "@/components/docs-list";
+
 interface StateProps {
   children?: ReactNode;
   label: string;
@@ -8,23 +10,29 @@ interface StateProps {
 }
 
 export const State = ({ children, label, tone = "neutral" }: StateProps) => (
-  <div className={cn("grid gap-x-4 gap-y-1 py-1.5", "sm:grid-cols-[8rem_1fr]", "[&_p]:my-0")}>
+  <div className={cn(LIST_ITEM_CLASS, "flex gap-x-3 gap-y-0.5", "max-sm:flex-col")}>
     <span
       className={cn(
-        "inline-flex h-6 items-center gap-1.5 self-start justify-self-start rounded-full px-2.5 font-semibold",
-        "text-[0.8125rem]",
-        "before:size-1.5",
-        "before:rounded-full",
-        "before:bg-current",
-        tone === "critical" && cn("bg-red-500/10 text-red-600", "dark:text-red-400"),
-        tone === "warning" && cn("bg-amber-500/10 text-amber-600", "dark:text-amber-400"),
-        tone === "success" && cn("bg-emerald-500/10 text-emerald-600", "dark:text-emerald-400"),
-        tone === "info" && cn("bg-blue-500/10 text-blue-600", "dark:text-blue-400"),
-        tone === "neutral" && "bg-fd-muted text-fd-muted-foreground",
+        "inline-flex w-28 shrink-0 items-baseline gap-2 font-semibold",
+        tone === "critical" && "text-fd-danger",
+        tone === "warning" && "text-fd-warning",
+        tone === "info" && "text-fd-primary",
+        (tone === "success" || tone === "neutral") && "text-fd-foreground/85",
       )}
     >
+      <span
+        aria-hidden={true}
+        className={cn(
+          "size-1.5 shrink-0 -translate-y-0.5 rounded-full",
+          tone === "critical" && "bg-fd-danger",
+          tone === "warning" && "bg-fd-warning",
+          tone === "info" && "bg-fd-primary",
+          tone === "success" && "bg-fd-success",
+          tone === "neutral" && "bg-fd-muted-foreground/60",
+        )}
+      />
       {label}
     </span>
-    {children && <div>{children}</div>}
+    {children && <div className="min-w-0 flex-1 text-fd-foreground/80">{children}</div>}
   </div>
 );

@@ -70,11 +70,9 @@ INGEST_JOURNAL_MAX_BYTES ≈ row bytes per second × outage seconds
 
 Read the row rate from `writtenBytes` in `/healthz`, two readings apart. Before there is traffic, estimate it:
 
-<Facts>
-  <Fact value="~2.2 KB" label="per span" />
-  <Fact value="~1.3 KB" label="per log record" />
-  <Fact value="~5×" label="the size of the protobuf body" />
-</Facts>
+- A span takes about 2.2 KB.
+- A log record takes about 1.3 KB.
+- Rows take about 5× the size of the protobuf body.
 
 | Traffic, whole installation                    | Row rate | 15 minutes of journal | 4 hours of journal |
 | ---------------------------------------------- | -------- | --------------------- | ------------------ |
@@ -86,12 +84,10 @@ Keep the journal on a local SSD: every request waits for a disk sync. After an o
 
 ### Sizing the state Redis
 
-<Facts>
-  <Fact value="~6 KB" label="per queued error" />
-  <Fact value="512 MB" label="covers 15 min of 50 errors/s with ClickHouse down" />
-  <Fact value="1.5–2× maxmemory" label="host RAM" />
-  <Fact value="2× maxmemory" label="free disk for the append-only file" />
-</Facts>
+- A queued error takes about 6 KB.
+- 512 MB covers 15 minutes of 50 errors per second with ClickHouse down.
+- Host RAM: 1.5–2× `maxmemory`.
+- Free disk for the append-only file: 2× `maxmemory`.
 
 The RAM headroom covers the fork when Redis rewrites the append-only file.
 

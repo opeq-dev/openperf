@@ -44,7 +44,7 @@ On a Linux host with Docker, with DNS for the dashboard domain and its `api.`, `
 curl -fsSL https://openperf.app/install.sh | sh
 ```
 
-The setup asks for the domain, HTTPS and sign-in, then starts the stack. The manual install is in [Deploy](apps/web-corpsite/content/docs/self-hosting/deploy.mdx).
+The setup asks for the domain, HTTPS and sign-in, then starts the stack. The manual install is in [Manual install](apps/web-corpsite/content/docs/self-hosting/manual-install.mdx).
 
 ## Sending data
 

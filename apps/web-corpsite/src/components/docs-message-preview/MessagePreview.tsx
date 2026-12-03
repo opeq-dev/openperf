@@ -13,35 +13,43 @@ interface MessagePreviewProps {
 }
 
 const LEGEND = [
-  { color: "bg-red-500", label: "firing" },
-  { color: "bg-emerald-500", label: "resolved" },
-  { color: "bg-blue-500", label: "test" },
+  { color: "bg-fd-danger", label: "firing" },
+  { color: "bg-fd-success", label: "resolved" },
+  { color: "bg-fd-primary", label: "test" },
 ];
 
 export const MessagePreview = ({ fields, footer, summary, title }: MessagePreviewProps) => (
-  <figure className={cn("not-prose my-6 rounded-xl border bg-fd-card p-4", "md:p-5")}>
-    <div className="rounded-md border border-l-4 border-l-red-500 bg-fd-background px-4 py-3 text-sm">
+  <figure className="not-prose my-6 flex flex-col gap-3 rounded-xl bg-fd-card p-3">
+    <div
+      className={cn(
+        "relative rounded-lg bg-fd-background py-2.5 pr-4 pl-5 text-sm shadow-sm ring-1 ring-fd-border",
+        "before:absolute",
+        "before:inset-y-2.5",
+        "before:left-2",
+        "before:w-0.75",
+        "before:rounded-full",
+        "before:bg-fd-danger",
+      )}
+    >
       <p className="font-semibold text-fd-primary">{title}</p>
-      <p className="mt-0.5 text-fd-foreground/85">{summary}</p>
-      <dl className={cn("mt-3 grid grid-cols-2 gap-x-6 gap-y-2", "sm:grid-cols-3")}>
+      <p className="text-fd-foreground/85">{summary}</p>
+      <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
         {fields.map((field) => (
           <div key={field.name}>
-            <dt className="text-xs font-semibold text-fd-foreground">{field.name}</dt>
-            <dd className={cn("text-fd-foreground/80", "text-[0.8125rem]")}>{field.value}</dd>
+            <dt className="text-xs text-fd-muted-foreground">{field.name}</dt>
+            <dd className={cn("text-fd-foreground", "text-[0.8125rem]")}>{field.value}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-xs text-fd-muted-foreground">{footer}</p>
+      <p className="mt-2 text-xs text-fd-muted-foreground">{footer}</p>
     </div>
-    <figcaption
-      className={cn(
-        "mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-fd-muted-foreground",
-        "text-[0.8125rem]",
-      )}
-    >
+    <figcaption className={cn("flex flex-wrap gap-x-4 gap-y-1 px-1", "text-[0.8125rem]")}>
       {LEGEND.map((item) => (
-        <span className="inline-flex items-center gap-1.5" key={item.label}>
-          <span className={cn("size-2 rounded-full", item.color)} />
+        <span
+          className="inline-flex items-center gap-1.5 font-medium text-fd-foreground/80"
+          key={item.label}
+        >
+          <span aria-hidden={true} className={cn("size-1.5 rounded-full", item.color)} />
           {item.label}
         </span>
       ))}

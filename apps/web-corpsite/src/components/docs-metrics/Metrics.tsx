@@ -1,10 +1,9 @@
-import { cn } from "cn";
 import type { ReactNode } from "react";
+
+import { LIST_CLASS } from "@/components/docs-list";
 
 interface MetricsProps {
   children: ReactNode;
 }
 
-export const Metrics = ({ children }: MetricsProps) => (
-  <div className={cn("my-6 grid gap-3", "sm:grid-cols-2")}>{children}</div>
-);
+export const Metrics = ({ children }: MetricsProps) => <div className={LIST_CLASS}>{children}</div>;

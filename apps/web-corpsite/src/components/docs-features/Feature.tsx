@@ -2,6 +2,8 @@ import { IconChevronRight } from "@tabler/icons-react";
 import { cn } from "cn";
 import type { ReactNode } from "react";
 
+import { LIST_ITEM_CLASS } from "@/components/docs-list";
+
 interface FeatureProps {
   children?: ReactNode;
   summary: ReactNode;
@@ -11,43 +13,34 @@ interface FeatureProps {
 export const Feature = ({ children, summary, title }: FeatureProps) => {
   const head = (
     <>
-      <span className="font-semibold text-fd-foreground">{title}</span>
-      <span className="text-fd-foreground/75">{summary}</span>
+      <span className="w-32 shrink-0 font-semibold text-fd-foreground">{title}</span>
+      <span className="min-w-0 flex-1 text-fd-foreground/70">{summary}</span>
     </>
   );
 
   return children ? (
-    <details className="group rounded-xl border bg-fd-card">
+    <details className={cn(LIST_ITEM_CLASS, "group")}>
       <summary
         className={cn(
-          "flex cursor-pointer list-none flex-col gap-0.5 px-4 py-3",
+          "flex cursor-pointer list-none gap-x-3 gap-y-0.5",
+          "max-sm:flex-col",
           "[&::-webkit-details-marker]:hidden",
         )}
       >
         {head}
-        <span
+        <IconChevronRight
           className={cn(
-            "mt-1 inline-flex items-center gap-0.5 font-semibold text-fd-primary",
-            "text-[0.8125rem]",
+            "mt-1 size-4 shrink-0 text-fd-muted-foreground transition-transform",
+            "max-sm:hidden",
+            "group-open:rotate-90",
           )}
-        >
-          Details
-          <IconChevronRight
-            className={cn("size-3.5 transition-transform", "group-open:rotate-90")}
-          />
-        </span>
+        />
       </summary>
-      <div
-        className={cn(
-          "border-t border-dashed px-4 py-3 text-fd-foreground/75",
-          "[&_p]:my-0",
-          "[&_p+p]:mt-2",
-        )}
-      >
+      <div className={cn("pt-1.5 text-fd-foreground/70", "sm:pl-35", "[&_p+p]:mt-2")}>
         {children}
       </div>
     </details>
   ) : (
-    <div className="flex flex-col gap-0.5 rounded-xl border bg-fd-card px-4 py-3">{head}</div>
+    <div className={cn(LIST_ITEM_CLASS, "flex gap-x-3 gap-y-0.5", "max-sm:flex-col")}>{head}</div>
   );
 };

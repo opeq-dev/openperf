@@ -1,0 +1,50 @@
+---
+title: Architecture
+description: The services and stores that make up OpenPerf.
+---
+
+OpenPerf is six services and four stores.
+
+## Services
+
+- [`web`](/docs/self-hosting/services#web) `:3000` — dashboard. The browser calls `api` directly.
+- [`api`](/docs/self-hosting/services#api) `:4000` — dashboard API and auth.
+- [`api-ingest`](/docs/self-hosting/services#api-ingest) `:4100` — OTLP intake. Writes logs and spans to ClickHouse.
+- [`worker-jobs`](/docs/self-hosting/services#worker-jobs) `:4200` — background jobs: alerts, webhooks, emails, cleanup.
+- [`worker-errors`](/docs/self-hosting/services#worker-errors) `:4400` — symbolicates and groups errors.
+- [`mcp`](/docs/self-hosting/services#mcp) `:4500` — MCP server for AI assistants. Optional.
+
+Worker ports serve only health checks.
+
+## Stores
+
+- **PostgreSQL** — accounts, projects, error groups, alert rules and job queues.
+- **ClickHouse** 26.10+ — logs, spans, error events and their hourly rollups.
+- **Redis (state)** — the error queue and rate limits. Run it with `noeviction`.
+- **Redis (cache)** — query cache. Safe to evict.
+- **S3-compatible** — source maps, replays, logos and avatars. Optional.
+
+## Data flow
+
+1. An SDK sends OTLP to `api-ingest`, which writes it to a journal on its disk.
+2. `api-ingest` exports logs and spans to ClickHouse in batches. While ClickHouse is down, they wait in the journal.
+3. Errors go from the journal to a queue in the state Redis. `worker-errors` symbolicates and groups them, and writes events to ClickHouse.
+4. `worker-jobs` evaluates alert rules and delivers notifications.
+
+## Next steps
+
+<Cards className="grid-cols-3">
+  <Card title="Install" href="/docs/self-hosting">
+    Run OpenPerf on one host with one command.
+  </Card>
+  <Card title="Configuration" href="/docs/self-hosting/configuration">
+    Shared store, queue, proxy, email and logging variables.
+  </Card>
+  <Card title="Operations" href="/docs/self-hosting/operations">
+    Health checks, structured logs, Redis sizing, scaling and retention.
+  </Card>
+</Cards>
+
+## License
+
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).

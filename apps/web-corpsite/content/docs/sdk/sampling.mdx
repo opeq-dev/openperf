@@ -104,14 +104,7 @@ The server SDK has no error filters.
 
 ## What the SDK drops on its own
 
-<Facts>
-  <Fact value="1 / min" label="sends of the same browser error" />
-  <Fact value="100 / min" label="different browser errors" />
-  <Fact value="60 s" label="pause after 429 without Retry-After" />
-  <Fact value="5 min" label="longest pause after 429" />
-</Facts>
-
-The browser SDK drops errors over these rates and data collected while paused after a `429`.
+The browser SDK sends the same error at most once a minute and at most 100 different errors a minute. After a `429` it pauses for the `Retry-After` time (60 seconds without the header, 5 minutes at most) and drops what it collects meanwhile.
 
 ## Filters in the project
 

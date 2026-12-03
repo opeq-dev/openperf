@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
+import { LIST_CLASS } from "@/components/docs-list";
+
 interface EnvVarsProps {
   children: ReactNode;
 }
 
-export const EnvVars = ({ children }: EnvVarsProps) => (
-  <div className="my-6 divide-y overflow-hidden rounded-xl border">{children}</div>
-);
+export const EnvVars = ({ children }: EnvVarsProps) => <div className={LIST_CLASS}>{children}</div>;

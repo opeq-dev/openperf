@@ -26,13 +26,10 @@ name:checkout platform:server
   alt="Trace page with the projects bar, the span waterfall and the properties panel"
 />
 
-The bar at the top splits the trace duration between projects; a red diamond marks the first error. To get browser and server spans into one trace, see [Distributed tracing](/docs/sdk/distributed-tracing).
-
-In the waterfall, failed spans are red; on a bar, a diamond marks an error and a dot marks a log. Click a span for its details and attributes. <kbd>J</kbd> / <kbd>K</kbd> move between spans, <kbd>Esc</kbd> closes the details.
+To get browser and server spans into one trace, see [Distributed tracing](/docs/sdk/distributed-tracing).
 
 <Metrics>
-  <Metric title="Start">Offset from the start of the trace.</Metric>
   <Metric title="Self time" formula="duration − time covered by child spans" />
 </Metrics>
 
-The page loads up to 5,000 spans of a trace. Under the waterfall, **Errors** links to each [error](/docs/explore/errors#error-details) and **Logs** shows the first ten logs. **More actions → Copy link** keeps the open span.
+The page loads up to 5,000 spans of a trace.

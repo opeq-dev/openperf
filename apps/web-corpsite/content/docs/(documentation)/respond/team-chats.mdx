@@ -13,7 +13,7 @@ Owners and admins open **Settings → Integrations** and click **Add channel** i
 <Tabs items={["Slack", "Discord", "Telegram"]}>
   <Tab value="Slack" id="slack">
 
-    Approve the app in Slack and choose the channel. You return to OpenPerf and see **Channel connected**.
+    Approve the app in Slack and choose the channel.
 
     - If Slack reports that the channel or access is gone, the channel turns **Error**. A successful **Send test** or reconnecting makes it **Active** again.
     - Disconnecting doesn't remove the app from your Slack workspace.
@@ -21,7 +21,7 @@ Owners and admins open **Settings → Integrations** and click **Add channel** i
   </Tab>
   <Tab value="Discord" id="discord">
 
-    Pick the server and the channel in Discord. You return to OpenPerf and see **Channel connected**.
+    Pick the server and the channel in Discord.
 
     - If the webhook is gone or access is denied, the channel turns **Error**. A successful **Send test** makes it **Active** again; if the webhook was deleted in Discord, disconnect the channel and add it again.
     - Messages never mention users or roles, even when an error message contains a mention.
@@ -32,7 +32,7 @@ Owners and admins open **Settings → Integrations** and click **Add channel** i
 
     Only groups and supergroups can be connected, not private chats or channels.
 
-    Click **Open Telegram** in the dialog, pick the group and add the bot. The bot writes `Connected to` and your organization name, and the dialog closes by itself. An expired link gets the reply `This link has expired. Create a new one in OpenPerf.`
+    Click **Open Telegram**, pick the group and add the bot. The bot replies `Connected to` and your organization name.
 
     - If the bot is removed from the group, the chat turns **Error**. Add the bot back and it returns to **Active**.
     - A group upgraded to a supergroup keeps receiving alerts.
@@ -44,9 +44,7 @@ Owners and admins open **Settings → Integrations** and click **Add channel** i
 
 ## Check and disconnect
 
-Each provider page lists its chats with the alerts that use them, the time of the last message and a status: **Active**, or **Error** when the provider rejected the chat (hover it to read why; alerts skip it).
-
-In a chat's three-dot menu, **Send test** posts a test message right away, and **Disconnect** stops alerts and removes the chat from every alert that used it.
+A chat is **Active**, or **Error** when the provider rejected it; alerts skip a chat in **Error**. **Send test** posts a test message right away. **Disconnect** stops alerts and removes the chat from every alert that used it.
 
 ## Messages
 

@@ -68,20 +68,13 @@ npx openperf sourcemaps upload dist --url-prefix "~/static"
   }}
 />
 
-<Facts>
-  <Fact value="500" label="files per request" />
-  <Fact value="500 MB" label="per request" />
-  <Fact value="50 MB" label="max size of one map" />
-</Facts>
-
 - `assets/app.js.map` matches `~/assets/app.js`.
 - Re-uploading replaces the map for the same release.
 - A map over 50 MB is skipped and the command exits `1`.
 
-## Global flags & exit codes
+## Exit codes
 
-- `-h`, `--help` and `-v`, `--version`.
-- Exits `1` on invalid settings, an empty directory, a skipped map or an API error, printing `Error: <message>` to stderr.
+Exits `1` on invalid settings, an empty directory, a skipped map or an API error, printing `Error: <message>` to stderr.
 
 ### Common API errors
 

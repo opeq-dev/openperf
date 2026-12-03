@@ -58,12 +58,6 @@ Page URLs go through the project's [query filter](/docs/administer/organization#
 
 ## How data is sent
 
-<Facts>
-  <Fact value="5 s" label="between segments" />
-  <Fact value="256 MiB" label="replay data per project per minute" />
-  <Fact value="30 days" label="replay retention" />
-</Facts>
-
-Segments go to `/v1/replays` on the DSN host. If a segment fails to send, it is dropped and recording pauses for a while, leaving a gap in the replay. A session over the per-minute limit stops recording.
+Segments go to `/v1/replays` on the DSN host. If a segment fails to send, it is dropped and recording pauses for a while, leaving a gap in the replay. A project accepts 256 MiB of replay data a minute; a session over that stops recording. Replays are kept for 30 days.
 
 Backend errors and logs appear in the replay when requests carry the trace. See [Distributed tracing](/docs/sdk/distributed-tracing).

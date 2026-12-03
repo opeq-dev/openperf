@@ -1,50 +1,44 @@
 ---
-title: Overview
-description: The services and stores that make up OpenPerf.
+title: Install
+description: Install OpenPerf on one Linux host with one command.
 ---
 
-OpenPerf is six services and four stores.
+On the host, run:
 
-## Services
+```bash
+curl -fsSL https://openperf.app/install.sh | sh
+```
 
-- [`web`](/docs/self-hosting/services#web) `:3000` — dashboard. The browser calls `api` directly.
-- [`api`](/docs/self-hosting/services#api) `:4000` — dashboard API and auth.
-- [`api-ingest`](/docs/self-hosting/services#api-ingest) `:4100` — OTLP intake. Writes logs and spans to ClickHouse.
-- [`worker-jobs`](/docs/self-hosting/services#worker-jobs) `:4200` — background jobs: alerts, webhooks, emails, cleanup.
-- [`worker-errors`](/docs/self-hosting/services#worker-errors) `:4400` — symbolicates and groups errors.
-- [`mcp`](/docs/self-hosting/services#mcp) `:4500` — MCP server for AI assistants. Optional.
+The script downloads `openperf-setup` from the latest release, checks its SHA-256 and starts the setup.
 
-Worker ports serve only health checks.
+## Requirements
 
-## Stores
+- Linux on x86_64 with AVX2, or arm64.
+- 4 GB RAM for the `dev` [preset](/docs/self-hosting/manual-install#presets), 16 GB for `prod`.
+- Docker with Compose v2.
+- Four DNS names pointing at the host: `openperf.example.com`, and `api.`, `ingest.` and `mcp.` under it.
 
-- **PostgreSQL** — accounts, projects, error groups, alert rules and job queues.
-- **ClickHouse** 26.10+ — logs, spans, error events and their hourly rollups.
-- **Redis (state)** — the error queue and rate limits. Run it with `noeviction`.
-- **Redis (cache)** — query cache. Safe to evict.
-- **S3-compatible** — source maps, replays, logos and avatars. Optional.
+## The setup asks three things
 
-## Data flow
+- **Dashboard domain**, such as `openperf.example.com`. The other services get `api.`, `ingest.` and `mcp.` under it.
+- **HTTPS**: built-in Caddy on ports `80` and `443` with automatic certificates, or your own reverse proxy.
+- **Sign-in**: a [Resend](/docs/self-hosting/configuration#email) key for email codes, or a [GitHub or Google](/docs/self-hosting/services#sign-in) OAuth app.
 
-1. An SDK sends OTLP to `api-ingest`, which writes it to a journal on its disk.
-2. `api-ingest` exports logs and spans to ClickHouse in batches. While ClickHouse is down, they wait in the journal.
-3. Errors go from the journal to a queue in the state Redis. `worker-errors` symbolicates and groups them, and writes events to ClickHouse.
-4. `worker-jobs` evaluates alert rules and delivers notifications.
+Then it:
+
+1. Checks the host and picks the `dev` or `prod` preset by its RAM.
+2. Generates every secret.
+3. Writes the stack to `/opt/openperf` (`~/openperf` without root), with your settings in `.env.production`.
+4. Starts the stack and waits until every service is healthy.
+
+To skip the questions, pass `--yes --domain openperf.example.com --resend-key re_...` and the other [flags](/docs/self-hosting/manage#non-interactive-install).
+
+To use your own proxy config, run in Kubernetes or change the Compose file, follow the [Manual install](/docs/self-hosting/manual-install).
 
 ## Next steps
 
-<Cards className="grid-cols-3">
-  <Card title="Deploy" href="/docs/self-hosting/deploy">
-    Run OpenPerf with Docker Compose, migrations and a TLS reverse proxy.
-  </Card>
-  <Card title="Configuration" href="/docs/self-hosting/configuration">
-    Shared store, queue, proxy, email and logging variables.
-  </Card>
-  <Card title="Operations" href="/docs/self-hosting/operations">
-    Health checks, structured logs, Redis sizing, scaling and retention.
-  </Card>
-</Cards>
+1. Open `https://openperf.example.com` and sign in.
+2. Create an organization and a project.
+3. Connect your app with the [Quickstart](/docs).
 
-## License
-
-[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+Later, [upgrade and manage](/docs/self-hosting/manage) the install with `openperf-setup`.

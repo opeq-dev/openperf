@@ -1,0 +1,74 @@
+---
+title: Upgrade & manage
+description: openperf-setup commands and flags, upgrades, backups and secrets.
+---
+
+## Commands
+
+`openperf-setup` manages an install made with the [one-command installer](/docs/self-hosting).
+
+- `openperf-setup init` runs the setup. It refuses a directory that already holds an install.
+- `openperf-setup upgrade` updates itself to the latest release, rewrites the stack files, pulls the images and restarts.
+- `openperf-setup up` starts the stack, or applies a change to `.env.production`.
+- `openperf-setup down` stops the stack. Volumes stay.
+- `openperf-setup logs [service]` shows the last 200 log lines; `-f` follows them.
+- `openperf-setup status` lists the services and their health.
+
+Every command takes `--dir <path>` for an install outside the default directory.
+
+## Non-interactive install
+
+Pass the answers as flags:
+
+```bash
+curl -fsSL https://openperf.app/install.sh | sh -s -- --yes --domain openperf.example.com --resend-key re_...
+```
+
+- `--domain`: the dashboard domain. Required with `--yes`.
+- `--proxy`: `caddy`, the default, or `external` for your own proxy.
+- `--preset`: `dev`, `prod` or `cloud` [preset](/docs/self-hosting/manual-install#presets) instead of the one chosen by RAM.
+- `--resend-key`: the Resend API key. Required with `--yes`.
+- `--email-from`: the sender for `--resend-key`.
+
+The install script also reads two variables. Set them for `sh`, not for `curl`, such as `curl … | OPENPERF_VERSION=0.1.2 sh`.
+
+<EnvVars>
+  <EnvVar name="OPENPERF_VERSION" default="latest">
+    The release to install, such as `0.1.2`.
+  </EnvVar>
+  <EnvVar name="OPENPERF_INSTALL_DIR" default="/usr/local/bin">
+    Where the `openperf-setup` binary goes.
+  </EnvVar>
+</EnvVars>
+
+## Upgrading
+
+Read the [release notes](https://github.com/opeq-dev/openperf/releases) of every version you skip.
+
+An install made with `openperf-setup` upgrades with one command. It keeps `.env.production` and replaces the other files in its directory; a file you changed is kept next to the new one as `.bak`, so keep your own settings in `.env.production`.
+
+```bash
+openperf-setup upgrade
+```
+
+For a [manual install](/docs/self-hosting/manual-install), unpack the new bundle next to the old one, move `.env.production` into it and start the stack from there:
+
+```bash
+curl -fsSL https://github.com/opeq-dev/openperf/releases/download/v0.2.0/openperf-0.2.0.tar.gz | tar -xz
+mv openperf-0.1.2/.env.production openperf-0.2.0/
+cd openperf-0.2.0
+docker compose --env-file config/presets/prod.env --env-file .env.production -f compose.production.yml up -d
+```
+
+Both bundles use the Compose project name `openperf`, so volumes carry over. To change only the images, set `OPENPERF_VERSION` in `.env.production`.
+
+Migrations (`api migrate`, `api-ingest migrate`) run before the services start. In Kubernetes or with several replicas, run them as one-off pre-upgrade jobs instead.
+
+## Backups and secrets
+
+- **PostgreSQL** holds accounts, projects, alert rules, integrations and error groups. Back it up with `pg_dump`.
+- **ClickHouse** holds spans, logs and error events. Snapshot `clickhouse-data` or use ClickHouse backups.
+- **The journal** (`ingest-journal`) holds telemetry not yet in ClickHouse. Keep the volume across upgrades; it needs no backup.
+- **Object storage** holds source maps, replays, logos and avatars. Back it up to keep symbolicating old releases.
+- **Never rotate** `BETTER_AUTH_SECRET` (signs everyone out) or `INTEGRATIONS_ENCRYPTION_KEY` (breaks stored integrations and webhooks).
+- Changing the host of `APP_DASHBOARD_ORIGIN` invalidates existing passkeys.

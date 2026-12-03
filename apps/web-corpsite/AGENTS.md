@@ -6,6 +6,7 @@
 - When a page is removed, merged or renamed, add its old URL to `public/_redirects`.
 - Use flat, non-collapsible sidebar sections (`---Section---` + `...folder`) in narrative docs (`Docs`, `SDK`, `Self-hosting`, `Deft UI`). Use collapsible tag folders grouped under non-collapsible headings in `API` (`src/libs/source/source.ts`).
 - Do not add card-only section index pages inside `Docs`; link directly to content pages.
+- A sidebar link to the index of another tab ends with `#nd-page` (`[code][SDK](/docs/sdk#nd-page)`). Without the hash that index renders with the linking tab's sidebar.
 
 ## Generated Docs
 
@@ -15,6 +16,7 @@
 
 ## Writing Style
 
+- Describe what the UI cannot tell: formulas, thresholds, search syntax, permissions. Leave out what the reader sees on screen: keyboard shortcuts, menu items, "click" and "hover" steps, columns, panels and what is where on a page.
 - Lead with facts; omit filler, obvious UI narration ("click the button in the top right", column-by-column tables of self-explanatory lists) and unnecessary `Callout` boxes.
 - In SDK examples, pass configuration explicitly to `init({ dsn: process.env.OPENPERF_DSN })` / `init({ dsn: import.meta.env.VITE_OPENPERF_DSN })` instead of relying on implicit external env variables.
 - Use `<Screenshot>` sparingly — only on dashboard exploration screens where the UI itself is the subject. Remove unused `.webp` files from `public/screenshots/`.
@@ -30,7 +32,7 @@
   - environment variables → `<EnvVars>` / `<EnvVar name required default services>`, rarely tuned ones inside `<EnvVarsMore>`;
   - what something collects or supports → `<Features>` / `<Feature title summary>`, with edge cases as its collapsed children;
   - other short reference lists → bullet lists, grouped by when or what.
-- Numbers and limits go in `<Facts>` / `<Fact value label>`, not in sentences.
+- Document a limit only when hitting it rejects or drops something the reader sent, as a sentence or a short list. Leave out internal limits (field lengths, code lifetimes, page sizes).
 - Show UI instead of describing it field by field: `<Screenshot>` for dashboard screens, `<MessagePreview>` for alert messages.
 
 ## Deft Component Docs

@@ -6,7 +6,6 @@ import defaultMdxComponents from "fumadocs-ui/mdx";
 import { DocsCallout } from "@/components/docs-callout";
 import { DocsCard } from "@/components/docs-card";
 import { EnvVar, EnvVars, EnvVarsMore } from "@/components/docs-env-vars";
-import { Fact, Facts } from "@/components/docs-facts";
 import { Feature, Features } from "@/components/docs-features";
 import { MessagePreview } from "@/components/docs-message-preview";
 import { Metric, Metrics } from "@/components/docs-metrics";
@@ -25,8 +24,6 @@ export const MDX_COMPONENTS = {
   EnvVars,
   EnvVarsMore,
   Example,
-  Fact,
-  Facts,
   Feature,
   Features,
   MessagePreview,

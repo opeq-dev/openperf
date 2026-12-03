@@ -75,11 +75,4 @@ In the browser, user, tags and breadcrumbs apply to the whole page. On Node.js a
 
 ## Limits
 
-<Facts>
-  <Fact value="1 / min" label="sends of the same browser error" />
-  <Fact value="100 / min" label="different browser errors" />
-  <Fact value="5" label="causes added to the stack trace" />
-  <Fact value="100" label="breadcrumbs per error" />
-</Facts>
-
-Causes come from `error.cause` and `AggregateError.errors`. Before `init`, or without a DSN, every function does nothing.
+Up to 5 causes from `error.cause` and `AggregateError.errors` are added to the stack trace. Before `init`, or without a DSN, every function does nothing.

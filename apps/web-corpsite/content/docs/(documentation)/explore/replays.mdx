@@ -38,13 +38,9 @@ Search by user name, email or ID, page URL or release. The user comes from [`set
   alt="Replay player with the timeline of requests, console output and errors under it"
 />
 
-Playback goes up to 8×. **Skip inactivity** (on by default) jumps over 10 seconds or more without input. Click the error count to jump to 10 seconds before the first error.
-
-The timeline under the player follows playback like a browser console: errors, `fetch`/`XMLHttpRequest` requests, `console` output and backend logs. Click a line to move playback there. It holds up to 100 errors and 200 logs; **Open in Logs** shows all logs of the session.
+The timeline under the player holds errors, `fetch`/`XMLHttpRequest` requests, `console` output and backend logs: up to 100 errors and 200 logs.
 
 Backend errors and logs join the session through its request traces, so they need [distributed tracing](/docs/sdk/distributed-tracing).
-
-An error that happened in a recorded session has a **Replay** block on its [error page](/docs/explore/errors#breadcrumbs-trace-and-logs).
 
 ## Retention
 

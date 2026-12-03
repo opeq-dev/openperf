@@ -51,6 +51,9 @@
   --color-fd-accent: #e6e8ec;
   --color-fd-accent-foreground: #16171a;
   --color-fd-ring: #4a5fa1;
+  --color-fd-success: #15803d;
+  --color-fd-warning: #b45309;
+  --color-fd-danger: #dc2626;
 }
 
 .dark {
@@ -70,6 +73,9 @@
   --color-fd-accent: #181c26;
   --color-fd-accent-foreground: #e0e5f3;
   --color-fd-ring: #9cb6ff;
+  --color-fd-success: #4ade80;
+  --color-fd-warning: #f0b04a;
+  --color-fd-danger: #f87171;
 }
 
 @layer base {

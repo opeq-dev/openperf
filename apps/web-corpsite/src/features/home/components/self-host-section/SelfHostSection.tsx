@@ -67,10 +67,10 @@ export const SelfHostSection = () => (
         <div className="flex flex-wrap gap-3">
           <Link
             className={cn(buttonVariants({ variant: "primary" }), "h-10 gap-2 px-5 text-sm")}
-            params={{ _splat: "self-hosting/deploy" }}
+            params={{ _splat: "self-hosting" }}
             to="/docs/$"
           >
-            Deploy guide
+            Install guide
             <IconArrowRight className="size-4" />
           </Link>
           <a

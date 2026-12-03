@@ -109,15 +109,8 @@ Read tools also accept `projectIds`, `from` / `to` (ISO 8601) and `environment`.
 
 ## Limits
 
-<Facts>
-  <Fact value="90 days" label="max time range" />
-  <Fact value="24 h" label="default time range" />
-  <Fact value="4,000" label="characters per text value" />
-  <Fact value="200 KB" label="max result size" />
-</Facts>
-
 - Every tool call is recorded in the [audit log](/docs/administer/security-and-audit-log).
-- Longer text values are cut. A larger result is refused; narrow the time range or add filters.
+- A result over 200 KB is refused; narrow the time range or add filters.
 - Over the rate limit, the server answers `429` with `Retry-After`.
 - Turning the server off blocks every request with `403` `MCP_DISABLED`.
 - A signed-in assistant loses access when its person leaves the organization.
