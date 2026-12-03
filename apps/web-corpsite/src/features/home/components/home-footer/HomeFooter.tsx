@@ -7,7 +7,6 @@ import { APP_NAME, GITHUB_URL } from "@/constants";
 const DOC_LINKS = [
   { label: "Quickstart", splat: "" },
   { label: "Self-hosting", splat: "self-hosting" },
-  { label: "How it works", splat: "how-it-works" },
   { label: "SDK", splat: "sdk" },
   { label: "OpenTelemetry", splat: "instrument/opentelemetry" },
 ] as const;

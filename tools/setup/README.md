@@ -7,7 +7,7 @@ Compose files: it checks the host, asks three questions, writes the stack and st
 curl -fsSL https://openperf.app/install.sh | sh
 ```
 
-What users see is in [Deploy](../../apps/web-corpsite/content/docs/self-hosting/deploy.mdx).
+What users see is in [Install](../../apps/web-corpsite/content/docs/self-hosting/index.mdx) and [Upgrade & manage](../../apps/web-corpsite/content/docs/self-hosting/manage.mdx).
 
 ## Commands
 

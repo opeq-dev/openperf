@@ -1,4 +1,4 @@
 {
-  "title": "Start",
-  "pages": ["index", "how-it-works", "changelog"]
+  "title": "Get started",
+  "pages": ["index", "[layers][Self-host](/docs/self-hosting#nd-page)", "changelog"]
 }

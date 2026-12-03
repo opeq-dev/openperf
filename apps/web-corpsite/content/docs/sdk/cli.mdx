@@ -4,7 +4,7 @@ description: Create releases and upload source maps with the openperf command.
 icon: terminal
 ---
 
-The `openperf` CLI ships with `@openperf/sdk` and runs on Node.js 24.11.1 or later. Use it in CI to register releases and upload browser source maps.
+The `openperf` CLI ships with `@openperf/sdk` and needs Node.js 24.11.1+.
 
 ```bash
 npx openperf releases create [--ref <commit>]
@@ -13,20 +13,20 @@ npx openperf sourcemaps upload <directory> [--url-prefix <prefix>]
 
 ## Configuration
 
-Every command needs four values. Pass them as environment variables (recommended in CI) or override any of them with a flag:
+Set these as environment variables or pass the flags.
 
-| Flag                  | Environment variable  | Description                                                               |
-| --------------------- | --------------------- | ------------------------------------------------------------------------- |
-| `--url <url>`         | `OPENPERF_URL`        | Base URL of your OpenPerf API (e.g. `https://api.example.com`).           |
-| `--token <token>`     | `OPENPERF_AUTH_TOKEN` | Write-scoped [API token](/docs/automate/api-tokens) starting with `opt_`. |
-| `--project <id>`      | `OPENPERF_PROJECT`    | Project ID (the last segment of the project settings URL).                |
-| `--release <version>` | `OPENPERF_RELEASE`    | Release version. Up to 200 characters, no spaces or slashes.              |
+<EnvVars>
+  <EnvVar name="OPENPERF_URL" required>Base URL of your OpenPerf API, such as `https://api.example.com`. Flag: `--url <url>`.</EnvVar>
+  <EnvVar name="OPENPERF_AUTH_TOKEN" required>Write-scoped [API token](/docs/automate/api-tokens) starting with `opt_`. Flag: `--token <token>`.</EnvVar>
+  <EnvVar name="OPENPERF_PROJECT" required>Project ID, the last segment of the project settings URL. Flag: `--project <id>`.</EnvVar>
+  <EnvVar name="OPENPERF_RELEASE" required>Release version: up to 200 characters, no spaces or slashes. Flag: `--release <version>`.</EnvVar>
+</EnvVars>
 
 ## Commands
 
 ### `openperf releases create`
 
-Creates the release if it doesn't exist yet and links the project to it.
+Creates the release if needed and links the project to it.
 
 ```bash
 npx openperf releases create --ref "$(git rev-parse HEAD)"
@@ -41,13 +41,13 @@ npx openperf releases create --ref "$(git rev-parse HEAD)"
   }}
 />
 
-- Idempotent: re-running keeps the release and updates its commit when `--ref` is provided.
-- Run once per project with the same `--release` to group multiple projects under one release.
-- Emits the `release.created` [webhook event](/docs/respond/webhooks#choose-events) the first time a project is attached.
+- Safe to re-run; `--ref` updates the commit.
+- Run per project with the same `--release` to group projects under one release.
+- Fires the `release.created` [webhook](/docs/respond/webhooks#choose-events) when a project is first attached.
 
 ### `openperf sourcemaps upload`
 
-Scans a directory recursively and uploads every `.map` file for the release.
+Uploads every `.map` file in the directory for the release.
 
 ```bash
 npx openperf sourcemaps upload dist --url-prefix "~/static"
@@ -68,20 +68,18 @@ npx openperf sourcemaps upload dist --url-prefix "~/static"
   }}
 />
 
-- Relative paths (without `.map`) are appended to the prefix: `assets/app.js.map` matches `~/assets/app.js`.
-- Re-uploading replaces the previous map for the same release.
-- Uploads are batched up to 500 files / 500 MB per request. Files over 50 MB are skipped and cause exit code `1`.
+- `assets/app.js.map` matches `~/assets/app.js`.
+- Re-uploading replaces the map for the same release.
+- A map over 50 MB is skipped and the command exits `1`.
 
-## Global flags & exit codes
+## Exit codes
 
-- `-h`, `--help` — prints usage and exits `0`.
-- `-v`, `--version` — prints the installed `@openperf/sdk` version and exits `0`.
-- Exits `0` on success; exits `1` on missing/invalid settings, empty directory, skipped oversized map, or API error (`Error: <message>` on stderr).
+Exits `1` on invalid settings, an empty directory, a skipped map or an API error, printing `Error: <message>` to stderr.
 
 ### Common API errors
 
-- `API_TOKEN_INVALID` — token is wrong, revoked or expired.
-- `API_TOKEN_NOT_ALLOWED` — token is read-only and cannot write.
-- `PROJECT_OUTSIDE_ORGANIZATION` — project ID does not belong to the token's organization.
-- `RELEASE_VERSION_CONFLICT` — version already belongs to another release.
-- `SOURCE_MAP_INVALID` — uploaded `.map` file is not a valid source map.
+- `API_TOKEN_INVALID`: wrong, revoked or expired token.
+- `API_TOKEN_NOT_ALLOWED`: read-only token.
+- `PROJECT_OUTSIDE_ORGANIZATION`: project is in another organization.
+- `RELEASE_VERSION_CONFLICT`: version belongs to another release.
+- `SOURCE_MAP_INVALID`: not a valid source map.

@@ -1,63 +1,66 @@
 ---
 title: Errors
-description: Find, filter and triage the errors your projects report.
+description: Find, filter and triage errors, then read a single error's occurrences, stack trace, trace, logs and status.
 icon: bug
 ---
 
-The **Errors** screen lists the errors of your organization. Each row is one error: a group of events that OpenPerf treats as the same problem.
+Each row is one error: a group of events treated as the same problem.
 
 <Screenshot
   name="errors"
   alt="Errors screen with the event counters, the filter bar, the list and the filters on the right"
 />
 
-## Counters
+## Filters
 
-The three cards count events in the selected time range and follow the filters you set.
+Only errors with events in the time range are listed (default: **Last 7 days**, up to **Last 90 days**). The counters follow the filters.
 
-| Card             | What it counts                               |
-| ---------------- | -------------------------------------------- |
-| **Error events** | Events of all listed errors                  |
-| **Regressed**    | Events of errors in the **Regressed** status |
-| **Unhandled**    | Events of unhandled errors                   |
-
-## Time range and filters
-
-The time range in the top right goes from **Last 15 minutes** to **Last 90 days**. The default is **Last 7 days**. Only errors with events in the range are listed.
-
-The right panel filters by **Project**, **Environment**, **Release**, **Status**, **Level** and **Handled**. Click a value to show only it, or use the checkboxes to combine several. **Select all** resets one list. **Clear filters** resets everything, the time range included.
-
-The bar above the list holds the same filters as text. It opens with `status:unresolved,regressed`, so resolved, archived and ignored errors stay hidden until you ask for them. Add `message:` to search by error type, message or the top app frame:
+The search bar opens with `status:unresolved,regressed`, so resolved, archived and ignored errors stay hidden until you ask for them. Use `message:` to search by error type, message or top app frame:
 
 ```text
 status:unresolved,regressed level:fatal message:"card declined"
 ```
 
-See [Filtering](/docs/how-it-works#filtering) for the search bar syntax. Sort the list by **Events**, **Users** or **Last seen** (default: **Events**), and click any row to open [Error details](/docs/explore/error-details).
+See [Search syntax](/docs/explore/search-syntax).
 
 ## Statuses
 
-| Status         | Meaning                                                                 |
-| -------------- | ----------------------------------------------------------------------- |
-| **Unresolved** | Every new error starts here. Events are recorded as usual.              |
-| **Regressed**  | A resolved error got a new event. OpenPerf sets this status itself.     |
-| **Resolved**   | You marked the error as fixed. A new event reopens it as **Regressed**. |
-| **Archived**   | Hidden from the default list. New events are still recorded.            |
-| **Ignored**    | Hidden from the default list. New events are dropped.                   |
+<States>
+  <State tone="warning" label="Unresolved">
+    Every new error starts here.
+  </State>
+  <State tone="critical" label="Regressed">
+    A resolved error got a new event. Set automatically.
+  </State>
+  <State tone="success" label="Resolved">
+    Marked as fixed. A new event reopens it as **Regressed**.
+  </State>
+  <State tone="neutral" label="Archived">
+    Hidden from the default list. New events are still recorded.
+  </State>
+  <State tone="neutral" label="Ignored">
+    Hidden, and new events are dropped, so the error won't come back on its own. Use **Archived** to
+    keep its events.
+  </State>
+</States>
 
-<Callout type="warn" title="Ignored errors lose their new events">
+Status changes go to the [audit log](/docs/administer/security-and-audit-log). To hear about new and regressed errors, set up [Alerts](/docs/respond/alerts). To track an error as an issue, connect [Linear](/docs/respond/linear).
 
-OpenPerf does not store events of an ignored error, so the error will not come back on its own. Use **Archived** to hide an error and keep its events.
+## Error details
 
-</Callout>
+<Screenshot
+  name="error-details"
+  alt="Error page with the occurrences chart, event tags, stack trace, the linked trace and the properties panel"
+/>
 
-## Triage several errors
+### Stack trace
 
-Select rows with the checkboxes. A bar appears at the bottom with the number of selected errors and the actions:
+If frames point to minified files, upload [source maps](/docs/sdk/releases).
 
-- **Resolve** when the selection has unresolved or regressed errors. **Reopen** when every selected error is resolved, archived or ignored.
-- **Archive** and **Ignore** in the **More actions** menu. Both ask you to confirm.
+#### Suspect commit
 
-Press <kbd>Esc</kbd> or **Clear selection** to drop the selection.
+With [GitHub](/docs/respond/github) connected and a code mapping set, the stack trace shows a **Suspect commit**: the most recent commit before the error was first seen that touched the lines of up to three app frames.
 
-Status changes are written to the [audit log](/docs/administer/security-and-audit-log). To hear about new and regressed errors, set up [Alerts](/docs/respond/alerts).
+### Breadcrumbs, trace and logs
+
+The error page links the event's trace, logs and [replay](/docs/explore/replays).

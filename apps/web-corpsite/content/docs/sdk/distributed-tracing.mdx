@@ -4,9 +4,7 @@ description: Continue a browser trace on the server so one trace shows the whole
 icon: link
 ---
 
-When the browser and the server both run the SDK, a request from the page and the work it causes on the server show up as one trace. The browser passes the trace on in a `traceparent` request header, and the server continues it.
-
-Requests to the page's own origin get the header without any option. For an API on another origin, list it in `tracePropagationTargets`:
+When the browser and server both run the SDK, the browser sends a `traceparent` header and the server continues the trace. Same-origin requests get the header by default. For an API on another origin, list it in `tracePropagationTargets`:
 
 ```ts title="main.ts"
 import { init } from "@openperf/sdk/browser";
@@ -17,50 +15,34 @@ init({
 });
 ```
 
-Open a page load in **Traces**. The server spans are nested under the browser request that caused them.
+Server spans then nest under the browser request in **Traces**.
 
 ## Choose the targets
 
-`tracePropagationTargets` applies to `fetch` and `XMLHttpRequest` calls. Each entry is checked against the full URL of the request:
+Entries are matched against the full URL of `fetch` and `XMLHttpRequest` calls: a string by substring, a `RegExp` by match. The list replaces the default, so keep `location.origin` in it. An empty list turns the header off.
 
-- A string matches a URL that contains it.
-- A `RegExp` matches a URL it matches.
-
-The list replaces the default. Keep `location.origin` in it when the page also calls its own origin.
+Avoid short strings: `"api"` also matches third-party hosts. Use the full origin with a trailing slash, or an anchored pattern.
 
 ## Allow the header on the server
 
-A request to another origin with a `traceparent` header is preflighted by the browser. The API has to allow the header in its CORS response:
+Before adding a cross-origin target, allow the header in the API's CORS response. Otherwise the browser blocks the request itself.
 
 ```http
 Access-Control-Allow-Headers: traceparent
 ```
 
-<Callout type="warn" title="Check CORS before you add a target">
-
-Without this response header the browser blocks the request itself, not only the tracing.
-
-</Callout>
-
 ## What the server does
 
-The Node.js and Bun SDKs read `traceparent` on incoming requests and continue the trace. There is nothing to configure. Outgoing `fetch` and HTTP calls from the server carry the header on, so a chain of services ends up in the same trace.
-
-The header follows the W3C Trace Context format:
+The Node.js and Bun SDKs continue incoming traces and pass the header on outgoing calls, with no setup. The header follows W3C Trace Context:
 
 ```http
 traceparent: 00-<trace id>-<span id>-<flags>
 ```
 
-A backend in another language joins the trace when it reads this header, for example with [OpenTelemetry](/docs/instrument/opentelemetry).
+Backends in other languages can join with [OpenTelemetry](/docs/instrument/opentelemetry).
 
 ## Sampling across the boundary
 
-The browser decides whether a trace is sampled when the trace starts. The decision travels in the last field of the header: `01` for sampled, `00` for not sampled. The server follows it and sends its spans only for sampled traces. The server's own `tracesSampleRate` applies to traces that start on the server. Uncaught errors and errors reported with `captureException` are sent either way.
+The sampling decision travels in the last header field (`01` sampled, `00` not), and the server follows it. The server's `tracesSampleRate` applies only to traces that start there.
 
-## Common mistakes
-
-- **Losing same-origin requests.** After you set `tracePropagationTargets`, requests to your own origin get the header only when an entry matches them.
-- **An empty list.** `tracePropagationTargets: []` turns the header off for every request.
-- **A short string.** `"api"` matches every URL that contains those letters, third-party hosts included. Use the full origin with a trailing slash, or an anchored pattern such as `/^https:\/\/api\.example\.com\//`.
-- **Starting the SDK late.** Requests made before `init` are not traced and get no header.
+Requests made before `init` get no header.

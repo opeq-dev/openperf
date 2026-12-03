@@ -14,22 +14,15 @@ description: Health checks, logs, queues, scaling and retention.
 | `worker-jobs`   | `/healthz` on `:4200` | PostgreSQL                    | `/health/live` |
 | `web`           | —                     | —                             | `/health/live` |
 
-- Each image declares a Docker `HEALTHCHECK` on its readiness endpoint, `web` on liveness.
-- Every service runs as the non-root `openperf` user on `oven/bun:1.4.5-alpine`.
-- `/healthz` reports the release of the image as `version`.
-- `api-ingest` stays ready while PostgreSQL or ClickHouse is down: the journal holds telemetry, and cached project keys keep accepting requests.
-- `api-ingest` and `mcp` answer `/healthz` in full only to a caller in `TRUSTED_PROXIES`. Others get the status only.
+Each image's Docker `HEALTHCHECK` probes its readiness endpoint (`web`: liveness). Images run as the non-root `openperf` user, and `/healthz` reports the release as `version`.
 
-`/healthz` also reports the queue of a service:
-
-| Service         | Reports                                                                                                                                 |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `api-ingest`    | The journal: bytes waiting for export, the lag of the oldest, how long export has been paused, dead letters, rows and bytes exported.   |
-| `worker-errors` | The error queue: pending, retrying, in-flight and dead entries, the lag of the oldest, rows written, and the memory of the state Redis. |
+- `api-ingest` stays ready while PostgreSQL or ClickHouse is down: the journal holds telemetry until ClickHouse returns, and cached project keys keep accepting requests.
+- `/healthz` of `api-ingest` reports the journal and of `worker-errors` the error queue as `queues`: backlog, lag, pause time and dead letters.
+- `api-ingest` and `mcp` answer `/healthz` in full only to addresses in `TRUSTED_PROXIES`; others get the status alone.
 
 ## Logs
 
-Each service writes [pino](https://getpino.io) JSON to stdout, one record per line. [`LOG_LEVEL`](/docs/self-hosting/configuration#logging) sets the lowest level. Records carry no service name: take it from the container.
+Each service writes [pino](https://getpino.io) JSON to stdout, one record per line, at [`LOG_LEVEL`](/docs/self-hosting/configuration#logging) and above. Records carry no service name: take it from the container.
 
 ```json
 {
@@ -47,38 +40,39 @@ Each service writes [pino](https://getpino.io) JSON to stdout, one record per li
 }
 ```
 
-- **Fields.** `level`, `time` and `msg` are always set. `module` names the component. A failure carries `err` with its `type`, `message` and `stack`.
-- **Requests.** `api`, `api-ingest` and `mcp` write one record per request when it ends. Health probes and preflights are not logged, and `api-ingest` writes successful intake requests at `debug`.
-- **Errors.** A 5xx and a failed background job are each logged once at `error`.
-- **Request IDs.** Each request gets a `requestId`. A service keeps an incoming `x-request-id` only from one of the `TRUSTED_PROXIES`. `api` returns the ID in error responses.
-- **Redaction.** Records hold no headers, query strings or bodies, and no values of a failed SQL query.
+- `api`, `api-ingest` and `mcp` log one record per request, except health probes. `api-ingest` logs successful intake at `debug`.
+- A 5xx or a failed background job is logged once at `error`, with `err`.
+- An incoming `x-request-id` is kept only from `TRUSTED_PROXIES`; otherwise each request gets a new `requestId`.
+- Records hold no headers, query strings or bodies. SQL parameters are `[REDACTED]`.
 
 ## Queues
 
-- Logs and spans wait in the journal of `api-ingest`: files in `INGEST_JOURNAL_DIR`, synced to disk before a request is answered.
-- An exporter inserts them into ClickHouse in batches, at the latest 500 ms after a row arrived. A batch sent twice is stored once.
-- Errors pass through the journal into a queue in the state Redis, which `worker-errors` drains.
+Logs and spans wait in the journal of `api-ingest` (`INGEST_JOURNAL_DIR`) and are exported to ClickHouse in batches within 500 ms. Errors pass through the journal into a queue in the state Redis, which `worker-errors` drains. Background jobs live in PostgreSQL (`pgboss` schema).
 
-| Failure                | What happens                                                                                                           |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| ClickHouse down        | Export pauses and retries. Intake accepts until the journal holds `INGEST_JOURNAL_MAX_BYTES`, then answers 429.        |
-| Restart or crash       | Rows of answered requests are on disk and are exported after the restart.                                              |
-| Rejected rows          | The exporter finds the request ClickHouse rejects and moves it to `dead/` next to the journal. Nothing is dropped.     |
-| Disk full or read-only | Intake answers 503 until the journal can be written again.                                                             |
-| Redis full             | Errors wait in the journal while the error queue holds 10,000 entries or the state Redis holds 80% of its `maxmemory`. |
-| One project floods     | Intake answers that project 429 once it reaches its quota for the minute. Other projects keep sending.                 |
+When something fails:
 
-Run the state Redis with `maxmemory` and `maxmemory-policy noeviction`. With another policy it can evict keys, which loses queued errors.
+- **ClickHouse down.** Export pauses with backoff. Intake accepts until the journal holds `INGEST_JOURNAL_MAX_BYTES`, then answers 429.
+- **Restart or crash.** Answered requests are on disk and are exported after the restart, without duplicates.
+- **Rejected rows.** Rows ClickHouse keeps rejecting move to `dead/` next to the journal files after 24 hours.
+- **Disk full or read-only.** Intake answers 503.
+- **Redis full.** Errors wait in the journal while the error queue holds 10,000 entries or 80% of the state Redis `maxmemory`.
+- **One project floods.** That project gets 429 past its byte quota (`INGEST_RATE_LIMIT_PER_MINUTE × 32 KiB` per minute); others keep sending.
+
+Run the state Redis with `maxmemory` and `maxmemory-policy noeviction`. Eviction loses queued errors; `worker-errors` logs an error at start when it can evict.
 
 ### Sizing the journal
 
-Nearly all of the journal is what builds up while ClickHouse is down. Size the disk and `INGEST_JOURNAL_MAX_BYTES` for the outage you want intake to ride out without a 429:
+The journal fills while ClickHouse is down. Size the disk and `INGEST_JOURNAL_MAX_BYTES` for the outage you want to ride out without a 429:
 
 ```text
 INGEST_JOURNAL_MAX_BYTES ≈ row bytes per second × outage seconds
 ```
 
-Read the row rate from `writtenBytes` in `/healthz`, two readings apart. Until there is traffic, count about 2.2 KB per span and 1.3 KB per log record.
+Read the row rate from `writtenBytes` in `/healthz`, two readings apart. Before there is traffic, estimate it:
+
+- A span takes about 2.2 KB.
+- A log record takes about 1.3 KB.
+- Rows take about 5× the size of the protobuf body.
 
 | Traffic, whole installation                    | Row rate | 15 minutes of journal | 4 hours of journal |
 | ---------------------------------------------- | -------- | --------------------- | ------------------ |
@@ -86,29 +80,26 @@ Read the row rate from `writtenBytes` in `/healthz`, two readings apart. Until t
 | 5,000 spans and 2,000 log records per second   | 14 MB/s  | 12 GB                 | 200 GB             |
 | 20,000 spans and 10,000 log records per second | 57 MB/s  | 51 GB                 | 820 GB             |
 
-- **Disk.** Keep the journal on a local SSD: every request waits for a sync of the disk.
-- **Catching up.** After an outage, the journal is exported only as fast as ClickHouse takes it on top of live traffic.
-- **One instance per directory.** A second instance on the same journal directory answers 503 and exports nothing.
+Keep the journal on a local SSD: every request waits for a disk sync. After an outage, the backlog drains only as fast as ClickHouse takes it on top of live traffic.
 
 ### Sizing the state Redis
 
-- It holds the error queue, about 6 KB per error, plus rate limit counters and idempotency keys.
+- A queued error takes about 6 KB.
 - 512 MB covers 15 minutes of 50 errors per second with ClickHouse down.
-- Give the host 1.5 to 2 times `maxmemory` of RAM, and keep twice `maxmemory` free on disk for the append-only file.
+- Host RAM: 1.5–2× `maxmemory`.
+- Free disk for the append-only file: 2× `maxmemory`.
 
-Background jobs live in PostgreSQL, in the `pgboss` schema, and survive restarts.
+The RAM headroom covers the fork when Redis rewrites the append-only file.
 
 ## Scaling
 
-| Service         | Scale with                    | Notes                                                                                  |
-| --------------- | ----------------------------- | -------------------------------------------------------------------------------------- |
-| `api-ingest`    | Incoming telemetry            | `INGEST_WORKERS` adds intake processes on one host. Each instance has its own journal. |
-| `worker-errors` | Error volume                  | Each instance keeps its own source map cache of `SOURCE_MAP_CACHE_BYTES`.              |
-| `worker-jobs`   | Alert rules and notifications | One or two instances. `JOB_CONCURRENCY` applies per instance.                          |
-| `api`, `web`    | Dashboard users               | Stateless.                                                                             |
+- **`api-ingest`** scales with telemetry. Raise `INGEST_WORKERS` on one host; give each extra instance its own journal volume.
+- **`worker-errors`** scales with error volume. Each instance holds its own `SOURCE_MAP_CACHE_BYTES`.
+- **`worker-jobs`** scales with alert rules. One or two instances; `JOB_CONCURRENCY` is per instance.
+- **`api`, `web`** scale with dashboard users. Stateless.
 
 ## Retention
 
-- Logs, spans and error events are kept for 180 days, by a `TTL` on each ClickHouse table. Change it with a new `ALTER TABLE … MODIFY TTL` migration.
-- Fired alert events are kept for `ALERT_EVENT_RETENTION_DAYS`.
-- Deleting a project, or the organization that owns it, removes its ClickHouse rows, replays and source maps through a `project-cleanup` job.
+Logs, spans and error events are kept for 180 days, set as a ClickHouse `TTL`. Change it with a new `ALTER TABLE … MODIFY TTL` migration. Fired alert events are kept for `ALERT_EVENT_RETENTION_DAYS`.
+
+Deleting a project or its organization removes its ClickHouse rows, replays and source maps.

@@ -6,7 +6,7 @@ export const CHECKSUMS_ASSET = `${BINARY_NAME}-checksums.txt`;
 
 export const RELEASES_URL = "https://api.github.com/repos/opeq-dev/openperf/releases?per_page=30";
 
-export const DEPLOY_DOCS_URL = "https://openperf.app/docs/self-hosting/deploy";
+export const DEPLOY_DOCS_URL = "https://openperf.app/docs/self-hosting/manage";
 
 export const PRESETS = ["dev", "prod", "cloud"] as const;
 

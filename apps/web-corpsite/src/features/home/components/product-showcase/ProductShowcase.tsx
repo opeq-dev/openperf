@@ -36,7 +36,7 @@ const VIEWS = [
     screenshot: "performance-backend",
     alt: "OpenPerf backend performance overview with p95 latency, Apdex, failure rate and server time breakdown",
     caption: "Track p95 latency, Apdex, failure rate and where server time is spent.",
-    docSplat: "explore/backend-performance",
+    docSplat: "explore/performance",
   },
   {
     id: "frontend",
@@ -45,7 +45,7 @@ const VIEWS = [
     screenshot: "performance-frontend",
     alt: "OpenPerf frontend performance overview with Web Vitals score, LCP, INP, CLS and slow pages",
     caption: "Measure real-user LCP, INP and CLS scores to pinpoint the slowest pages.",
-    docSplat: "explore/frontend-performance",
+    docSplat: "explore/performance",
   },
   {
     id: "logs",

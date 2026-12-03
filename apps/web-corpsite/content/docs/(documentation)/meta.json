@@ -3,11 +3,11 @@
   "root": true,
   "pages": [
     "...(start)",
-    "---Instrument---",
+    "---Send data---",
     "...instrument",
     "---Explore---",
     "...explore",
-    "---Respond---",
+    "---Alerts---",
     "...respond",
     "---Automate---",
     "...automate",

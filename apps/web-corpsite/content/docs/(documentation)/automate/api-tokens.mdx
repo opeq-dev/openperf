@@ -4,7 +4,7 @@ description: Create, use and revoke the tokens that let scripts and CI act for y
 icon: key
 ---
 
-An API token lets a script, CI job or AI assistant access one organization without a signed-in user. Tokens live in **Settings → API**.
+An API token lets a script, CI job or AI assistant act for one organization, not for the person who created it. Owners and admins create and revoke tokens in **Settings → API**.
 
 ## Create a token
 
@@ -13,23 +13,21 @@ An API token lets a script, CI job or AI assistant access one organization witho
 
     ### Open the dialog
 
-    Go to **Settings → API** and select **New token**. Owners and admins see the button. Members only see the list.
+    Go to **Settings → API** and select **New token**.
 
   </Step>
   <Step>
 
     ### Configure the token
 
-    Enter a **Name** of up to 80 characters that says where the token is used, such as `GitHub Actions`. Choose **Permissions**: **Read and write** or **Read only**. Choose an **Expiration**: 7, 30, 90 or 365 days, or **No expiration**. The default is 90 days. Select **Create token**.
+    Name it after where it's used, such as `GitHub Actions`. Choose **Read and write** or **Read only**, and an expiration from 7 days to none (default 90 days).
 
   </Step>
   <Step>
 
     ### Copy the value
 
-    The **Copy your token** dialog shows the full token once. Copy it and store it as a secret. You won't see it again.
-
-    To check the token, list your projects with it. Replace the host with your OpenPerf API URL:
+    The token is shown once. Store it as a secret, then check it with your OpenPerf API URL:
 
     ```bash
     curl https://api.example.com/api/v1/projects \
@@ -39,11 +37,7 @@ An API token lets a script, CI job or AI assistant access one organization witho
   </Step>
 </Steps>
 
-A token starts with `opt_` followed by 43 random characters. The list shows only its first 10 characters.
-
 ## Where a token works
-
-The token acts as the organization. It is not tied to the person who created it.
 
 | Where                                   | How to pass it                                  | What it can do                                                                                            |
 | --------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -51,31 +45,26 @@ The token acts as the organization. It is not tied to the person who created it.
 | [MCP server](/docs/automate/mcp-server) | `Authorization: Bearer opt_…` header            | Call the MCP tools.                                                                                       |
 | [HTTP API](/docs/api)                   | `Authorization: Bearer opt_…` header            | Manage projects, hide environments, manage releases and deploys, read release health, upload source maps. |
 
-Other API endpoints accept only a signed-in person. With a token they answer `403` and the code `API_TOKEN_NOT_ALLOWED`. That includes errors, traces, logs, alerts, integrations, webhooks, the audit log and the tokens themselves. To read telemetry with a token, use the MCP server.
+Other endpoints, including errors, traces, logs, alerts and the audit log, answer `403` `API_TOKEN_NOT_ALLOWED`. To read telemetry with a token, use the MCP server.
 
 ## The token list
 
-Each row shows the name, the first characters of the token, who created it and when it was last used, or **Never used**. Last use is updated at most once a minute.
-
-Two badges can appear next to the name:
-
-| Badge         | Meaning                                                                                                                             |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| **Read only** | The token can read but not change data. Write requests answer `403`, and the MCP server does not offer `update_error_group_status`. |
-| **Expired**   | The token is past its expiry date. It is rejected like an unknown token, and the audit log records `api_token.expired`.             |
-
-A token with an expiry date that has not passed shows **Expires** and the time left.
-
-Owners also see a history button on each row. It opens the [audit log](/docs/administer/security-and-audit-log) filtered to what that token did.
+<States>
+  <State tone="info" label="Read only">
+    Write requests answer `403`.
+  </State>
+  <State tone="critical" label="Expired">
+    Rejected like an unknown token.
+  </State>
+</States>
 
 ## Revoke a token
 
-Select **Revoke** on the token's row and confirm. Requests with this token fail right away, and this can't be undone. Owners and admins can revoke any token of the organization.
-
-Revoke a token when the person or system that holds it should no longer have access, then create a new one. Deleting the organization deletes its tokens too.
+Select **Revoke** on the token's row. Requests with it fail right away; this can't be undone.
 
 ## Common mistakes
 
-- **`401` with `API_TOKEN_INVALID`.** The token is mistyped, revoked or expired. A value that does not start with `opt_` gets `401` with `AUTHENTICATION_REQUIRED` instead. Send it as `Authorization: Bearer <token>`, with nothing else in the header.
-- **`429` with `RATE_LIMITED`.** Too many requests with invalid tokens came from your address. Fix the token and wait a minute.
-- **`403` with `API_TOKEN_NOT_ALLOWED`.** The endpoint does not accept tokens, or a read-only token tried to change data.
+- **`401` `API_TOKEN_INVALID`.** The token is mistyped, revoked or expired.
+- **`401` `AUTHENTICATION_REQUIRED`.** The header isn't `Authorization: Bearer opt_…`.
+- **`429` `RATE_LIMITED`.** Too many invalid tokens from your address. Fix the token and wait a minute.
+- **`403` `API_TOKEN_NOT_ALLOWED`.** The endpoint doesn't accept tokens, or a read-only token tried to write.

@@ -1,0 +1,162 @@
+---
+title: Manual install
+description: Install OpenPerf by hand with Docker Compose, a preset and a TLS reverse proxy.
+---
+
+The same install as the [one-command installer](/docs/self-hosting), by hand: the full stack on one Linux host with Docker Compose and HTTPS. Use it when you change the Compose file or run the stores elsewhere.
+
+The images also run in Kubernetes, Nomad or ECS: each service is `ghcr.io/opeq-dev/openperf-<service>`, such as `ghcr.io/opeq-dev/openperf-api`, for `linux/amd64` and `linux/arm64`. Tags are the version (`0.1.2`), the minor line (`0.1`) and `latest`. Pin a version in production.
+
+## Prerequisites
+
+- Docker with Compose v2, on x86_64 with AVX2, which ClickHouse needs, or arm64.
+- At least 4 GB RAM for the `dev` [preset](#presets), 16 GB for `prod`, or 64 GB / 20 cores for `cloud`, plus disk for the [journal](/docs/self-hosting/operations#sizing-the-journal).
+- DNS records for the public origins, pointing at your reverse proxy:
+  - `openperf.example.com` — dashboard (`web`, port `3000`)
+  - `api.openperf.example.com` — API and auth (`api`, port `4000`)
+  - `ingest.openperf.example.com` — OTLP intake (`api-ingest`, port `4100`)
+  - `mcp.openperf.example.com` — MCP server (`mcp`, port `4500`, optional)
+- A sign-in method: [Resend](/docs/self-hosting/configuration#email) for email codes, or a [GitHub or Google](/docs/self-hosting/services#sign-in) OAuth app.
+
+## Presets
+
+A preset sets the memory, pools, concurrency and rate limits of every store and service. The presets are the files in `config/presets/` and `config/clickhouse/`.
+
+| Preset  | Target host               | ClickHouse memory | Journal | State / cache Valkey | PostgreSQL `shared_buffers` | `JOB_CONCURRENCY` |
+| ------- | ------------------------- | ----------------- | ------- | -------------------- | --------------------------- | ----------------- |
+| `dev`   | 4–8 GB RAM, 2–4 vCPU      | 45% of RAM        | 4 GiB   | 256 MB / 128 MB      | 128 MB                      | 2                 |
+| `prod`  | 16 GB RAM, 4–8 vCPU       | 50% of RAM        | 32 GiB  | 512 MB / 512 MB      | 512 MB                      | 5                 |
+| `cloud` | 64 GB ECC, 20 cores, NVMe | 50% of RAM        | 256 GiB | 2 GB / 2 GB          | 2 GB                        | 15                |
+
+- Pass the preset before `.env.production`, so your own values win.
+- On `cloud`, set `vm.overcommit_memory=1` on the host so Valkey can fork for its AOF rewrite.
+- Don't scale `api-ingest` with `--scale`: replicas would share one journal volume. Raise `INGEST_WORKERS` instead.
+
+## Steps
+
+<Steps>
+  <Step>
+
+    ### Download a release
+
+    Download the bundle of the [latest release](https://github.com/opeq-dev/openperf/releases/latest), replacing `0.1.2` with its version:
+
+    ```bash
+    curl -fsSL https://github.com/opeq-dev/openperf/releases/download/v0.1.2/openperf-0.1.2.tar.gz | tar -xz
+    cd openperf-0.1.2
+    ```
+
+    It holds `compose.production.yml`, `compose.caddy.yml` and the presets in `config/`.
+
+  </Step>
+  <Step>
+
+    ### Create `.env.production`
+
+    Generate the two secrets:
+
+    ```bash
+    openssl rand -hex 32     # BETTER_AUTH_SECRET
+    openssl rand -base64 32  # INTEGRATIONS_ENCRYPTION_KEY
+    ```
+
+    Create `.env.production` next to `compose.production.yml` and replace every placeholder:
+
+    ```dotenv title=".env.production"
+    APP_DASHBOARD_ORIGIN=https://openperf.example.com
+    API_ORIGIN=https://api.openperf.example.com
+    INGEST_ORIGIN=https://ingest.openperf.example.com
+    MCP_ORIGIN=https://mcp.openperf.example.com
+    BETTER_AUTH_COOKIE_DOMAIN=.openperf.example.com
+    TRUSTED_PROXIES=loopback,uniquelocal
+
+    BETTER_AUTH_SECRET=replace-with-openssl-rand-hex-32
+    INTEGRATIONS_ENCRYPTION_KEY=replace-with-openssl-rand-base64-32
+
+    POSTGRES_PASSWORD=replace-with-strong-password
+    CLICKHOUSE_PASSWORD=replace-with-strong-password
+    STORAGE_S3_ACCESS_KEY_ID=openperf
+    STORAGE_S3_SECRET_ACCESS_KEY=replace-with-strong-secret
+
+    RESEND_API_KEY=re_replace_me
+    EMAIL_FROM=OpenPerf <alerts@example.com>
+    ```
+
+    - `BETTER_AUTH_COOKIE_DOMAIN` lets the dashboard and the API share session cookies.
+    - Add other variables from [Configuration](/docs/self-hosting/configuration), [Integrations](/docs/self-hosting/integrations) or [Services](/docs/self-hosting/services) here.
+    - Leave optional variables out rather than empty: `KEY=` fails validation.
+    - For GitHub or Google sign-in, replace `RESEND_API_KEY` and `EMAIL_FROM` with the [OAuth variables](/docs/self-hosting/services#sign-in).
+
+  </Step>
+  <Step>
+
+    ### Start the stack
+
+    Pass the preset (`dev.env`, `prod.env` or `cloud.env`) before `.env.production`:
+
+    ```bash
+    docker compose --env-file config/presets/prod.env --env-file .env.production -f compose.production.yml up -d
+    docker compose -f compose.production.yml ps
+    ```
+
+    The stack applies the migrations on start and binds public ports to `127.0.0.1`, so only your reverse proxy exposes them.
+
+    To use AWS S3, Cloudflare R2 or MinIO instead of the bundled RustFS, remove `rustfs` and `rustfs-bucket` from `compose.production.yml` and point `STORAGE_S3_*` at your bucket.
+
+  </Step>
+  <Step>
+
+    ### Configure a TLS reverse proxy
+
+    The simplest way is Caddy in Compose: add `-f compose.caddy.yml` to the `docker compose` command. It serves the four origins of `.env.production` on ports `80` and `443` and gets their certificates.
+
+    With [Caddy](https://caddyserver.com) on the host instead:
+
+    ```text title="Caddyfile"
+    openperf.example.com {
+      reverse_proxy 127.0.0.1:3000
+    }
+
+    api.openperf.example.com {
+      reverse_proxy 127.0.0.1:4000
+    }
+
+    ingest.openperf.example.com {
+      request_body {
+        max_size 12MB
+      }
+      reverse_proxy 127.0.0.1:4100
+    }
+
+    mcp.openperf.example.com {
+      reverse_proxy 127.0.0.1:4500
+    }
+    ```
+
+    With any other proxy:
+
+    - Keep the security headers `web` sends.
+    - Allow request bodies of at least 10 MB on `ingest`.
+    - List every proxy hop in `TRUSTED_PROXIES`, or all clients share one rate limit.
+
+  </Step>
+  <Step>
+
+    ### Sign in and create your first project
+
+    Open `https://openperf.example.com`, sign in, create an organization and a project. Copy its DSN from **Settings → Projects → Connection** and continue with the [Quickstart](/docs).
+
+  </Step>
+</Steps>
+
+To upgrade later, see [Upgrading](/docs/self-hosting/manage#upgrading).
+
+## Building from source
+
+To run unreleased code, clone the repository and add `compose.build.yml`:
+
+```bash
+git clone https://github.com/opeq-dev/openperf.git
+cd openperf
+docker compose --env-file config/presets/prod.env --env-file .env.production -f compose.production.yml -f compose.build.yml up -d --build
+```

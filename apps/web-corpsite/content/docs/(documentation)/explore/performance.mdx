@@ -1,0 +1,143 @@
+---
+title: Performance
+description: How fast server transactions and browser pages run, how often they fail and where their time goes.
+icon: chart
+---
+
+- **[Backend](#backend)**: server transactions, queries and outbound calls of Node.js and Bun projects.
+- **[Frontend](#frontend)**: page loads and web vitals from the [browser SDK](/docs/sdk/browser).
+
+## Labels
+
+Each overview card compares the selected time range with the period of the same length before it:
+
+<States>
+  <State tone="critical" label="Critical">
+    1.5 times worse than before, failure rate above 1%, or Apdex below 0.7.
+  </State>
+  <State tone="warning" label="Degraded">
+    1.05 times worse than before, or Apdex below 0.85.
+  </State>
+  <State tone="success" label="Improved">
+    1.05 times better than before.
+  </State>
+  <State tone="neutral" label="Normal">
+    Everything else. **Throughput** and **Users** are always **Normal**.
+  </State>
+</States>
+
+The web vitals score has [its own thresholds](#web-vitals-score).
+
+## Backend
+
+<Screenshot
+  name="performance-backend"
+  alt="Backend overview with latency, failure rate, Apdex and throughput cards, Needs attention and Where server time goes"
+/>
+
+<Metrics>
+  <Metric title="Latency p95">95th percentile of transaction duration.</Metric>
+  <Metric title="Failure rate">Share of transactions that ended with the error status.</Metric>
+  <Metric title="Apdex" formula="(satisfied + tolerating / 2) / all transactions">
+    Satisfied: no error and up to 500 ms. Tolerating: no error and 500 ms to 2 s.
+  </Metric>
+  <Metric title="Throughput">Transactions per minute (rpm).</Metric>
+</Metrics>
+
+### Needs attention
+
+Up to five endpoints that changed against the previous period. Only endpoints with at least 20 calls in both periods are compared.
+
+<States>
+  <State tone="critical" label="Failing">
+    Failure rate above 1% and at least 1 percentage point higher.
+  </State>
+  <State tone="warning" label="Slower">
+    p95 at least 1.25 times higher, by 20 ms or more.
+  </State>
+  <State tone="success" label="Faster">
+    p95 at least 1.25 times lower, by 20 ms or more.
+  </State>
+</States>
+
+**Where server time goes** splits span time inside server transactions by span operation: the four largest and **Other**.
+
+### Transactions
+
+**Backend → Transactions** lists every endpoint. Search with `transaction:`.
+
+<Screenshot
+  name="performance-transactions"
+  alt="Transactions list with throughput, latency range, p95 and failure rate for each endpoint"
+/>
+
+### Queries and outbound
+
+**Backend → Queries** groups database spans by statement; search with `statement:`. A query that runs 5 or more times per transaction on average gets an **N+1** badge.
+
+<Screenshot
+  name="performance-queries"
+  alt="Queries list with calls per transaction, average and p95 time, and N+1 badges"
+/>
+
+**Backend → Outbound** groups outgoing HTTP calls by domain, with a **5xx** share; search with `domain:`.
+
+## Frontend
+
+<Screenshot
+  name="performance-frontend"
+  alt="Frontend overview with the web vitals score, page load, failed requests and users cards, Pages to fix and All pages"
+/>
+
+### Web vitals score
+
+The score runs from 0 to 100. Each vital's p75 is scored on a curve that gives 90 at the good threshold and 50 at the poor one; the results are averaged with these weights. A vital with no data is left out.
+
+| Vital                          | Good up to | Poor above | Weight |
+| ------------------------------ | ---------- | ---------- | ------ |
+| LCP, Largest Contentful Paint  | 2.5 s      | 4 s        | 30%    |
+| INP, Interaction to Next Paint | 200 ms     | 500 ms     | 30%    |
+| CLS, Cumulative Layout Shift   | 0.1        | 0.25       | 25%    |
+| FCP, First Contentful Paint    | 1.8 s      | 3 s        | 10%    |
+| TTFB, Time to First Byte       | 800 ms     | 1.8 s      | 5%     |
+
+<States>
+  <State tone="critical" label="Critical">
+    Score below 50.
+  </State>
+  <State tone="warning" label="Degraded">
+    Score below 90.
+  </State>
+</States>
+
+### Other metrics
+
+<Metrics>
+  <Metric title="Page load p75">75th percentile of `pageload` transaction duration.</Metric>
+  <Metric title="Failed requests">
+    Share of browser HTTP requests that ended with the error status. **Critical** above 1%.
+  </Metric>
+  <Metric title="Users">Distinct user IDs on page loads and web vitals.</Metric>
+</Metrics>
+
+### Pages to fix
+
+Up to five of the 50 most viewed pages whose LCP, INP or CLS p75 misses the good threshold. Critical pages come first, then those with the highest LCP.
+
+<States>
+  <State tone="critical" label="Critical">
+    One of the three vitals is above its poor threshold.
+  </State>
+  <State tone="warning" label="Degraded">
+    One of them is between the good and the poor threshold.
+  </State>
+</States>
+
+### A single page
+
+**Frontend → Page loads** lists every page; search with `transaction:`. **Breakdown** is the share of each vital in the score over time.
+
+<Screenshot
+  name="performance-page"
+  alt="Page load details with the web vitals score, users and failure rate cards and the web vitals panel"
+/>

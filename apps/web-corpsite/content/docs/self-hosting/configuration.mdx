@@ -3,105 +3,146 @@ title: Configuration
 description: Variables several services share. Set the same values in each.
 ---
 
-- A service checks its environment at start and refuses to boot on an invalid value.
-- Leave an optional variable out rather than empty: `KEY=` sets an empty string, which fails the check.
+A service refuses to start on an invalid value. Leave an optional variable out rather than empty: `KEY=` fails validation.
 
-| Group                                           | api | api-ingest | mcp | worker-errors | worker-jobs |
-| ----------------------------------------------- | :-: | :--------: | :-: | :-----------: | :---------: |
-| [PostgreSQL](#postgresql)                       |  ✓  |     ✓      |  ✓  |       ✓       |      ✓      |
-| [ClickHouse](#clickhouse)                       |  ✓  |     ✓      |  ✓  |       ✓       |      ✓      |
-| [Redis](#redis)                                 |  ✓  |     ✓      |  ✓  |       ✓       |      ✓      |
-| [Object storage](#object-storage)               |  ✓  |     ✓      |     |       ✓       |      ✓      |
-| [Ingest queue](#ingest-queue)                   |     |     ✓      |     |       ✓       |             |
-| [Proxies](#proxies)                             |  ✓  |     ✓      |  ✓  |               |             |
-| [Integrations](/docs/self-hosting/integrations) |  ✓  |            |     |               |      ✓      |
-| [Email](#email)                                 |     |            |     |               |      ✓      |
-| [Logging](#logging)                             |  ✓  |     ✓      |  ✓  |       ✓       |      ✓      |
+`web` reads none of these. Provider keys are on [Integrations](/docs/self-hosting/integrations).
 
 ## PostgreSQL
 
-| Variable                   | Required | Default | Description                                                                          |
-| -------------------------- | :------: | ------- | ------------------------------------------------------------------------------------ |
-| `DATABASE_URL`             |   yes    |         | Connection string, such as `postgresql://openperf:openperf@localhost:5432/openperf`. |
-| `DATABASE_MAX_CONNECTIONS` |    no    | `10`    | Size of the connection pool (`api`, `mcp`, `worker-errors` and `worker-jobs`).       |
+Read by `api`, `api-ingest`, `mcp`, `worker-errors` and `worker-jobs`.
 
-`api-ingest` uses a fixed pool of 4 connections per intake worker. Both workers set a built-in 60-second statement timeout.
+<EnvVars>
+  <EnvVar name="DATABASE_URL" required>
+    Connection string, such as `postgresql://openperf:openperf@localhost:5432/openperf`.
+  </EnvVar>
+  <EnvVar
+    name="DATABASE_MAX_CONNECTIONS"
+    default="10"
+    services="api, mcp, worker-errors, worker-jobs"
+  >
+    Size of the connection pool.
+  </EnvVar>
+</EnvVars>
+
+`api-ingest` uses 4 connections per intake worker. Workers set a 60-second statement timeout.
 
 ## ClickHouse
 
-| Variable                                | Required | Default      | Description                                          |
-| --------------------------------------- | :------: | ------------ | ---------------------------------------------------- |
-| `CLICKHOUSE_URL`                        |   yes    |              | HTTP endpoint, such as `http://localhost:8123`.      |
-| `CLICKHOUSE_USER`                       |   yes    |              | User name.                                           |
-| `CLICKHOUSE_PASSWORD`                   |   yes    |              | Password.                                            |
-| `CLICKHOUSE_DATABASE`                   |   yes    |              | Database name.                                       |
-| `CLICKHOUSE_MAX_EXECUTION_TIME_SECONDS` |    no    | `60`         | Query timeout.                                       |
-| `CLICKHOUSE_MAX_MEMORY_USAGE`           |    no    | `1073741824` | Memory per query, in bytes.                          |
-| `CLICKHOUSE_EXTERNAL_GROUP_BY_BYTES`    |    no    | `536870912`  | `GROUP BY` memory before spilling to disk, in bytes. |
-| `CLICKHOUSE_EXTERNAL_SORT_BYTES`        |    no    | `536870912`  | Sort memory before spilling to disk, in bytes.       |
-| `CLICKHOUSE_MAX_CONCURRENT_READS`       |    no    | no limit     | Concurrent queries per process; the rest wait.       |
+Read by `api`, `api-ingest`, `mcp`, `worker-errors` and `worker-jobs`.
+
+<EnvVars>
+  <EnvVar name="CLICKHOUSE_URL" required>
+    HTTP endpoint, such as `http://localhost:8123`.
+  </EnvVar>
+  <EnvVar name="CLICKHOUSE_USER" required>
+    User name.
+  </EnvVar>
+  <EnvVar name="CLICKHOUSE_PASSWORD" required>
+    Password.
+  </EnvVar>
+  <EnvVar name="CLICKHOUSE_DATABASE" required>
+    Database name.
+  </EnvVar>
+  <EnvVarsMore title="Tuning">
+    <EnvVar name="CLICKHOUSE_MAX_EXECUTION_TIME_SECONDS" default="60">
+      Query timeout.
+    </EnvVar>
+    <EnvVar name="CLICKHOUSE_MAX_MEMORY_USAGE" default="1073741824">
+      Memory per query, in bytes.
+    </EnvVar>
+    <EnvVar name="CLICKHOUSE_EXTERNAL_GROUP_BY_BYTES" default="536870912">
+      `GROUP BY` memory before spilling to disk, in bytes.
+    </EnvVar>
+    <EnvVar name="CLICKHOUSE_EXTERNAL_SORT_BYTES" default="536870912">
+      Sort memory before spilling to disk, in bytes.
+    </EnvVar>
+    <EnvVar name="CLICKHOUSE_MAX_CONCURRENT_READS" default="no limit">
+      Concurrent queries per process; the rest wait.
+    </EnvVar>
+  </EnvVarsMore>
+</EnvVars>
 
 ## Redis
 
-| Variable          | Required | Description                                                                             |
-| ----------------- | :------: | --------------------------------------------------------------------------------------- |
-| `REDIS_STATE_URL` |   yes    | The error queue, rate limits and idempotency keys of errors. Not read by `worker-jobs`. |
-| `REDIS_CACHE_URL` |   yes    | Query and project key cache. Eviction is fine. Not read by `worker-errors`.             |
+Read by `api`, `api-ingest`, `mcp`, `worker-errors` and `worker-jobs`.
 
-Run the state Redis with `maxmemory` and `maxmemory-policy noeviction`, or queued errors are lost. See [sizing](/docs/self-hosting/operations#sizing-the-state-redis).
+<EnvVars>
+  <EnvVar name="REDIS_STATE_URL" required services="Not read by worker-jobs">
+    The error queue, rate limits and idempotency keys of errors. Run it with `maxmemory` and
+    `maxmemory-policy noeviction`, or queued errors are lost; see
+    [sizing](/docs/self-hosting/operations#sizing-the-state-redis).
+  </EnvVar>
+  <EnvVar name="REDIS_CACHE_URL" required services="Not read by worker-errors">
+    Query and project key cache. Eviction is fine.
+  </EnvVar>
+</EnvVars>
 
 ## Object storage
 
-An S3-compatible bucket for source maps, session replays, logos and avatars. All variables are optional. Without `STORAGE_S3_BUCKET`:
+Read by `api`, `api-ingest`, `worker-errors` and `worker-jobs`.
 
-- Uploads and replays are refused.
-- Browser stacks stay minified.
+An S3-compatible bucket for source maps, session replays, logos and avatars. Without `STORAGE_S3_BUCKET`, uploads and replays are refused and browser stacks stay minified.
 
-| Variable                       | Description                                           |
-| ------------------------------ | ----------------------------------------------------- |
-| `STORAGE_S3_BUCKET`            | Bucket name. Turns object storage on.                 |
-| `STORAGE_S3_ENDPOINT`          | Endpoint of a non-AWS store, such as RustFS or MinIO. |
-| `STORAGE_S3_REGION`            | Region.                                               |
-| `STORAGE_S3_ACCESS_KEY_ID`     | Access key.                                           |
-| `STORAGE_S3_SECRET_ACCESS_KEY` | Secret key.                                           |
+<EnvVars>
+  <EnvVar name="STORAGE_S3_BUCKET">Bucket name. Turns object storage on.</EnvVar>
+  <EnvVar name="STORAGE_S3_ENDPOINT">Endpoint of a non-AWS store, such as RustFS or MinIO.</EnvVar>
+  <EnvVar name="STORAGE_S3_REGION">Region.</EnvVar>
+  <EnvVar name="STORAGE_S3_ACCESS_KEY_ID">Access key.</EnvVar>
+  <EnvVar name="STORAGE_S3_SECRET_ACCESS_KEY">Secret key.</EnvVar>
+</EnvVars>
 
 The local RustFS from `docker compose` uses endpoint `http://localhost:9000`, bucket `openperf`, region `us-east-1`, key `openperf` and secret `openperf-secret`.
 
 ## Ingest queue
 
-How telemetry waits on its way to ClickHouse: logs and spans in the journal of `api-ingest`, errors in the Redis queue that `worker-errors` drains. See [Queues](/docs/self-hosting/operations#queues). Both variables are optional and only `api-ingest` reads them.
+Read by `api-ingest`.
 
-| Variable                   | Default      | Description                                                                                          |
-| -------------------------- | ------------ | ---------------------------------------------------------------------------------------------------- |
-| `INGEST_JOURNAL_DIR`       | `.journal`   | Directory of the journal. The image sets `/var/lib/openperf/journal`.                                |
-| `INGEST_JOURNAL_MAX_BYTES` | `8589934592` | Bytes waiting for export above which intake answers 429. Also scales the export batch, up to 32 MiB. |
+How telemetry waits on its way to ClickHouse: logs and spans in the journal of `api-ingest`, errors in the Redis queue that `worker-errors` drains. See [Queues](/docs/self-hosting/operations#queues). All optional.
+
+<EnvVars>
+  <EnvVar name="INGEST_JOURNAL_DIR" default=".journal">
+    Directory of the journal. The image sets `/var/lib/openperf/journal`.
+  </EnvVar>
+  <EnvVar name="INGEST_JOURNAL_MAX_BYTES" default="8589934592">
+    Bytes waiting for export above which intake answers 429. Also scales the export batch, up to 32
+    MiB.
+  </EnvVar>
+</EnvVars>
 
 ## Proxies
 
-| Variable          | Default    | Description                                                                                                            |
-| ----------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `TRUSTED_PROXIES` | `loopback` | Comma-separated IPs, CIDRs, `loopback`, `linklocal` or `uniquelocal` trusted for `x-forwarded-for` and `x-request-id`. |
+Read by `api`, `api-ingest` and `mcp`.
 
-List every proxy and load balancer in front of the service, and `web` for `api`. Otherwise all clients share one address and one rate limit.
+<EnvVars>
+  <EnvVar name="TRUSTED_PROXIES" default="loopback">
+    Comma-separated IPs, CIDRs, `loopback`, `linklocal` or `uniquelocal` trusted for
+    `x-forwarded-for` and `x-request-id`.
+  </EnvVar>
+</EnvVars>
+
+List every proxy and load balancer in front of the service, and `web` for `api`, or all clients share one rate limit.
 
 ## Email
 
+Read by `worker-jobs`.
+
 Sign-in codes, alerts and invitations go through [Resend](https://resend.com).
 
-- Without a key, emails are skipped.
-- Outside production, `worker-jobs` writes skipped emails to its log, sign-in codes included.
-- In production, set up Resend, or GitHub or Google [sign-in](/docs/self-hosting/services/api#sign-in).
+- Without a key, emails are skipped. Outside production, `worker-jobs` writes them to its log, sign-in codes included.
+- In production, set up Resend, or GitHub or Google [sign-in](/docs/self-hosting/services#sign-in).
 - Emails load the OpenPerf logo from `APP_DASHBOARD_ORIGIN`, so recipients who can't reach the dashboard see its alt text.
 
-| Variable         | Description                                                                      |
-| ---------------- | -------------------------------------------------------------------------------- |
-| `RESEND_API_KEY` | Resend API key.                                                                  |
-| `EMAIL_FROM`     | Sender, such as `OpenPerf <alerts@example.com>`. Required with `RESEND_API_KEY`. |
+<EnvVars>
+  <EnvVar name="RESEND_API_KEY">Resend API key.</EnvVar>
+  <EnvVar name="EMAIL_FROM">Sender, such as `OpenPerf <alerts@example.com>`. Required with `RESEND_API_KEY`.</EnvVar>
+</EnvVars>
 
 ## Logging
 
-Services log JSON lines to stdout. See [Logs](/docs/self-hosting/operations#logs).
+Read by `api`, `api-ingest`, `mcp`, `worker-errors` and `worker-jobs`. See [Logs](/docs/self-hosting/operations#logs).
 
-| Variable    | Default | Description                                                         |
-| ----------- | ------- | ------------------------------------------------------------------- |
-| `LOG_LEVEL` | `info`  | Lowest level: `trace`, `debug`, `info`, `warn`, `error` or `fatal`. |
+<EnvVars>
+  <EnvVar name="LOG_LEVEL" default="info">
+    Lowest level: `trace`, `debug`, `info`, `warn`, `error` or `fatal`.
+  </EnvVar>
+</EnvVars>

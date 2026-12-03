@@ -1,13 +1,4 @@
 {
   "title": "Explore",
-  "pages": [
-    "errors",
-    "error-details",
-    "traces",
-    "logs",
-    "replays",
-    "backend-performance",
-    "frontend-performance",
-    "releases"
-  ]
+  "pages": ["errors", "traces", "logs", "replays", "performance", "releases", "search-syntax"]
 }

@@ -4,37 +4,31 @@ description: Passwordless sign-in, passkeys, active sessions and the organizatio
 icon: shield
 ---
 
-OpenPerf uses passwordless authentication — sign in with GitHub, Google, a passkey or a one-time email code. Owners can inspect every organization change in the audit log.
-
 ## Sign-in methods
 
-- **GitHub / Google**: OAuth sign-in when enabled on the server. If an account with that email already exists, sign in with an email code first.
-- **Passkey**: sign in with Face ID, Touch ID or a hardware security key.
-- **Email code**: sends a 6-digit code valid for 5 minutes (up to 5 attempts; resend after 60 seconds).
+Sign-in is passwordless:
+
+- **GitHub / Google**, when enabled on the server. If an account with that email already exists, sign in with an email code first.
+- **Passkey**: Face ID, Touch ID or a hardware key.
+- **Email code**: a one-time code.
 
 ## Passkeys, sessions and email
 
-Manage your account in **Settings → Account**:
-
-- **Passkeys**: add or delete passkeys at any time. You can always fall back to an email code.
-- **Sessions**: inspect active sessions (browser, OS, IP, last activity) and revoke individual devices or **Sign out other sessions**.
-- **Email**: changing your email verifies both the current and new addresses with one-time codes.
+In **Settings → Account**, add or delete passkeys, revoke sessions, and change your email (both addresses get a code).
 
 ## Audit log
 
-**Settings → Audit log** records changes made through the dashboard, API and MCP. Visible to owners only; events are retained for 90 days.
+**Settings → Audit log** records changes made through the dashboard, API and MCP. Only owners see it. Events are kept for 90 days.
 
 ### Recorded events
 
-| Group            | Events                                                                                                                                  |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **Access**       | Sign-ins, failed sign-ins, sign-outs, revoked sessions, passkey changes, API tokens created/revoked/expired, MCP client authorizations. |
-| **Members**      | Invitations sent, accepted and canceled; role changes; removed members.                                                                 |
-| **Organization** | Organization updates and MCP server toggle changes.                                                                                     |
-| **Projects**     | Projects created/updated/deleted, environment changes, source map uploads, releases created/updated/deleted/deployed.                   |
-| **Alerts**       | Alert rules created, updated and deleted.                                                                                               |
-| **Integrations** | Integrations connected/updated/disconnected, webhooks and code mappings.                                                                |
-| **Errors**       | Error status changes.                                                                                                                   |
-| **MCP calls**    | Every tool call made through the [MCP server](/docs/automate/mcp-server).                                                               |
+- **Access**: sign-ins, failed sign-ins, sign-outs, revoked sessions, passkey changes, API tokens created, revoked and expired, MCP client authorizations.
+- **Members**: invitations sent, accepted and canceled; role changes; removed members.
+- **Organization**: organization updates and MCP server toggle changes.
+- **Projects**: projects created, updated and deleted, environment changes, source map uploads, releases created, updated, deleted and deployed.
+- **Alerts**: alert rules created, updated and deleted.
+- **Integrations**: integrations connected, updated and disconnected, webhooks and code mappings.
+- **Errors**: error status changes.
+- **MCP calls**: every tool call made through the [MCP server](/docs/automate/mcp-server).
 
-Filter by **Action**, **Source** (`App`, `API`, `MCP`, `Integration`, `System`), **Time range** (24 hours to 90 days) or actor (via the history button on a member or API token). Click any row to inspect actor metadata, request ID and the raw JSON record.
+Filter by action, source, time range or actor.

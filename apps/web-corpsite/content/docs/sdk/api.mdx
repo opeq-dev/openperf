@@ -4,18 +4,14 @@ description: Functions, options and types exported by @openperf/sdk.
 icon: code
 ---
 
-`@openperf/sdk` ships two entry points with the same functions — only the options of `init` differ:
+Both entry points export the same functions; only `init` options differ:
 
 - `@openperf/sdk/browser` — Browser (ESM)
 - `@openperf/sdk/node` — Node.js 24.11.1+ and Bun (ESM and CommonJS)
 
-The package also includes the `openperf` CLI — see [CLI reference](/docs/sdk/cli).
-
 ## Initialization
 
 ### `init(options?)`
-
-Starts the SDK and registers automatic instrumentation.
 
 <Tabs items={["Browser", "Node.js & Bun"]}>
   <Tab value="Browser">
@@ -37,7 +33,7 @@ Starts the SDK and registers automatic instrumentation.
 
     <auto-type-table path="../../../../../packages/sdk/src/browser/types.ts" name="BrowserInitOptions" />
 
-    `replay` takes these options, see [Session replay](/docs/sdk/session-replay):
+    `replay` options ([Session replay](/docs/sdk/session-replay)):
 
     <auto-type-table path="../../../../../packages/sdk/src/browser/libs/replay/types.ts" name="ReplayOptions" />
 
@@ -81,7 +77,7 @@ captureException(new Error("Card declined"), {
 
 ### `startSpan(options, callback)`
 
-Runs a synchronous or async callback inside a span and returns its result. If the callback throws or rejects, the span is marked failed, the error is captured, and the exception is rethrown.
+Runs a sync or async callback inside a span and returns its result. Errors are captured and rethrown.
 
 ```ts
 import { startSpan } from "@openperf/sdk/node";
@@ -100,14 +96,11 @@ const total = startSpan(
 
 ## Context
 
-`setUser`, `setTag` and `addBreadcrumb` attach context to subsequent errors and spans:
-
-- **Browser**: applies globally to the current page.
-- **Node.js & Bun**: scoped to the active trace (request) when called inside one, or applied to future traces when called at startup.
+These attach context to later errors and spans: page-wide in the browser, per request on Node.js and Bun (or all later requests when called at startup).
 
 ### `setUser(user)`
 
-Attaches user identity (`user.id`, `user.email`, `user.name`) to later errors and spans. Pass `null` to clear.
+Pass `null` to clear.
 
 ```ts
 import { setUser } from "@openperf/sdk/browser";
@@ -119,8 +112,6 @@ setUser({ id: "42", email: "ada@example.com", name: "Ada" });
 
 ### `setTag(key, value)`
 
-Attaches a `key` / `value` attribute to later errors and spans.
-
 ```ts
 import { setTag } from "@openperf/sdk/node";
 
@@ -129,7 +120,7 @@ setTag("plan", "pro");
 
 ### `addBreadcrumb(breadcrumb)`
 
-Records a step leading up to an error. The SDK keeps the last 100 breadcrumbs.
+Keeps the last 100.
 
 ```ts
 import { addBreadcrumb } from "@openperf/sdk/browser";
@@ -148,7 +139,7 @@ addBreadcrumb({
 
 ### `flush()`
 
-Flushes all queued spans, errors and logs. Await it before `process.exit()` or at the end of a serverless handler.
+Sends queued data. Await it before `process.exit()` or at the end of a serverless handler.
 
 ```ts
 import { flush } from "@openperf/sdk/node";
@@ -158,8 +149,6 @@ process.exit(0);
 ```
 
 ### `SDK_VERSION`
-
-Version string of the installed `@openperf/sdk` package.
 
 ```ts
 import { SDK_VERSION } from "@openperf/sdk/node";

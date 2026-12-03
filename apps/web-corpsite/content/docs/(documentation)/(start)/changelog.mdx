@@ -4,34 +4,34 @@ description: What's new in OpenPerf and the SDK, release by release.
 icon: history
 ---
 
-OpenPerf and [`@openperf/sdk`](/docs/sdk) have their own versions. Any `0.x` server accepts telemetry from any `0.x` SDK. Before upgrading a self-hosted instance, read the **Upgrading** notes of every release you skip, then follow [Upgrading](/docs/self-hosting/deploy#upgrading).
+OpenPerf and [`@openperf/sdk`](/docs/sdk) are versioned separately. Any `0.x` server accepts any `0.x` SDK. Before upgrading a self-hosted instance, read the **Upgrading** notes of every release you skip, then follow [Upgrading](/docs/self-hosting/manage#upgrading).
 
 ## OpenPerf 0.1.2
 
 December 2, 2026 · [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/v0.1.2)
 
-The first public release. Every service ships as an image for `linux/amd64` and `linux/arm64` on the GitHub Container Registry, with a Compose bundle to [deploy](/docs/self-hosting/deploy) it on one host. Versions 0.1.0 and 0.1.1 were withdrawn: use 0.1.2 or later.
+First public release. Service images for `linux/amd64` and `linux/arm64` on the GitHub Container Registry, plus a Compose bundle to [deploy](/docs/self-hosting) on one host. Versions 0.1.0 and 0.1.1 were withdrawn: use 0.1.2 or later.
 
 ### What's in it
 
-- **Errors.** Errors are grouped, symbolicated with uploaded source maps and linked to their trace, logs and replay. Resolve, archive or ignore them, open a [Linear](/docs/respond/linear) issue from a group and see the suspect commit through [GitHub](/docs/respond/github). See [Errors](/docs/explore/errors).
-- **Traces and logs.** Search spans and logs over OpenTelemetry data, and open any request as a waterfall. See [Traces](/docs/explore/traces) and [Logs](/docs/explore/logs).
-- **Performance.** Backend overviews with latency, failure rate, Apdex and throughput, frontend overviews with web vitals, plus queries, domains and transactions. See [Backend performance](/docs/explore/backend-performance) and [Frontend performance](/docs/explore/frontend-performance).
-- **Session replays** next to the errors and requests of the session. See [Replays](/docs/explore/replays).
-- **Releases** with health, commits and the errors each release introduced. See [Releases](/docs/explore/releases).
-- **Alerts** on error counts and metrics, delivered by email, Slack, Discord, Telegram or [webhooks](/docs/respond/webhooks). See [Alerts](/docs/respond/alerts).
-- **MCP server and API tokens** to give AI agents and scripts access to errors, traces and logs. See [MCP server](/docs/automate/mcp-server).
-- **Audit log** of who changed what in an organization. See [Security and audit log](/docs/administer/security-and-audit-log).
-- **Demo project** with sample telemetry to try the dashboard before sending your own.
+- **[Errors](/docs/explore/errors)**: grouped, symbolicated with source maps and linked to their trace, logs and replay. Resolve, archive or ignore them, open [Linear](/docs/respond/linear) issues and see suspect commits from [GitHub](/docs/respond/github).
+- **[Traces](/docs/explore/traces) and [logs](/docs/explore/logs)**: search OpenTelemetry spans and logs, open any request as a waterfall.
+- **[Performance](/docs/explore/performance)**: backend latency, failure rate, Apdex and throughput; frontend web vitals; queries, domains and transactions.
+- **[Session replays](/docs/explore/replays)** next to the session's errors and requests.
+- **[Releases](/docs/explore/releases)** with health, commits and new errors.
+- **[Alerts](/docs/respond/alerts)** on error counts and metrics, by email, Slack, Discord, Telegram or [webhooks](/docs/respond/webhooks).
+- **[MCP server](/docs/automate/mcp-server) and API tokens** that give AI agents and scripts access to errors, traces and logs.
+- **[Audit log](/docs/administer/security-and-audit-log)** of who changed what in an organization.
+- **Demo project** with sample telemetry to try the dashboard.
 
 ## SDK 0.1.0
 
 December 2, 2026 · [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/sdk-v0.1.0)
 
-The first release of [`@openperf/sdk`](/docs/sdk) on npm.
+First release of [`@openperf/sdk`](/docs/sdk) on npm.
 
 ### What's in it
 
-- **Node.js and Bun.** `init()` sets up OpenTelemetry tracing, logs and error capture, with automatic instrumentation of common libraries. See [Node.js & Bun](/docs/sdk/server).
-- **Browser.** Errors, page loads, web vitals, `fetch` and XHR tracing, breadcrumbs and session replay, without OpenTelemetry in the bundle. See [Browser](/docs/sdk/browser).
-- **The `openperf` CLI** creates releases and uploads source maps from CI. See [CLI](/docs/sdk/cli).
+- **[Node.js and Bun](/docs/sdk/server)**: `init()` sets up OpenTelemetry tracing, logs and error capture, with auto-instrumentation of common libraries.
+- **[Browser](/docs/sdk/browser)**: errors, page loads, web vitals, `fetch` and XHR tracing, breadcrumbs and session replay, without OpenTelemetry in the bundle.
+- **[`openperf` CLI](/docs/sdk/cli)** creates releases and uploads source maps from CI.

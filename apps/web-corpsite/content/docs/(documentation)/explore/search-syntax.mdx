@@ -1,0 +1,16 @@
+---
+title: Search syntax
+description: Filter errors, traces, logs and replays with key:value terms.
+icon: search
+---
+
+Search bars take space-separated `key:value` terms. All terms must match; a key can't repeat.
+
+| Form        | Meaning                                      | Example                       |
+| ----------- | -------------------------------------------- | ----------------------------- |
+| `key:value` | Match one value                              | `level:fatal`                 |
+| `key:a,b`   | Match any listed value (list fields only)    | `status:unresolved,regressed` |
+| `key:"a b"` | Keep spaces, commas or colons inside a value | `message:"card declined"`     |
+| `key:`      | Remove that filter                           | `status:`                     |
+
+The keys of each screen are on its page: [Errors](/docs/explore/errors#filters), [Traces](/docs/explore/traces#search) and [Logs](/docs/explore/logs).
