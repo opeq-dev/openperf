@@ -3,18 +3,18 @@ title: Releases
 description: How versions, changelogs, the npm package and the images come from conventional commits.
 ---
 
-[release-please](https://github.com/googleapis/release-please) reads the conventional commits on `main` and keeps a release pull request open for each component. Merging that pull request bumps the version, writes `CHANGELOG.md`, tags the commit, creates a GitHub release and publishes the component.
+[release-please](https://github.com/googleapis/release-please) reads the conventional commits on `main` and keeps a release pull request open for each component. Merging it bumps the version, writes `CHANGELOG.md`, tags the commit, creates a GitHub release and publishes the component.
 
 ## Components
 
-| Component  | Path           | Tag          | Publishes                                                                    |
-| ---------- | -------------- | ------------ | ---------------------------------------------------------------------------- |
-| `openperf` | `.`            | `v0.1.0`     | The six service images to GHCR and the Compose bundle to the GitHub release. |
-| `sdk`      | `packages/sdk` | `sdk-v0.1.0` | `@openperf/sdk` to npm.                                                      |
+| Component  | Path           | Tag          | Publishes                                                    |
+| ---------- | -------------- | ------------ | ------------------------------------------------------------ |
+| `openperf` | `.`            | `v0.1.0`     | The service images, the Compose bundle and `openperf-setup`. |
+| `sdk`      | `packages/sdk` | `sdk-v0.1.0` | `@openperf/sdk` to npm.                                      |
 
-The two components have their own versions. `openperf` skips commits that only touch `packages/sdk` or `apps/web-corpsite`. `.release-please-manifest.json` holds the last released version of each, and `release-please-config.json` the rules.
-
-Never edit the versions by hand. The SDK reports the version from `packages/sdk/package.json` in its telemetry and in `openperf --version`. The release pull request of `openperf` also sets the image tags in `compose.production.yml`, on the lines marked `x-release-please-version`.
+- Each component has its own version. Never edit a version by hand.
+- `openperf` skips commits that only touch `packages/sdk`, `apps/web-corpsite` or `.github`, so a workflow fix does not release the services.
+- The release pull request of `openperf` also sets the image tags in `compose.production.yml`.
 
 ## Versions
 
@@ -25,39 +25,57 @@ Never edit the versions by hand. The SDK reports the version from `packages/sdk/
 | `feat!` or a `BREAKING CHANGE:` footer | minor               | major             |
 | `docs`, `chore`, `refactor` and `test` | none                | none              |
 
-Pull requests are squash-merged, so the pull request title becomes the commit and the changelog entry. Write it for the people who read the changelog.
+- Pull requests are squash-merged, so the pull request title becomes the changelog entry. Write it for the people who read the changelog.
+- To force a version, add a `Release-As: 0.2.0` footer to a commit in that component.
+- A change in `packages/shared` or `packages/stacktrace` that alters what the SDK does must also touch `packages/sdk`, usually its test. Otherwise the SDK gets no release for it.
 
-To force a version, add a `Release-As: 0.2.0` footer to a commit in that component.
+## What a release publishes
 
-## Changes the SDK bundles
+`.github/workflows/release.yml` runs on every push to `main`. When a release pull request is merged, the same run publishes the component.
 
-The SDK bundles `packages/shared` and `packages/stacktrace`, but release-please assigns a commit to a component by the files it touches. A change there that alters what the SDK does must also touch `packages/sdk`, usually its test, or the SDK gets no release for it.
+**`sdk`**
 
-## What a release runs
+1. Builds and packs the SDK, then installs the tarball in an empty project to check it.
+2. Publishes to npm, under the `next` tag for a prerelease.
+3. Publishes the GitHub release.
 
-`.github/workflows/release.yml` runs release-please on every push to `main`. When a release pull request is merged, the same run publishes:
+**`openperf`**
 
-- **`sdk`**: builds and packs the SDK, checks that the packed manifest has the release version and no `catalog:` or `workspace:` ranges, installs the tarball in an empty project, imports `/node` and `/browser` and runs `openperf --version`. Then it publishes to npm, under the `next` tag for a prerelease. With trusted publishing, npm adds provenance on its own once the repository is public.
-- **`openperf`**: builds each service on native `amd64` and `arm64` runners with `OPENPERF_VERSION` set, with provenance and an SBOM. It tags the multi-platform image as `0.1.0`, `0.1` and `latest` at `ghcr.io/opeq-dev/openperf-<service>`, then uploads `openperf-0.1.0.tar.gz` with `compose.production.yml` and `config` to the GitHub release.
+1. Builds the six service images for `amd64` and `arm64` and pushes them to `ghcr.io/opeq-dev/openperf-<service>`, tagged `0.1.0`, `0.1` and `latest`.
+2. Uploads `openperf-0.1.0.tar.gz` with the Compose files and `config` to the GitHub release.
+3. Compiles `tools/setup` into `openperf-setup-linux-x64` and `openperf-setup-linux-arm64` and uploads them with their checksums. `install.sh` on the site installs the newest release that carries them.
+4. Publishes the GitHub release and marks it as the latest.
 
-`bun.lock` records the version of every workspace package, and release-please does not update it. After release-please opens or updates a release pull request, the `sync lockfile` job runs `bun install --lockfile-only` on its branch and commits `bun.lock`, so `main` stays in sync after the merge.
+## Drafts
 
-The release pull requests have no CI checks: GitHub does not start workflows for pull requests opened with `GITHUB_TOKEN`.
+A published release is immutable: GitHub rejects new assets and a moved tag. So release-please creates each release as a draft, and the workflow publishes it as its last step.
 
-## npm access
+- A release whose publishing failed stays a draft.
+- To publish it again, fix the workflow on `main` and run **release** from the Actions tab with the tag, such as `v0.1.0`. It builds and publishes that tag without touching npm or the changelog.
+- Don't re-run the failed jobs: they would reuse the broken workflow of the release commit.
 
-The `publish sdk` job runs in the `npm` environment and publishes through [trusted publishing](https://docs.npmjs.com/trusted-publishers): npm trusts `release.yml` in this repository and needs no token. npm only lets you add a trusted publisher to a package that exists, so the first release reads a granular `NPM_TOKEN` secret instead. After it, add the trusted publisher on npmjs.com and delete the secret.
+## Release pull requests
+
+- release-please rebuilds them on every push to `main`, so they never fall behind.
+- They have no CI checks: GitHub does not start workflows for pull requests opened with `GITHUB_TOKEN`.
+- release-please does not update `bun.lock`, so the `sync lockfile` job commits it to the branch of the pull request.
 
 ## Changelog
 
-[Changelog](/docs/changelog) gets an entry for every release after the first. When a release is created, `release.yml` calls `.github/workflows/changelog.yml`:
+[Changelog](/docs/changelog) gets an entry for every release after the first of a component. When a release is created, `.github/workflows/changelog.yml`:
 
-1. It collects the `feat`, `fix` and `perf` pull requests between the previous tag of the component and the new one, with their descriptions. For `sdk`, it also counts commits in `packages/shared` and `packages/stacktrace`.
-2. Claude reads them and adds the entry at the top of `changelog.mdx`. It may read the repository and edit only that file.
-3. The job checks that only `changelog.mdx` changed, formats it and builds the site, then opens a `docs(web-corpsite): changelog for …` pull request.
+1. Collects the `feat`, `fix` and `perf` pull requests since the previous tag, with their descriptions.
+2. Has Claude write the entry at the top of `changelog.mdx`.
+3. Opens a `docs(web-corpsite): changelog for …` pull request.
 
-Edit the entry in that pull request before merging; the pull request description is the source, so a clear description gives a clear entry. The job skips a release whose entry already exists and the first release of a component.
+Edit the entry in that pull request before merging. The pull request descriptions are the source, so a clear description gives a clear entry.
 
 To write an entry again, delete it from `changelog.mdx` on `main` and run **changelog** from the Actions tab with the component and the tag. Turn off **publish** to print the entry in the log instead of opening a pull request.
 
-The job needs the `CLAUDE_CODE_OAUTH_TOKEN` secret, from `claude setup-token`.
+## Secrets
+
+| Secret                    | For                                                     |
+| ------------------------- | ------------------------------------------------------- |
+| `CLAUDE_CODE_OAUTH_TOKEN` | The changelog job. Create it with `claude setup-token`. |
+
+npm needs no secret. The `publish sdk` job runs in the `npm` environment and publishes through [trusted publishing](https://docs.npmjs.com/trusted-publishers): npm trusts `release.yml` in this repository.

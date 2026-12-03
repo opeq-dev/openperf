@@ -3,13 +3,14 @@ title: Web apps
 description: Rules for TanStack Start apps, currently apps/web and apps/web-corpsite.
 ---
 
-Top level: `components/`, `features/`, `functions/`, `hooks/`, `libs/`, `providers/`, `routes/`, `widgets/`. An app has only the folders it needs. `@/` points at `src/`. File and class rules are in [Frontend](/docs/development/frontend).
-
-The Dialogs and Settings sections apply to the dashboard, `apps/web`. Content rules of this site are in `apps/web-corpsite/AGENTS.md`.
+- An app has only the top-level folders it needs: `components/`, `features/`, `functions/`, `hooks/`, `libs/`, `providers/`, `routes/` and `widgets/`.
+- `@/` points at `src/`.
+- File and class rules are in [Frontend](/docs/development/frontend).
+- Dialogs and Settings apply to the dashboard, `apps/web`. Content rules of this site are in `apps/web-corpsite/AGENTS.md`.
 
 ## Features
 
-A feature in `features/<names>/` uses only the layers it needs. Push logic down and keep UI dumb:
+A feature in `features/<names>/` uses only the layers it needs. Push logic down and keep the UI dumb.
 
 | Layer                | Holds                                                                   |
 | -------------------- | ----------------------------------------------------------------------- |
@@ -21,17 +22,28 @@ A feature in `features/<names>/` uses only the layers it needs. Push logic down 
 | `widgets/<region>/`  | Composed regions that call data hooks, including single-use dialogs.    |
 | `pages/`             | Route entries.                                                          |
 
-- Each layer exposes an `index.ts`; a feature has no root barrel. Outside a feature, import its layer barrel (`@/features/errors/hooks`); inside, import relatively.
-- `functions/isomorphic/` holds `.isomorph.ts` modules, `functions/server/` holds `.server.ts` ones. Client code deep-imports a `.server.ts` file instead of the server barrel.
-- Route-only loaders and search schemas stay in `routes/`. A feature's root `constants.ts` and `types.ts` hold only symbols several layers share.
-- Keep a helper, constant or type next to its only consumer. Constants used by one function live inside it; static arrays, objects and Lingui descriptors live at module scope. Derive result types with `ReturnType` next to their owner.
-- Load shared data in the closest common parent and pass it down, instead of hooks that only forward it.
-- Tests sit next to the code whose behaviour they check.
-- Name mutation hooks `use<Entity><Action>`. Components, hooks and `*QueryOptions` are exempt from verb-first names.
+### Imports
+
+- Each layer has an `index.ts`. A feature has no root barrel.
+- Outside a feature, import its layer barrel, such as `@/features/errors/hooks`. Inside, import relatively.
+- `functions/isomorphic/` holds `.isomorph.ts` modules, and `functions/server/` holds `.server.ts` ones. Client code imports a `.server.ts` file directly, not the server barrel.
+
+### Where things live
+
+- Route-only loaders and search schemas stay in `routes/`.
+- A feature's root `constants.ts` and `types.ts` hold only symbols that several layers share.
+- A helper, constant or type sits next to its only consumer.
+- Load shared data in the closest common parent and pass it down. Don't write hooks that only forward it.
+- Tests sit next to the code they check.
+
+### Names
+
+- Mutation hooks are named `use<Entity><Action>`.
+- Components, hooks and `*QueryOptions` are exempt from verb-first names.
 
 ## Dialogs
 
-- Open a dialog with a detached trigger: `useState(() => Dialog.createHandle<Payload>())`, a `Dialog.Trigger` with that `handle` and a `payload`, and one `Dialog` or `DialogConfirm` reading `payload` from its render prop.
+- Open a dialog with a detached trigger: `useState(() => Dialog.createHandle<Payload>())`, a `Dialog.Trigger` with that `handle` and a `payload`, and one `Dialog` or `DialogConfirm` that reads `payload` from its render prop.
 - Don't control dialogs with `open` and `onOpenChange`. The mobile sidebar is the one exception.
 
 ## Settings
@@ -45,4 +57,7 @@ A feature in `features/<names>/` uses only the layers it needs. Push logic down 
 | A destructive action                    | The danger zone, behind `DialogConfirm`.                                             |
 | A state action: enable, mute, sync      | A button or menu in the page header.                                                 |
 
-Fields show no saving state of their own. A form with text fields confirms each save with a success toast that has one `id` per form, so repeated saves replace it; lists of standalone switches skip it. Creating, deleting and state actions toast their result, and a new entity opens after it's created.
+- Fields show no saving state of their own.
+- A form with text fields confirms each save with a success toast. The toast has one `id` per form, so repeated saves replace it.
+- Lists of standalone switches show no success toast.
+- Creating, deleting and state actions toast their result. A new entity opens after it is created.

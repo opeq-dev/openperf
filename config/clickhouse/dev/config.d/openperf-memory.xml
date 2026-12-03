@@ -2,6 +2,5 @@
   <max_server_memory_usage_to_ram_ratio>0.45</max_server_memory_usage_to_ram_ratio>
   <merges_mutations_memory_usage_soft_limit>1073741824</merges_mutations_memory_usage_soft_limit>
   <mark_cache_size>268435456</mark_cache_size>
-  <background_pool_size>4</background_pool_size>
   <max_concurrent_queries>50</max_concurrent_queries>
 </clickhouse>

@@ -32,7 +32,7 @@ export const sendWebhookTest = async (params: SendWebhookTestParams) => {
         payload: {
           id,
           type: "webhook.test",
-          createdAt: new Date().toISOString(),
+          timestamp: new Date().toISOString(),
           organization: row,
           project: null,
           data: { webhookId: params.webhookId },

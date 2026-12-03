@@ -11,10 +11,12 @@ const { level } = logger;
 
 const captureListeners = () => {
   const listeners = new Map<string, (error: unknown) => void>();
-  vi.spyOn(emitter, "on").mockImplementation((event, listener) => {
-    listeners.set(String(event), listener);
-    return emitter;
-  });
+  vi.spyOn(emitter, "on").mockImplementation(
+    (event: string | symbol, listener: (error: unknown) => void) => {
+      listeners.set(String(event), listener);
+      return emitter;
+    },
+  );
 
   return listeners;
 };

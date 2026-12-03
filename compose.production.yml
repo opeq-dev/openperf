@@ -14,7 +14,7 @@ x-common-env: &common-env
 
 services:
   postgres:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     command:
       [
         "postgres",
@@ -106,7 +106,7 @@ services:
     restart: unless-stopped
 
   rustfs:
-    image: rustfs/rustfs:1.0.6
+    image: rustfs/rustfs:1.0.7
     environment:
       RUSTFS_ACCESS_KEY: ${STORAGE_S3_ACCESS_KEY_ID}
       RUSTFS_SECRET_KEY: ${STORAGE_S3_SECRET_ACCESS_KEY}
@@ -120,7 +120,7 @@ services:
     restart: unless-stopped
 
   rustfs-bucket:
-    image: amazon/aws-cli:2.42.1
+    image: amazon/aws-cli:2.42.5
     depends_on:
       rustfs:
         condition: service_healthy
@@ -137,7 +137,7 @@ services:
     restart: "no"
 
   api:
-    image: ghcr.io/opeq-dev/openperf-api:${OPENPERF_VERSION:-0.0.0} # x-release-please-version
+    image: ghcr.io/opeq-dev/openperf-api:${OPENPERF_VERSION:-0.1.2} # x-release-please-version
     command: ["sh", "-c", "api migrate && exec api"]
     env_file:
       - ./config/presets/${OPENPERF_PRESET:-prod}.env
@@ -155,7 +155,7 @@ services:
     restart: unless-stopped
 
   api-ingest:
-    image: ghcr.io/opeq-dev/openperf-api-ingest:${OPENPERF_VERSION:-0.0.0} # x-release-please-version
+    image: ghcr.io/opeq-dev/openperf-api-ingest:${OPENPERF_VERSION:-0.1.2} # x-release-please-version
     command: ["sh", "-c", "api-ingest migrate && exec api-ingest"]
     env_file:
       - ./config/presets/${OPENPERF_PRESET:-prod}.env
@@ -171,7 +171,7 @@ services:
     restart: unless-stopped
 
   worker-errors:
-    image: ghcr.io/opeq-dev/openperf-worker-errors:${OPENPERF_VERSION:-0.0.0} # x-release-please-version
+    image: ghcr.io/opeq-dev/openperf-worker-errors:${OPENPERF_VERSION:-0.1.2} # x-release-please-version
     env_file:
       - ./config/presets/${OPENPERF_PRESET:-prod}.env
       - .env.production
@@ -183,7 +183,7 @@ services:
     restart: unless-stopped
 
   worker-jobs:
-    image: ghcr.io/opeq-dev/openperf-worker-jobs:${OPENPERF_VERSION:-0.0.0} # x-release-please-version
+    image: ghcr.io/opeq-dev/openperf-worker-jobs:${OPENPERF_VERSION:-0.1.2} # x-release-please-version
     env_file:
       - ./config/presets/${OPENPERF_PRESET:-prod}.env
       - .env.production
@@ -195,7 +195,7 @@ services:
     restart: unless-stopped
 
   web:
-    image: ghcr.io/opeq-dev/openperf-web:${OPENPERF_VERSION:-0.0.0} # x-release-please-version
+    image: ghcr.io/opeq-dev/openperf-web:${OPENPERF_VERSION:-0.1.2} # x-release-please-version
     environment:
       NODE_ENV: production
       PORT: "3000"
@@ -210,7 +210,7 @@ services:
     restart: unless-stopped
 
   mcp:
-    image: ghcr.io/opeq-dev/openperf-mcp:${OPENPERF_VERSION:-0.0.0} # x-release-please-version
+    image: ghcr.io/opeq-dev/openperf-mcp:${OPENPERF_VERSION:-0.1.2} # x-release-please-version
     env_file:
       - ./config/presets/${OPENPERF_PRESET:-prod}.env
       - .env.production

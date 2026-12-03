@@ -2,7 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
 
-import { APP_NAME, DOCS_ROUTE, LOADER_STALE_TIME } from "@/constants";
+import { APP_NAME, DOCS_ROUTE, LOADER_STALE_TIME, SITE_ORIGIN } from "@/constants";
 import { DocsPage } from "@/features/docs/pages";
 import { docs } from "@/libs/collections";
 import { getPageSection, source } from "@/libs/source";
@@ -52,11 +52,16 @@ export const Route = createFileRoute("/docs/_layout/$")({
     };
   },
   staleTime: LOADER_STALE_TIME,
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, match }) => ({
+    links: [{ rel: "canonical", href: `${SITE_ORIGIN}${match.pathname}` }],
     meta: loaderData
       ? [
           { title: `${loaderData.title} · ${APP_NAME}` },
           { name: "description", content: loaderData.description },
+          { property: "og:type", content: "article" },
+          { property: "og:url", content: `${SITE_ORIGIN}${match.pathname}` },
+          { property: "og:title", content: loaderData.title },
+          { property: "og:description", content: loaderData.description },
         ]
       : [],
   }),

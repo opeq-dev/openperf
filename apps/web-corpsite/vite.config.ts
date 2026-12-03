@@ -73,26 +73,34 @@ const collectPrerenderPages = () => {
 
   const sectionLlms = sections.map((section) => {
     const path = section.startsWith("(") ? "/docs/llms-full.txt" : `/docs/${section}/llms-full.txt`;
-    return { path, prerender: { outputPath: path } };
+    return { path, prerender: { outputPath: path }, sitemap: { exclude: true } };
   });
 
   const previewPages = readdirSync(examplesDirectory, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.name.endsWith(".tsx"))
     .map((entry) => {
       const slug = `${entry.parentPath.slice(examplesDirectory.length + 1)}/${entry.name.slice(0, -4)}`;
-      return { path: `/preview/${slug}` };
+      return { path: `/preview/${slug}`, sitemap: { exclude: true } };
     });
 
   return [
     { path: "/" },
-    { path: "/404", prerender: { outputPath: "/404.html" } },
-    { path: "/api/search.json", prerender: { outputPath: "/api/search.json" } },
-    { path: "/llms.txt", prerender: { outputPath: "/llms.txt" } },
-    { path: "/llms-full.txt", prerender: { outputPath: "/llms-full.txt" } },
+    { path: "/404", prerender: { outputPath: "/404.html" }, sitemap: { exclude: true } },
+    {
+      path: "/api/search.json",
+      prerender: { outputPath: "/api/search.json" },
+      sitemap: { exclude: true },
+    },
+    { path: "/llms.txt", prerender: { outputPath: "/llms.txt" }, sitemap: { exclude: true } },
+    {
+      path: "/llms-full.txt",
+      prerender: { outputPath: "/llms-full.txt" },
+      sitemap: { exclude: true },
+    },
     ...sectionLlms,
     ...docUrls.flatMap((url) => [
       { path: url },
-      { path: `${url}.md`, prerender: { outputPath: `${url}.md` } },
+      { path: `${url}.md`, prerender: { outputPath: `${url}.md` }, sitemap: { exclude: true } },
     ]),
     ...previewPages,
   ];
@@ -113,6 +121,11 @@ export default defineConfig(({ command }) => ({
       prerender: {
         enabled: command === "build",
         crawlLinks: false,
+      },
+      sitemap: {
+        enabled: command === "build",
+        host: "https://openperf.app",
+        outputPath: "sitemap.xml",
       },
     }),
     lingui({ cwd: import.meta.dirname, macroTransform: true }),

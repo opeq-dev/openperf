@@ -9,7 +9,7 @@ Shared variables are on [Configuration](/docs/self-hosting/configuration); each 
 
 The server-rendered dashboard. Port 3000.
 
-The server calls `api` at `API_ORIGIN`; the browser calls it at `PUBLIC_API_ORIGIN`. Set the same `APP_DASHBOARD_ORIGIN` here and in [`api`](#api).
+The server calls `api` at `API_ORIGIN`; the browser calls it at `PUBLIC_API_ORIGIN`.
 
 <EnvVars>
   <EnvVar name="APP_DASHBOARD_ORIGIN" required>
@@ -35,7 +35,12 @@ The server calls `api` at `API_ORIGIN`; the browser calls it at `PUBLIC_API_ORIG
   </EnvVar>
 </EnvVars>
 
-Responses carry security headers, including `X-Frame-Options: DENY`, HSTS and a `Content-Security-Policy` that allows requests only to the dashboard and `PUBLIC_API_ORIGIN`. If browsers reach `api` at another address than `API_ORIGIN`, set `PUBLIC_API_ORIGIN`, or the policy blocks every call. A proxy in front of `web` must keep these headers.
+Every response carries these security headers. A proxy in front of `web` must keep them.
+
+- `Content-Security-Policy` allows requests only to the dashboard and `PUBLIC_API_ORIGIN`. If browsers reach `api` at another address than `API_ORIGIN`, set `PUBLIC_API_ORIGIN`, or the policy blocks every call.
+- `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
+- `Permissions-Policy` turns off the camera, microphone, geolocation, payment and USB.
+- `Strict-Transport-Security` for one year, on the dashboard host only.
 
 ## api
 
@@ -111,13 +116,15 @@ Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/d
     HTTP port.
   </EnvVar>
   <EnvVar name="INGEST_WORKERS" default="1">
-    Intake processes sharing the port. Linux only; elsewhere one process runs.
+    Intake processes sharing the port. Above `1`, one more process exports. Linux only; elsewhere
+    one process runs.
   </EnvVar>
   <EnvVar name="INGEST_JOURNAL_DIR" default=".journal">
     Directory of the journal. The image sets `/var/lib/openperf/journal`.
   </EnvVar>
   <EnvVar name="INGEST_JOURNAL_MAX_BYTES" default="8589934592">
-    Bytes waiting for export above which intake answers 429.
+    Bytes waiting for export above which intake answers 429. Also scales the export batch, up to 32
+    MiB.
   </EnvVar>
   <EnvVar name="INGEST_RATE_LIMIT_PER_MINUTE" default="10000">
     OTLP requests per project and per client address per minute before 429. Also sets the
@@ -153,7 +160,7 @@ Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/d
 
 ### Memory
 
-A process holds about 70 MB idle. Under load, `BUN_JSC_smallHeapGrowthFactor` (default `2`) trades memory for CPU. Measured on one process at 190,000 rows per second:
+A process holds about 70 MB idle and returns to about 110 MB after load. Under load, `BUN_JSC_smallHeapGrowthFactor` (default `2`) trades memory for CPU. Measured on one process at 190,000 rows per second:
 
 | `BUN_JSC_smallHeapGrowthFactor` | Peak memory | CPU per row |
 | ------------------------------- | ----------- | ----------- |
@@ -234,6 +241,7 @@ Serves the [Model Context Protocol](https://modelcontextprotocol.io) over stream
 
 - The bearer token is an API token (`opt_…`) or an OAuth access token from [`api`](#oauth-for-mcp). Anything else answers 401.
 - Each organization turns the server on in **Settings → API**. Until then it answers 403.
+- Past `MCP_RATE_LIMIT_PER_MINUTE` requests per client address, token or user, it answers 429.
 
 Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/docs/self-hosting/configuration#clickhouse), [Redis](/docs/self-hosting/configuration#redis), [proxies](/docs/self-hosting/configuration#proxies) and [logging](/docs/self-hosting/configuration#logging). All variables below are optional.
 

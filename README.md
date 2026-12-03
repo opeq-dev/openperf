@@ -27,6 +27,7 @@ performance.
 | `apps/mcp`           | MCP server: gives AI agents access to errors, traces and logs.                                |
 | `apps/web`           | Dashboard. Server-rendered by its own bun container; the browser calls the API directly.      |
 | `apps/web-corpsite`  | Public site on Fumadocs and TanStack Start: a landing page and the documentation.             |
+| `tools/setup`        | `openperf-setup`: installs and upgrades a self-hosted stack with Docker Compose.              |
 | `packages/shared`    | Code the browser, the SDK and the server share: attribute keys, enums, vitals, stack parsing. |
 | `packages/server`    | Server modules behind subpaths: postgres, clickhouse, otlp, ingest, alerting, and more.       |
 | `packages/sdk`       | Published `@openperf/sdk`: the `/node` and `/browser` entry points and the `openperf` CLI.    |
@@ -34,6 +35,16 @@ performance.
 
 The API does not serve the dashboard. Each process starts on its own, and each has
 its own `.env` file next to it.
+
+## Self-hosting
+
+On a Linux host with Docker, with DNS for the dashboard domain and its `api.`, `ingest.` and `mcp.` subdomains:
+
+```bash
+curl -fsSL https://openperf.app/install.sh | sh
+```
+
+The setup asks for the domain, HTTPS and sign-in, then starts the stack. The manual install is in [Deploy](apps/web-corpsite/content/docs/self-hosting/deploy.mdx).
 
 ## Sending data
 
@@ -82,6 +93,10 @@ Run `bun run check` and `bun run test`; `bun run check:fix` formats and applies 
 `bun run test:integration` too when the change touches code it covers. CI runs
 `bun run test:coverage` and octocov comments the coverage of the pull request. Commit messages and PR
 titles follow `type(scope): summary`, with `feat`, `fix`, `docs`, `chore`, `refactor` or `test`.
+
+## Security
+
+Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
 
 ## License
 

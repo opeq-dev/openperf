@@ -3,46 +3,104 @@ title: Deploy
 description: Deploy OpenPerf with Docker Compose, run migrations and put a TLS reverse proxy in front.
 ---
 
-This guide deploys the full stack on one Linux host with Docker Compose v2 behind a TLS reverse proxy. The images also run in Kubernetes, Nomad or ECS: each service is `ghcr.io/opeq-dev/openperf-<service>`, such as `ghcr.io/opeq-dev/openperf-api`, for `linux/amd64` and `linux/arm64`. Tags are the version (`0.1.0`), the minor line (`0.1`) and `latest`. Pin a version in production.
+This guide deploys the full stack on one Linux host with Docker Compose and HTTPS. Use the [quick install](#quick-install), or do the same steps [by hand](#manual-install).
+
+The images also run in Kubernetes, Nomad or ECS: each service is `ghcr.io/opeq-dev/openperf-<service>`, such as `ghcr.io/opeq-dev/openperf-api`, for `linux/amd64` and `linux/arm64`. Tags are the version (`0.1.2`), the minor line (`0.1`) and `latest`. Pin a version in production.
 
 ## Prerequisites
 
-- Docker and Docker Compose v2. ClickHouse 26.10+ requires AVX2 on x86_64 hosts.
-- At least 4 GB RAM for the `dev` preset, 16 GB for `prod`, or 64 GB / 20 cores for `cloud`, plus disk for the [journal](/docs/self-hosting/operations#sizing-the-journal).
+- Docker with Compose v2, on x86_64 with AVX2, which ClickHouse needs, or arm64.
+- At least 4 GB RAM for the `dev` [preset](#presets), 16 GB for `prod`, or 64 GB / 20 cores for `cloud`, plus disk for the [journal](/docs/self-hosting/operations#sizing-the-journal).
 - DNS records for the public origins, pointing at your reverse proxy:
   - `openperf.example.com` — dashboard (`web`, port `3000`)
   - `api.openperf.example.com` — API and auth (`api`, port `4000`)
   - `ingest.openperf.example.com` — OTLP intake (`api-ingest`, port `4100`)
   - `mcp.openperf.example.com` — MCP server (`mcp`, port `4500`, optional)
-- A sign-in method: [Resend](/docs/self-hosting/configuration#email) for email codes, or [GitHub or Google](/docs/self-hosting/services#sign-in).
+- A sign-in method: [Resend](/docs/self-hosting/configuration#email) for email codes, or a [GitHub or Google](/docs/self-hosting/services#sign-in) OAuth app.
+
+## Quick install
+
+On the host, run:
+
+```bash
+curl -fsSL https://openperf.app/install.sh | sh
+```
+
+The script downloads `openperf-setup` from the latest release, checks its SHA-256 and starts the setup. The setup checks the host and asks for:
+
+- **Dashboard domain**, such as `openperf.example.com`. The other services get `api.`, `ingest.` and `mcp.` under it.
+- **HTTPS**: Caddy on ports `80` and `443` with automatic certificates, or your own reverse proxy.
+- **Sign-in**: a Resend key, or a GitHub or Google OAuth app.
+
+Then it picks the `dev` or `prod` [preset](#presets) by the host's RAM, generates every secret, writes the stack to `/opt/openperf` (`~/openperf` without root) with your settings in `.env.production`, starts it and waits until every service is healthy.
+
+### Commands
+
+- `openperf-setup init` runs the setup. It refuses a directory that already holds an install.
+- `openperf-setup upgrade` updates itself to the latest release, rewrites the stack files, pulls the images and restarts.
+- `openperf-setup up` starts the stack, or applies a change to `.env.production`.
+- `openperf-setup down` stops the stack. Volumes stay.
+- `openperf-setup logs [service]` shows the last 200 log lines; `-f` follows them.
+- `openperf-setup status` lists the services and their health.
+
+Every command takes `--dir <path>` for an install outside the default directory.
+
+### Without questions
+
+Pass the answers as flags:
+
+```bash
+curl -fsSL https://openperf.app/install.sh | sh -s -- --yes --domain openperf.example.com --resend-key re_...
+```
+
+- `--domain`: the dashboard domain. Required with `--yes`.
+- `--proxy`: `caddy`, the default, or `external` for your own proxy.
+- `--preset`: `dev`, `prod` or `cloud` instead of the one chosen by RAM.
+- `--resend-key`: the Resend API key. Required with `--yes`.
+- `--email-from`: the sender for `--resend-key`.
+
+The install script also reads two variables. Set them for `sh`, not for `curl`, such as `curl … | OPENPERF_VERSION=0.1.2 sh`.
+
+<EnvVars>
+  <EnvVar name="OPENPERF_VERSION" default="latest">
+    The release to install, such as `0.1.2`.
+  </EnvVar>
+  <EnvVar name="OPENPERF_INSTALL_DIR" default="/usr/local/bin">
+    Where the `openperf-setup` binary goes.
+  </EnvVar>
+</EnvVars>
 
 ## Presets
 
-`config/presets/` holds four matched presets for every store and service. Pass the preset before `.env.production` so your overrides win.
+A preset sets the memory, pools, concurrency and rate limits of every store and service. The presets are the files in `config/presets/` and `config/clickhouse/`.
 
-| Preset  | Target host                   | ClickHouse (ratio / mark / merges) | Ingest (workers / journal) | State / Cache Valkey | PostgreSQL (`shared_buffers` / pool) | `JOB_CONCURRENCY` |
-| ------- | ----------------------------- | ---------------------------------- | -------------------------- | -------------------- | ------------------------------------ | ----------------- |
-| `local` | Laptop (`docker-compose.yml`) | 5 GiB cap / 512 MiB / 1.5 GiB      | 1 / 8 GiB                  | 512 MB / 256 MB      | 128 MB / 10                          | 4                 |
-| `dev`   | 4–8 GB RAM, 2–4 vCPU          | 0.45 / 256 MiB / 1 GiB             | 1 / 4 GiB                  | 256 MB / 128 MB      | 128 MB / 8                           | 2                 |
-| `prod`  | 16 GB RAM, 4–8 vCPU           | 0.5 / 1 GiB / 2.5 GiB              | 2 / 32 GiB                 | 512 MB / 512 MB      | 512 MB / 15                          | 5                 |
-| `cloud` | 64 GB ECC, 20 cores, NVMe     | 0.5 / 4 GiB / 8 GiB                | 4 / 256 GiB                | 2 GB / 2 GB          | 2 GB / 25                            | 15                |
+| Preset  | Target host               | ClickHouse memory | Journal | State / cache Valkey | PostgreSQL `shared_buffers` | `JOB_CONCURRENCY` |
+| ------- | ------------------------- | ----------------- | ------- | -------------------- | --------------------------- | ----------------- |
+| `dev`   | 4–8 GB RAM, 2–4 vCPU      | 45% of RAM        | 4 GiB   | 256 MB / 128 MB      | 128 MB                      | 2                 |
+| `prod`  | 16 GB RAM, 4–8 vCPU       | 50% of RAM        | 32 GiB  | 512 MB / 512 MB      | 512 MB                      | 5                 |
+| `cloud` | 64 GB ECC, 20 cores, NVMe | 50% of RAM        | 256 GiB | 2 GB / 2 GB          | 2 GB                        | 15                |
 
+- Pass the preset before `.env.production`, so your own values win.
 - On `cloud`, set `vm.overcommit_memory=1` on the host so Valkey can fork for its AOF rewrite.
 - Don't scale `api-ingest` with `--scale`: replicas would share one journal volume. Raise `INGEST_WORKERS` instead.
+
+## Manual install
+
+The same install by hand, for when you change the Compose file or run the stores elsewhere.
 
 <Steps>
   <Step>
 
     ### Download a release
 
-    Download the bundle of the [latest release](https://github.com/opeq-dev/openperf/releases/latest), replacing `0.1.0` with its version:
+    Download the bundle of the [latest release](https://github.com/opeq-dev/openperf/releases/latest), replacing `0.1.2` with its version:
 
     ```bash
-    curl -fsSL https://github.com/opeq-dev/openperf/releases/download/v0.1.0/openperf-0.1.0.tar.gz | tar -xz
-    cd openperf-0.1.0
+    curl -fsSL https://github.com/opeq-dev/openperf/releases/download/v0.1.2/openperf-0.1.2.tar.gz | tar -xz
+    cd openperf-0.1.2
     ```
 
-    It holds `compose.production.yml`, the presets and ClickHouse tuning files.
+    It holds `compose.production.yml`, `compose.caddy.yml` and the presets in `config/`.
 
   </Step>
   <Step>
@@ -63,7 +121,7 @@ This guide deploys the full stack on one Linux host with Docker Compose v2 behin
     API_ORIGIN=https://api.openperf.example.com
     INGEST_ORIGIN=https://ingest.openperf.example.com
     MCP_ORIGIN=https://mcp.openperf.example.com
-    BETTER_AUTH_COOKIE_DOMAIN=.example.com
+    BETTER_AUTH_COOKIE_DOMAIN=.openperf.example.com
     TRUSTED_PROXIES=loopback,uniquelocal
 
     BETTER_AUTH_SECRET=replace-with-openssl-rand-hex-32
@@ -78,7 +136,10 @@ This guide deploys the full stack on one Linux host with Docker Compose v2 behin
     EMAIL_FROM=OpenPerf <alerts@example.com>
     ```
 
-    Add other variables from [Configuration](/docs/self-hosting/configuration), [Integrations](/docs/self-hosting/integrations) or [Services](/docs/self-hosting/services) here. Leave optional variables out rather than empty: `KEY=` fails validation.
+    - `BETTER_AUTH_COOKIE_DOMAIN` lets the dashboard and the API share session cookies.
+    - Add other variables from [Configuration](/docs/self-hosting/configuration), [Integrations](/docs/self-hosting/integrations) or [Services](/docs/self-hosting/services) here.
+    - Leave optional variables out rather than empty: `KEY=` fails validation.
+    - For GitHub or Google sign-in, replace `RESEND_API_KEY` and `EMAIL_FROM` with the [OAuth variables](/docs/self-hosting/services#sign-in).
 
   </Step>
   <Step>
@@ -101,7 +162,9 @@ This guide deploys the full stack on one Linux host with Docker Compose v2 behin
 
     ### Configure a TLS reverse proxy
 
-    With [Caddy](https://caddyserver.com):
+    The simplest way is Caddy in Compose: add `-f compose.caddy.yml` to the `docker compose` command. It serves the four origins of `.env.production` on ports `80` and `443` and gets their certificates.
+
+    With [Caddy](https://caddyserver.com) on the host instead:
 
     ```text title="Caddyfile"
     openperf.example.com {
@@ -124,6 +187,8 @@ This guide deploys the full stack on one Linux host with Docker Compose v2 behin
     }
     ```
 
+    With any other proxy:
+
     - Keep the security headers `web` sends.
     - Allow request bodies of at least 10 MB on `ingest`.
     - List every proxy hop in `TRUSTED_PROXIES`, or all clients share one rate limit.
@@ -140,11 +205,19 @@ This guide deploys the full stack on one Linux host with Docker Compose v2 behin
 
 ## Upgrading
 
-Read the [release notes](https://github.com/opeq-dev/openperf/releases) of every version you skip. Then unpack the new bundle next to the old one, move `.env.production` into it and start the stack from there:
+Read the [release notes](https://github.com/opeq-dev/openperf/releases) of every version you skip.
+
+An install made with `openperf-setup` upgrades with one command. It keeps `.env.production` and replaces the other files in its directory; a file you changed is kept next to the new one as `.bak`, so keep your own settings in `.env.production`.
+
+```bash
+openperf-setup upgrade
+```
+
+For a manual install, unpack the new bundle next to the old one, move `.env.production` into it and start the stack from there:
 
 ```bash
 curl -fsSL https://github.com/opeq-dev/openperf/releases/download/v0.2.0/openperf-0.2.0.tar.gz | tar -xz
-mv openperf-0.1.0/.env.production openperf-0.2.0/
+mv openperf-0.1.2/.env.production openperf-0.2.0/
 cd openperf-0.2.0
 docker compose --env-file config/presets/prod.env --env-file .env.production -f compose.production.yml up -d
 ```

@@ -60,7 +60,7 @@ export const publishWebhookEvent = async <Type extends WebhookEventType>(
     payload: {
       id: ulid(),
       type: params.type,
-      createdAt: now.toISOString(),
+      timestamp: now.toISOString(),
       organization: scope.organization,
       project: scope.project,
       data: params.data,

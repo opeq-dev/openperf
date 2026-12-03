@@ -16,7 +16,7 @@ description: Health checks, logs, queues, scaling and retention.
 
 Each image's Docker `HEALTHCHECK` probes its readiness endpoint (`web`: liveness). Images run as the non-root `openperf` user, and `/healthz` reports the release as `version`.
 
-- `api-ingest` stays ready while PostgreSQL or ClickHouse is down: the journal holds telemetry until ClickHouse returns.
+- `api-ingest` stays ready while PostgreSQL or ClickHouse is down: the journal holds telemetry until ClickHouse returns, and cached project keys keep accepting requests.
 - `/healthz` of `api-ingest` reports the journal and of `worker-errors` the error queue as `queues`: backlog, lag, pause time and dead letters.
 - `api-ingest` and `mcp` answer `/healthz` in full only to addresses in `TRUSTED_PROXIES`; others get the status alone.
 

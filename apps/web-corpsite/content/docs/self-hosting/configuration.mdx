@@ -95,16 +95,17 @@ The local RustFS from `docker compose` uses endpoint `http://localhost:9000`, bu
 
 ## Ingest queue
 
-Read by `api-ingest` and `worker-errors`.
+Read by `api-ingest`.
 
-How telemetry waits on its way to ClickHouse; see [Queues](/docs/self-hosting/operations#queues). All optional.
+How telemetry waits on its way to ClickHouse: logs and spans in the journal of `api-ingest`, errors in the Redis queue that `worker-errors` drains. See [Queues](/docs/self-hosting/operations#queues). All optional.
 
 <EnvVars>
-  <EnvVar name="INGEST_JOURNAL_DIR" default=".journal" services="api-ingest">
+  <EnvVar name="INGEST_JOURNAL_DIR" default=".journal">
     Directory of the journal. The image sets `/var/lib/openperf/journal`.
   </EnvVar>
-  <EnvVar name="INGEST_JOURNAL_MAX_BYTES" default="8589934592" services="api-ingest">
-    Bytes waiting for export above which intake answers 429.
+  <EnvVar name="INGEST_JOURNAL_MAX_BYTES" default="8589934592">
+    Bytes waiting for export above which intake answers 429. Also scales the export batch, up to 32
+    MiB.
   </EnvVar>
 </EnvVars>
 
@@ -125,7 +126,11 @@ List every proxy and load balancer in front of the service, and `web` for `api`,
 
 Read by `worker-jobs`.
 
-Sign-in codes, alerts and invitations go through [Resend](https://resend.com). Without a key, emails are skipped; outside `NODE_ENV=production`, `worker-jobs` writes them, sign-in codes included, to its log. In production, set up Resend or GitHub or Google [sign-in](/docs/self-hosting/services#sign-in).
+Sign-in codes, alerts and invitations go through [Resend](https://resend.com).
+
+- Without a key, emails are skipped. Outside production, `worker-jobs` writes them to its log, sign-in codes included.
+- In production, set up Resend, or GitHub or Google [sign-in](/docs/self-hosting/services#sign-in).
+- Emails load the OpenPerf logo from `APP_DASHBOARD_ORIGIN`, so recipients who can't reach the dashboard see its alt text.
 
 <EnvVars>
   <EnvVar name="RESEND_API_KEY">Resend API key.</EnvVar>
