@@ -79,11 +79,11 @@ export type WebhookEventDataMap = {
 };
 
 export type WebhookPayload = {
-  createdAt: string;
   data: WebhookEventDataMap[WebhookPayload["type"]];
   id: string;
   organization: { id: string; slug: string };
   project: { id: string; name: string; slug: string } | null;
+  timestamp: string;
   type: (typeof webhookDeliveryEventTypes)[number];
 };
 

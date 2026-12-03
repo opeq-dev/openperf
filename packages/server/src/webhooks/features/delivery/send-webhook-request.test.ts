@@ -7,7 +7,7 @@ import type { WebhookFetcher } from "./types";
 const payload: WebhookPayload = {
   id: "01JWEBHOOKEVENT",
   type: "webhook.test",
-  createdAt: "2026-11-06T00:00:00.000Z",
+  timestamp: "2026-11-06T00:00:00.000Z",
   organization: { id: "org", slug: "acme" },
   project: null,
   data: { webhookId: "wh" },

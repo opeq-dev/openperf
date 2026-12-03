@@ -31,7 +31,7 @@ describe("cleanWebhookDeliveries", () => {
         payload: {
           id: row.eventId,
           type: "webhook.test" as const,
-          createdAt: row.createdAt.toISOString(),
+          timestamp: row.createdAt.toISOString(),
           organization: { id: organizationId, slug: "acme" },
           project: null,
           data: { webhookId: target.id },
