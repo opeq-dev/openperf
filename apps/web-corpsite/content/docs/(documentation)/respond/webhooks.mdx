@@ -46,7 +46,7 @@ Each event is one `POST` request with a JSON body:
 {
   "id": "01JD3K8Q7V5M2X9C4T6B8N0RWE",
   "type": "error.created",
-  "createdAt": "2026-11-20T09:14:03.512Z",
+  "timestamp": "2026-11-20T09:14:03.512Z",
   "organization": { "id": "b9Xk2mQ7Lw4Rt8Zy1Nc5Vd3Hs6Fj0PaG", "slug": "acme" },
   "project": {
     "id": "01JC8Y5T2H9W4E6R1A3S7D0FGK",
@@ -80,7 +80,43 @@ Respond with a `2xx` status within 10 seconds. Any other status, a timeout or a 
 
 ## Verify the signature
 
-Each webhook has its own **Signing secret**, shown on the webhook page. It starts with `whsec_`. The format follows the Standard Webhooks specification:
+Each webhook has its own **Signing secret**, shown on the webhook page. It starts with `whsec_`. Requests are signed as the [Standard Webhooks](https://www.standardwebhooks.com) specification describes, so any Standard Webhooks library can verify them.
+
+### With a library
+
+```npm
+npm i standardwebhooks
+```
+
+Pass the body exactly as it arrived, before any JSON parsing:
+
+```ts title="handler.ts"
+import { Webhook } from "standardwebhooks";
+
+const webhook = new Webhook(process.env.OPENPERF_WEBHOOK_SECRET ?? "");
+
+export const handleWebhook = async (request: Request) => {
+  const body = await request.text();
+
+  try {
+    const event = webhook.verify(body, Object.fromEntries(request.headers)) as {
+      id: string;
+      type: string;
+    };
+    console.log(event.type, event.id);
+  } catch {
+    return new Response("Invalid signature", { status: 401 });
+  }
+
+  return new Response(null, { status: 204 });
+};
+```
+
+`verify` returns the parsed body. It throws when the signature does not match or when `webhook-timestamp` is more than five minutes away from the current time, which rejects requests replayed later.
+
+### Without a library
+
+To check the signature yourself:
 
 1. Take the part of the secret after `whsec_` and decode it from base64. This is the key.
 2. Join the `webhook-id` header, the `webhook-timestamp` header and the raw request body with dots.
