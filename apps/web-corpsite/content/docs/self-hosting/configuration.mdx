@@ -3,7 +3,8 @@ title: Configuration
 description: Variables several services share. Set the same values in each.
 ---
 
-A service validates its environment at start and refuses to boot on an invalid value. Leave an optional variable out rather than empty: `KEY=` sets an empty string, which fails validation.
+- A service checks its environment at start and refuses to boot on an invalid value.
+- Leave an optional variable out rather than empty: `KEY=` sets an empty string, which fails the check.
 
 | Group                                           | api | api-ingest | mcp | worker-errors | worker-jobs |
 | ----------------------------------------------- | :-: | :--------: | :-: | :-----------: | :---------: |
@@ -42,14 +43,19 @@ A service validates its environment at start and refuses to boot on an invalid v
 
 ## Redis
 
-| Variable          | Required | Description                                                                                                                                                                                                                                       |
-| ----------------- | :------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `REDIS_STATE_URL` |   yes    | The error queue, rate limits and idempotency keys of errors. Run it with `maxmemory` and `maxmemory-policy noeviction`, or queued errors are lost; see [sizing](/docs/self-hosting/operations#sizing-the-state-redis). Not read by `worker-jobs`. |
-| `REDIS_CACHE_URL` |   yes    | Query and project key cache. Eviction is fine. Not read by `worker-errors`.                                                                                                                                                                       |
+| Variable          | Required | Description                                                                             |
+| ----------------- | :------: | --------------------------------------------------------------------------------------- |
+| `REDIS_STATE_URL` |   yes    | The error queue, rate limits and idempotency keys of errors. Not read by `worker-jobs`. |
+| `REDIS_CACHE_URL` |   yes    | Query and project key cache. Eviction is fine. Not read by `worker-errors`.             |
+
+Run the state Redis with `maxmemory` and `maxmemory-policy noeviction`, or queued errors are lost. See [sizing](/docs/self-hosting/operations#sizing-the-state-redis).
 
 ## Object storage
 
-An S3-compatible bucket for source maps, session replays, logos and avatars. Without `STORAGE_S3_BUCKET` uploads are refused, browser stacks stay minified, `api-ingest` refuses replays and project cleanup skips the bucket.
+An S3-compatible bucket for source maps, session replays, logos and avatars. All variables are optional. Without `STORAGE_S3_BUCKET`:
+
+- Uploads and replays are refused.
+- Browser stacks stay minified.
 
 | Variable                       | Description                                           |
 | ------------------------------ | ----------------------------------------------------- |
@@ -59,18 +65,16 @@ An S3-compatible bucket for source maps, session replays, logos and avatars. Wit
 | `STORAGE_S3_ACCESS_KEY_ID`     | Access key.                                           |
 | `STORAGE_S3_SECRET_ACCESS_KEY` | Secret key.                                           |
 
-All are optional. The local RustFS from `docker compose` uses endpoint `http://localhost:9000`, bucket `openperf`, region `us-east-1`, key `openperf` and secret `openperf-secret`.
+The local RustFS from `docker compose` uses endpoint `http://localhost:9000`, bucket `openperf`, region `us-east-1`, key `openperf` and secret `openperf-secret`.
 
 ## Ingest queue
 
-How telemetry waits on its way to ClickHouse: logs and spans in the journal of `api-ingest`, errors in the Redis queue that `worker-errors` drains. All optional.
+How telemetry waits on its way to ClickHouse: logs and spans in the journal of `api-ingest`, errors in the Redis queue that `worker-errors` drains. See [Queues](/docs/self-hosting/operations#queues). Both variables are optional and only `api-ingest` reads them.
 
-| Variable                   | Default      | Description                                                                                                            |
-| -------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `INGEST_JOURNAL_DIR`       | `.journal`   | Directory of the journal. The image sets `/var/lib/openperf/journal`. `api-ingest` only.                               |
-| `INGEST_JOURNAL_MAX_BYTES` | `8589934592` | Bytes waiting for export above which intake answers 429. Also scales the export batch size up to 32 MiB. `api-ingest`. |
-
-Segment size (64 MiB), export linger (500 ms), retry/outage backoffs, dead-letter thresholds (24 hours / 10,000 items), and the `worker-errors` queue limits (10,000 entries / 80% of state Redis `maxmemory`) use built-in defaults.
+| Variable                   | Default      | Description                                                                                          |
+| -------------------------- | ------------ | ---------------------------------------------------------------------------------------------------- |
+| `INGEST_JOURNAL_DIR`       | `.journal`   | Directory of the journal. The image sets `/var/lib/openperf/journal`.                                |
+| `INGEST_JOURNAL_MAX_BYTES` | `8589934592` | Bytes waiting for export above which intake answers 429. Also scales the export batch, up to 32 MiB. |
 
 ## Proxies
 
@@ -82,9 +86,12 @@ List every proxy and load balancer in front of the service, and `web` for `api`.
 
 ## Email
 
-Sign-in codes, alerts and invitations go through [Resend](https://resend.com). Without a key, emails are skipped. Unless `NODE_ENV` of `worker-jobs` is `production`, skipped emails, sign-in codes included, are written to its log. In production, set up Resend or GitHub or Google [sign-in](/docs/self-hosting/services/api#sign-in).
+Sign-in codes, alerts and invitations go through [Resend](https://resend.com).
 
-Emails load the OpenPerf logo from `APP_DASHBOARD_ORIGIN`. When recipients can't reach the dashboard, their mail client shows the logo's alt text instead.
+- Without a key, emails are skipped.
+- Outside production, `worker-jobs` writes skipped emails to its log, sign-in codes included.
+- In production, set up Resend, or GitHub or Google [sign-in](/docs/self-hosting/services/api#sign-in).
+- Emails load the OpenPerf logo from `APP_DASHBOARD_ORIGIN`, so recipients who can't reach the dashboard see its alt text.
 
 | Variable         | Description                                                                      |
 | ---------------- | -------------------------------------------------------------------------------- |

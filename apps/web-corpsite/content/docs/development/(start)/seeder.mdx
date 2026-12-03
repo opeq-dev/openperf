@@ -9,13 +9,11 @@ bun run --cwd packages/seeder seed --organization <id|slug>
 
 ## How it works
 
-`packages/seeder` emulates the SDK and replays its output through the product's own ingest code, in process.
+`packages/seeder` emulates the SDK and runs its output through the product's own ingest code, in process.
 
-1. It builds the OTLP traces and logs an instrumented shop would send.
-2. It runs them through `normalizeTraces`, `normalizeLogs`, error deduplication, `enrichErrors` and `processErrorIntake`, the same steps as `api-ingest` and `worker-errors`.
+1. It builds the OTLP traces and logs that an instrumented shop would send.
+2. It runs them through the same steps as `api-ingest` and `worker-errors`, so every derived field comes from product code.
 3. It writes straight to Postgres, ClickHouse and object storage, so the ingest rate limits don't apply.
-
-Every derived field, from span ops and transaction names to fingerprints, culprits and symbolicated stacks, comes from product code.
 
 Each demo service writes to its own project, found by its slug: `web`, `api`, `orders`, `payments`, `inventory` and `worker`. Missing projects are created.
 
@@ -31,57 +29,52 @@ Each demo service writes to its own project, found by its slug: `web`, `api`, `o
 | `--platform`     | `server`, `browser` or `all`, for backend-only or web-only projects. |
 | `--reset`        | Delete the telemetry of the demo projects first.                     |
 
-The seeder reads `DATABASE_URL`, the `CLICKHOUSE_*` variables and the `STORAGE_S3_*` variables from `packages/seeder/.env`. Without a bucket it skips source maps and browser stacks stay minified. `bun run wt:setup` points a worktree at its own database and bucket.
+The seeder reads `DATABASE_URL`, `CLICKHOUSE_*` and `STORAGE_S3_*` from `packages/seeder/.env`. Without a bucket it skips source maps, and browser stacks stay minified.
 
 ## What it writes
 
-| Data        | Details                                                                                                                                                                                                                     |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Traces      | Server requests with database, cache, outgoing HTTP and function spans. Page loads with web vitals and fetches that continue into the backend trace. gRPC calls between services and a queue the `worker` service consumes. |
-| Errors      | Server and browser errors from a template catalog, raised the way the SDK raises them: unhandled request errors as exception events on the failed span, others as captured exception logs with breadcrumbs.                 |
-| Source maps | One minified bundle and source map per release version, uploaded like `openperf sourcemaps upload` when storage is configured. Browser stacks arrive minified and are symbolicated by `processErrorIntake`.                 |
-| Logs        | Request, application and worker logs, linked to their spans.                                                                                                                                                                |
-| Releases    | Releases with a staging deploy 15 minutes before production. Telemetry reports the version deployed in its environment at that moment.                                                                                      |
-| Triage      | Groups resolved, ignored and regressed through `updateErrorGroupStatus` by the organization owner, with audit events dated in the past.                                                                                     |
+| Data        | Details                                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------------------ |
+| Traces      | Server requests with database, cache, HTTP and function spans. Page loads with web vitals. gRPC and a queue. |
+| Errors      | Server and browser errors from a template catalog, raised the way the SDK raises them.                       |
+| Source maps | One minified bundle and source map per release, so browser stacks are symbolicated like real ones.           |
+| Logs        | Request, application and worker logs, linked to their spans.                                                 |
+| Releases    | Releases with a staging deploy 15 minutes before production.                                                 |
+| Triage      | Groups resolved, ignored and regressed by the organization owner, with audit events dated in the past.       |
 
-The window holds a two-hour incident yesterday afternoon: latency, failures and error bursts rise on the routes marked as incident sensitive.
+The window also holds a two-hour incident yesterday afternoon, with higher latency, failures and error bursts.
 
 ## Linked records
 
-A unit test generates several seeds on every platform and checks the normalized output against these rules:
+A unit test generates several seeds and checks that the records fit together:
 
-- Every parent span exists in its trace, every trace has one root, and children start and end inside their parents. Queue consumers may outlive their producers.
-- Every exception event has a matching error, a span raises at most one exception, and a segment holds at most one error per fingerprint.
-- An error points to an existing span, happens inside it, and fails the span when it was raised on it.
-- Errors and logs share the environment, service and version of their span, and errors also share its user.
-- Logs linked to a span happen inside it.
-- Error and log ids are ULIDs of their own timestamps, trace ids have 32 hex digits and span ids 16.
-
-After a run, the seeder also checks that no resolved group received events after it was resolved.
+- Every span has its parent, starts and ends inside it, and every trace has one root.
+- Every error points to an existing span and happens inside it.
+- Errors and logs share the environment, service and version of their span.
 
 ## Demo projects
 
-The **Create demo** button in onboarding and in the empty project list opens a dialog whose **Create** calls `POST /api/v1/projects/demo`.
+The **Create demo** button in onboarding and in the empty project list calls `POST /api/v1/projects/demo`.
 
 - Only owners and admins can call it.
-- It works only while the organization has no projects; otherwise it answers `409 ORGANIZATION_HAS_PROJECTS`.
-- A user can create the demo projects once an hour; the next attempt answers `429 DEMO_PROJECT_RATE_LIMITED`. The limit lives in the state Redis and is off when `API_RATE_LIMIT_PER_MINUTE` is `0`.
+- It works only while the organization has no projects. Otherwise it answers `409 ORGANIZATION_HAS_PROJECTS`.
+- A user can call it once an hour. The next attempt answers `429 DEMO_PROJECT_RATE_LIMITED`.
 
-The endpoint creates one project per demo service with `demo = 'seeding'` and queues `demo-project-seed` for the organization; the dialog then polls the project list until the state changes. `worker-jobs` runs the job:
+The endpoint creates one project per demo service with `demo = 'seeding'` and queues the `demo-project-seed` job. `worker-jobs` then:
 
-1. It calls `seedDemo` from `@openperf/seeder`: 3 days at volume 1, the organization id as the seed, and the system actor `OpenPerf Demo` as the triage author.
-2. It drops the cached ClickHouse reads of the projects, so pages opened while seeding don't keep partial data.
-3. It sets `demo = 'ready'`.
+1. Seeds 3 days of telemetry.
+2. Drops the cached ClickHouse reads of the projects.
+3. Sets `demo = 'ready'`.
 
-| Failure                                          | Outcome                                                                             |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| The worker stops mid-seed.                       | The job has a 60-second heartbeat and two retries, so another worker takes it over. |
-| A retry starts.                                  | It first deletes what the previous attempt wrote.                                   |
-| The last attempt fails.                          | The job sets `demo = 'failed'`.                                                     |
-| A demo project is deleted before the job starts. | The job sets the remaining ones to `failed`.                                        |
-| A demo project is deleted while seeding.         | The job removes whatever it wrote for it.                                           |
+| Failure                                          | Outcome                                              |
+| ------------------------------------------------ | ---------------------------------------------------- |
+| The worker stops mid-seed.                       | Another worker takes the job over. It retries twice. |
+| A retry starts.                                  | It first deletes what the previous attempt wrote.    |
+| The last attempt fails.                          | The job sets `demo = 'failed'`.                      |
+| A demo project is deleted before the job starts. | The job sets the remaining ones to `failed`.         |
+| A demo project is deleted while seeding.         | The job removes whatever it wrote for it.            |
 
-The DSN of a demo project is rejected by ingest, and webhooks skip its events, such as alerts of rules added to it by hand.
+Ingest rejects the DSN of a demo project, and webhooks skip its events.
 
 ## In tests
 
@@ -100,5 +93,4 @@ const { traceId, groupId, fingerprint } = await seedTestTelemetry({
 ```
 
 - The data depends only on the project id and the moment, so two projects never share a trace.
-- `environment`, `version` and the error's `type`, `message`, `stack` and `handled` can be overridden.
-- The seeder's integration test runs after the server suites, because it uses the test databases that their setup recreates.
+- You can override `environment`, `version` and the error's `type`, `message`, `stack` and `handled`.

@@ -1,0 +1,23 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      APP_DASHBOARD_ORIGIN: ${APP_DASHBOARD_ORIGIN}
+      API_ORIGIN: ${API_ORIGIN}
+      INGEST_ORIGIN: ${INGEST_ORIGIN}
+      MCP_ORIGIN: ${MCP_ORIGIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  caddy-data:
+  caddy-config:

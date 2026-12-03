@@ -16,7 +16,7 @@
     "check:fix": "oxfmt && oxlint --fix",
     "dev": "TURBO_TELEMETRY_DISABLED=1 turbo run dev",
     "test": "TURBO_TELEMETRY_DISABLED=1 turbo run test --concurrency=4",
-    "test:coverage": "TURBO_TELEMETRY_DISABLED=1 turbo run test:coverage --concurrency=4 && mkdir -p coverage && lcov-result-merger '{apps,packages}/*/coverage/lcov.info' coverage/lcov.info --prepend-source-files",
+    "test:coverage": "TURBO_TELEMETRY_DISABLED=1 turbo run test:coverage --concurrency=4 && mkdir -p coverage && lcov-result-merger '{apps,packages,tools}/*/coverage/lcov.info' coverage/lcov.info --prepend-source-files",
     "test:e2e": "TURBO_TELEMETRY_DISABLED=1 turbo run test:e2e",
     "test:integration": "TURBO_TELEMETRY_DISABLED=1 turbo run test:integration --concurrency=4",
     "wt:prune": "bun --no-env-file tools/worktree/worktree.ts prune",

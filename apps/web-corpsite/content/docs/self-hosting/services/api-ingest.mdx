@@ -3,23 +3,32 @@ title: api-ingest
 description: The OTLP intake. Port 4100.
 ---
 
-Accepts OTLP over HTTP at `/v1/logs` and `/v1/traces`, as protobuf or JSON, optionally gzipped. The project key comes from `Authorization: Bearer <key>` or the `key` query parameter. Logs and spans are written to a [journal](/docs/self-hosting/operations#queues) on local disk and exported to ClickHouse in batches; errors pass through the journal into the queue of [`worker-errors`](/docs/self-hosting/services/worker-errors).
+- Accepts OTLP over HTTP at `/v1/logs` and `/v1/traces`, as protobuf or JSON, optionally gzipped.
+- Reads the project key from `Authorization: Bearer <key>` or the `key` query parameter.
+- Writes logs and spans to a [journal](/docs/self-hosting/operations#queues) on local disk and exports them to ClickHouse in batches.
+- Passes errors through the journal into the queue of [`worker-errors`](/docs/self-hosting/services/worker-errors).
+- Takes [session replay](/docs/explore/replays) segments at `/v1/replays` and writes them to [object storage](/docs/self-hosting/configuration#object-storage).
 
-A request is answered once its rows are synced to disk. Keep `INGEST_JOURNAL_DIR` on a volume that survives restarts, and give every instance its own: two instances must not share a journal directory.
+A request is answered once its rows are synced to disk. Keep `INGEST_JOURNAL_DIR` on a volume that survives restarts, and give every instance its own directory.
 
-`/v1/replays` takes [session replay](/docs/explore/replays) segments from the browser SDK and writes them to [object storage](/docs/self-hosting/configuration#object-storage), with an index row in ClickHouse.
+## Variables
 
 Reads [PostgreSQL](/docs/self-hosting/configuration#postgresql), [ClickHouse](/docs/self-hosting/configuration#clickhouse), [Redis](/docs/self-hosting/configuration#redis), [object storage](/docs/self-hosting/configuration#object-storage), the [ingest journal](/docs/self-hosting/configuration#ingest-queue), [proxies](/docs/self-hosting/configuration#proxies) and [logging](/docs/self-hosting/configuration#logging). All variables below are optional.
 
-| Variable                       | Default      | Description                                                                                                                                                              |
-| ------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `PORT`                         | `4100`       | HTTP port.                                                                                                                                                               |
-| `INGEST_WORKERS`               | `1`          | Intake processes sharing the port. Above `1`, a supervisor runs them and one exporter process. Linux only; elsewhere one process runs.                                   |
-| `INGEST_JOURNAL_DIR`           | `.journal`   | Directory of the journal. The image sets `/var/lib/openperf/journal`.                                                                                                    |
-| `INGEST_JOURNAL_MAX_BYTES`     | `8589934592` | Bytes waiting for export above which intake answers 429. Also scales the export batch size up to 32 MiB.                                                                 |
-| `INGEST_RATE_LIMIT_PER_MINUTE` | `10000`      | OTLP requests per project and per client address per minute before 429. Also scales per-project byte and replay quotas (`32 KiB/req`, replays `6×` reqs). `0` turns off. |
+| Variable                       | Default      | Description                                                                                                                               |
+| ------------------------------ | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                         | `4100`       | HTTP port.                                                                                                                                |
+| `INGEST_WORKERS`               | `1`          | Intake processes sharing the port. Above `1`, one more process exports. Linux only.                                                       |
+| `INGEST_JOURNAL_DIR`           | `.journal`   | Directory of the journal. The image sets `/var/lib/openperf/journal`.                                                                     |
+| `INGEST_JOURNAL_MAX_BYTES`     | `8589934592` | Bytes waiting for export above which intake answers 429. Also scales the export batch, up to 32 MiB.                                      |
+| `INGEST_RATE_LIMIT_PER_MINUTE` | `10000`      | Requests per project and per client address per minute before 429. Also scales the byte and replay quotas of a project. `0` turns it off. |
 
-Fixed built-in limits: 10 MiB max request body (50,000 records / 500,000 attributes / 32 MiB decoded rows), 128 MiB max in-flight body bytes per process, 60 failed auth attempts/min per IP, and a 2-minute idempotency window.
+Built-in limits:
+
+- A request body holds up to 10 MiB, 50,000 records, 500,000 attributes and 32 MiB of decoded rows.
+- A process holds up to 128 MiB of request bodies at once.
+- A client address gets 60 failed auth attempts per minute.
+- A body sent again within 2 minutes is stored once.
 
 ## Commands
 
@@ -33,32 +42,35 @@ The image exposes the `api-ingest` command:
 
 ## Memory
 
-A process holds about 70 MB when idle. Under load its memory follows `BUN_JSC_smallHeapGrowthFactor`, an option of the JavaScript engine, `2` by default. It sets how much garbage may pile up before a collection. A lower value takes less memory and more CPU.
+A process holds about 70 MB when idle and returns to about 110 MB after load.
 
-Measured on one process taking 190,000 rows per second with 32 MiB batches:
+Under load, memory follows `BUN_JSC_smallHeapGrowthFactor`, an option of the JavaScript engine. A lower value takes less memory and more CPU. Measured on one process taking 190,000 rows per second:
 
 | `BUN_JSC_smallHeapGrowthFactor` | Peak memory | CPU per row |
 | ------------------------------- | ----------- | ----------- |
 | `1.5`                           | 350 MB      | 20% more    |
-| `2`                             | 450–600 MB  | baseline    |
+| `2` (default)                   | 450–600 MB  | baseline    |
 | `3`                             | 750 MB      | 3–10% less  |
 
-Memory returns to about 110 MB once the load stops. Measure again after a Bun upgrade: the option belongs to the engine and its effect may change.
+Measure again after a Bun upgrade: the effect of the option may change.
 
 ## Responses
 
-| Status | When                                                                                                                                                                                                                                                        |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 200    | Accepted. A body already accepted within the 2-minute idempotency window is stored once. `partialSuccess.rejectedSpans` counts spans without an id or dated outside the accepted window, `partialSuccess.rejectedLogRecords` counts log records outside it. |
-| 400    | Malformed body or gzip stream.                                                                                                                                                                                                                              |
-| 401    | Invalid project key.                                                                                                                                                                                                                                        |
-| 403    | The `Origin` is not in the project's allowed origins.                                                                                                                                                                                                       |
-| 404    | A replay, and object storage is not configured.                                                                                                                                                                                                             |
-| 413    | Body over 10 MiB, more than 50,000 records or 500,000 attributes, nesting deeper than 32 levels, or decoded rows over 32 MiB.                                                                                                                               |
-| 415    | Unsupported content type or encoding.                                                                                                                                                                                                                       |
-| 429    | A rate limit by address (including repeated auth failures), by project, a project over its byte or replay quota, or a full [journal](/docs/self-hosting/operations#queues). `Retry-After` says when to retry.                                               |
-| 503    | The journal can't be written, such as on a full disk (`Retry-After: 5`), or in-flight request bodies reached 128 MiB (`Retry-After: 1`).                                                                                                                    |
+| Status | When                                                                                                                                 |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 200    | Accepted. `partialSuccess` counts the rejected spans and log records.                                                                |
+| 400    | Malformed body or gzip stream.                                                                                                       |
+| 401    | Invalid project key.                                                                                                                 |
+| 403    | The `Origin` is not in the project's allowed origins.                                                                                |
+| 404    | A replay, and object storage is not configured.                                                                                      |
+| 413    | The body is over a built-in limit, or nested deeper than 32 levels.                                                                  |
+| 415    | Unsupported content type or encoding.                                                                                                |
+| 429    | A rate limit, a project over its quota, or a full [journal](/docs/self-hosting/operations#queues). `Retry-After` says when to retry. |
+| 503    | The journal can't be written, such as on a full disk, or request bodies in flight reached 128 MiB. `Retry-After` says when to retry. |
 
-A request is accepted whole or not at all, except for its rejected items: a span or log record dated more than 7 days back or 10 minutes ahead of the server clock is dropped, and so is a span without an id. An error sent twice within the idempotency window, such as both as a span event and a log, is stored once.
+A request is accepted whole or not at all, except for these items:
 
-An attribute map keeps its first 128 attributes. A key over 256 characters is dropped, and a value is cut at 32768 characters. A log body is cut at 32768 characters too.
+- A span or log record dated more than 7 days back or 10 minutes ahead of the server clock is dropped.
+- A span without an id is dropped.
+- An attribute map keeps its first 128 attributes. A key over 256 characters is dropped.
+- An attribute value and a log body are cut at 32768 characters.

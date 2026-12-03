@@ -3,7 +3,7 @@ title: web
 description: The server-rendered dashboard. Port 3000.
 ---
 
-The server calls `api` at `API_ORIGIN`; the browser calls it directly at `PUBLIC_API_ORIGIN`. Set the same `APP_DASHBOARD_ORIGIN` here and in [`api`](/docs/self-hosting/services/api).
+The server calls `api` at `API_ORIGIN`. The browser calls it directly at `PUBLIC_API_ORIGIN`.
 
 | Variable               | Required | Default                 | Description                                    |
 | ---------------------- | :------: | ----------------------- | ---------------------------------------------- |
@@ -17,7 +17,20 @@ The server calls `api` at `API_ORIGIN`; the browser calls it directly at `PUBLIC
 
 Unlike the other services, `web` treats an empty origin as unset.
 
-Every response sets `X-Frame-Options: DENY` and a `Content-Security-Policy` that allows requests only to the dashboard and the browser's API origin. If browsers reach `api` at another address than `API_ORIGIN`, set `PUBLIC_API_ORIGIN`, or the policy blocks every call. It also sets `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy` that turns off the camera, microphone, geolocation, payment and USB, and `Strict-Transport-Security` for one year on the dashboard host only. A proxy in front of `web` must keep these headers.
+## Security headers
+
+`web` sets these headers on every response. A proxy in front of it must keep them.
+
+| Header                      | Value                                                               |
+| --------------------------- | ------------------------------------------------------------------- |
+| `Content-Security-Policy`   | Allows requests only to the dashboard and the browser's API origin. |
+| `X-Frame-Options`           | `DENY`                                                              |
+| `X-Content-Type-Options`    | `nosniff`                                                           |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`                                   |
+| `Permissions-Policy`        | Turns off the camera, microphone, geolocation, payment and USB.     |
+| `Strict-Transport-Security` | One year, on the dashboard host only.                               |
+
+If browsers reach `api` at another address than `API_ORIGIN`, set `PUBLIC_API_ORIGIN`, or the policy blocks every call.
 
 ## Commands
 
