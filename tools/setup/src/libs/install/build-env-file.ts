@@ -8,32 +8,13 @@ interface BuildEnvFileParams {
   secrets: Secrets;
 }
 
-const buildSignInLines = (signIn: SignIn) => {
-  switch (signIn.method) {
-    case "github": {
-      return [
-        `AUTH_GITHUB_CLIENT_ID=${quoteEnvValue(signIn.clientId)}`,
-        `AUTH_GITHUB_CLIENT_SECRET=${quoteEnvValue(signIn.clientSecret)}`,
+const buildSignInLines = (signIn: SignIn) =>
+  signIn.method === "resend"
+    ? [`RESEND_API_KEY=${quoteEnvValue(signIn.apiKey)}`, `EMAIL_FROM=${quoteEnvValue(signIn.from)}`]
+    : [
+        `AUTH_${signIn.method.toUpperCase()}_CLIENT_ID=${quoteEnvValue(signIn.clientId)}`,
+        `AUTH_${signIn.method.toUpperCase()}_CLIENT_SECRET=${quoteEnvValue(signIn.clientSecret)}`,
       ];
-    }
-    case "google": {
-      return [
-        `AUTH_GOOGLE_CLIENT_ID=${quoteEnvValue(signIn.clientId)}`,
-        `AUTH_GOOGLE_CLIENT_SECRET=${quoteEnvValue(signIn.clientSecret)}`,
-      ];
-    }
-    case "resend": {
-      return [
-        `RESEND_API_KEY=${quoteEnvValue(signIn.apiKey)}`,
-        `EMAIL_FROM=${quoteEnvValue(signIn.from)}`,
-      ];
-    }
-    default: {
-      return signIn satisfies never;
-    }
-  }
-};
-
 export const buildEnvFile = (params: BuildEnvFileParams) => {
   const origins = toOrigins(params.answers.domain);
 
