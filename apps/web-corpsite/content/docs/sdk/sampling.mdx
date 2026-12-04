@@ -10,7 +10,7 @@ By default the SDK sends every trace and every error.
 import { init } from "@openperf/sdk/browser";
 
 init({
-  dsn: import.meta.env.VITE_OPENPERF_DSN,
+  dsn: "https://opf_…@ingest.example.com",
   tracesSampleRate: 0.2,
   ignoreErrors: ["ResizeObserver loop", /^AbortError: /],
   denyUrls: ["https://widgets.example.net/"],
@@ -82,7 +82,7 @@ The filters run in order and apply to uncaught errors, `captureException` and er
 import { init } from "@openperf/sdk/browser";
 
 init({
-  dsn: import.meta.env.VITE_OPENPERF_DSN,
+  dsn: "https://opf_…@ingest.example.com",
   beforeSend: (captured) => {
     if (captured.type === "AbortError") {
       return null;

@@ -19,7 +19,7 @@ The [browser SDK](/docs/sdk/browser) records nothing until you set a sample rate
 import { init } from "@openperf/sdk/browser";
 
 init({
-  dsn: import.meta.env.VITE_OPENPERF_DSN,
+  dsn: "https://opf_…@ingest.example.com",
   replaysSessionSampleRate: 0.1,
   replaysOnErrorSampleRate: 1,
 });

@@ -131,6 +131,7 @@ export {
   type StatDeltaProps,
   StepProgress,
   type StepProgressProps,
+  Steps,
   Switch,
   type SwitchProps,
   Table,

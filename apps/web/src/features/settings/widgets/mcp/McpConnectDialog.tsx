@@ -4,8 +4,6 @@ import { Button, Code, Dialog, Tabs } from "@openperf/deft";
 import { IconPlug } from "@tabler/icons-react";
 import { useState } from "react";
 
-import { CopyButton } from "@/components/copy-value";
-
 const clients = [
   {
     id: "claude",
@@ -40,8 +38,6 @@ const clients = [
   },
 ] as const;
 
-type ClientId = (typeof clients)[number]["id"];
-
 interface McpConnectDialogProps {
   url: string;
 }
@@ -49,7 +45,6 @@ interface McpConnectDialogProps {
 export const McpConnectDialog = ({ url }: McpConnectDialogProps) => {
   const { i18n, t } = useLingui();
   const [handle] = useState(() => Dialog.createHandle());
-  const [clientId, setClientId] = useState<ClientId>("claude");
 
   return (
     <>
@@ -70,21 +65,14 @@ export const McpConnectDialog = ({ url }: McpConnectDialogProps) => {
             </Dialog.Description>
           </Dialog.Header>
           <Dialog.Body>
-            <Tabs.Root onValueChange={(value: ClientId) => setClientId(value)} value={clientId}>
-              <div className="flex items-center justify-between gap-2">
-                <Tabs.List aria-label={t`Assistant`}>
-                  {clients.map((client) => (
-                    <Tabs.Tab key={client.id} value={client.id}>
-                      {client.name}
-                    </Tabs.Tab>
-                  ))}
-                </Tabs.List>
-                <CopyButton
-                  value={(clients.find((client) => client.id === clientId) ?? clients[0]).toSnippet(
-                    url,
-                  )}
-                />
-              </div>
+            <Tabs.Root defaultValue={clients[0].id}>
+              <Tabs.List aria-label={t`Assistant`}>
+                {clients.map((client) => (
+                  <Tabs.Tab key={client.id} value={client.id}>
+                    {client.name}
+                  </Tabs.Tab>
+                ))}
+              </Tabs.List>
               {clients.map((client) => (
                 <Tabs.Panel className="flex flex-col gap-3" key={client.id} value={client.id}>
                   <Code.Root

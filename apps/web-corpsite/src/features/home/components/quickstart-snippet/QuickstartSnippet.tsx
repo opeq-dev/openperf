@@ -11,7 +11,7 @@ const SNIPPETS = [
     code: `import { init } from "@openperf/sdk/node";
 
 init({
-  dsn: process.env.OPENPERF_DSN,
+  dsn: "https://opf_…@ingest.example.com",
   release: process.env.APP_VERSION,
   environment: process.env.NODE_ENV,
 });`,
@@ -24,7 +24,7 @@ init({
     code: `import { init } from "@openperf/sdk/browser";
 
 init({
-  dsn: import.meta.env.VITE_OPENPERF_DSN,
+  dsn: "https://opf_…@ingest.example.com",
   release: import.meta.env.VITE_APP_VERSION,
   environment: import.meta.env.MODE,
 });`,
@@ -37,7 +37,7 @@ init({
     code: `import { init } from "@openperf/sdk/node";
 
 init({
-  dsn: process.env.OPENPERF_DSN,
+  dsn: "https://opf_…@ingest.example.com",
   release: process.env.APP_VERSION,
   environment: process.env.NODE_ENV,
 });`,

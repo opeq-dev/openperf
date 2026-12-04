@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Code, Dialog, type DialogHandle, Section } from "@openperf/deft";
 
-import { CopyButton } from "@/components/copy-value";
 import { Timestamp } from "@/components/timestamp";
 import type { WebhookDelivery } from "@/libs/api";
 import { formatDuration } from "@/libs/format";
@@ -55,9 +54,6 @@ export const WebhookDeliveryDialog = ({ handle }: WebhookDeliveryDialogProps) =>
               <Section.Root>
                 <Section.Header>
                   <Section.Title>{t`Payload`}</Section.Title>
-                  <Section.Actions>
-                    <CopyButton value={json} />
-                  </Section.Actions>
                 </Section.Header>
                 <Code.Root className="max-h-80" code={json} language="json" lineNumbers={false} />
               </Section.Root>

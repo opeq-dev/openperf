@@ -813,6 +813,10 @@ msgstr "Bulk actions"
 msgid "Bun"
 msgstr "Bun"
 
+#: src/features/settings/widgets/project/ProjectSetupSection.tsx
+msgid "Call init as early as possible in your entry file"
+msgstr "Call init as early as possible in your entry file"
+
 #: src/features/performance/widgets/dependency-detail/createCallerColumns.tsx
 #: src/features/performance/widgets/dependency-detail/createEndpointColumns.tsx
 #: src/features/performance/widgets/overview/createSlowestDependencyColumns.tsx
@@ -1102,10 +1106,12 @@ msgstr "Continue with passkey"
 msgid "Cooldown"
 msgstr "Cooldown"
 
+#: ../../packages/deft/src/components/code/CodeCopy.tsx
 #: src/components/copy-value/CopyButton.tsx
 msgid "Copied"
 msgstr "Copied"
 
+#: ../../packages/deft/src/components/code/CodeCopy.tsx
 #: src/components/copy-value/CopyButton.tsx
 msgid "Copy"
 msgstr "Copy"
@@ -2310,6 +2316,10 @@ msgstr "Info"
 msgid "Install the app to link releases and stack traces to your code."
 msgstr "Install the app to link releases and stack traces to your code."
 
+#: src/features/settings/widgets/project/ProjectSetupSection.tsx
+msgid "Install the SDK"
+msgstr "Install the SDK"
+
 #: src/features/audit-log/constants.ts
 msgid "Integration"
 msgstr "Integration"
@@ -2623,6 +2633,10 @@ msgstr "Link copied"
 #: src/features/errors/hooks/useErrorIssueManager.ts
 msgid "Linked to this error."
 msgstr "Linked to this error."
+
+#: src/features/settings/widgets/project/ProjectSetupSection.tsx
+msgid "Load it before your app"
+msgstr "Load it before your app"
 
 #: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
 msgid "Load more"
@@ -3525,6 +3539,10 @@ msgstr "Project created"
 msgid "Project deleted"
 msgstr "Project deleted"
 
+#: src/features/settings/widgets/project/ProjectConnectionSection.tsx
+msgid "Project ID"
+msgstr "Project ID"
+
 #: src/features/projects/components/CreateProjectForm.tsx
 msgid "Project name"
 msgstr "Project name"
@@ -3568,6 +3586,10 @@ msgstr "Projects, errors, traces, logs and releases"
 msgid "Properties"
 msgstr "Properties"
 
+#: src/features/settings/widgets/project/ProjectSetupSection.tsx
+msgid "Put init in its own file"
+msgstr "Put init in its own file"
+
 #: src/features/performance/constants.ts
 msgid "Queries"
 msgstr "Queries"
@@ -3593,6 +3615,10 @@ msgstr "Query not found"
 #: src/features/performance/widgets/transaction-detail/createCallColumns.tsx
 msgid "Query or call"
 msgstr "Query or call"
+
+#: src/features/settings/widgets/project/ProjectSetupSection.tsx
+msgid "Quickstart"
+msgstr "Quickstart"
 
 #: src/features/errors/widgets/error-occurrence/StackTrace.tsx
 msgid "Raw"
@@ -4043,6 +4069,10 @@ msgstr "Set a threshold and a window for this alert"
 #: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
 msgid "Set the ref of the release or send the vcs.ref.head.revision resource attribute."
 msgstr "Set the ref of the release or send the vcs.ref.head.revision resource attribute."
+
+#: src/features/settings/widgets/project/ProjectSetupSection.tsx
+msgid "Set up the SDK"
+msgstr "Set up the SDK"
 
 #: src/features/issues/widgets/settings/IssueSettingsSection.tsx
 #: src/widgets/app-shell/AppShellLinks.tsx

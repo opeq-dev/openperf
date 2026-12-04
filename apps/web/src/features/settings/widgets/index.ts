@@ -12,6 +12,7 @@ export {
   ProjectDangerZone,
   ProjectGeneralSection,
   ProjectInboundFiltersSection,
+  ProjectSetupSection,
   ProjectsSection,
 } from "./project";
 export { PasskeysSection, SessionsSection } from "./security";

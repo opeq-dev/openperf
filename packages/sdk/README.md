@@ -21,7 +21,7 @@ Put `init` in its own file so it runs before your app imports any libraries:
 import { init } from "@openperf/sdk/node";
 
 init({
-  dsn: process.env.OPENPERF_DSN,
+  dsn: "https://opf_…@ingest.example.com",
   environment: process.env.NODE_ENV,
   release: process.env.APP_RELEASE,
 });
@@ -71,7 +71,7 @@ entry file:
 import { init } from "@openperf/sdk/browser";
 
 init({
-  dsn: import.meta.env.VITE_OPENPERF_DSN,
+  dsn: "https://opf_…@ingest.example.com",
   environment: "production",
   release: "1.4.0",
 });

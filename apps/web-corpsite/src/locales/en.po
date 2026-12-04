@@ -55,6 +55,14 @@ msgstr "Collapse span"
 msgid "Confirm"
 msgstr "Confirm"
 
+#: ../../packages/deft/src/components/code/CodeCopy.tsx
+msgid "Copied"
+msgstr "Copied"
+
+#: ../../packages/deft/src/components/code/CodeCopy.tsx
+msgid "Copy"
+msgstr "Copy"
+
 #: ../../packages/deft/src/components/table/TableExpandableRow.tsx
 msgid "Expand row"
 msgstr "Expand row"

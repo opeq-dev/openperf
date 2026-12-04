@@ -10,7 +10,7 @@ The browser SDK records sessions as [replays](/docs/explore/replays): DOM change
 import { init } from "@openperf/sdk/browser";
 
 init({
-  dsn: import.meta.env.VITE_OPENPERF_DSN,
+  dsn: "https://opf_…@ingest.example.com",
   replaysSessionSampleRate: 0.1,
   replaysOnErrorSampleRate: 1,
 });
@@ -33,7 +33,7 @@ To block elements or show more, pass `replay`:
 
 ```ts title="main.ts"
 init({
-  dsn: import.meta.env.VITE_OPENPERF_DSN,
+  dsn: "https://opf_…@ingest.example.com",
   replaysSessionSampleRate: 0.1,
   replay: {
     maskAllText: false,

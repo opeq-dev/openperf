@@ -1,0 +1,53 @@
+---
+title: Steps
+description: Numbered list of instructions, each with a title and its own content.
+links:
+  - label: Source
+    href: https://github.com/opeq-dev/openperf/tree/main/packages/deft/src/components/steps
+---
+
+<Example path="steps/basic" />
+
+```tsx
+import { Steps } from "@openperf/deft";
+
+<Steps.Root>
+  <Steps.Item>
+    <Steps.Title>Install the SDK</Steps.Title>
+    <Steps.Content>{children}</Steps.Content>
+  </Steps.Item>
+</Steps.Root>;
+```
+
+## When to use
+
+| Need                                              | Component                                            |
+| ------------------------------------------------- | ---------------------------------------------------- |
+| Instructions the reader follows in order          | **Steps**                                            |
+| Position in a flow that spans several screens     | [Step progress](/docs/deft/components/step-progress) |
+| Rows of settings or links, in no particular order | [List](/docs/deft/components/list)                   |
+
+## Anatomy
+
+```tsx
+<Steps.Root>
+  <Steps.Item>
+    <Steps.Title />
+    <Steps.Content /> {/* optional */}
+  </Steps.Item>
+</Steps.Root>
+```
+
+`Steps.Root` is an `<ol>` and each `Steps.Item` an `<li>`, so assistive technology announces the position of a step. The number in the marker comes from a CSS counter: steps renumber on their own when one is added, removed or rendered conditionally.
+
+`Steps.Content` lines up with the title, not with the marker. The steps have no state: none is current, done or disabled.
+
+## With commands
+
+<Example path="steps/commands" />
+
+Steps draw no surface. Put them in a [Panel](/docs/deft/components/panel) to group them on one, and give each command its own [Code](/docs/deft/components/code) block.
+
+## API
+
+The parts declare no props of their own: `Steps.Root` takes the props of `<ol>`, `Steps.Item` of `<li>`, `Steps.Title` of `<p>` and `Steps.Content` of `<div>`.

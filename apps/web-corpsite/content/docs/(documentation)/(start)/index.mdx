@@ -37,7 +37,7 @@ Connect a Browser, Node.js (24.11.1+) or Bun app with [`@openperf/sdk`](/docs/sd
 
     On first sign-in you create an organization and a project; add more under **Settings → Projects → New project**. The project **Type** (**JavaScript / Web**, **Node.js** or **Bun**) can't be changed later.
 
-    Copy the **DSN** from the project's **Connection** section. It looks like `https://opf_…@ingest.example.com`.
+    The project page opens with the steps below and your **DSN** already in the code. A DSN looks like `https://opf_…@ingest.example.com`.
 
   </Step>
   <Step>
@@ -61,7 +61,7 @@ Connect a Browser, Node.js (24.11.1+) or Bun app with [`@openperf/sdk`](/docs/sd
         ```ts title="main.ts"
         import { init } from "@openperf/sdk/browser";
 
-        init({ dsn: import.meta.env.VITE_OPENPERF_DSN });
+        init({ dsn: "https://opf_…@ingest.example.com" });
         ```
 
       </Tab>
@@ -72,7 +72,7 @@ Connect a Browser, Node.js (24.11.1+) or Bun app with [`@openperf/sdk`](/docs/sd
         ```js title="instrument.mjs"
         import { init } from "@openperf/sdk/node";
 
-        init({ dsn: process.env.OPENPERF_DSN });
+        init({ dsn: "https://opf_…@ingest.example.com" });
         ```
 
         Load that file with `--import`:
@@ -89,7 +89,7 @@ Connect a Browser, Node.js (24.11.1+) or Bun app with [`@openperf/sdk`](/docs/sd
         ```ts title="instrument.ts"
         import { init } from "@openperf/sdk/node";
 
-        init({ dsn: process.env.OPENPERF_DSN });
+        init({ dsn: "https://opf_…@ingest.example.com" });
         ```
 
         Load that file with `--preload`:
@@ -100,8 +100,6 @@ Connect a Browser, Node.js (24.11.1+) or Bun app with [`@openperf/sdk`](/docs/sd
 
       </Tab>
     </Tabs>
-
-    Without a DSN `init` does nothing, so local builds are safe.
 
   </Step>
   <Step>
