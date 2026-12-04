@@ -11,6 +11,7 @@ import {
   ProjectDangerZone,
   ProjectGeneralSection,
   ProjectInboundFiltersSection,
+  ProjectSetupSection,
 } from "../widgets";
 
 export const SettingsProjectPage = () => {
@@ -38,6 +39,7 @@ export const SettingsProjectPage = () => {
     >
       <ProjectGeneralSection key={project.id} project={project} />
       {!project.demo && <ProjectConnectionSection project={project} />}
+      {!project.demo && <ProjectSetupSection project={project} />}
       {!project.demo && <ProjectInboundFiltersSection project={project} />}
       {role.canManage && <ProjectDangerZone project={project} />}
     </SettingsPage>

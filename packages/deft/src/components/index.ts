@@ -105,6 +105,7 @@ export { Spinner, type SpinnerProps } from "./spinner";
 export { Standalone, type StandaloneHeadingProps } from "./standalone";
 export { Stat, type StatDeltaProps } from "./stat";
 export { StepProgress, type StepProgressProps } from "./step-progress";
+export { Steps } from "./steps";
 export { Switch, type SwitchProps } from "./switch";
 export {
   Table,

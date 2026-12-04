@@ -29,6 +29,7 @@
     "@babel/core": "catalog:",
     "@lingui/babel-plugin-lingui-macro": "catalog:",
     "@lingui/conf": "catalog:",
+    "@lingui/core": "catalog:",
     "@testing-library/dom": "catalog:",
     "@testing-library/react": "catalog:",
     "@types/d3-scale": "4.0.9",

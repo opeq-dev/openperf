@@ -1,6 +1,6 @@
 ---
 title: Code
-description: Read-only code block with line numbers, a highlighted line and lazy-loaded syntax highlighting for five languages.
+description: Read-only code block with a copy button, line numbers, a highlighted line, a file name and lazy-loaded syntax highlighting for five languages.
 links:
   - label: Shiki
     href: https://shiki.style
@@ -33,7 +33,7 @@ import { Code } from "@openperf/deft";
 | Numbering  | Starts at `startLine`, so an excerpt keeps the line numbers of its file. Numbers are not copied on selection.             |
 | Highlight  | `highlightLine` uses the same numbering. The line is marked by color and weight only, so name it in the surrounding text. |
 | Long lines | Never wrap: the block scrolls horizontally.                                                                               |
-| Height     | Grows with the content. Cap it through `className` when the content can be long.                                          |
+| Height     | Grows with the content. Cap it through `className` when the content can be long: the code then scrolls inside the frame.  |
 
 ## Languages
 
@@ -47,30 +47,19 @@ The highlighter and the grammar are loaded on demand, the first time a block wit
 
 For shell commands, set `language="bash"`, turn the line numbers off and put one command per line.
 
+## File name
+
+<Example path="code/filename" />
+
+`filename` adds a caption above the code. A capped height keeps the caption in place while the code scrolls under it.
+
 ## Copy button
 
-Code renders no copy button. Put a [Button](/docs/deft/components/button) next to the block and copy the same string with [useCopy](/docs/deft/hooks/use-copy):
+Every block has a button that copies `code` as it was passed, without line numbers. It sits in the caption when the block has a `filename`. Otherwise it takes a `32px` column on the right, so it never covers the code: long lines scroll beside it. For a second or so after a copy the icon turns into a check mark; no toast is shown. The label of the button is translated through Lingui.
 
-```tsx
-import { Button, Code, useCopy } from "@openperf/deft";
-import { IconCopy } from "@tabler/icons-react";
+## Frame
 
-const copy = useCopy();
-
-<>
-  <Code.Root code={command} language="bash" lineNumbers={false} />
-  <Button.Root
-    onClick={() =>
-      copy(command, { title: "Command copied", description: "Paste it into your terminal." })
-    }
-    size="sm"
-    variant="ghost"
-  >
-    <IconCopy />
-    Copy
-  </Button.Root>
-</>;
-```
+The `<pre>` sits in a frame with the button: a `<figure>` when the block has a `filename`, a `<div>` otherwise. `className` styles the frame, and the other props go to the `<pre>`.
 
 ## API
 
@@ -84,6 +73,10 @@ const copy = useCopy();
     language: {
       type: '"bash" | "javascript" | "json" | "sql" | "typescript"',
       description: "Exported as CodeLanguage. Plain text when omitted.",
+    },
+    filename: {
+      type: "string",
+      description: "Caption above the code, such as the path of the file.",
     },
     lineNumbers: { type: "boolean", default: "true" },
     startLine: { type: "number", default: "1", description: "Number of the first line." },

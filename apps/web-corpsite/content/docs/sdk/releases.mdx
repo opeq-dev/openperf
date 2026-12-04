@@ -18,7 +18,7 @@ A `release` enables release health and maps minified browser stack traces to you
         import { init } from "@openperf/sdk/browser";
 
         init({
-          dsn: import.meta.env.VITE_OPENPERF_DSN,
+          dsn: "https://opf_…@ingest.example.com",
           release: "1.4.0",
         });
         ```
@@ -30,7 +30,7 @@ A `release` enables release health and maps minified browser stack traces to you
         import { init } from "@openperf/sdk/node";
 
         init({
-          dsn: process.env.OPENPERF_DSN,
+          dsn: "https://opf_…@ingest.example.com",
           release: process.env.APP_RELEASE,
         });
         ```
@@ -109,7 +109,7 @@ Environments such as `production` or `staging` are created when telemetry arrive
     import { init } from "@openperf/sdk/browser";
 
     init({
-      dsn: import.meta.env.VITE_OPENPERF_DSN,
+      dsn: "https://opf_…@ingest.example.com",
       environment: import.meta.env.MODE,
     });
     ```
@@ -121,7 +121,7 @@ Environments such as `production` or `staging` are created when telemetry arrive
     import { init } from "@openperf/sdk/node";
 
     init({
-      dsn: process.env.OPENPERF_DSN,
+      dsn: "https://opf_…@ingest.example.com",
       environment: process.env.NODE_ENV,
     });
     ```

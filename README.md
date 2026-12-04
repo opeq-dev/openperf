@@ -49,12 +49,12 @@ The setup asks for the domain, HTTPS and sign-in, then starts the stack. The man
 ## Sending data
 
 Install `@openperf/sdk` and call `init()` before the app loads. For Node.js, put it in
-`instrument.mjs`; the DSN comes from `OPENPERF_DSN` or the `dsn` option:
+`instrument.mjs` and pass the DSN of your project:
 
 ```js
 import { init } from "@openperf/sdk/node";
 
-init();
+init({ dsn: "https://opf_…@ingest.example.com" });
 ```
 
 ```bash

@@ -813,6 +813,10 @@ msgstr "Действия с выбранными"
 msgid "Bun"
 msgstr "Bun"
 
+#: src/features/settings/widgets/project/ProjectSetupSection.tsx
+msgid "Call init as early as possible in your entry file"
+msgstr "Вызовите init как можно раньше в файле входа"
+
 #: src/features/performance/widgets/dependency-detail/createCallerColumns.tsx
 #: src/features/performance/widgets/dependency-detail/createEndpointColumns.tsx
 #: src/features/performance/widgets/overview/createSlowestDependencyColumns.tsx
@@ -1102,10 +1106,12 @@ msgstr "Войти с ключом доступа"
 msgid "Cooldown"
 msgstr "Период ожидания"
 
+#: ../../packages/deft/src/components/code/CodeCopy.tsx
 #: src/components/copy-value/CopyButton.tsx
 msgid "Copied"
 msgstr "Скопировано"
 
+#: ../../packages/deft/src/components/code/CodeCopy.tsx
 #: src/components/copy-value/CopyButton.tsx
 msgid "Copy"
 msgstr "Копировать"
@@ -2310,6 +2316,10 @@ msgstr "Инфо"
 msgid "Install the app to link releases and stack traces to your code."
 msgstr "Установите приложение, чтобы связать релизы и стектрейсы с вашим кодом."
 
+#: src/features/settings/widgets/project/ProjectSetupSection.tsx
+msgid "Install the SDK"
+msgstr "Установите SDK"
+
 #: src/features/audit-log/constants.ts
 msgid "Integration"
 msgstr "Интеграция"
@@ -2623,6 +2633,10 @@ msgstr "Ссылка скопирована"
 #: src/features/errors/hooks/useErrorIssueManager.ts
 msgid "Linked to this error."
 msgstr "Связана с этой ошибкой."
+
+#: src/features/settings/widgets/project/ProjectSetupSection.tsx
+msgid "Load it before your app"
+msgstr "Загрузите его до приложения"
 
 #: src/features/settings/widgets/webhooks/WebhookDeliveriesSection.tsx
 msgid "Load more"
@@ -3525,6 +3539,10 @@ msgstr "Проект создан"
 msgid "Project deleted"
 msgstr "Проект удален"
 
+#: src/features/settings/widgets/project/ProjectConnectionSection.tsx
+msgid "Project ID"
+msgstr "ID проекта"
+
 #: src/features/projects/components/CreateProjectForm.tsx
 msgid "Project name"
 msgstr "Название проекта"
@@ -3568,6 +3586,10 @@ msgstr "Проекты, ошибки, трейсы, логи и релизы"
 msgid "Properties"
 msgstr "Свойства"
 
+#: src/features/settings/widgets/project/ProjectSetupSection.tsx
+msgid "Put init in its own file"
+msgstr "Вынесите init в отдельный файл"
+
 #: src/features/performance/constants.ts
 msgid "Queries"
 msgstr "Запросы"
@@ -3593,6 +3615,10 @@ msgstr "Запрос не найден"
 #: src/features/performance/widgets/transaction-detail/createCallColumns.tsx
 msgid "Query or call"
 msgstr "Запрос или вызов"
+
+#: src/features/settings/widgets/project/ProjectSetupSection.tsx
+msgid "Quickstart"
+msgstr "Быстрый старт"
 
 #: src/features/errors/widgets/error-occurrence/StackTrace.tsx
 msgid "Raw"
@@ -4043,6 +4069,10 @@ msgstr "Задайте порог и окно для этого алерта"
 #: src/features/releases/widgets/release-detail/ReleaseCommits.tsx
 msgid "Set the ref of the release or send the vcs.ref.head.revision resource attribute."
 msgstr "Укажите ref релиза или отправьте атрибут ресурса vcs.ref.head.revision."
+
+#: src/features/settings/widgets/project/ProjectSetupSection.tsx
+msgid "Set up the SDK"
+msgstr "Подключение SDK"
 
 #: src/features/issues/widgets/settings/IssueSettingsSection.tsx
 #: src/widgets/app-shell/AppShellLinks.tsx

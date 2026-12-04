@@ -10,7 +10,7 @@ When the browser and server both run the SDK, the browser sends a `traceparent` 
 import { init } from "@openperf/sdk/browser";
 
 init({
-  dsn: import.meta.env.VITE_OPENPERF_DSN,
+  dsn: "https://opf_…@ingest.example.com",
   tracePropagationTargets: [location.origin, "https://api.example.com/"],
 });
 ```

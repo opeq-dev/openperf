@@ -20,7 +20,7 @@ Both entry points export the same functions; only `init` options differ:
     import { init } from "@openperf/sdk/browser";
 
     init({
-      dsn: import.meta.env.VITE_OPENPERF_DSN,
+      dsn: "https://opf_…@ingest.example.com",
       environment: "production",
       release: "1.4.0",
       tracesSampleRate: 0.5,
@@ -44,7 +44,7 @@ Both entry points export the same functions; only `init` options differ:
     import { init } from "@openperf/sdk/node";
 
     init({
-      dsn: process.env.OPENPERF_DSN,
+      dsn: "https://opf_…@ingest.example.com",
       environment: "production",
       release: "1.4.0",
       tracesSampleRate: 1,

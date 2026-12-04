@@ -18,7 +18,7 @@
 
 - Describe what the UI cannot tell: formulas, thresholds, search syntax, permissions. Leave out what the reader sees on screen: keyboard shortcuts, menu items, "click" and "hover" steps, columns, panels and what is where on a page.
 - Lead with facts; omit filler, obvious UI narration ("click the button in the top right", column-by-column tables of self-explanatory lists) and unnecessary `Callout` boxes.
-- In SDK examples, pass configuration explicitly to `init({ dsn: process.env.OPENPERF_DSN })` / `init({ dsn: import.meta.env.VITE_OPENPERF_DSN })` instead of relying on implicit external env variables.
+- In SDK examples, pass the DSN to `init` as a string, `init({ dsn: "https://opf_…@ingest.example.com" })`, the way the dashboard shows it. Don't read it from environment variables.
 - Use `<Screenshot>` sparingly — only on dashboard exploration screens where the UI itself is the subject. Remove unused `.webp` files from `public/screenshots/`.
 - Internal links are `/docs/...` paths pointing to existing pages and `#anchor` headings.
 - One subject, one page: fold near-identical pages (one per provider, one per service) into a single page with `<Tabs>` or sections.
