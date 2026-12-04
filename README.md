@@ -4,37 +4,18 @@
 [![Code to test ratio](https://github.com/opeq-dev/openperf/raw/badges/ratio.svg)](https://github.com/opeq-dev/openperf/actions/workflows/continuous-integration.yml?query=branch%3Amain)
 [![Test execution time](https://github.com/opeq-dev/openperf/raw/badges/time.svg)](https://github.com/opeq-dev/openperf/actions/workflows/continuous-integration.yml?query=branch%3Amain)
 
-Compact, self-hosted observability for application logs, errors, traces and
-performance.
+Errors, traces, logs and Web Vitals in one self-hosted app. One command to install, OpenTelemetry in.
 
-## Stack
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/web-corpsite/public/screenshots/error-details-dark.webp">
+  <img alt="OpenPerf error details: occurrences chart, symbolicated stack trace and the linked trace waterfall" src="apps/web-corpsite/public/screenshots/error-details-light.webp">
+</picture>
 
-- Bun runtime and workspace tooling
-- NestJS with Fastify for the API
-- Drizzle ORM `1.0.0-rc.5+` and PostgreSQL for organizations, projects, DSNs, and inventory
-- ClickHouse for high-volume telemetry: logs, error events and spans
-- React and TanStack Start with a compact coss ui dashboard, server-rendered by a bun SSR server
-- Oxlint and Oxfmt for linting and formatting, TypeScript 7, Vite 8 for the web apps, tsdown for the SDK
+- **Installs with one command.** A Docker Compose stack on any Linux host with 4 GB RAM.
+- **Speaks OpenTelemetry.** Send OTLP from any language, or use `@openperf/sdk` for Node.js, Bun and the browser.
+- **Ready for AI agents.** The built-in MCP server gives coding agents read access to errors, traces and logs.
 
-## Layout
-
-| Path                 | Role                                                                                          |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| `apps/api`           | Dashboard HTTP API and auth. Reads PostgreSQL and ClickHouse, serves JSON only.               |
-| `apps/api-ingest`    | OTLP ingestion. Queues rows in Redis, drains them into ClickHouse, owns its migrations.       |
-| `apps/worker-errors` | Drains the error intake api-ingest queues: symbolicates, groups and stores errors.            |
-| `apps/worker-jobs`   | Background jobs on pg-boss: alerts and their delivery, project cleanup, syncs and emails.     |
-| `apps/mcp`           | MCP server: gives AI agents access to errors, traces and logs.                                |
-| `apps/web`           | Dashboard. Server-rendered by its own bun container; the browser calls the API directly.      |
-| `apps/web-corpsite`  | Public site on Fumadocs and TanStack Start: a landing page and the documentation.             |
-| `tools/setup`        | `openperf-setup`: installs and upgrades a self-hosted stack with Docker Compose.              |
-| `packages/shared`    | Code the browser, the SDK and the server share: attribute keys, enums, vitals, stack parsing. |
-| `packages/server`    | Server modules behind subpaths: postgres, clickhouse, otlp, ingest, alerting, and more.       |
-| `packages/sdk`       | Published `@openperf/sdk`: the `/node` and `/browser` entry points and the `openperf` CLI.    |
-| `packages/deft`      | Design system: React components, theme and tokens. Documented in `apps/web-corpsite`.         |
-
-The API does not serve the dashboard. Each process starts on its own, and each has
-its own `.env` file next to it.
+Documentation: [openperf.app/docs](https://openperf.app/docs). License: Apache 2.0.
 
 ## Self-hosting
 
@@ -64,6 +45,35 @@ node --import ./instrument.mjs app.mjs
 Browser and Bun setup, the API and OpenTelemetry without the SDK are in [SDK](apps/web-corpsite/content/docs/sdk/index.mdx)
 and [OpenTelemetry](<apps/web-corpsite/content/docs/(documentation)/instrument/opentelemetry.mdx>). Releases and source map uploads with the
 `openperf` CLI are in [Releases](apps/web-corpsite/content/docs/sdk/releases.mdx).
+
+## Stack
+
+- Bun runtime and workspace tooling
+- NestJS with Fastify for the API
+- Drizzle ORM `1.0.0-rc.5+` and PostgreSQL for organizations, projects, DSNs, and inventory
+- ClickHouse for high-volume telemetry: logs, error events and spans
+- React and TanStack Start with a compact coss ui dashboard, server-rendered by a bun SSR server
+- Oxlint and Oxfmt for linting and formatting, TypeScript 7, Vite 8 for the web apps, tsdown for the SDK
+
+## Layout
+
+| Path                 | Role                                                                                          |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `apps/api`           | Dashboard HTTP API and auth. Reads PostgreSQL and ClickHouse, serves JSON only.               |
+| `apps/api-ingest`    | OTLP ingestion. Queues rows in Redis, drains them into ClickHouse, owns its migrations.       |
+| `apps/worker-errors` | Drains the error intake api-ingest queues: symbolicates, groups and stores errors.            |
+| `apps/worker-jobs`   | Background jobs on pg-boss: alerts and their delivery, project cleanup, syncs and emails.     |
+| `apps/mcp`           | MCP server: gives AI agents access to errors, traces and logs.                                |
+| `apps/web`           | Dashboard. Server-rendered by its own bun container; the browser calls the API directly.      |
+| `apps/web-corpsite`  | Public site on Fumadocs and TanStack Start: a landing page and the documentation.             |
+| `tools/setup`        | `openperf-setup`: installs and upgrades a self-hosted stack with Docker Compose.              |
+| `packages/shared`    | Code the browser, the SDK and the server share: attribute keys, enums, vitals, stack parsing. |
+| `packages/server`    | Server modules behind subpaths: postgres, clickhouse, otlp, ingest, alerting, and more.       |
+| `packages/sdk`       | Published `@openperf/sdk`: the `/node` and `/browser` entry points and the `openperf` CLI.    |
+| `packages/deft`      | Design system: React components, theme and tokens. Documented in `apps/web-corpsite`.         |
+
+The API does not serve the dashboard. Each process starts on its own, and each has
+its own `.env` file next to it.
 
 ## Local development
 
