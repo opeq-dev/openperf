@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0](https://github.com/opeq-dev/openperf/compare/v0.1.2...v0.2.0) (2026-12-04)
+
+
+### Features
+
+* **setup:** add openperf-setup, a one-command self-hosted install ([#88](https://github.com/opeq-dev/openperf/issues/88)) ([956ac2b](https://github.com/opeq-dev/openperf/commit/956ac2befdbb35c315d98a771fc063d2e9bd5e81))
+* **web-corpsite:** show the install command in the landing hero and lead the README with the pitch ([#92](https://github.com/opeq-dev/openperf/issues/92)) ([90b97ae](https://github.com/opeq-dev/openperf/commit/90b97aee994a303fd31153a521a1cdcfd652a3bc))
+* **web, deft:** show SDK setup and the project ID in project settings ([#90](https://github.com/opeq-dev/openperf/issues/90)) ([d2987af](https://github.com/opeq-dev/openperf/commit/d2987afed82090e88ad1e207f1b1fcb5abcc4ea9))
+* **webhooks:** rename payload createdAt to timestamp and document library verification ([#86](https://github.com/opeq-dev/openperf/issues/86)) ([ab6ebd3](https://github.com/opeq-dev/openperf/commit/ab6ebd39e6563bbcbcd611b429a5a806807c324f))
+
 ## [0.1.2](https://github.com/opeq-dev/openperf/compare/v0.1.1...v0.1.2) (2026-12-02)
 
 
