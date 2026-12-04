@@ -10,6 +10,7 @@ import { GITHUB_URL } from "@/constants";
 import {
   CapabilitiesSection,
   HomeFooter,
+  InstallCommand,
   InstrumentationSection,
   ProductShowcase,
   SelfHostSection,
@@ -68,8 +69,8 @@ export const HomePage = () => (
               "sm:text-lg",
             )}
           >
-            Errors, traces, logs and performance in one dashboard. Built on OpenTelemetry and
-            ClickHouse — runs on your own infrastructure.
+            One command to install, OpenTelemetry in. Built on ClickHouse, with an MCP server that
+            lets AI agents read your production errors.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <Link
@@ -89,6 +90,12 @@ export const HomePage = () => (
               <IconBrandGithub className="size-4" />
               View on GitHub
             </a>
+          </div>
+          <div className="flex max-w-full flex-col items-center gap-2 pt-2">
+            <InstallCommand />
+            <p className="text-xs text-fd-muted-foreground">
+              Any Linux host with Docker and 4 GB RAM
+            </p>
           </div>
         </div>
 
