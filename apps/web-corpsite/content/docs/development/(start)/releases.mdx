@@ -51,7 +51,7 @@ description: How versions, changelogs, the npm package and the images come from 
 A published release is immutable: GitHub rejects new assets and a moved tag. So release-please creates each release as a draft, and the workflow publishes it as its last step.
 
 - A release whose publishing failed stays a draft.
-- To publish it again, fix the workflow on `main` and run **release** from the Actions tab with the tag, such as `v0.1.0`. It builds and publishes that tag without touching npm or the changelog.
+- To publish it again, fix the workflow on `main` and run **release** from the Actions tab with the tag. `v0.1.0` builds and publishes the images and the bundle of that tag; `sdk-v0.1.0` publishes the SDK of that tag to npm. Neither touches the changelog.
 - Don't re-run the failed jobs: they would reuse the broken workflow of the release commit.
 
 ## Release pull requests
@@ -78,4 +78,4 @@ To write an entry again, delete it from `changelog.mdx` on `main` and run **chan
 | ------------------------- | ------------------------------------------------------- |
 | `CLAUDE_CODE_OAUTH_TOKEN` | The changelog job. Create it with `claude setup-token`. |
 
-npm needs no secret. The `publish sdk` job runs in the `npm` environment and publishes through [trusted publishing](https://docs.npmjs.com/trusted-publishers): npm trusts `release.yml` in this repository.
+npm needs no secret. The `publish sdk` job runs in the `npm` environment and publishes through [trusted publishing](https://docs.npmjs.com/trusted-publishers): npm trusts `release.yml` in this repository. The job runs on a GitHub-hosted runner, the only kind npm accepts for trusted publishing.
