@@ -69,7 +69,7 @@ jobs:
           fi
 
   sync-lockfile:
-    name: sync lockfile ${{ matrix.branch }}
+    name: sync lockfile
     needs: release-please
     if: needs.release-please.outputs.prs-created == 'true'
     runs-on: blacksmith-2vcpu-ubuntu-2404
@@ -100,7 +100,7 @@ jobs:
           BRANCH: ${{ matrix.branch }}
 
   changelog:
-    name: changelog ${{ matrix.component }}
+    name: changelog
     needs: release-please
     if: needs.release-please.outputs.openperf-created == 'true' || needs.release-please.outputs.sdk-created == 'true'
     runs-on: blacksmith-2vcpu-ubuntu-2404
@@ -109,18 +109,15 @@ jobs:
       actions: write
     strategy:
       matrix:
-        include:
-          - component: openperf
-            tag: ${{ github.event_name == 'push' && needs.release-please.outputs.openperf-created == 'true' && needs.release-please.outputs.openperf-tag || '' }}
-          - component: sdk
-            tag: ${{ github.event_name == 'push' && needs.release-please.outputs.sdk-created == 'true' && needs.release-please.outputs.sdk-tag || '' }}
+        component: [openperf, sdk]
+    env:
+      TAG: ${{ github.event_name == 'push' && needs.release-please.outputs[format('{0}-created', matrix.component)] == 'true' && needs.release-please.outputs[format('{0}-tag', matrix.component)] || '' }}
     steps:
       - name: Start the changelog workflow
-        if: matrix.tag != ''
+        if: env.TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
           COMPONENT: ${{ matrix.component }}
-          TAG: ${{ matrix.tag }}
         run: gh workflow run changelog.yml --repo "$GITHUB_REPOSITORY" --ref main -f component="$COMPONENT" -f tag="$TAG"
 
   publish-sdk:
@@ -184,10 +181,10 @@ jobs:
         run: gh release edit "$SDK_TAG" --draft=false --latest=false
 
   build-images:
-    name: build ${{ matrix.service }} (${{ matrix.platform.arch }})
+    name: build image
     needs: release-please
     if: needs.release-please.outputs.openperf-created == 'true'
-    runs-on: ${{ matrix.platform.runner }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'blacksmith-4vcpu-ubuntu-2404-arm' || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 30
     permissions:
       contents: read
@@ -195,9 +192,7 @@ jobs:
     strategy:
       matrix:
         service: [api, api-ingest, worker-errors, worker-jobs, web, mcp]
-        platform:
-          - { arch: amd64, runner: blacksmith-4vcpu-ubuntu-2404 }
-          - { arch: arm64, runner: blacksmith-4vcpu-ubuntu-2404-arm }
+        arch: [amd64, arm64]
     env:
       IMAGE: ${{ format('ghcr.io/opeq-dev/openperf-{0}', matrix.service) }}
       VERSION: ${{ needs.release-please.outputs.openperf-version }}
@@ -216,7 +211,7 @@ jobs:
         with:
           context: .
           file: apps/${{ matrix.service }}/Dockerfile
-          platforms: linux/${{ matrix.platform.arch }}
+          platforms: linux/${{ matrix.arch }}
           build-args: OPENPERF_VERSION=${{ env.VERSION }}
           labels: |
             org.opencontainers.image.title=openperf-${{ matrix.service }}
@@ -237,13 +232,13 @@ jobs:
           DIGEST: ${{ steps.build.outputs.digest }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: digest-${{ matrix.service }}--${{ matrix.platform.arch }}
+          name: digest-${{ matrix.service }}--${{ matrix.arch }}
           path: ${{ runner.temp }}/digests/*
           if-no-files-found: error
           retention-days: 1
 
   publish-images:
-    name: publish ${{ matrix.service }}
+    name: publish image
     needs: [release-please, build-images]
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 10
