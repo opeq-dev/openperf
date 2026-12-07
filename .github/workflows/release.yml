@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Publish the images and the Compose bundle of this existing release, such as v0.1.0
+        description: Publish this existing release again, such as v0.1.0 for the images and the Compose bundle or sdk-v0.1.0 for the SDK
         type: string
         required: true
 
@@ -31,9 +31,9 @@ jobs:
       openperf-created: ${{ steps.release.outputs.release_created || steps.dispatch.outputs.created }}
       openperf-tag: ${{ steps.release.outputs.tag_name || steps.dispatch.outputs.tag }}
       openperf-version: ${{ steps.release.outputs.version || steps.dispatch.outputs.version }}
-      sdk-created: ${{ steps.release.outputs['packages/sdk--release_created'] }}
-      sdk-tag: ${{ steps.release.outputs['packages/sdk--tag_name'] }}
-      sdk-version: ${{ steps.release.outputs['packages/sdk--version'] }}
+      sdk-created: ${{ steps.release.outputs['packages/sdk--release_created'] || steps.dispatch.outputs.sdk-created }}
+      sdk-tag: ${{ steps.release.outputs['packages/sdk--tag_name'] || steps.dispatch.outputs.sdk-tag }}
+      sdk-version: ${{ steps.release.outputs['packages/sdk--version'] || steps.dispatch.outputs.sdk-version }}
       prs-created: ${{ steps.release.outputs.prs_created }}
       prs: ${{ steps.release.outputs.prs }}
     steps:
@@ -49,16 +49,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
         run: |
-          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
-            echo "Expected a tag such as v0.1.0, got $TAG"
+          if ! [[ "$TAG" =~ ^(sdk-)?v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "Expected a tag such as v0.1.0 or sdk-v0.1.0, got $TAG"
             exit 1
           fi
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null
-          {
-            echo "created=true"
-            echo "tag=$TAG"
-            echo "version=${TAG#v}"
-          } >> "$GITHUB_OUTPUT"
+          if [[ "$TAG" == sdk-* ]]; then
+            {
+              echo "sdk-created=true"
+              echo "sdk-tag=$TAG"
+              echo "sdk-version=${TAG#sdk-v}"
+            } >> "$GITHUB_OUTPUT"
+          else
+            {
+              echo "created=true"
+              echo "tag=$TAG"
+              echo "version=${TAG#v}"
+            } >> "$GITHUB_OUTPUT"
+          fi
 
   sync-lockfile:
     name: sync lockfile ${{ matrix.branch }}
@@ -105,7 +113,7 @@ jobs:
           - component: openperf
             tag: ${{ github.event_name == 'push' && needs.release-please.outputs.openperf-created == 'true' && needs.release-please.outputs.openperf-tag || '' }}
           - component: sdk
-            tag: ${{ needs.release-please.outputs.sdk-created == 'true' && needs.release-please.outputs.sdk-tag || '' }}
+            tag: ${{ github.event_name == 'push' && needs.release-please.outputs.sdk-created == 'true' && needs.release-please.outputs.sdk-tag || '' }}
     steps:
       - name: Start the changelog workflow
         if: matrix.tag != ''
@@ -119,7 +127,7 @@ jobs:
     name: publish sdk
     needs: release-please
     if: needs.release-please.outputs.sdk-created == 'true'
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
       name: npm
@@ -132,6 +140,8 @@ jobs:
       SDK_VERSION: ${{ needs.release-please.outputs.sdk-version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.release-please.outputs.sdk-tag }}
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version: 1.4.5
