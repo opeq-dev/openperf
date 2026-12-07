@@ -48,7 +48,7 @@ export const HomePage = () => (
           "md:pb-24",
         )}
       >
-        <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
+        <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border bg-fd-card px-3 py-1 font-mono text-xs text-fd-muted-foreground">
             <span className="size-1.5 rounded-full bg-fd-primary" />
             Open source · Self-hosted · Apache 2.0
