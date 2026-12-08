@@ -52,4 +52,17 @@ describe("createAuth", () => {
 
     expect(context.authCookies.sessionToken.attributes.domain).toBe(params.expected);
   });
+
+  it.each([
+    { env: "production", origin: "https://api.openperf.test", expected: true },
+    { env: "production", origin: "http://localhost:4000", expected: false },
+    { env: "development", origin: "https://api.openperf.test", expected: false },
+  ] as const)(
+    "should mark the session cookie secure $expected in $env when the API is at $origin",
+    async ({ env, origin, expected }) => {
+      const context = await buildAuth({ NODE_ENV: env, API_ORIGIN: origin }).$context;
+
+      expect(context.authCookies.sessionToken.attributes.secure).toBe(expected);
+    },
+  );
 });

@@ -111,7 +111,9 @@ export const createAuth = (params: CreateAuthParams) => {
     },
     advanced: {
       ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
-      useSecureCookies: environment.NODE_ENV === "production",
+      useSecureCookies:
+        environment.NODE_ENV === "production" &&
+        new URL(environment.API_ORIGIN).protocol === "https:",
       crossSubDomainCookies: environment.BETTER_AUTH_COOKIE_DOMAIN
         ? { enabled: true, domain: environment.BETTER_AUTH_COOKIE_DOMAIN }
         : undefined,
