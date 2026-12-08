@@ -6,6 +6,35 @@ icon: history
 
 OpenPerf and [`@openperf/sdk`](/docs/sdk) are versioned separately. Any `0.x` server accepts any `0.x` SDK. Before upgrading a self-hosted instance, read the **Upgrading** notes of every release you skip, then follow [Upgrading](/docs/self-hosting/manage#upgrading).
 
+## OpenPerf 0.3.0
+
+December 8, 2026 · [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/v0.3.0)
+
+This release adds a local install that runs on localhost ports with no domain, DNS, proxy or email. It also fixes the unstyled dashboard on self-hosted instances and replaces `PUBLIC_API_ORIGIN` and `PUBLIC_INGEST_ORIGIN`.
+
+### New
+
+- **Local install**: `openperf-setup init --local`, or **On this computer** in the setup, serves OpenPerf at `http://localhost:3000`, `:4000`, `:4100` and `:4500`. It needs no proxy, DNS or email, and `upgrade` and `up` work as usual. See [Try it on your computer](/docs/self-hosting#try-it-on-your-computer). ([#101](https://github.com/opeq-dev/openperf/pull/101))
+- **`EMAIL_DELIVERY=log`**: sends no email and writes each one to the `worker-jobs` log at `warn` level, alerts included. A local install uses it, so read sign-in codes with `openperf-setup logs worker-jobs`. The default is `resend`. See [Email](/docs/self-hosting/configuration#email). ([#101](https://github.com/opeq-dev/openperf/pull/101))
+- **`API_INTERNAL_ORIGIN`**: an optional address for server-to-server calls to `api`, used by `web` for server-side rendering and by `mcp` to fetch the signing keys (JWKS). Set it when those containers cannot reach the public `API_ORIGIN`. ([#101](https://github.com/opeq-dev/openperf/pull/101))
+
+### Improved
+
+- **Port check in `init`**: the setup checks every port the stack binds (3000, 4000, 4100 and 4500, plus 80 and 443 with Caddy), not only Caddy's. ([#101](https://github.com/opeq-dev/openperf/pull/101))
+- **Docker progress in the setup**: `pull` and `up` show Compose's own progress. Before, pulling images flooded the screen with one line per layer event. ([#101](https://github.com/opeq-dev/openperf/pull/101))
+
+### Fixed
+
+- **Dashboard without styles**: the released `web` image referenced a CSS file that it did not ship, so self-hosted dashboards loaded unstyled. ([#101](https://github.com/opeq-dev/openperf/pull/101))
+- **MCP behind a private network**: `mcp` fetched signing keys from the public `API_ORIGIN`, which failed when the container could not reach that address. It now uses `API_INTERNAL_ORIGIN` when that is set. ([#101](https://github.com/opeq-dev/openperf/pull/101))
+- **Sign-in over HTTP**: auth cookies are `Secure` only in production with an HTTPS `API_ORIGIN`. Safari rejected them over plain HTTP. ([#101](https://github.com/opeq-dev/openperf/pull/101))
+
+### Upgrading
+
+- **Remove `PUBLIC_API_ORIGIN` and `PUBLIC_INGEST_ORIGIN`.** They no longer have any effect. `API_ORIGIN` and `INGEST_ORIGIN` are now the public origins in every service, so set them to the addresses browsers and SDKs use.
+- If `web` or `mcp` cannot reach the public `API_ORIGIN` from inside your network, set `API_INTERNAL_ORIGIN` to an address they can reach, such as `http://api:4000`. The Compose bundle sets it for you. See [Configuration](/docs/self-hosting/configuration).
+- If you serve `API_ORIGIN` over plain HTTP in production, auth cookies are no longer `Secure`. Use HTTPS if you can.
+
 ## OpenPerf 0.1.2
 
 December 2, 2026 · [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/v0.1.2)
