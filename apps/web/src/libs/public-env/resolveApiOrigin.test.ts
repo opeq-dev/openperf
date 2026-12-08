@@ -5,16 +5,19 @@ import { hideWindow } from "@/testing";
 import { PUBLIC_ENV_GLOBAL } from "./constants";
 import { resolveApiOrigin } from "./resolveApiOrigin";
 
-const originalApiOrigin = Bun.env.API_ORIGIN;
+const keys = ["API_ORIGIN", "API_INTERNAL_ORIGIN"] as const;
+
+const originalEnv = keys.map((key) => [key, Bun.env[key]] as const);
 
 afterEach(() => {
   Reflect.deleteProperty(globalThis, PUBLIC_ENV_GLOBAL);
-
-  if (originalApiOrigin === undefined) {
-    delete Bun.env.API_ORIGIN;
-  } else {
-    Bun.env.API_ORIGIN = originalApiOrigin;
-  }
+  originalEnv.forEach(([key, value]) => {
+    if (value === undefined) {
+      delete Bun.env[key];
+    } else {
+      Bun.env[key] = value;
+    }
+  });
 });
 
 describe("resolveApiOrigin", () => {
@@ -32,9 +35,17 @@ describe("resolveApiOrigin", () => {
     expect(resolveApiOrigin()).toBe("http://localhost:4000");
   });
 
-  it("should use the internal api origin outside the browser", () => {
+  it("should use the internal api origin outside the browser when it is set", () => {
     hideWindow();
-    Bun.env.API_ORIGIN = "http://api:4000";
+    Bun.env.API_ORIGIN = "https://api.openperf.dev";
+    Bun.env.API_INTERNAL_ORIGIN = "http://api:4000";
     expect(resolveApiOrigin()).toBe("http://api:4000");
+  });
+
+  it("should use the public api origin outside the browser without an internal one", () => {
+    hideWindow();
+    Bun.env.API_ORIGIN = "https://api.openperf.dev";
+    delete Bun.env.API_INTERNAL_ORIGIN;
+    expect(resolveApiOrigin()).toBe("https://api.openperf.dev");
   });
 });

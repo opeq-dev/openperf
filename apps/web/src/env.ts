@@ -9,9 +9,8 @@ const originWithFallback = (fallback: string) =>
 
 export const webEnvSchema = z.object({
   API_ORIGIN: originWithFallback("http://localhost:4000"),
+  API_INTERNAL_ORIGIN: origin,
   APP_DASHBOARD_ORIGIN: z.preprocess(blankToUndefined, z.url()),
   INGEST_ORIGIN: originWithFallback("http://localhost:4100"),
   MCP_ORIGIN: originWithFallback("http://localhost:4500"),
-  PUBLIC_API_ORIGIN: origin,
-  PUBLIC_INGEST_ORIGIN: origin,
 });

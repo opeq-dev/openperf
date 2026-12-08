@@ -7,9 +7,9 @@ const toPublicEnv = (source: Record<string, string | undefined>): PublicEnv => {
   const env = webEnvSchema.parse(source);
 
   return {
-    apiOrigin: env.PUBLIC_API_ORIGIN ?? env.API_ORIGIN,
+    apiOrigin: env.API_ORIGIN,
     appOrigin: env.APP_DASHBOARD_ORIGIN,
-    ingestOrigin: env.PUBLIC_INGEST_ORIGIN ?? env.INGEST_ORIGIN,
+    ingestOrigin: env.INGEST_ORIGIN,
     mcpOrigin: env.MCP_ORIGIN,
   };
 };
