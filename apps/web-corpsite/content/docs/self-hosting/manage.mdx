@@ -24,10 +24,11 @@ Pass the answers as flags:
 curl -fsSL https://openperf.app/install.sh | sh -s -- --yes --domain openperf.example.com --resend-key re_...
 ```
 
-- `--domain`: the dashboard domain. Required with `--yes`.
+- `--domain`: the dashboard domain. Required with `--yes`, unless `--local` is set.
+- `--local`: run on this computer at `http://localhost:3000`, with sign-in codes in the logs.
 - `--proxy`: `caddy`, the default, or `external` for your own proxy.
 - `--preset`: `dev`, `prod` or `cloud` [preset](/docs/self-hosting/manual-install#presets) instead of the one chosen by RAM.
-- `--resend-key`: the Resend API key. Required with `--yes`.
+- `--resend-key`: the Resend API key. Required with `--yes`, unless `--local` is set.
 - `--email-from`: the sender for `--resend-key`.
 
 The install script also reads two variables. Set them for `sh`, not for `curl`, such as `curl … | OPENPERF_VERSION=0.1.2 sh`.

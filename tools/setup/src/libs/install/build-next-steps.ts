@@ -1,20 +1,27 @@
-import { DEPLOY_DOCS_URL } from "../../constants";
-import type { Install } from "../../types";
+import { DEPLOY_DOCS_URL, SERVICE_PORTS } from "../../constants";
+import type { Answers, Install } from "../../types";
+
+interface BuildNextStepsParams {
+  answers: Answers;
+  install: Install;
+}
 
 const PROXY_STEPS = [
   "Point your HTTPS reverse proxy at the loopback ports:",
-  "  dashboard → 127.0.0.1:3000",
-  "  api       → 127.0.0.1:4000",
-  "  ingest    → 127.0.0.1:4100 (allow 12 MB bodies)",
-  "  mcp       → 127.0.0.1:4500",
+  ...Object.entries(SERVICE_PORTS).map(([name, port]) => `  ${name.padEnd(9)} → 127.0.0.1:${port}`),
   `  ${DEPLOY_DOCS_URL}`,
   "",
 ];
 
-export const buildNextSteps = (install: Install) => {
+export const buildNextSteps = (params: BuildNextStepsParams) => {
   return [
-    ...(install.proxy === "external" ? PROXY_STEPS : []),
-    `Settings: ${install.directory}/.env.production`,
+    ...(params.install.proxy === "external" && params.answers.site.kind === "domain"
+      ? PROXY_STEPS
+      : []),
+    ...(params.answers.signIn.method === "log"
+      ? ["Sign-in codes:  openperf-setup logs worker-jobs", ""]
+      : []),
+    `Settings: ${params.install.directory}/.env.production`,
     "Apply changes:  openperf-setup up",
     "Update:         openperf-setup upgrade",
   ].join("\n");

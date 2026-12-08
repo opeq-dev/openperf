@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 
 import { cancel, confirm, intro, log, note, outro } from "@clack/prompts";
 
-import { CADDY_PORTS, ENV_FILE, GIBIBYTE, PRESETS } from "../constants";
+import { CADDY_PORTS, ENV_FILE, GIBIBYTE, PRESETS, SERVICE_PORTS } from "../constants";
 import { checkHost, choosePreset, findBusyPorts, findStackVolumes } from "../libs/host";
 import {
   buildEnvFile,
@@ -16,9 +16,9 @@ import {
   toOrigins,
   writeStackFiles,
 } from "../libs/install";
-import { askDomain, askProxy, askSignIn, confirmDns, unwrapAnswer } from "../libs/prompts";
+import { askProxy, askSignIn, askSite, confirmDns, unwrapAnswer } from "../libs/prompts";
 import { stackVersion } from "../libs/templates";
-import type { InitFlags, Preset } from "../types";
+import type { InitFlags, Preset, Site } from "../types";
 
 const readPreset = async (flags: InitFlags): Promise<Preset> => {
   const checks = await checkHost();
@@ -59,13 +59,14 @@ const readPreset = async (flags: InitFlags): Promise<Preset> => {
   return preset;
 };
 
-const readProxy = async (flags: InitFlags) => {
-  const proxy = await askProxy(flags);
-  const busy = proxy === "caddy" ? await findBusyPorts(CADDY_PORTS) : [];
+const readProxy = async (flags: InitFlags, site: Site) => {
+  const proxy = site.kind === "local" ? "external" : await askProxy(flags);
+  const ports = [...(proxy === "caddy" ? CADDY_PORTS : []), ...Object.values(SERVICE_PORTS)];
+  const busy = await findBusyPorts(ports);
 
   if (busy.length > 0) {
     throw new Error(
-      `Port ${busy.join(" and ")} is in use, and Caddy needs ${CADDY_PORTS.join(" and ")}. Stop what listens there, or choose your own reverse proxy.`,
+      `OpenPerf needs ports ${ports.join(", ")}, and ${busy.join(", ")} ${busy.length === 1 ? "is" : "are"} in use. Stop what listens there and run \`openperf-setup init\` again.`,
     );
   }
 
@@ -78,6 +79,7 @@ export const runInit = async (args: string[]) => {
     options: {
       dir: { type: "string" },
       domain: { type: "string" },
+      local: { type: "boolean" },
       proxy: { type: "string" },
       preset: { type: "string" },
       "resend-key": { type: "string" },
@@ -87,8 +89,14 @@ export const runInit = async (args: string[]) => {
   });
   const directory = resolveDirectory(flags.dir);
 
-  if (flags.yes && !(flags.domain && flags["resend-key"])) {
-    throw new Error("--yes needs --domain <domain> and --resend-key <key>.");
+  if (flags.local && (flags.domain || flags.proxy)) {
+    throw new Error(
+      "--local serves OpenPerf on localhost ports without a proxy, so drop --domain and --proxy.",
+    );
+  }
+
+  if (flags.yes && !flags.local && !(flags.domain && flags["resend-key"])) {
+    throw new Error("--yes needs --local, or --domain <domain> and --resend-key <key>.");
   }
 
   if (await Bun.file(join(directory, ENV_FILE)).exists()) {
@@ -100,10 +108,13 @@ export const runInit = async (args: string[]) => {
   intro(`OpenPerf ${stackVersion}`);
 
   const preset = await readPreset(flags);
-  const domain = await askDomain(flags);
-  const install = { directory, preset, proxy: await readProxy(flags) };
-  const answers = { domain, signIn: await askSignIn(flags, domain) };
-  await confirmDns(flags, domain);
+  const site = await askSite(flags);
+  const install = { directory, preset, proxy: await readProxy(flags, site) };
+  const answers = { site, signIn: await askSignIn(flags, site) };
+
+  if (site.kind === "domain") {
+    await confirmDns(flags, site.domain);
+  }
 
   if (
     !flags.yes &&
@@ -123,6 +134,6 @@ export const runInit = async (args: string[]) => {
   );
   await startStack(install);
 
-  note(buildNextSteps(install), "Next steps");
-  outro(`Open ${toOrigins(domain).dashboard}`);
+  note(buildNextSteps({ answers, install }), "Next steps");
+  outro(`Open ${toOrigins(site).dashboard}`);
 };

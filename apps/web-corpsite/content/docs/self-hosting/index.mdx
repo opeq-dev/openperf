@@ -28,6 +28,23 @@ The setup then picks a [preset](/docs/self-hosting/manual-install#presets) for t
 
 To install without questions, pass the answers as [flags](/docs/self-hosting/manage#non-interactive-install). For your own proxy config, Kubernetes or a custom Compose file, follow the [Manual install](/docs/self-hosting/manual-install).
 
+## Try it on your computer
+
+Choose **On this computer** in the setup, or pass `--local`:
+
+```bash
+curl -fsSL https://openperf.app/install.sh | sh -s -- --local
+```
+
+OpenPerf runs over plain HTTP on localhost ports and needs no domain, DNS, proxy or email:
+
+- Dashboard at `http://localhost:3000`;
+- API at `http://localhost:4000`;
+- Ingest at `http://localhost:4100`;
+- MCP at `http://localhost:4500`.
+
+Sign in with the code from `openperf-setup logs worker-jobs`.
+
 ## Next steps
 
 Open your dashboard domain, sign in and create a project. Then connect your app with the [Quickstart](/docs).

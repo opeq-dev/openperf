@@ -9,6 +9,10 @@ interface BuildEnvFileParams {
 }
 
 const buildSignInLines = (signIn: SignIn) => {
+  if (signIn.method === "log") {
+    return ["EMAIL_DELIVERY=log"];
+  }
+
   return signIn.method === "resend"
     ? [`RESEND_API_KEY=${quoteEnvValue(signIn.apiKey)}`, `EMAIL_FROM=${quoteEnvValue(signIn.from)}`]
     : [
@@ -18,7 +22,7 @@ const buildSignInLines = (signIn: SignIn) => {
 };
 
 export const buildEnvFile = (params: BuildEnvFileParams) => {
-  const origins = toOrigins(params.answers.domain);
+  const origins = toOrigins(params.answers.site);
 
   return [
     `OPENPERF_PRESET=${params.preset}`,
@@ -27,7 +31,9 @@ export const buildEnvFile = (params: BuildEnvFileParams) => {
     `API_ORIGIN=${origins.api}`,
     `INGEST_ORIGIN=${origins.ingest}`,
     `MCP_ORIGIN=${origins.mcp}`,
-    `BETTER_AUTH_COOKIE_DOMAIN=.${params.answers.domain}`,
+    ...(params.answers.site.kind === "domain"
+      ? [`BETTER_AUTH_COOKIE_DOMAIN=.${params.answers.site.domain}`]
+      : []),
     "TRUSTED_PROXIES=loopback,uniquelocal",
     "",
     `BETTER_AUTH_SECRET=${params.secrets.authSecret}`,
