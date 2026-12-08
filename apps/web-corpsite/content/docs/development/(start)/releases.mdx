@@ -51,7 +51,7 @@ description: How versions, changelogs, the npm package and the images come from 
 A published release is immutable: GitHub rejects new assets and a moved tag. So release-please creates each release as a draft, and the workflow publishes it as its last step.
 
 - A release whose publishing failed stays a draft.
-- To publish it again, fix the workflow on `main` and run **release** from the Actions tab with the tag. `v0.1.0` builds and publishes the images and the bundle of that tag; `sdk-v0.1.0` publishes the SDK of that tag to npm. Neither touches the changelog.
+- To publish it again, fix the workflow on `main` and run **release** from the Actions tab with the tag. `v0.1.0` builds and publishes the images and the bundle of that tag; `sdk-v0.1.0` publishes the SDK of that tag to npm. Neither writes the changelog entry.
 - Don't re-run the failed jobs: they would reuse the broken workflow of the release commit.
 
 ## Release pull requests
@@ -62,15 +62,17 @@ A published release is immutable: GitHub rejects new assets and a moved tag. So 
 
 ## Changelog
 
-[Changelog](/docs/changelog) gets an entry for every release after the first of a component. When a release is created, `.github/workflows/changelog.yml`:
+[Changelog](/docs/changelog) gets an entry for every release after the first of a component. When a release is created, the `changelog openperf` or `changelog sdk` job of the release run calls `.github/workflows/changelog.yml`, which:
 
 1. Collects the `feat`, `fix` and `perf` pull requests since the previous tag, with their descriptions.
-2. Has Claude write the entry at the top of `changelog.mdx`.
+2. Has Claude write the entry and puts it at the top of `changelog.mdx`. Claude only reads the repository.
 3. Opens a `docs(web-corpsite): changelog for …` pull request.
+
+A failed entry fails the release run but not the publishing: the other jobs don't wait for it.
 
 Edit the entry in that pull request before merging. The pull request descriptions are the source, so a clear description gives a clear entry.
 
-To write an entry again, delete it from `changelog.mdx` on `main` and run **changelog** from the Actions tab with the component and the tag. Turn off **publish** to print the entry in the log instead of opening a pull request.
+To write an entry again, or after fixing the workflow on `main`, delete the entry from `changelog.mdx` on `main` if it is there and run **changelog** from the Actions tab with the component and the tag. Turn off **publish** to print the entry in the log instead of opening a pull request.
 
 ## Secrets
 

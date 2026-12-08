@@ -99,26 +99,33 @@ jobs:
         env:
           BRANCH: ${{ matrix.branch }}
 
-  changelog:
-    name: changelog
+  changelog-openperf:
+    name: changelog openperf
     needs: release-please
-    if: needs.release-please.outputs.openperf-created == 'true' || needs.release-please.outputs.sdk-created == 'true'
-    runs-on: blacksmith-2vcpu-ubuntu-2404
-    timeout-minutes: 5
+    if: github.event_name == 'push' && needs.release-please.outputs.openperf-created == 'true'
     permissions:
-      actions: write
-    strategy:
-      matrix:
-        component: [openperf, sdk]
-    env:
-      TAG: ${{ github.event_name == 'push' && needs.release-please.outputs[format('{0}-created', matrix.component)] == 'true' && needs.release-please.outputs[format('{0}-tag', matrix.component)] || '' }}
-    steps:
-      - name: Start the changelog workflow
-        if: env.TAG != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          COMPONENT: ${{ matrix.component }}
-        run: gh workflow run changelog.yml --repo "$GITHUB_REPOSITORY" --ref main -f component="$COMPONENT" -f tag="$TAG"
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/changelog.yml
+    with:
+      component: openperf
+      tag: ${{ needs.release-please.outputs.openperf-tag }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+  changelog-sdk:
+    name: changelog sdk
+    needs: release-please
+    if: github.event_name == 'push' && needs.release-please.outputs.sdk-created == 'true'
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/changelog.yml
+    with:
+      component: sdk
+      tag: ${{ needs.release-please.outputs.sdk-tag }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
   publish-sdk:
     name: publish sdk

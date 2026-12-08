@@ -1,6 +1,20 @@
 name: changelog
 
 on:
+  workflow_call:
+    inputs:
+      component:
+        type: string
+        required: true
+      tag:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        default: true
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: true
   workflow_dispatch:
     inputs:
       component:
@@ -31,20 +45,22 @@ jobs:
   changelog:
     name: changelog ${{ inputs.tag }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
-    timeout-minutes: 30
+    timeout-minutes: 15
     permissions:
       contents: write
       pull-requests: write
     env:
       COMPONENT: ${{ inputs.component }}
       TAG: ${{ inputs.tag }}
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Collect the pull requests of the release
         id: context
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           case "$COMPONENT" in
             openperf)
@@ -69,7 +85,7 @@ jobs:
             echo "title=$title"
             echo "version=$version"
             echo "heading=$heading"
-            echo "date=$(date -u '+%B %-d, %Y')"
+            echo "date=$(date -u -d "@$(git log -1 --format=%ct "$TAG")" '+%B %-d, %Y')"
           } >> "$GITHUB_OUTPUT"
 
           if grep -qxF "$heading" "$CHANGELOG"; then
@@ -112,29 +128,25 @@ jobs:
       - name: Install dependencies
         if: steps.context.outputs.skip == 'false'
         run: bun install --frozen-lockfile
+      - name: Install Claude Code
+        if: steps.context.outputs.skip == 'false'
+        run: npm install --global --no-audit --no-fund @anthropic-ai/claude-code@2.1.337
       - name: Write the entry
         if: steps.context.outputs.skip == 'false'
-        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          allowed_bots: github-actions[bot]
-          github_token: ${{ github.token }}
-          show_full_output: true
-          settings: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"}}'
-          claude_args: >-
-            --permission-mode default
-            --max-turns 60
-            --allowedTools "Read,Glob,Grep,Edit(apps/web-corpsite/content/docs/**/changelog.mdx),Bash(git log:*),Bash(git show:*),Bash(git diff:*)"
-            --disallowedTools "Write,WebFetch,WebSearch,ScheduleWakeup,Monitor,SendMessage"
-          prompt: |
-            Add the changelog entry for ${{ steps.context.outputs.title }} ${{ steps.context.outputs.version }} to the OpenPerf docs.
+        shell: bash
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
+          HEADING: ${{ steps.context.outputs.heading }}
+          PROMPT: |
+            Write the changelog entry for ${{ steps.context.outputs.title }} ${{ steps.context.outputs.version }} to the OpenPerf docs.
 
             - Release tag: ${{ inputs.tag }}; previous release: ${{ steps.context.outputs.previous }}.
             - Release date: ${{ steps.context.outputs.date }}.
             - The pull requests of the release, with their descriptions, are in `${{ env.CONTEXT }}`. Read the whole file.
             - The changelog is `${{ env.CHANGELOG }}`. Read it first: its entries show the format.
 
-            Write one entry and insert it above the first `## ` heading, so the newest release comes first. Edit nothing else.
+            Write one entry and change no files. Reply with the entry alone: Markdown that starts with the heading line, with no code fence around it and no text before or after it.
 
             The entry:
 
@@ -153,6 +165,33 @@ jobs:
             - Follow `apps/web-corpsite/AGENTS.md`: lead with facts, plain English, no filler, no marketing words.
             - Link to the docs page of a feature when one exists. Internal links are `/docs/...` paths; check the page exists under `apps/web-corpsite/content/docs` first.
             - No screenshots or images.
+        run: |
+          claude --print "$PROMPT" \
+            --permission-mode default \
+            --max-turns 60 \
+            --allowedTools "Read,Glob,Grep,Bash(git log:*),Bash(git show:*),Bash(git diff:*)" \
+            --disallowedTools "Write,Edit,NotebookEdit,WebFetch,WebSearch,ScheduleWakeup,Monitor,SendMessage" \
+            --output-format stream-json --verbose | tee "$RUNNER_TEMP/claude.jsonl"
+          jq --slurp --exit-status 'map(select(.type == "result")) | last | .is_error == false' "$RUNNER_TEMP/claude.jsonl" > /dev/null
+          jq --slurp --raw-output 'map(select(.type == "result")) | last | .result' "$RUNNER_TEMP/claude.jsonl" \
+            | awk -v heading="$HEADING" '$0 == heading { found = 1 } found' > "$RUNNER_TEMP/entry.md"
+          if [ "$(grep -c '^## ' "$RUNNER_TEMP/entry.md")" != 1 ]; then
+            echo "Expected one entry that starts with $HEADING"
+            exit 1
+          fi
+          fences=$(grep -c '^```' "$RUNNER_TEMP/entry.md" || true)
+          if [ "$((fences % 2))" != 0 ]; then
+            echo "The entry has a code fence that is not closed"
+            exit 1
+          fi
+          line=$(grep -n -m 1 '^## ' "$CHANGELOG" | cut -d: -f1)
+          {
+            head -n "$((line - 1))" "$CHANGELOG"
+            cat "$RUNNER_TEMP/entry.md"
+            echo
+            tail -n "+$line" "$CHANGELOG"
+          } > "$RUNNER_TEMP/changelog.mdx"
+          mv "$RUNNER_TEMP/changelog.mdx" "$CHANGELOG"
       - name: Check the entry
         if: steps.context.outputs.skip == 'false'
         env:
@@ -172,6 +211,7 @@ jobs:
       - name: Open a pull request
         if: steps.context.outputs.skip == 'false' && inputs.publish
         env:
+          GH_TOKEN: ${{ github.token }}
           BRANCH: changelog/${{ inputs.tag }}
           SUBJECT: "docs(web-corpsite): changelog for ${{ steps.context.outputs.title }} ${{ steps.context.outputs.version }}"
         run: |
@@ -180,6 +220,7 @@ jobs:
           git switch -C "$BRANCH"
           git add "$CHANGELOG"
           git commit -m "$SUBJECT"
+          gh auth setup-git
           git push --force origin "$BRANCH"
           body="Changelog entry for [$TAG]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG), written by Claude from the pull requests of the release. Check it against them and edit this branch before merging."
           if [ -z "$(gh pr list --head "$BRANCH" --json number --jq '.[].number')" ]; then
