@@ -2,11 +2,12 @@
 
 ## Navigation & Layout
 
-- Top-level root tabs are ordered in `content/docs/meta.json`: `Docs`, `SDK`, `Self-hosting`, `API`, `Deft UI`, `Development`.
+- Top-level root tabs are ordered in `content/docs/meta.json`: `Docs`, `API`, `Deft UI`, `Development`.
+- `SDK` (`content/docs/sdk`) and `Self-hosting` (`content/docs/self-hosting`) are collapsible folders inside `Docs`, referenced by relative path (`"../../sdk"`). Their `index` is the folder link itself; don't list it in `pages`.
 - When a page is removed, merged or renamed, add its old URL to `public/_redirects`.
-- Use flat, non-collapsible sidebar sections (`---Section---` + `...folder`) in narrative docs (`Docs`, `SDK`, `Self-hosting`, `Deft UI`). Use collapsible tag folders grouped under non-collapsible headings in `API` (`src/libs/source/source.ts`).
+- Use flat, non-collapsible sidebar sections (`---Section---` + `...folder`) in narrative docs (`Docs`, `Deft UI`). Use collapsible tag folders grouped under non-collapsible headings in `API` (`src/libs/source/source.ts`).
 - Do not add card-only section index pages inside `Docs`; link directly to content pages.
-- A sidebar link to the index of another tab ends with `#nd-page` (`[code][SDK](/docs/sdk#nd-page)`). Without the hash that index renders with the linking tab's sidebar.
+- A sidebar link to the index of another tab ends with `#nd-page` (`[code][API](/docs/api#nd-page)`). Without the hash that index renders with the linking tab's sidebar.
 
 ## Generated Docs
 

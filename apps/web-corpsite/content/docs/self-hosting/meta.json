@@ -1,17 +1,5 @@
 {
   "title": "Self-hosting",
-  "root": true,
-  "pages": [
-    "---Get started---",
-    "index",
-    "manage",
-    "---Advanced---",
-    "manual-install",
-    "architecture",
-    "---Reference---",
-    "configuration",
-    "services",
-    "integrations",
-    "operations"
-  ]
+  "icon": "layers",
+  "pages": ["manage", "manual-install", "configuration", "integrations"]
 }

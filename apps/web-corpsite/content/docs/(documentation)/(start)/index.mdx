@@ -11,24 +11,13 @@ Connect a Browser, Node.js (24.11.1+) or Bun app with [`@openperf/sdk`](/docs/sd
 
     ### Get an OpenPerf server
 
-    <Tabs items={["Self-hosted", "Already running"]}>
-      <Tab value="Self-hosted">
+    On a Linux host with Docker, run:
 
-        On a Linux host with Docker, run:
+    ```bash
+    curl -fsSL https://openperf.app/install.sh | sh
+    ```
 
-        ```bash
-        curl -fsSL https://openperf.app/install.sh | sh
-        ```
-
-        Requirements and options are in [Self-hosting](/docs/self-hosting).
-
-      </Tab>
-      <Tab value="Already running">
-
-        Sign in to your instance.
-
-      </Tab>
-    </Tabs>
+    Requirements and options are in [Self-hosting](/docs/self-hosting).
 
   </Step>
   <Step>
@@ -130,7 +119,7 @@ Connect a Browser, Node.js (24.11.1+) or Bun app with [`@openperf/sdk`](/docs/sd
   <Card title="SDK docs" href="/docs/sdk" icon="code">
     Platform setup, custom spans, distributed tracing, sampling, API reference and CLI.
   </Card>
-  <Card title="Releases & environments" href="/docs/sdk/releases" icon="tag">
+  <Card title="Releases" href="/docs/sdk/releases" icon="tag">
     Track release health and get readable browser stack traces.
   </Card>
   <Card title="Alerts" href="/docs/respond/alerts" icon="bell">

@@ -1,8 +1,7 @@
 {
   "title": "SDK",
-  "root": true,
+  "icon": "code",
   "pages": [
-    "index",
     "---Platforms---",
     "browser",
     "server",

@@ -10,13 +10,13 @@ The images also run in Kubernetes, Nomad or ECS: each service is `ghcr.io/opeq-d
 ## Prerequisites
 
 - Docker with Compose v2, on x86_64 with AVX2, which ClickHouse needs, or arm64.
-- At least 4 GB RAM for the `dev` [preset](#presets), 16 GB for `prod`, or 64 GB / 20 cores for `cloud`, plus disk for the [journal](/docs/self-hosting/operations#sizing-the-journal).
+- At least 4 GB RAM for the `dev` [preset](#presets), 16 GB for `prod`, or 64 GB / 20 cores for `cloud`, plus disk for the journal.
 - DNS records for the public origins, pointing at your reverse proxy:
   - `openperf.example.com` — dashboard (`web`, port `3000`)
   - `api.openperf.example.com` — API and auth (`api`, port `4000`)
   - `ingest.openperf.example.com` — OTLP intake (`api-ingest`, port `4100`)
   - `mcp.openperf.example.com` — MCP server (`mcp`, port `4500`, optional)
-- A sign-in method: [Resend](/docs/self-hosting/configuration#email) for email codes, or a [GitHub or Google](/docs/self-hosting/services#sign-in) OAuth app.
+- A sign-in method: [Resend](/docs/self-hosting/configuration#email) for email codes, or a GitHub or Google OAuth app.
 
 ## Presets
 
@@ -83,9 +83,9 @@ A preset sets the memory, pools, concurrency and rate limits of every store and 
     ```
 
     - `BETTER_AUTH_COOKIE_DOMAIN` lets the dashboard and the API share session cookies.
-    - Add other variables from [Configuration](/docs/self-hosting/configuration), [Integrations](/docs/self-hosting/integrations) or [Services](/docs/self-hosting/services) here.
+    - Add other variables from [Configuration](/docs/self-hosting/configuration) or [Integrations](/docs/self-hosting/integrations) here.
     - Leave optional variables out rather than empty: `KEY=` fails validation.
-    - For GitHub or Google sign-in, replace `RESEND_API_KEY` and `EMAIL_FROM` with the [OAuth variables](/docs/self-hosting/services#sign-in).
+    - For GitHub or Google sign-in, replace `RESEND_API_KEY` and `EMAIL_FROM` with the OAuth variables.
 
   </Step>
   <Step>
