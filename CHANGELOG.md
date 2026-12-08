@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/opeq-dev/openperf/compare/v0.2.0...v0.3.0) (2026-12-08)
+
+
+### Features
+
+* **setup:** add a local install on localhost ports ([#101](https://github.com/opeq-dev/openperf/issues/101)) ([6a01ec0](https://github.com/opeq-dev/openperf/commit/6a01ec09fa4373517ac6ab5f51c06d2f258f8168))
+
 ## [0.2.0](https://github.com/opeq-dev/openperf/compare/v0.1.2...v0.2.0) (2026-12-07)
 
 
