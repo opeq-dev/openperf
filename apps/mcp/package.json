@@ -16,7 +16,7 @@
     "@openperf/server": "workspace:*",
     "@openperf/shared": "workspace:*",
     "drizzle-orm": "catalog:",
-    "jose": "6.2.18",
+    "jose": "6.2.19",
     "zod": "catalog:"
   },
   "devDependencies": {
