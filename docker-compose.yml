@@ -93,7 +93,7 @@ services:
     restart: unless-stopped
 
   rustfs-bucket:
-    image: amazon/aws-cli:2.42.5
+    image: amazon/aws-cli:2.43.2
     depends_on:
       rustfs:
         condition: service_healthy
