@@ -3,42 +3,33 @@ title: Install
 description: Install OpenPerf on one Linux host with one command.
 ---
 
-On the host, run:
+Run the installer on the host:
 
 ```bash
 curl -fsSL https://openperf.app/install.sh | sh
 ```
 
-The script downloads `openperf-setup` from the latest release, checks its SHA-256 and starts the setup.
+It downloads `openperf-setup` from the latest release, verifies its checksum and starts the setup.
 
 ## Requirements
 
-- Linux on x86_64 with AVX2, or arm64.
-- 4 GB RAM for the `dev` [preset](/docs/self-hosting/manual-install#presets), 16 GB for `prod`.
+- Linux on x86_64 with AVX2, or on arm64.
 - Docker with Compose v2.
-- Four DNS names pointing at the host: `openperf.example.com`, and `api.`, `ingest.` and `mcp.` under it.
+- 4 GB of RAM, or 16 GB for production traffic.
+- A domain for the dashboard, plus `api`, `ingest` and `mcp` subdomains, all pointing at the host.
 
-## The setup asks three things
+## What the setup asks
 
-- **Dashboard domain**, such as `openperf.example.com`. The other services get `api.`, `ingest.` and `mcp.` under it.
-- **HTTPS**: built-in Caddy on ports `80` and `443` with automatic certificates, or your own reverse proxy.
-- **Sign-in**: a [Resend](/docs/self-hosting/configuration#email) key for email codes, or a [GitHub or Google](/docs/self-hosting/services#sign-in) OAuth app.
+- **Domain** of the dashboard, such as `openperf.example.com`.
+- **HTTPS**: the built-in Caddy issues certificates on ports 80 and 443, or you bring your own reverse proxy.
+- **Sign-in**: a [Resend](/docs/self-hosting/configuration#email) key for email codes, or a GitHub or Google OAuth app.
 
-Then it:
+The setup then picks a [preset](/docs/self-hosting/manual-install#presets) for the host's memory, generates the secrets and starts the stack in `/opt/openperf`, or `~/openperf` without root. Your settings are saved to `.env.production` there.
 
-1. Checks the host and picks the `dev` or `prod` preset by its RAM.
-2. Generates every secret.
-3. Writes the stack to `/opt/openperf` (`~/openperf` without root), with your settings in `.env.production`.
-4. Starts the stack and waits until every service is healthy.
-
-To skip the questions, pass `--yes --domain openperf.example.com --resend-key re_...` and the other [flags](/docs/self-hosting/manage#non-interactive-install).
-
-To use your own proxy config, run in Kubernetes or change the Compose file, follow the [Manual install](/docs/self-hosting/manual-install).
+To install without questions, pass the answers as [flags](/docs/self-hosting/manage#non-interactive-install). For your own proxy config, Kubernetes or a custom Compose file, follow the [Manual install](/docs/self-hosting/manual-install).
 
 ## Next steps
 
-1. Open `https://openperf.example.com` and sign in.
-2. Create an organization and a project.
-3. Connect your app with the [Quickstart](/docs).
+Open your dashboard domain, sign in and create a project. Then connect your app with the [Quickstart](/docs).
 
-Later, [upgrade and manage](/docs/self-hosting/manage) the install with `openperf-setup`.
+To upgrade or manage the install later, see [Upgrade & manage](/docs/self-hosting/manage).

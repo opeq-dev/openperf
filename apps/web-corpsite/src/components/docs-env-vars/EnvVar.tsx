@@ -40,7 +40,7 @@ export const EnvVar = ({
         </span>
       )}
     </div>
-    {children && <div className="text-fd-foreground/70">{children}</div>}
+    {children && <div className="text-sm text-fd-foreground/70">{children}</div>}
     {services && (
       <span className={cn("text-fd-muted-foreground", "text-[0.8125rem]")}>{services}</span>
     )}
