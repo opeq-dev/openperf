@@ -1,34 +1,25 @@
 interface RunCommandParams {
   command: string[];
   cwd: string;
-  onLine?: (line: string) => void;
 }
 
-const readLines = async (stream: ReadableStream<Uint8Array>, onLine: (line: string) => void) => {
+const readLines = async (stream: ReadableStream<Uint8Array>, lines: string[]) => {
   const decoder = new TextDecoder();
   let rest = "";
 
   for await (const chunk of stream) {
     const parts = (rest + decoder.decode(chunk, { stream: true })).split(/\r?\n|\r/u);
     rest = parts.pop() ?? "";
-    parts
-      .filter((line) => line !== "")
-      .forEach((line) => {
-        onLine(line);
-      });
+    lines.push(...parts.filter((line) => line !== ""));
   }
 
   if (rest) {
-    onLine(rest);
+    lines.push(rest);
   }
 };
 
 export const runCommand = async (params: RunCommandParams) => {
   const lines: string[] = [];
-  const collect = (line: string) => {
-    lines.push(line);
-    params.onLine?.(line);
-  };
 
   try {
     const child = Bun.spawn(params.command, {
@@ -39,8 +30,8 @@ export const runCommand = async (params: RunCommandParams) => {
     });
     const [exitCode] = await Promise.all([
       child.exited,
-      readLines(child.stdout, collect),
-      readLines(child.stderr, collect),
+      readLines(child.stdout, lines),
+      readLines(child.stderr, lines),
     ]);
 
     return { exitCode, lines };

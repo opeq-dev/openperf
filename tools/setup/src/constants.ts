@@ -8,6 +8,8 @@ export const RELEASES_URL = "https://api.github.com/repos/opeq-dev/openperf/rele
 
 export const DEPLOY_DOCS_URL = "https://openperf.app/docs/self-hosting/manage";
 
+export const SERVICE_PORTS = { dashboard: 3000, api: 4000, ingest: 4100, mcp: 4500 };
+
 export const PRESETS = ["dev", "prod", "cloud"] as const;
 
 export const PROXIES = ["caddy", "external"] as const;

@@ -1,7 +1,6 @@
-import { taskLog } from "@clack/prompts";
+import { log } from "@clack/prompts";
 
 import type { Install } from "../../types";
-import { runCommand } from "../process";
 import { buildComposeCommand } from "./build-compose-command";
 
 const STEPS = [
@@ -11,20 +10,18 @@ const STEPS = [
 
 export const startStack = async (install: Install) => {
   for (const step of STEPS) {
-    const task = taskLog({ title: step.title });
-    const result = await runCommand({
-      command: buildComposeCommand(install, step.args),
+    log.step(step.title);
+    const exitCode = await Bun.spawn(buildComposeCommand(install, step.args), {
       cwd: install.directory,
-      onLine: (line) => {
-        task.message(line);
-      },
-    });
+      stdio: ["inherit", "inherit", "inherit"],
+    }).exited;
 
-    if (result.exitCode !== 0) {
-      task.error(`${step.title} failed`);
-      throw new Error("Fix the problem above, then run `openperf-setup up`.");
+    if (exitCode !== 0) {
+      throw new Error(
+        `${step.title} failed. Fix the problem above, then run \`openperf-setup up\`.`,
+      );
     }
 
-    task.success(step.done);
+    log.success(step.done);
   }
 };

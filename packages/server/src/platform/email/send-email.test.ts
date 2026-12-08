@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "bun:test";
 
 import type { Fetcher } from "../http";
+import { recordLogs } from "../logging/libs/testing";
 import { EmailDeliveryError } from "./email-delivery-error";
 import { sendEmail } from "./send-email";
 
@@ -12,6 +13,20 @@ describe("sendEmail", () => {
     const fetcher = vi.fn<Fetcher>();
     expect(await sendEmail({ config: {}, message, fetch: fetcher })).toBe("skipped");
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("should write the message to the log without calling Resend when delivery is log", async () => {
+    const readLogs = recordLogs();
+    const fetcher = vi.fn<Fetcher>();
+
+    expect(
+      await sendEmail({ config: { ...config, EMAIL_DELIVERY: "log" }, message, fetch: fetcher }),
+    ).toBe("logged");
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(readLogs().find((record) => record.subject === "Hi")).toMatchObject({
+      to: message.to,
+      text: message.text,
+    });
   });
 
   it("should send the message with the sender and idempotency key", async () => {

@@ -1,8 +1,20 @@
-export const toOrigins = (domain: string) => {
+import { SERVICE_PORTS } from "../../constants";
+import type { Site } from "../../types";
+
+export const toOrigins = (site: Site) => {
+  if (site.kind === "local") {
+    return {
+      dashboard: `http://localhost:${SERVICE_PORTS.dashboard}`,
+      api: `http://localhost:${SERVICE_PORTS.api}`,
+      ingest: `http://localhost:${SERVICE_PORTS.ingest}`,
+      mcp: `http://localhost:${SERVICE_PORTS.mcp}`,
+    };
+  }
+
   return {
-    dashboard: `https://${domain}`,
-    api: `https://api.${domain}`,
-    ingest: `https://ingest.${domain}`,
-    mcp: `https://mcp.${domain}`,
+    dashboard: `https://${site.domain}`,
+    api: `https://api.${site.domain}`,
+    ingest: `https://ingest.${site.domain}`,
+    mcp: `https://mcp.${site.domain}`,
   };
 };

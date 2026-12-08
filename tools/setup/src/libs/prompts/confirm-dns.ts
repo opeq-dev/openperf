@@ -7,7 +7,7 @@ import { unwrapAnswer } from "./unwrap-answer";
 
 export const confirmDns = async (flags: InitFlags, domain: string) => {
   const records = await resolveHosts(
-    Object.values(toOrigins(domain)).map((origin) => new URL(origin).hostname),
+    Object.values(toOrigins({ kind: "domain", domain })).map((origin) => new URL(origin).hostname),
   );
   const missing = records.filter((record) => record.addresses.length === 0);
 

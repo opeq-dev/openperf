@@ -8,9 +8,8 @@ import { readPublicEnv } from "./readPublicEnv.isomorph";
 const keys = [
   "APP_DASHBOARD_ORIGIN",
   "API_ORIGIN",
-  "PUBLIC_API_ORIGIN",
+  "API_INTERNAL_ORIGIN",
   "INGEST_ORIGIN",
-  "PUBLIC_INGEST_ORIGIN",
   "MCP_ORIGIN",
 ] as const;
 
@@ -34,13 +33,12 @@ afterEach(() => {
 });
 
 describe("readPublicEnv", () => {
-  it("should expose the public origins instead of the internal ones", () => {
+  it("should expose the public origins and hide the internal api origin", () => {
     setEnv({
       APP_DASHBOARD_ORIGIN: "https://app.openperf.dev",
-      API_ORIGIN: "http://api:4000",
-      PUBLIC_API_ORIGIN: "https://api.openperf.dev",
-      INGEST_ORIGIN: "http://ingest:4100",
-      PUBLIC_INGEST_ORIGIN: "https://ingest.openperf.dev",
+      API_ORIGIN: "https://api.openperf.dev",
+      API_INTERNAL_ORIGIN: "http://api:4000",
+      INGEST_ORIGIN: "https://ingest.openperf.dev",
       MCP_ORIGIN: "https://mcp.openperf.dev",
     });
     expect(readPublicEnv()).toEqual({
@@ -51,10 +49,10 @@ describe("readPublicEnv", () => {
     });
   });
 
-  it("should fall back to the internal and default origins without public ones", () => {
-    setEnv({ APP_DASHBOARD_ORIGIN: "http://localhost:3000", API_ORIGIN: "http://api:4000" });
+  it("should fall back to the default origins when they are not set", () => {
+    setEnv({ APP_DASHBOARD_ORIGIN: "http://localhost:3000" });
     expect(readPublicEnv()).toEqual({
-      apiOrigin: "http://api:4000",
+      apiOrigin: "http://localhost:4000",
       appOrigin: "http://localhost:3000",
       ingestOrigin: "http://localhost:4100",
       mcpOrigin: "http://localhost:4500",

@@ -42,7 +42,11 @@ export const startServer = () => {
       verifyAccessToken: createAccessTokenVerifier({
         audience: resource,
         issuer: authorizationServer,
-        keys: createRemoteJWKSet(new URL(`${authorizationServer}/jwks`)),
+        keys: createRemoteJWKSet(
+          new URL(
+            `${toAuthorizationServerUrl(environment.API_INTERNAL_ORIGIN ?? environment.API_ORIGIN)}/jwks`,
+          ),
+        ),
       }),
     },
     telemetry: { cache: new ReadCache({ cache, clickhouse }), clickhouse },

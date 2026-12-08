@@ -68,11 +68,7 @@ export const startWorker = async () => {
     }),
     registerReplayWorkers({ boss, storage }),
     registerIntegrationWorkers({ boss, database, integrations, apiOrigin: environment.API_ORIGIN }),
-    registerEmailWorkers({
-      boss,
-      config: environment,
-      logSkippedContent: environment.NODE_ENV !== "production",
-    }),
+    registerEmailWorkers({ boss, config: environment }),
     registerWebhookWorkers({
       boss,
       database,

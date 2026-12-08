@@ -12,6 +12,7 @@ import { Metric, Metrics } from "@/components/docs-metrics";
 import { State, States } from "@/components/docs-states";
 import { DocsTypeTable } from "@/components/docs-type-table";
 import { Example } from "@/components/example";
+import { Recording } from "@/components/recording";
 import { Screenshot } from "@/components/screenshot";
 
 export const MDX_COMPONENTS = {
@@ -29,6 +30,7 @@ export const MDX_COMPONENTS = {
   MessagePreview,
   Metric,
   Metrics,
+  Recording,
   Screenshot,
   State,
   States,

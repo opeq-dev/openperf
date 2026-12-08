@@ -15,7 +15,7 @@ const resend: SignIn = { method: "resend", apiKey: "re_1", from: "OpenPerf <aler
 
 const build = (signIn: SignIn) => {
   return buildEnvFile({
-    answers: { domain: "perf.example.com", signIn },
+    answers: { site: { kind: "domain", domain: "perf.example.com" }, signIn },
     preset: "prod",
     secrets,
   });
@@ -36,6 +36,24 @@ describe("buildEnvFile", () => {
     );
   });
 
+  it("should point every origin at a localhost port and leave out the cookie domain for a local install", () => {
+    const lines = buildEnvFile({
+      answers: { site: { kind: "local" }, signIn: { method: "log" } },
+      preset: "dev",
+      secrets,
+    }).split("\n");
+
+    expect(lines).toEqual(
+      expect.arrayContaining([
+        "APP_DASHBOARD_ORIGIN=http://localhost:3000",
+        "API_ORIGIN=http://localhost:4000",
+        "INGEST_ORIGIN=http://localhost:4100",
+        "MCP_ORIGIN=http://localhost:4500",
+      ]),
+    );
+    expect(lines.filter((line) => line.startsWith("BETTER_AUTH_COOKIE_DOMAIN="))).toEqual([]);
+  });
+
   it.each([
     {
       name: "Resend",
@@ -52,6 +70,7 @@ describe("buildEnvFile", () => {
       signIn: { method: "google", clientId: "id", clientSecret: "secret" },
       lines: ["AUTH_GOOGLE_CLIENT_ID='id'", "AUTH_GOOGLE_CLIENT_SECRET='secret'"],
     },
+    { name: "log", signIn: { method: "log" }, lines: ["EMAIL_DELIVERY=log"] },
     {
       name: "a value with quotes, $ and #",
       signIn: { method: "github", clientId: "id", clientSecret: "it's $HOME #1" },

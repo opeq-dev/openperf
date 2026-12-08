@@ -1,8 +1,8 @@
 import type { PRESETS, PROXIES } from "./constants";
 
 export interface Answers {
-  domain: string;
   signIn: SignIn;
+  site: Site;
 }
 
 export interface HostCheck {
@@ -15,6 +15,7 @@ export interface InitFlags {
   dir?: string;
   domain?: string;
   "email-from"?: string;
+  local?: boolean;
   preset?: string;
   proxy?: string;
   "resend-key"?: string;
@@ -47,4 +48,7 @@ export interface Secrets {
 
 export type SignIn =
   | { apiKey: string; from: string; method: "resend" }
-  | { clientId: string; clientSecret: string; method: "github" | "google" };
+  | { clientId: string; clientSecret: string; method: "github" | "google" }
+  | { method: "log" };
+
+export type Site = { domain: string; kind: "domain" } | { kind: "local" };

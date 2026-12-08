@@ -10,11 +10,12 @@ Usage: openperf-setup <command> [options]
 Commands:
   init                  Set up OpenPerf on this host, step by step
     --domain <domain>   Dashboard domain, such as openperf.example.com
+    --local             Run on this computer
     --proxy <kind>      caddy (automatic HTTPS) or external (your own proxy)
     --preset <name>     dev, prod or cloud instead of the one chosen by RAM
     --resend-key <key>  Resend API key for sign-in codes and alerts
     --email-from <from> Sender for --resend-key
-    -y, --yes           Ask nothing; needs --domain and --resend-key
+    -y, --yes           Ask nothing; needs --local, or --domain and --resend-key
   upgrade               Update openperf-setup and OpenPerf to the latest release
     --no-self-update    Keep this openperf-setup and only update the stack to it
   up                    Start the stack, or apply changes to .env.production
