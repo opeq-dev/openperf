@@ -10,7 +10,6 @@ import { type createBoss, handleJobs } from "@openperf/server/postgres";
 interface RegisterEmailWorkersParams {
   boss: ReturnType<typeof createBoss>;
   config: EmailConfig;
-  logSkippedContent: boolean;
 }
 
 const log = logger.child({ module: "email-workers" });
@@ -27,12 +26,7 @@ export const registerEmailWorkers = async (params: RegisterEmailWorkersParams) =
 
       if (status === "skipped") {
         log.warn(
-          {
-            subject: job.data.message.subject,
-            ...(params.logSkippedContent
-              ? { to: job.data.message.to, text: job.data.message.text }
-              : {}),
-          },
+          { subject: job.data.message.subject },
           "Skipped an email because RESEND_API_KEY or EMAIL_FROM is not set",
         );
       }

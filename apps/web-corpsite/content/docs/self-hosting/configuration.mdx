@@ -127,11 +127,15 @@ Read by `worker-jobs`.
 
 Sign-in codes, alerts and invitations go through [Resend](https://resend.com).
 
-- Without a key, emails are skipped. Outside production, `worker-jobs` writes them to its log, sign-in codes included.
+- Without a key, emails are skipped.
 - In production, set up Resend, or GitHub or Google sign-in.
 - Emails load the OpenPerf logo from `APP_DASHBOARD_ORIGIN`, so recipients who can't reach the dashboard see its alt text.
 
 <EnvVars>
+  <EnvVar name="EMAIL_DELIVERY" default="resend">
+    `resend` sends emails through Resend. `log` sends nothing and writes every email, sign-in codes
+    included, to the `worker-jobs` log. For a local install.
+  </EnvVar>
   <EnvVar name="RESEND_API_KEY">Resend API key.</EnvVar>
   <EnvVar name="EMAIL_FROM">Sender, such as `OpenPerf <alerts@example.com>`. Required with `RESEND_API_KEY`.</EnvVar>
 </EnvVars>
