@@ -35,6 +35,34 @@ This release adds a local install that runs on localhost ports with no domain, D
 - If `web` or `mcp` cannot reach the public `API_ORIGIN` from inside your network, set `API_INTERNAL_ORIGIN` to an address they can reach, such as `http://api:4000`. The Compose bundle sets it for you. See [Configuration](/docs/self-hosting/configuration).
 - If you serve `API_ORIGIN` over plain HTTP in production, auth cookies are no longer `Secure`. Use HTTPS if you can.
 
+## OpenPerf 0.2.0
+
+December 7, 2026 · [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/v0.2.0)
+
+This release adds `openperf-setup`, which installs a self-hosted OpenPerf with one command, and shows how to set up the SDK in project settings. It renames a field in the webhook payload.
+
+### New
+
+- **One-command install**: `curl -fsSL https://openperf.app/install.sh | sh` downloads `openperf-setup`, verifies its checksum and starts the setup. It checks the host, asks for the dashboard domain, HTTPS and sign-in, generates the secrets and starts the stack. Every question has a flag for installs without prompts. See [Install](/docs/self-hosting). ([#88](https://github.com/opeq-dev/openperf/pull/88))
+- **`openperf-setup` commands**: `upgrade` updates the binary and the stack files and restarts, keeping `.env.production`. `up`, `down`, `logs` and `status` run Docker Compose with the right files. See [Manage](/docs/self-hosting/manage). ([#88](https://github.com/opeq-dev/openperf/pull/88))
+- **Built-in Caddy**: an optional Compose overlay that issues HTTPS certificates for the four origins in `.env.production`. It also ships in the Compose bundle for a [manual install](/docs/self-hosting/manual-install). ([#88](https://github.com/opeq-dev/openperf/pull/88))
+- **Set up the SDK**: project settings show the install command, `init` with the project's DSN and the start command, for Browser, Node.js and Bun projects. ([#90](https://github.com/opeq-dev/openperf/pull/90))
+- **Project ID**: the **Connection** section of project settings shows the ID with a copy button. Pass it to the [CLI](/docs/sdk/cli) as `--project`. ([#90](https://github.com/opeq-dev/openperf/pull/90))
+
+### Improved
+
+- **Copy button on code blocks**: every code block in the dashboard has one, including stack traces, webhook delivery payloads and raw audit events. ([#90](https://github.com/opeq-dev/openperf/pull/90))
+
+### Upgrading
+
+- **Webhook payloads: `createdAt` is now `timestamp`.** The rename applies to every event and to **Send test**, with no transition period. Update receivers that read `createdAt` before you upgrade. See [Webhooks](/docs/respond/webhooks). ([#86](https://github.com/opeq-dev/openperf/pull/86))
+
+## SDK 0.2.0
+
+December 7, 2026 · [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/sdk-v0.2.0)
+
+No code changes. The README examples pass the DSN to `init` as a string, the way project settings show it. ([#90](https://github.com/opeq-dev/openperf/pull/90))
+
 ## OpenPerf 0.1.2
 
 December 2, 2026 · [GitHub release](https://github.com/opeq-dev/openperf/releases/tag/v0.1.2)
