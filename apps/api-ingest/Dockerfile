@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.20
-FROM oven/bun:1.4.5-alpine AS build
+FROM oven/bun:1.5.0-alpine AS build
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ COPY packages packages
 COPY apps/api-ingest apps/api-ingest
 RUN bun run --cwd apps/api-ingest build
 
-FROM oven/bun:1.4.5-alpine
+FROM oven/bun:1.5.0-alpine
 
 RUN deluser bun \
   && addgroup -g 1000 openperf \
